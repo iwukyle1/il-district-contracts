@@ -349,7 +349,7 @@ function card(g) {
   const ratios = RATIOS.map(([k,l]) => meterRow(k,l,g)).join("");
   const sp = [];
   const o = rc(g,"oepp"), i = rc(g,"iepp"), st = rc(g,"salt"), sa = rc(g,"sala"), rt = rc(g,"ret"), tf = rc(g,"tfte"), cl = rc(g,"cls");
-  sp.push(stat("Operating spending per pupil", money(o), MED.oepp?`IL median ${money(MED.oepp)}`:"from the next Report Card refresh"));
+  sp.push(stat("Total spending per pupil", money(o), MED.oepp?`IL median ${money(MED.oepp)}`:"from the next Report Card refresh"));
   sp.push(stat("Instructional spending per pupil", money(i), MED.iepp?`IL median ${money(MED.iepp)}`:""));
   if (st!=null) sp.push(stat("Average teacher salary", money(st), MED.salt?`IL median ${money(MED.salt)}`:""));
   if (sa!=null) sp.push(stat("Average administrator salary", money(sa), MED.sala?`IL median ${money(MED.sala)}`:""));
@@ -389,7 +389,7 @@ const CMP = [
   ["Students per staff member"],
   ...RATIOS.map(([k,l]) => [l, g => rc(g,k) || null, ratio, "low"]),
   ["Money"],
-  ["Operating spending per pupil", g => rc(g,"oepp"), money, "high"],
+  ["Total spending per pupil", g => rc(g,"oepp"), money, "high"],
   ["Instructional spending per pupil", g => rc(g,"iepp"), money, "high"],
   ["Average teacher salary", g => rc(g,"salt"), money, "high"],
   ["Average administrator salary", g => rc(g,"sala"), money, ""],
@@ -426,7 +426,7 @@ function compare() {
     const [lab, get, f, dir] = r, vals = sel.map(get);
     const nums = vals.filter(v=>typeof v==="number");
     const best = dir==="low"?Math.min(...nums):dir==="high"?Math.max(...nums):null, worst = dir==="low"?Math.max(...nums):dir==="high"?Math.min(...nums):null;
-    const key = {"Operating spending per pupil":"oepp","Instructional spending per pupil":"iepp","Average teacher salary":"salt","Average administrator salary":"sala","Teacher retention":"ret","Average class size":"cls"}[lab] || RATIOS.find(x=>x[1]===lab)?.[0];
+    const key = {"Total spending per pupil":"oepp","Instructional spending per pupil":"iepp","Average teacher salary":"salt","Average administrator salary":"sala","Teacher retention":"ret","Average class size":"cls"}[lab] || RATIOS.find(x=>x[1]===lab)?.[0];
     h += `<tr><td>${lab}</td>${vals.map(v=>{ const c = nums.length>1&&dir&&typeof v==="number" ? (v===best?"best":v===worst?"worst":"") : "";
       return `<td class="num ${c}">${v==null?"—":f?f(v):esc(v)}</td>`; }).join("")}${sel.length>1?`<td class="num">${key&&MED[key]!=null?(f?f(MED[key]):MED[key]):lab==="EBF % of adequacy"&&MED.ebf?Math.round(MED.ebf*100)+"%":""}</td>`:""}</tr>`;
   }
