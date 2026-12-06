@@ -48,6 +48,7 @@ def read(xlsx):
         n = 0
         for vals in it:
             rc = re.sub(r"[^0-9A-Z]", "", str(vals.get(idc) or "").upper())
+            if rc.isdigit() and len(rc) == 14: rc = "0" + rc     # stored as a number: the leading zero was lost
             if len(rc) < 11: continue
             rc = (rc + "00")[:13] if len(rc) < 13 else rc[:13]
             if catc and fte:                                 # long format: one row per position type
@@ -81,7 +82,7 @@ def update_unfilled(meta, dry=False):
     y0 = dt.date.today().year + 1
     for y in range(y0, y0 - 4, -1):
         if y < old.get("y", 0): break
-        if y == old.get("y") and old.get("d") and old.get("v") == 2: return []
+        if y == old.get("y") and old.get("d") and old.get("v") == 3: return []
         b = None
         for u in (URL, URL2):
             try: b = download_xlsx(u.format(y=y), tries=2, wait=20); break
@@ -96,7 +97,7 @@ def update_unfilled(meta, dry=False):
         if len(d) < 300: raise RuntimeError(f"Unfilled Positions {y}: only {len(d)} districts read; keeping the old data")
         meta["unfilled_columns"] = cols
         meta["unfilled_columns"]["filled"] = bool(any("r" in v for v in rows.values()))
-        if not dry: save("unfilled.json", {"v": 2, "y": y, "sy": f"{y-1}-{str(y)[2:]}", "src": URL.format(y=y), "d": d})
+        if not dry: save("unfilled.json", {"v": 3, "y": y, "sy": f"{y-1}-{str(y)[2:]}", "src": URL.format(y=y), "d": d})
         return [f"Unfilled positions updated to ISBE's {y} data set ({len(d)} districts)"]
     log("  Unfilled Positions: no data set could be downloaded yet (ISBE busy?); will retry tomorrow")
     return []
