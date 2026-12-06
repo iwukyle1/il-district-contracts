@@ -1,5 +1,11 @@
 {
  "changes": [
+  "2026-12-06 Contracts: 273 new, 0 updated, 0 no longer posted",
+  "2026-12-06 Contracts: checked 865 districts; 128 have a contract on file (272 documents)",
+  "2026-12-06 Websites: none found for 81 districts — add them to data/websites.csv: Bond County Community Unit School District 2; Hononegah Community High School District 207; Pecatonica Community Unit School District 321; River Trails School District 26; Rosemont Elementary School District 78; River Forest School District 90",
+  "2026-12-06 Websites: 784 of 865 districts on file (784 new or changed)",
+  "2026-12-06 Report Card: no column found for oepp, tabs, adfte (see data/rc_columns.txt for every column name in ISBE's file)",
+  "2026-12-06 Report Card figures updated to 2026 (864 districts)",
   "2026-12-06 Contracts: checked 865 districts; 5 have a contract on file (6 documents)",
   "2026-12-06 Websites: none found for 865 districts — add them to data/websites.csv: Payson Community Unit School District 1; Liberty Community Unit School District 2; Central CUSD 3; Community Unit School District 4; Quincy School District 172; Brown County Community Unit School District 1",
   "2026-12-06 Websites: 0 of 865 districts on file",
@@ -8,17 +14,18 @@
   "2026-12-06 Report Card figures updated to 2026 (864 districts)"
  ],
  "contracts_checked": "2026-12-06",
- "contracts_found": 6,
- "districts_with_contracts": 5,
+ "contracts_found": 272,
+ "districts_with_contracts": 128,
  "ebf_fy": 2027,
  "errors": [],
  "rc_columns": {
   "cls": "Avg Class Size - All Grades",
   "cofte": "School Counselor FTE",
-  "el": "Chronic Absenteeism - EL",
+  "el": "% Student Enrollment - EL",
   "enr": "# Student Enrollment",
-  "iep": "Chronic Absenteeism - IEP",
-  "li": "Chronic Absenteeism - Low Income",
+  "iep": "% Student Enrollment - IEP",
+  "iepp": "$ Instructional Expenditure per Pupil (sheet: Finance)",
+  "li": "% Student Enrollment - Low Income",
   "nufte": "School Nurse FTE",
   "pad": "Pupil Admin Ratio",
   "pco": "Pupil School Counselor Ratio",
@@ -30,10 +37,12 @@
   "pte": "Pupil Teacher Ratio - Elementary",
   "pth": "Pupil Teacher Ratio - High School",
   "ret": "Teacher Retention Rate",
+  "sala": "Admin Avg Salary",
+  "salt": "Teacher Avg Salary",
   "swfte": "School Social Worker FTE",
   "tfte": "Total Teacher FTE"
  },
  "rc_year": 2026,
- "updated": "2026-12-06T14:00:20Z",
- "websites": 0
+ "updated": "2026-12-06T15:07:16Z",
+ "websites": 784
 }
