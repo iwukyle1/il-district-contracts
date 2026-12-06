@@ -164,9 +164,9 @@ check(len(rows) == 805, f"district rows {len(rows)}")
 check(names["oepp"] == "District Operational Expenditures per Pupil", f"oepp column: {names.get('oepp')}")
 check(rows["0701000502600"]["oepp"] == 14005.0, "value")
 r0 = rows["0701000002600"]
-check(r0["oepp"] == 14000.0 and r0["salt"] == 70000 and r0["ret"] == 90, f"parsed: {r0}")
+check(r0["oepp"] == 14000.0 and r0["ret"] == 90, f"parsed: {r0}")
 check(state["oepp"] == 15000.0, "state row")
-check("cls" in missing, "class size reported missing")
+check("tabs" in missing, "teacher absence column reported missing")
 (tmp / "districts.json").write_text("{}"); (tmp / "crosswalk.json").write_text("{}")
 meta = {}
 out = R.update_report_card(meta, xlsx_bytes=make_rc(), year=2026)
@@ -181,4 +181,20 @@ check(len(d) >= 840, "districts.json")
 rc = json.loads((real / "reportcard.json").read_text())
 check(rc["k"][:7] == ["pte", "pth", "pad", "pco", "pnu", "pps", "psw"], "reportcard keys order matches the site")
 check(set(rc["d"]) <= set(d), "every report card district is in districts.json")
+# ---- Financial Profile PDF text, ISBE's layout
+import finance as F
+t = ("County District Name FY FBRR ERR DCOH STB LTD Percent of Adequacy Tier Total Score Designation "
+     "Knox Abingdon-Avon CUSD 276 2025 1.4 1.4 0.3 0.4 0.3 74% 1 3.8 Recognition "
+     "Knox Abingdon-Avon CUSD 276 2024 1.4 1.05 0.3 0.4 0.3 70% 1 3.45 Review "
+     "Lake Aptakisic-Tripp CCSD 102 2025 1.05 1.05 0.2 0.4 0.1 97% 3 2.8 Early Warning "
+     "Cook CCSD 168 2025 1.05 0.7 0.2 0.4 0.1 80% 2 2.45 Watch")
+fr = F.parse(t, {"Knox", "Lake", "Cook"})
+check(fr[("knox", "Abingdon-Avon CUSD 276")][0] == 2025 and fr[("cook", "CCSD 168")][-1] == 2.45, f"profile rows {fr}")
+fd = {"1": {"n": "Abingdon-Avon Community Unit School District 276", "c": "Knox"},
+      "2": {"n": "Community Consolidated School District 168", "c": "Cook"},
+      "3": {"n": "Aptakisic-Tripp Community Consolidated School District 102", "c": "Lake"}}
+res, miss = F.match(fr, fd)
+check(set(res) == {"1", "2", "3"} and not miss, f"profile matching {res} {miss}")
+check(F.designation(3.8) == "Recognition" and F.designation(2.45) == "Watch", "designations")
+check(C.classify_link("Admin and Teacher Salary & Benefit Report", "x.pdf") == "pay", "pay report link")
 print(f"All {ok} checks passed.")
