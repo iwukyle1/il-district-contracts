@@ -632,7 +632,8 @@ function foiaOpen(g) {
   $("#fList").innerHTML = foiaItems(g).map(([k,on,t,n]) => `<label class="ck"><input type="checkbox" data-k="${k}"${on?" checked":""}><span>${esc(t)}${n?` <small>— ${esc(n)}${on?" · missing here":""}</small>`:on?` <small>— missing here</small>`:""}</span></label>`).join("");
   try { for (const k of ["fName","fOrg","fEmail","fAddr"]) $("#"+k).value = localStorage.getItem("foia_"+k) || ""; } catch(e) {}
   const w = CON.d?.[g]?.w;
-  $("#fWhere").innerHTML = `Send it to the district’s FOIA officer. Every public body must post its FOIA officer’s name and how to submit requests${w?` — look on the <a href="${esc(w)}" target="_blank" rel="noopener">district website ↗</a> (often under “FOIA” or “Transparency”)`:""}. Keep a copy and note the date you sent it.`;
+  const fe = CON.d?.[g]?.foia;
+  $("#fWhere").innerHTML = fe ? `Send it to the district’s FOIA officer: <a href="mailto:${esc(fe)}">${esc(fe)}</a> (found on the district website${w?` — <a href="${esc(w)}" target="_blank" rel="noopener">check it ↗</a>`:""}). “Open in email” fills this in. Keep a copy and note the date you sent it.` : `Send it to the district’s FOIA officer. Every public body must post its FOIA officer’s name and how to submit requests${w?` — look on the <a href="${esc(w)}" target="_blank" rel="noopener">district website ↗</a> (often under “FOIA” or “Transparency”)`:""}. Keep a copy and note the date you sent it.`;
   d.querySelectorAll("input,textarea").forEach(x => x.oninput = x.onchange = foiaBuild);
   foiaBuild(); d.showModal();
 }
@@ -671,10 +672,10 @@ ${name || "[your name]"}${org?`\n${org}`:""}${em?`\n${em}`:""}${ad?`\n${ad}`:""}
 }
 function foiaLinks() {
   const t = $("#fLetter").value, subj = `FOIA request – ${D[FG].n}`;
-  $("#fMail").href = `mailto:?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(t)}`;
+  $("#fMail").href = `mailto:${encodeURIComponent(CON.d?.[FG]?.foia||"")}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(t)}`;
   $("#fCopy").onclick = async () => { try { await navigator.clipboard.writeText($("#fLetter").value); $("#fCopy").textContent = "Copied ✓"; setTimeout(()=>$("#fCopy").textContent="Copy request",1800); } catch(e) { $("#fLetter").select(); } };
   $("#fDl").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([$("#fLetter").value],{type:"text/plain"})); a.download = `FOIA request - ${D[FG].n.replace(/[^\w .-]/g,"")}.txt`; a.click(); };
-  $("#fLetter").oninput = () => { $("#fMail").href = `mailto:?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent($("#fLetter").value)}`; };
+  $("#fLetter").oninput = () => { $("#fMail").href = `mailto:${encodeURIComponent(CON.d?.[FG]?.foia||"")}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent($("#fLetter").value)}`; };
 }
 
 // ---------------------------------------------------------------- ability to pay
