@@ -47,6 +47,15 @@ h1{font-size:clamp(28px,4.6vw,46px);line-height:1.04;margin:0 0 10px;font-weight
 .btn{font:600 14px "Public Sans",system-ui,sans-serif;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 14px;min-height:40px;border-radius:10px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;text-decoration:none}
 .btn:hover{border-color:var(--ink)}
 .btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+dialog.foia{border:1px solid var(--line);border-radius:14px;padding:0;max-width:760px;width:calc(100% - 24px);background:var(--card);color:var(--ink)}
+dialog.foia::backdrop{background:rgba(0,0,0,.45)}
+.foia .in{padding:18px 20px}.foia h2{margin:0 0 4px;font-size:20px}.foia fieldset{border:0;padding:0;margin:12px 0}
+.foia legend{font-weight:700;margin-bottom:6px}.foia label.ck{display:flex;gap:8px;align-items:flex-start;margin:6px 0;font-size:14px;line-height:1.35}
+.foia label.ck small{color:var(--mute)}.foia input[type=checkbox]{width:18px;height:18px;flex:none;margin:2px 0 0;accent-color:var(--acc)}.foia .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.foia input[type=text],.foia input[type=email],.foia textarea{font:inherit;width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg,#fff);color:inherit}
+.foia textarea#fLetter{min-height:260px;font:13px/1.45 ui-monospace,Menlo,monospace}
+.foia .bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+@media (max-width:560px){.foia .two{grid-template-columns:1fr}}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 /* tabs */
 .tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:28px 0 20px;overflow-x:auto}
@@ -427,7 +436,8 @@ function card(g) {
       ${demo?`<p class="meta">${esc(demo)}</p>`:""}
       <div class="links"><a class="btn pri keep" href="https://www.illinoisreportcard.com/District.aspx?districtid=${encodeURIComponent(rcdt)}" target="_blank" rel="noopener">Illinois Report Card ↗</a>
       <a class="btn" href="https://www.illinoisreportcard.com/District.aspx?source=environment&source2=perstudentspending&Districtid=${encodeURIComponent(rcdt)}" target="_blank" rel="noopener">Spending page ↗</a>
-      ${w?`<a class="btn" href="${esc(w)}" target="_blank" rel="noopener">District website ↗</a>`:""}</div>
+      ${w?`<a class="btn" href="${esc(w)}" target="_blank" rel="noopener">District website ↗</a>`:""}
+      <button class="btn" type="button" onclick="foiaOpen('${g}')">Request missing records (FOIA)</button></div>
     </header>
     ${contractsHtml(g)}
     <div class="sec"><h3>Students per staff member <small>${yr}</small></h3><div class="rows">${ratios}</div>
@@ -594,6 +604,78 @@ function legalHtml(g) {
     <p class="note">Every district must publish what it paid each vendor; these are the payments to law firms found in it. They cover all legal work, but labor law firms’ fees rise in bargaining and grievance years.</p></div>`;
 }
 function emmaLink(g) { return `<a href="https://emma.msrb.org/" target="_blank" rel="noopener" title="Search EMMA for ${esc(D[g].n)}">Bonds, credit ratings &amp; disclosures to investors (EMMA) ↗</a>`; }
+
+// ---------------------------------------------------------------- FOIA request
+let FG = null;
+function foiaItems(g) {
+  const c = CON.d?.[g], docs = (c?.docs||[]).filter(d=>!d.gone), now = new Date().getFullYear();
+  const cba = docs.filter(d=>d.k==="cba"), cur = cba.filter(d=>!d.y || d.y[1] >= now - (new Date().getMonth()<6?1:0));
+  const hasT = cur.some(d=>d.unit==="Teachers"), adm = ADM.d?.[g], fy = new Date().getMonth()>=6 ? now+1 : now;
+  return [
+    ["cba", !hasT || !cur.length, "Every current collective bargaining agreement between the Board and each exclusive bargaining representative, including all side letters, memoranda of understanding and tentative agreements now in effect",
+      "Required to be posted on the district’s website (105 ILCS 5/10-20.44)" + (cur.length ? ` · ${cur.length} found online` : " · none found online")],
+    ["sched", !SAL.d?.[g], "The salary schedules now in effect for all employee groups, and the number of employees on each step and lane of the teacher salary schedule", ""],
+    ["eis", !adm?.y, "The Administrator and Teacher Salary and Benefits Report submitted to ISBE for the two most recent school years", "Required to be posted (105 ILCS 5/10-20.47)"],
+    ["supt", !(adm?.c||[]).some(x=>x.sup), "The current employment contract of the superintendent, including all amendments, and any performance goals and evaluations tied to compensation", ""],
+    ["asa", !LEG.d?.[g], `The Annual Statement of Affairs for fiscal year ${fy-1}`, "Lists payments to every vendor"],
+    ["legal", false, "Invoices and payment records for legal services related to labor relations, collective bargaining, grievances and arbitration for the past three fiscal years", ""],
+    ["ins", !INS.d?.[g], "Current health, dental and vision insurance premium rates by coverage tier, and the employer and employee share of each, for each employee group", ""],
+    ["budget", false, `The adopted budget for fiscal year ${fy} and the audited Annual Financial Report and audit for fiscal year ${fy-1}`, ""],
+    ["bills", false, "Board-approved bills lists or check registers for the past 12 months", ""],
+    ["bonds", false, "Official statements, continuing disclosure filings and credit rating reports for any bonds or notes issued or outstanding in the past five years", ""],
+    ["neg", false, "Any written proposals, costing analyses or financial projections the Board has shared with the union in current negotiations", "May be withheld while bargaining is under way; ask anyway"],
+  ];
+}
+function foiaOpen(g) {
+  FG = g; const d = $("#foia");
+  $("#fSub").textContent = D[g].n;
+  $("#fList").innerHTML = foiaItems(g).map(([k,on,t,n]) => `<label class="ck"><input type="checkbox" data-k="${k}"${on?" checked":""}><span>${esc(t)}${n?` <small>— ${esc(n)}${on?" · missing here":""}</small>`:on?` <small>— missing here</small>`:""}</span></label>`).join("");
+  try { for (const k of ["fName","fOrg","fEmail","fAddr"]) $("#"+k).value = localStorage.getItem("foia_"+k) || ""; } catch(e) {}
+  const w = CON.d?.[g]?.w;
+  $("#fWhere").innerHTML = `Send it to the district’s FOIA officer. Every public body must post its FOIA officer’s name and how to submit requests${w?` — look on the <a href="${esc(w)}" target="_blank" rel="noopener">district website ↗</a> (often under “FOIA” or “Transparency”)`:""}. Keep a copy and note the date you sent it.`;
+  d.querySelectorAll("input,textarea").forEach(x => x.oninput = x.onchange = foiaBuild);
+  foiaBuild(); d.showModal();
+}
+function foiaBuild(ev) {
+  if (ev && ev.target.id === "fLetter") return;
+  try { for (const k of ["fName","fOrg","fEmail","fAddr"]) localStorage.setItem("foia_"+k, $("#"+k).value); } catch(e) {}
+  const items = foiaItems(FG), on = new Set([...$("#fList").querySelectorAll("input:checked")].map(x=>x.dataset.k));
+  const list = items.filter(x=>on.has(x[0])).map(x=>x[2]).concat($("#fOther").value.split("\n").map(x=>x.trim()).filter(Boolean));
+  const name = $("#fName").value.trim(), org = $("#fOrg").value.trim(), em = $("#fEmail").value.trim(), ad = $("#fAddr").value.trim();
+  const date = new Date().toLocaleDateString("en-US",{year:"numeric",month:"long",day:"numeric"});
+  const t = `${date}
+
+FOIA Officer
+${D[FG].n}
+
+Re: Freedom of Information Act request
+
+Dear FOIA Officer:
+
+Under the Illinois Freedom of Information Act (5 ILCS 140), I request copies of the following public records of ${D[FG].n}:
+
+${list.length ? list.map((x,i)=>`${i+1}. ${x}.`).join("\n") : "1. [describe the records]"}
+
+Please provide the records electronically, by email${em?` to ${em}`:""}, in PDF or their original electronic format (for spreadsheets, the native file). If any record is already posted on the district's website, a link to it is enough.
+
+If you withhold or redact any part of a record, please identify the record, cite the specific exemption you rely on, and release all parts that are not exempt, as Section 7 of the Act requires.
+
+The Act requires a response within five business days of receipt (Section 3(d)). If you expect fees, please tell me the amount before copying; I ask that electronic copies be provided at no charge.
+
+Thank you for your help.
+
+Sincerely,
+${name || "[your name]"}${org?`\n${org}`:""}${em?`\n${em}`:""}${ad?`\n${ad}`:""}
+`;
+  $("#fLetter").value = t; foiaLinks();
+}
+function foiaLinks() {
+  const t = $("#fLetter").value, subj = `FOIA request – ${D[FG].n}`;
+  $("#fMail").href = `mailto:?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(t)}`;
+  $("#fCopy").onclick = async () => { try { await navigator.clipboard.writeText($("#fLetter").value); $("#fCopy").textContent = "Copied ✓"; setTimeout(()=>$("#fCopy").textContent="Copy request",1800); } catch(e) { $("#fLetter").select(); } };
+  $("#fDl").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([$("#fLetter").value],{type:"text/plain"})); a.download = `FOIA request - ${D[FG].n.replace(/[^\w .-]/g,"")}.txt`; a.click(); };
+  $("#fLetter").oninput = () => { $("#fMail").href = `mailto:?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent($("#fLetter").value)}`; };
+}
 
 // ---------------------------------------------------------------- ability to pay
 const DESIG = s => s>=3.54?["Financial Recognition","r4"]:s>=3.08?["Financial Review","r3"]:s>=2.62?["Early Warning","r2"]:["Financial Watch","r1"];
@@ -899,5 +981,19 @@ function feed() {
 }
 boot();
 </script>
+<dialog class="foia" id="foia" aria-labelledby="fTitle"><form method="dialog" class="in" onsubmit="return false">
+  <h2 id="fTitle">Freedom of Information Act request</h2>
+  <p class="note" id="fSub" style="margin:0"></p>
+  <fieldset><legend>Records to ask for</legend><div id="fList"></div>
+    <label class="ck" style="display:block"><span style="display:block;margin-bottom:4px">Anything else (one per line)</span><textarea id="fOther" rows="2"></textarea></label></fieldset>
+  <fieldset><legend>Your contact information</legend>
+    <div class="two"><input type="text" id="fName" placeholder="Your name" autocomplete="name"><input type="text" id="fOrg" placeholder="Organization (optional)" autocomplete="organization">
+    <input type="email" id="fEmail" placeholder="Email for the response" autocomplete="email"><input type="text" id="fAddr" placeholder="Mailing address (optional)" autocomplete="street-address"></div></fieldset>
+  <fieldset><legend>Your request <small class="note">(edit as needed)</small></legend><textarea id="fLetter"></textarea></fieldset>
+  <p class="note" id="fWhere"></p>
+  <div class="bar"><button class="btn pri" type="button" id="fCopy">Copy request</button><a class="btn" id="fMail" href="#">Open in email</a>
+    <button class="btn" type="button" id="fDl">Download .txt</button><button class="btn" type="button" onclick="$('#foia').close()">Close</button></div>
+  <p class="note">Illinois FOIA (5 ILCS 140): a public body must answer within 5 business days, or extend once by 5 more in writing. You don’t have to say why you want the records. If the district doesn’t answer or wrongly refuses, you can ask the Attorney General’s Public Access Counselor to review it.</p>
+</form></dialog>
 </body>
 </html>
