@@ -70,7 +70,8 @@ def is_doc_url(u):
     return bool(re.search(r"\.(pdf|docx?)(\?|#|$)", lu) or "drive.google.com/file/" in lu or
                 "drive.google.com/open" in lu or "docs.google.com/document/" in lu or "downloadpdf" in lu or
                 "/browsefile.aspx" in lu or "/fs/resource-manager/view/" in lu or "/file/" in lu and "boarddocs" in lu
-                or "/documents/" in lu and "boardbook" in lu or "attachment.aspx" in lu or "download" in lu and "id=" in lu)
+                or "/documents/" in lu and "boardbook" in lu or "attachment.aspx" in lu or "download" in lu and "id=" in lu
+                or "/public/files/" in lu and "item=" in lu)
 
 def download_url(u):
     """Turn viewer links into direct-download links."""
@@ -265,6 +266,9 @@ def find_links(site, home, max_pages=MAX_PAGES):
         soup = BeautifulSoup(html, "html.parser")
         ptitle = soup.title.get_text(" ", strip=True) if soup.title else ""
         hot_page = bool(NAV_STRONG.search(unquote(urlsplit(final).path) + " " + ptitle))
+        # a page that is itself the contracts page (e.g. "Negotiated Agreements") may label links just "TEACHERS"
+        cba_page = bool(re.search(r"negotiat|bargain|union contract|labor (contract|agreement)|collectiv|employee (contracts|agreements)",
+                                  unquote(urlsplit(final).path) + " " + ptitle, re.I))
         for a in soup.find_all("a", href=True):
             href = a["href"].strip()
             if not href or href.startswith("#") or NAV_SKIP.search(href): continue
@@ -272,7 +276,8 @@ def find_links(site, home, max_pages=MAX_PAGES):
             if not u.startswith("http"): continue
             text, path = link_text(a, u)
             kind = classify_link(text, path)
-            if not kind and hot_page and is_doc_url(u) and CONTRACT.search(f"{text} {path}") and not EXCLUDE.search(text):
+            if not kind and hot_page and is_doc_url(u) and not EXCLUDE.search(text) and (
+                    CONTRACT.search(f"{text} {path}") or cba_page and (UNIT.search(text) or re.search(r"aides?|staff|employees|supervisors|drivers", text, re.I))):
                 # e.g. "ECCFA Contract 2026-2028" on an HR page: keep it if its text reads like a union contract
                 docs.setdefault(u, {"t": text or path.strip()[:120], "on": final, "k": "cba", "weak": True})
                 continue
@@ -405,6 +410,8 @@ def crawl_district(g, site_url, prev, manual, now_year, max_pages=MAX_PAGES):
         except Exception as e:
             rec = dict(p, err=str(e)[:120]) if p else (manual_stub(u, info, now_year, type(e).__name__) if info.get("manual") else None)
         if not rec: continue
+        rec = {k: v for k, v in rec.items() if k != "gone"}   # linked again -> no longer 'removed'
+        if info.get("manual"): rec["src"] = "manual"
         if not p: events.append(("new", rec))
         elif p.get("h") and p.get("h") != rec.get("h"): events.append(("updated", rec))
         docs.append(rec)
