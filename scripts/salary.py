@@ -185,8 +185,8 @@ def update_salary(meta, dry=False):
     return msgs
 
 # ------------------------------------------------------------------ CPI
-SERIES = {"chi": ("CUURS23ASA0", "Chicago-Naperville-Elgin"), "us": ("CPIAUCNS", "U.S. city average")}
-BLS_ID = {"CUURS23ASA0": "CUURS23ASA0", "CPIAUCNS": "CUUR0000SA0"}
+SERIES = {"chi": ("CUURA207SA0", "Chicago-Naperville-Elgin"), "us": ("CPIAUCNS", "U.S. city average")}   # FRED ids
+BLS_ID = {"CUURA207SA0": "CUURS23ASA0", "CPIAUCNS": "CUUR0000SA0"}
 UA = {"User-Agent": "Mozilla/5.0 (Illinois contract finder; github.com) python-requests"}
 
 def fred(series):
@@ -209,7 +209,8 @@ def bls(series):
         r.raise_for_status()
         for p in r.json()["Results"]["series"][0]["data"]:
             if p["period"].startswith("M") and p["period"] != "M13":
-                out[f"{p['year']}-{p['period'][1:]}"] = float(p["value"])
+                try: out[f"{p['year']}-{p['period'][1:]}"] = float(p["value"])
+                except ValueError: pass                    # "-": month not collected
     if len(out) < 24: raise ValueError(f"BLS {series}: only {len(out)} months")
     return out
 
