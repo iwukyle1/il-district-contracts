@@ -1,5 +1,9 @@
 {
  "changes": [
+  "2026-12-06 Health insurance terms: found in 53 districts' contracts",
+  "2026-12-06 Salary schedules: read 67 new district(s); 67 in all",
+  "2026-12-06 Contracts: 306 new, 0 updated, 135 no longer posted",
+  "2026-12-06 Contracts: checked 12 districts; 256 have a contract on file (746 documents)",
   "2026-12-06 Contracts: 526 new, 1 updated, 143 no longer posted",
   "2026-12-06 Contracts: checked 84 districts; 244 have a contract on file (705 documents)",
   "2026-12-06 Contracts: 578 new, 1 updated, 8 no longer posted",
@@ -38,10 +42,13 @@
   "2026-12-06 Report Card figures updated to 2026 (864 districts)"
  ],
  "contracts_checked": "2026-12-06",
- "contracts_found": 705,
- "districts_with_contracts": 244,
+ "contracts_found": 746,
+ "districts_with_contracts": 256,
  "ebf_fy": 2027,
- "errors": [],
+ "errors": [
+  "cpi: fred CUURS23ASA0: 404 Client Error: Not Found for url: https://fred.stlouisfed.org/graph/fredgraph.csv?id=CUURS23ASA0; bls CUURS23ASA0: could not convert string to float: '-'",
+  "unfilled: could not download ISBE's Unfilled Positions Public Data Set"
+ ],
  "finance_year": 2026,
  "history_years": [
   "2026"
@@ -79,6 +86,6 @@
   "tfte": "Total Teacher FTE"
  },
  "rc_year": 2026,
- "updated": "2026-12-06T18:02:22Z",
+ "updated": "2026-12-06T21:38:47Z",
  "websites": 785
 }
