@@ -71,7 +71,7 @@ def is_doc_url(u):
                 "drive.google.com/open" in lu or "docs.google.com/document/" in lu or "downloadpdf" in lu or
                 "/browsefile.aspx" in lu or "/fs/resource-manager/view/" in lu or "/file/" in lu and "boarddocs" in lu
                 or "/documents/" in lu and "boardbook" in lu or "attachment.aspx" in lu or "download" in lu and "id=" in lu
-                or "/public/files/" in lu and "item=" in lu)
+                or "/public/files/" in lu and "item=" in lu or "//5il.co/" in lu)   # 5il.co = Apptegy/Thrillshare file links
 
 def download_url(u):
     """Turn viewer links into direct-download links."""
