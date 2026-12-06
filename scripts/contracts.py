@@ -43,6 +43,9 @@ UNIT = re.compile(
     rf"council|support{SP}staff|\besp\b|para{SP}?pro|paraeducator|custodia|maintenance|secretar|clerical|"
     rf"transportation{SP}(employees|staff)|bus{SP}drivers?|food{SP}service{SP}(employees|staff|workers)|classified|"
     rf"certified|certificated|licensed|non{SP}?certified|educational{SP}support|faculty|association", re.I)
+PAY = re.compile(r"salar(y|ies)[\s_\-+%20.]*(and|&|amp)[\s_\-+%20.]*benefits?|compensation[\s_\-+%20.]*report|"
+                 r"\b(imrf|trs)\b.{0,40}(report|compensation|salar)|employee[\s_\-+%20.]*compensation|"
+                 r"administrator[\s_\-+%20.]*(and|&)[\s_\-+%20.]*teacher[\s_\-+%20.]*salary|public[\s_\-+%20.]*act[\s_\-+%20.]*(97-0?609|101-0?504)", re.I)
 ADMIN = re.compile(r"superintendent|administrator'?s?\b|principal|performance[\s_-]*based[\s_-]*contract", re.I)
 EXCLUDE = re.compile(
     rf"\bbid\b|\brfp\b|request{SP}for{SP}(proposal|qualification)|\blease\b|intergovernmental|\biga\b|data{SP}privacy|"
@@ -87,8 +90,10 @@ def link_text(a, url):
     return re.sub(r"\s+", " ", t).strip(), re.sub(r"[_\-+/.]", " ", path)
 
 def classify_link(text, path):
-    """-> 'cba', 'admin' or None, from a link's words and its address."""
+    """-> 'cba', 'admin', 'pay' or None, from a link's words and its address."""
     both = f"{text} {path}"
+    if PAY.search(both) and not re.search(r"schedule|step|lane", text, re.I):
+        return "pay"                # salary & benefits reports (105 ILCS 5/10-20.47), IMRF/TRS compensation reports
     if EXCLUDE.search(text) and not CBA_STRONG.search(text):
         return None
     if CBA_STRONG.search(both):
@@ -337,6 +342,7 @@ def relabel(prev, now_year):
         return prev
     text = gzip.decompress(text_path(prev["h"]).read_bytes()).decode("utf-8", "ignore")
     t = prev.get("t", "")
+    if prev.get("k") == "pay": return prev
     return dict(prev, unit="Administrator" if prev.get("k") == "admin" else unit_of(t, text),
                 un=union_of(text) if prev.get("k") == "cba" else "", y=years_of(t, text, now_year) or prev.get("y"))
 
@@ -378,7 +384,8 @@ def check_doc(sess, url, info, prev, now_year):
         t = f"{t} – {title_of(text, '')}"           # e.g. "Faculty" -> "Faculty – Agreement between ..."
     rec = {
         "u": url, "t": t[:160], "k": kind,
-        "unit": info.get("unit") or ("Administrator" if kind == "admin" else unit_of(t, text)),
+        "unit": info.get("unit") or ("Administrator" if kind == "admin" else "Salary & benefits report" if kind == "pay"
+                                     else unit_of(t, text)),
         "un": info.get("un") or (union_of(text) if kind == "cba" else ""),
         "y": years_of(t, text, now_year), "h": h, "pg": pages, "txt": bool(has_text),
         "on": info.get("on", ""), "first": (prev or {}).get("first") or today(),
