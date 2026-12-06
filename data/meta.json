@@ -1,5 +1,7 @@
 {
  "changes": [
+  "2026-12-06 Unfilled positions updated to ISBE's 2026 data set (1071 districts)",
+  "2026-12-06 Inflation: Chicago-area CPI for 2026-09 is 2.94% over a year earlier",
   "2026-12-06 Unfilled positions updated to ISBE's 2026 data set (573 districts)",
   "2026-12-06 Inflation: Chicago-area CPI for 2026-10 is None% over a year earlier",
   "2026-12-06 Salary schedules: read 1 new district(s); 68 in all",
@@ -90,6 +92,7 @@
  "rc_year": 2026,
  "unfilled_columns": {
   "category": "F",
+  "filled": true,
   "fte": "I",
   "headers": [
    "SchoolYearId",
@@ -109,6 +112,6 @@
   "sheet": "PositionCode-EmployerWorkingLoc",
   "wide": {}
  },
- "updated": "2026-12-06T21:47:59Z",
+ "updated": "2026-12-06T21:53:05Z",
  "websites": 785
 }
