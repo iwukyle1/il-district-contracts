@@ -18,5 +18,8 @@ let n=0;
 while(q.length&&n<20&&Date.now()-T0<24000){q.sort((a,b)=>b[1]-a[1]);const batch=[];while(q.length&&batch.length<6){const [u]=q.shift();if(!seen.has(u)&&!/\.(pdf|jpg|png|docx?)$/i.test(u)){seen.add(u);batch.push(u)}}
  const res=await Promise.all(batch.map(async u=>{try{const c=new AbortController();setTimeout(()=>c.abort(),5000);const r=await fetch(u,{signal:c.signal});if(!r.ok||!/html/.test(r.headers.get('content-type')||''))return[];return scan(new DOMParser().parseFromString(await r.text(),'text/html'),u)}catch(e){return[]}}));
  n+=batch.length;for(const r of res)for(const x of r)if(!seen.has(x[0]))q.push(x);}
-return JSON.stringify({h:H,n,ms:Date.now()-T0,d:[...docs].slice(0,25).map(([u,[t,p]])=>[t,u,p])});
+const yr=t=>Math.max(0,...(t.match(/20\d\d/g)||[]).map(Number));
+const d=[...docs].map(([u,[t]])=>[t,u]).filter(([t,u])=>/\.pdf|resource|drive\.google|docs\.google|boardbook|boarddocs|5il\.co|finalsite|\/file|download|uploads|documents/i.test(u)&&!/memorand|\bmou\b|side agree|ADA compliant|job desc|stipend|coach|rotc|services|placement|nonpublic|therapy|vendor|lease/i.test(t))
+ .sort((a,b)=>yr(b[0])-yr(a[0])).slice(0,10).map(([t,u])=>t.slice(0,70)+' | '+u);
+return H+' n='+n+'\n'+d.join('\n');
 })()
