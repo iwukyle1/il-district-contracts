@@ -478,8 +478,12 @@ def nces_website(html):
     soup = BeautifulSoup(html, "html.parser")
     for el in soup.find_all(string=re.compile(r"Website", re.I)):
         a = el.find_next("a", href=True)
-        if a and a["href"].startswith("http") and "nces.ed.gov" not in a["href"]:
-            return a["href"]
+        if a:      # NCES links through its own /transfer.asp?location=... page; the link text is the address
+            t = a.get_text(strip=True)
+            m = re.search(r"location=([^&]+)", a["href"])
+            u = t if t.lower().startswith("http") else (unquote(m.group(1)) if m else a["href"])
+            if u and "nces.ed.gov" not in u and not u.startswith("/"):
+                return u
     return ""
 
 def isbe_directory_sites(xls_bytes):
