@@ -54,9 +54,10 @@ EXCLUDE = re.compile(
     rf"technology{SP}(use|agreement)|device{SP}agreement|chromebook|volunteer|tuition|enrollment|registration", re.I)
 NAV_STRONG = re.compile(
     rf"bargain|negotiat|contract|agreement|union|labor|transparen|required{SP}(web{SP})?postings?|public{SP}postings?|"
-    rf"mandated|accountability|disclosure|compensation", re.I)
+    rf"mandated|accountability|disclosure|compensation|human{SP}resources|\bhr\b|personnel|business{SP}(office|services)|"
+    rf"employee{SP}(resources|information)|staff{SP}(resources|information)", re.I)
 NAV_MED = re.compile(
-    rf"human{SP}resources|\bhr\b|personnel|employ|careers|staff{SP}(resources|information)|financ|business{SP}(office|services)|"
+    rf"employ|careers|financ|"
     rf"board{SP}(of{SP}education)?|budget|district{SP}(info|information|office)|departments?|administration|about{SP}us", re.I)
 NAV_SKIP = re.compile(
     r"^(mailto|tel|javascript|sms):|calendar|lunch|menu|athletic|sports|news|events?\b|photo|gallery|video|login|"
