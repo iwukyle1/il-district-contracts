@@ -48,6 +48,14 @@ FUZZY = [
     ("iepp", r"instruction\w*.*(expen|spend)\w*.*per (pupil|student)", r"federal|state (and|&) local|school|site"),
     ("tabs", r"teacher.*(chronic|absen)", r"student"),
     ("adfte", r"(total )?administrator.*fte|admin.*fte", r"ratio"),
+    # ability to pay (Finance sheet)
+    ("eav", r"^\$ eav per pupil$", None),
+    ("taxr", r"total school tax rate", None),
+    ("lptp", r"^% local property taxes$", None),
+    ("ebfp", r"^% evidence.based funding$", None),
+    ("fedp", r"^% federal funding$", None),
+    ("adminp", r"^% general admin", None),
+    ("instp", r"^% instruction$", None),
 ]
 LABELS = dict(EXACT)
 
@@ -148,6 +156,16 @@ def read_report_card(xlsx_bytes):
             names[k] = f"{n2[k]} (sheet: {sname})"; want.discard(k); missing.remove(k)
     return rows, state, names, missing, allh
 
+def download_xlsx(url, tries=3):
+    """ISBE sometimes answers with a web page instead of the file (busy or rate-limited): wait and retry."""
+    import time
+    for i in range(tries):
+        b = get(url, timeout=600).content
+        if b[:2] == b"PK": return b
+        log(f"  {url} did not return a spreadsheet (try {i + 1}); waiting ...")
+        time.sleep(90 * (i + 1))
+    raise RuntimeError(f"{url} did not return a spreadsheet after {tries} tries")
+
 def rc_links(html):
     out = {}
     for m in re.finditer(r'/Documents/((\d{2,4})-(?:RC|Report-Card)-Pub(?:lic)?-Data-Set\.xlsx)', html, re.I):
@@ -163,7 +181,7 @@ def update_report_card(meta, dry=False, xlsx_bytes=None, year=None, force=False)
         old = load("reportcard.json", {})
         if not force and year <= old.get("y", 0) and old.get("full") == 3: return []
         log(f"  downloading {year} Report Card Public Data Set ...")
-        xlsx_bytes = get(links[year], timeout=600).content
+        xlsx_bytes = download_xlsx(links[year])
     rows, state, names, missing, headers = read_report_card(xlsx_bytes)
     xw = load("crosswalk.json", {})
     dist = load("districts.json", {})
@@ -231,3 +249,32 @@ def update_ebf(meta, dry=False, xlsx_bytes=None, fy=None):
         save("ebf.json", {"fy": fy, "k": ["ase", "target", "resources", "pct", "gap", "tier", "new"], "d": d})
     meta["ebf_fy"] = fy
     return [f"Evidence-Based Funding updated to FY {fy} ({len(d)} districts)"]
+
+
+# ----------------------------------------------------------------- history (trends)
+HIST_KEYS = ["enr", "tfte", "salt", "sala", "pad", "pte", "pth", "oepp", "iepp", "ret", "li", "eav", "taxr"]
+
+def update_history(meta, dry=False, years_back=6):
+    """Keep a few figures for every year ISBE still offers, so the site can show trends
+    (enrollment vs. teachers, salaries, spending). Each past year is downloaded once."""
+    hist = load("rc_history.json", {"k": HIST_KEYS, "y": {}})
+    links = rc_links(get(ISBE_RC_PAGE).text)
+    if not links: raise RuntimeError("no Report Card Public Data Set links on ISBE's page")
+    xw = load("crosswalk.json", {})
+    want = [y for y in sorted(links)[-years_back:] if str(y) not in hist["y"]]
+    cur = load("reportcard.json", {})
+    out = []
+    for y in want:
+        if y == cur.get("y") and all(k in cur.get("k", []) for k in HIST_KEYS):
+            idx = [cur["k"].index(k) for k in HIST_KEYS]
+            hist["y"][str(y)] = {g: [r[i] for i in idx] for g, r in cur["d"].items()}
+        else:
+            log(f"  history: downloading {y} Report Card file ...")
+            rows, _, _, _, _ = read_report_card(download_xlsx(links[y]))
+            hist["y"][str(y)] = {xw.get(rc) or rc: [rec.get(k) for k in HIST_KEYS] for rc, rec in rows.items()}
+        out.append(f"Trends: added {y} Report Card figures ({len(hist['y'][str(y)])} districts)")
+        if not dry: save("rc_history.json", hist)          # save after each year: a later failure keeps the rest
+    hist["k"] = HIST_KEYS
+    if not dry: save("rc_history.json", hist)
+    meta["history_years"] = sorted(hist["y"])
+    return out
