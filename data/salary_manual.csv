@@ -1,0 +1,5 @@
+# Salary schedule figures entered by hand. These replace whatever was read automatically for that district.
+# Use for districts whose contract is a scan, uses an index/base-salary formula, or was read wrong.
+# district = NCES id (in the site address after #d=); school_year_start = 2026 for the 2026-27 schedule.
+# Leave a figure blank if it doesn't apply. One row per school year.
+district,school_year_start,ba1,ma1,bamax,mamax,top,steps,source
