@@ -500,16 +500,27 @@ const TERMS = [
   ["Retirement incentive", /\bretire\w*\b[^.]{0,160}?(\d+(\.\d+)?\s?%|\$\s?\d)/gi],
   ["Class size / caseload", /\b(class size|students per (class|section)|maximum of \d+ students|caseload)\b[^.]{0,140}?\d+/gi],
 ];
-function snippets(t, re, n=2) {
-  const out = []; re.lastIndex = 0; let m, seen = 0;
-  while ((m = re.exec(t)) && out.length < n && seen < 400) { seen++;
-    const i = m.index, page = (t.slice(0,i).match(/\f/g)||[]).length+1;
-    if (out.some(o=>Math.abs(o.i-i)<300)) continue;
-    const a = Math.max(0, t.lastIndexOf(" ", i-60)), b = Math.min(t.length, i+Math.min(m[0].length,260)+90);
-    if (/\.{4,}|(\s\d+\s+){4,}/.test(t.slice(a,b))) continue;           // skip table-of-contents lines
-    out.push({i, page, html: esc((a?"…":"")+t.slice(a,i)) + "<mark>"+esc(m[0].slice(0,260))+"</mark>" + esc(t.slice(i+Math.min(m[0].length,260),b)) + "…"}); }
-  return out;
+function snippets(t, re, n=2, pref) {
+  const cand = []; re.lastIndex = 0; let m, seen = 0;
+  while ((m = re.exec(t)) && cand.length < 120 && seen < 1500) { seen++;
+    const i = m.index, a = Math.max(0, t.lastIndexOf(" ", i-60)), b = Math.min(t.length, i+Math.min(m[0].length,260)+90);
+    const ctx = t.slice(a,b);
+    if (/\.{4,}|(\s\d+\s+){4,}/.test(ctx)) continue;           // skip table-of-contents lines
+    const score = pref ? (pref[0].test(ctx)?2:0) - (pref[1]&&pref[1].test(ctx)?3:0) : 0;
+    if (score < 0) continue;
+    cand.push({i, a, b, m:m[0], score});
+  }
+  const out = [];
+  for (const c of cand.sort((x,y)=>y.score-x.score||x.i-y.i)) {
+    if (out.length>=n) break; if (out.some(o=>Math.abs(o.i-c.i)<300)) continue;
+    const page = (t.slice(0,c.i).match(/\f/g)||[]).length+1, k = Math.min(c.m.length,260);
+    out.push({i:c.i, page, html: esc((c.a?"…":"")+t.slice(c.a,c.i)) + "<mark>"+esc(c.m.slice(0,260))+"</mark>" + esc(t.slice(c.i+k,c.b)) + "…"});
+  }
+  return out.sort((x,y)=>x.i-y.i);
 }
+const PREF = {"Raises":[/salar|wage|schedule|base|step|pay\b/i,/premium|insurance|retire|SURS|TRS|cost/i],
+  "Health insurance":[/board|employer|district|college|employee|single|family/i,/retire|SURS|TRS|disability|post-retirement/i],
+  "Retirement incentive":[/incentive|bonus|notice/i,null]};
 async function keyTerms() {
   const units = [...new Set(sel.flatMap(g=>(CON.d?.[g]?.docs||[]).filter(d=>d.k==="cba"&&d.txt&&!d.gone).map(d=>d.unit)))].sort((a,b)=>UNIT_ORDER.indexOf(a)-UNIT_ORDER.indexOf(b));
   const us = $("#ktUnit"), keep = us.value;
@@ -528,7 +539,7 @@ async function keyTerms() {
   let h = `<thead><tr><th>Term</th>${cols.map(([g,d])=>`<th>${esc(D[g].n)}${d?`<br><small style="font-weight:400">${d.y?d.y[0]+"–"+d.y[1]:""} <a href="${esc(d.u)}" target="_blank" rel="noopener">contract ↗</a></small>`:""}</th>`).join("")}</tr></thead><tbody>`;
   for (const [lab, re] of TERMS) {
     h += `<tr><td><b>${lab}</b></td>` + cols.map(([g,d,t]) => { if (!t) return `<td>${d?"Not searchable":"No "+esc(unit.toLowerCase())+" contract on file"}</td>`;
-      const sn = snippets(t, re);
+      const sn = snippets(t, re, 2, PREF[lab]);
       return `<td>${sn.length ? sn.map(x=>`<p>${x.html.replace(/\f/g," ").replace(/\s+/g," ")} <a href="${esc(d.u)}${isPdf(d)?"#page="+x.page:""}" target="_blank" rel="noopener">page ${x.page} ↗</a></p>`).join("") : '<span style="color:var(--mute)">Not found — try Search contracts</span>'}</td>`; }).join("") + "</tr>";
   }
   $("#kt").innerHTML = h + "</tbody>";
