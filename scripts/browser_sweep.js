@@ -15,8 +15,8 @@ function scan(doc,base){const out=[];for(const a of doc.querySelectorAll('a[href
  else if(NAV.test(t+' '+u.pathname)&&u.origin===H&&!seen.has(u.href.split('#')[0])){out.push([u.href.split('#')[0],/negotiat|bargain|union|contract|agreement|human.?res|personnel/i.test(t+u.pathname)?2:1]);}}return out}
 let q=scan(document,location.href);seen.add(location.href.split('#')[0]);
 let n=0;
-while(q.length&&n<24&&Date.now()-T0<34000){q.sort((a,b)=>b[1]-a[1]);const batch=[];while(q.length&&batch.length<6){const [u]=q.shift();if(!seen.has(u)&&!/\.(pdf|jpg|png|docx?)$/i.test(u)){seen.add(u);batch.push(u)}}
- const res=await Promise.all(batch.map(async u=>{try{const c=new AbortController();setTimeout(()=>c.abort(),7000);const r=await fetch(u,{signal:c.signal});if(!r.ok||!/html/.test(r.headers.get('content-type')||''))return[];return scan(new DOMParser().parseFromString(await r.text(),'text/html'),u)}catch(e){return[]}}));
+while(q.length&&n<20&&Date.now()-T0<24000){q.sort((a,b)=>b[1]-a[1]);const batch=[];while(q.length&&batch.length<6){const [u]=q.shift();if(!seen.has(u)&&!/\.(pdf|jpg|png|docx?)$/i.test(u)){seen.add(u);batch.push(u)}}
+ const res=await Promise.all(batch.map(async u=>{try{const c=new AbortController();setTimeout(()=>c.abort(),5000);const r=await fetch(u,{signal:c.signal});if(!r.ok||!/html/.test(r.headers.get('content-type')||''))return[];return scan(new DOMParser().parseFromString(await r.text(),'text/html'),u)}catch(e){return[]}}));
  n+=batch.length;for(const r of res)for(const x of r)if(!seen.has(x[0]))q.push(x);}
 return JSON.stringify({h:H,n,ms:Date.now()-T0,d:[...docs].slice(0,25).map(([u,[t,p]])=>[t,u,p])});
 })()
