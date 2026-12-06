@@ -1,5 +1,11 @@
 {
  "changes": [
+  "2026-12-06 Contracts: 393 new, 1 updated, 8 no longer posted",
+  "2026-12-06 Contracts: checked 6 districts; 147 have a contract on file (381 documents)",
+  "2026-12-06 Financial Profile: 6 names not matched to a district, e.g. Aptakisic-Tripp CCSD 102; Carrier Mills-Stonefort CUSD 2; Gardner S Wilmington Twp HSD 73; St Anne CCSD 256; St Anne CHSD 302; SD 115",
+  "2026-12-06 Financial Profile 2026 (FY25 audits): 794 districts",
+  "2026-12-06 Report Card: no column found for tabs, adfte (see data/rc_columns.txt for every column name in ISBE's file)",
+  "2026-12-06 Report Card figures updated to 2026 (864 districts)",
   "2026-12-06 Contracts: 388 new, 1 updated, 8 no longer posted",
   "2026-12-06 Contracts: checked 5 districts; 144 have a contract on file (376 documents)",
   "2026-12-06 Websites: none found for 80 districts — add them to data/websites.csv: Bond County Community Unit School District 2; Hononegah Community High School District 207; Pecatonica Community Unit School District 321; River Trails School District 26; Rosemont Elementary School District 78; River Forest School District 90",
@@ -20,21 +26,29 @@
   "2026-12-06 Report Card figures updated to 2026 (864 districts)"
  ],
  "contracts_checked": "2026-12-06",
- "contracts_found": 376,
- "districts_with_contracts": 144,
+ "contracts_found": 381,
+ "districts_with_contracts": 147,
  "ebf_fy": 2027,
  "errors": [
-  "reportcard: File is not a zip file"
+  "history: Report Card workbook: column 'Level' not found"
  ],
+ "finance_year": 2026,
  "rc_columns": {
+  "adminp": "% General Admin (sheet: Finance)",
   "cls": "Avg Class Size - All Grades",
   "cofte": "School Counselor FTE",
+  "eav": "$ EAV per Pupil (sheet: Finance)",
+  "ebfp": "% Evidence-Based Funding (sheet: Finance)",
   "el": "% Student Enrollment - EL",
   "enr": "# Student Enrollment",
+  "fedp": "% Federal Funding (sheet: Finance)",
   "iep": "% Student Enrollment - IEP",
   "iepp": "$ Instructional Expenditure per Pupil (sheet: Finance)",
+  "instp": "% Instruction (sheet: Finance)",
   "li": "% Student Enrollment - Low Income",
+  "lptp": "% Local Property Taxes (sheet: Finance)",
   "nufte": "School Nurse FTE",
+  "oepp": "$ Total Per-Pupil Expenditures - Subtotal (sheet: Finance)",
   "pad": "Pupil Admin Ratio",
   "pco": "Pupil School Counselor Ratio",
   "pcs": "Pupil Certified Staff Ratio",
@@ -48,9 +62,10 @@
   "sala": "Admin Avg Salary",
   "salt": "Teacher Avg Salary",
   "swfte": "School Social Worker FTE",
+  "taxr": "$ Total School Tax Rate per $100 (sheet: Finance)",
   "tfte": "Total Teacher FTE"
  },
  "rc_year": 2026,
- "updated": "2026-12-06T15:56:05Z",
+ "updated": "2026-12-06T16:11:21Z",
  "websites": 785
 }
