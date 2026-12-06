@@ -1,0 +1,3 @@
+# Corrections to district website addresses. These win over what the automatic lookup finds.
+# district = NCES id or RCDTS code
+district,url

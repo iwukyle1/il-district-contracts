@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Illinois School District Contract Finder</title>
+<meta name="description" content="Find any Illinois school district's posted union contracts, Report Card staffing ratios, per-pupil spending and funding adequacy — and compare districts side by side.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23a3341f'/%3E%3Cpath d='M10 7h9l4 4v14H10z' fill='none' stroke='white' stroke-width='2'/%3E%3Cpath d='M13 15h7M13 19h7' stroke='white' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="alternate" type="application/atom+xml" title="Contract changes" href="data/feed.xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a steward's bargaining binder — plain, exact, ready to bring to the table.
+   LAYOUT: one search bar; each district a card (contracts first, then staffing, then money); a compare table;
+   contract-language search across the chosen districts. Mobile first. */
+:root{color-scheme:light dark;
+--bg:light-dark(#fbfaf7,#101215);--ink:light-dark(#16181c,#eceef2);--mute:light-dark(#5d6370,#9aa1ad);
+--line:light-dark(#e3e0d8,#272b32);--card:light-dark(#ffffff,#171a1f);--soft:light-dark(#f3f1ec,#1d2026);
+--acc:light-dark(#a3341f,#ff8a6e);--accbg:light-dark(#fbe9e4,#3a1f19);
+--good:light-dark(#1f7a4d,#5fd39a);--goodbg:light-dark(#e3f4ea,#173326);
+--warn:light-dark(#9a6200,#f2b84b);--warnbg:light-dark(#fdf1d8,#3a2d12);
+--bad:light-dark(#b3261e,#ff7a70);--badbg:light-dark(#fde6e4,#3d1c1a);
+--hl:light-dark(#ffe58a,#6b5a12)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Public Sans",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit;text-underline-offset:3px}
+.wrap{max-width:1180px;margin:0 auto;padding:clamp(18px,3vw,40px) max(4vw,16px) 40px}
+.kick{font:600 13px/1 "Public Sans",system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin:0 0 10px}
+h1{font-size:clamp(28px,4.6vw,46px);line-height:1.04;margin:0 0 10px;font-weight:800;letter-spacing:-.015em;text-wrap:balance}
+.sub{color:var(--mute);margin:0 0 22px;max-width:70ch;font-size:17px}
+.num{font-variant-numeric:tabular-nums}
+/* search */
+.find{position:relative;max-width:760px}
+.find label{font-weight:600;font-size:15px;display:block;margin-bottom:6px}
+.find input{width:100%;font:17px "Public Sans",system-ui,sans-serif;padding:10px 14px;height:52px;border-radius:12px;border:2px solid var(--ink);background:var(--card);color:var(--ink)}
+.find input:focus{outline:3px solid var(--acc);outline-offset:2px}
+.sug{position:absolute;z-index:10;left:0;right:0;top:100%;margin:4px 0 0;padding:0;list-style:none;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.18);max-height:min(60vh,420px);overflow:auto}
+.sug li button{width:100%;text-align:left;font:15px "Public Sans",system-ui,sans-serif;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 14px;min-height:48px;color:var(--ink);cursor:pointer;display:flex;justify-content:space-between;gap:12px;align-items:center}
+.sug li button:hover,.sug li button.act{background:var(--soft)}
+.sug small{color:var(--mute);white-space:nowrap}
+.sug .on{color:var(--good);font-weight:600}
+.hint{color:var(--mute);font-size:14px;margin:8px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--ink);color:var(--bg);border-radius:999px;padding:5px 6px 5px 14px;font-size:14px;font-weight:600}
+.chip button{border:0;background:transparent;color:inherit;font-size:18px;line-height:1;width:30px;height:30px;border-radius:50%;cursor:pointer}
+.chip button:hover{background:rgba(127,127,127,.35)}
+.btn{font:600 14px "Public Sans",system-ui,sans-serif;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 14px;min-height:40px;border-radius:10px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+.btn:hover{border-color:var(--ink)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+/* tabs */
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:28px 0 20px;overflow-x:auto}
+.tabs button{font:600 15px "Public Sans",system-ui,sans-serif;background:none;border:0;border-bottom:3px solid transparent;padding:12px 14px;color:var(--mute);cursor:pointer;white-space:nowrap}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--acc)}
+/* district cards */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,520px),1fr));gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:18px}
+.card h2{margin:0;font-size:22px;line-height:1.2;font-weight:800;text-wrap:balance}
+.meta{color:var(--mute);font-size:14px;margin:4px 0 0}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.sec h3{font-size:13px;letter-spacing:.08em;text-transform:uppercase;margin:0 0 10px;color:var(--mute);display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.sec h3 small{text-transform:none;letter-spacing:0;font-weight:400}
+.docs{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.doc{border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:10px;padding:12px 14px;background:var(--bg)}
+.doc.gone{border-left-color:var(--mute);opacity:.75}
+.doc .t{font-weight:600;display:block;text-decoration:none;line-height:1.35}
+.doc .t:hover{text-decoration:underline}
+.doc .u{font-size:14px;margin-top:2px}
+.doc .f{font-size:13px;color:var(--mute);margin-top:6px;display:flex;flex-wrap:wrap;gap:4px 12px}
+.tag{display:inline-block;font:600 12px/1.2 "Public Sans",system-ui,sans-serif;padding:3px 8px;border-radius:999px;background:var(--soft);color:var(--ink);margin-right:6px;vertical-align:1px}
+.tag.cur{background:var(--goodbg);color:var(--good)}.tag.exp{background:var(--badbg);color:var(--bad)}
+.tag.due{background:var(--warnbg);color:var(--warn)}.tag.new{background:var(--accbg);color:var(--acc)}
+.empty{border:1px dashed var(--line);border-radius:10px;padding:12px 14px;color:var(--mute);font-size:14px}
+.rows{display:flex;flex-direction:column;gap:12px}
+.row .top{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.row .lab{font-weight:600;font-size:15px}
+.row .val{font-weight:800;font-size:18px}
+.row .cmp{font-size:13px;color:var(--mute);margin-top:2px}
+.meter{position:relative;height:8px;border-radius:4px;background:var(--soft);margin-top:6px;overflow:visible}
+.meter i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--ink)}
+.meter i.good{background:var(--good)}.meter i.warn{background:var(--warn)}.meter i.bad{background:var(--bad)}
+.meter b{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink)}
+.meter b.st{background:var(--mute);opacity:.8}
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.stat{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.stat .k{font-size:13px;color:var(--mute);line-height:1.3}
+.stat .v{font-size:21px;font-weight:800;line-height:1.25;margin-top:2px}
+.stat .c{font-size:12px;color:var(--mute)}
+.note{font-size:13px;color:var(--mute);margin:8px 0 0}
+/* compare */
+.tblwrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:var(--card);white-space:normal;min-width:190px;z-index:1}
+thead th{font-size:13px;vertical-align:bottom;white-space:normal;min-width:120px}
+tr.grp td{background:var(--soft);font-weight:800;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+td.best{color:var(--good);font-weight:800}td.worst{color:var(--bad);font-weight:800}
+/* language search */
+.qbar{display:flex;gap:8px;flex-wrap:wrap;max-width:760px}
+.qbar input{flex:1 1 280px;font:16px "Public Sans",system-ui,sans-serif;height:48px;padding:0 14px;border-radius:10px;border:2px solid var(--ink);background:var(--card);color:var(--ink)}
+.qchips{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 18px}
+.qchips button{font:14px "Public Sans",system-ui,sans-serif;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 12px;cursor:pointer;min-height:36px}
+.qchips button:hover{border-color:var(--ink)}
+.hit{border-top:1px solid var(--line);padding:10px 0}
+.hit p{margin:4px 0 0;font-size:15px}
+mark{background:var(--hl);color:inherit;padding:0 2px;border-radius:3px}
+.res h4{margin:18px 0 2px;font-size:17px}
+/* intro / feed */
+.intro{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px;margin-top:30px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.panel h2{font-size:18px;margin:0 0 10px}
+.panel ul{margin:0;padding-left:18px}.panel li{margin:6px 0}
+.feed{list-style:none;padding:0!important;margin:0}
+.feed li{border-top:1px solid var(--line);padding:9px 0;margin:0!important;font-size:14px}
+.feed li:first-child{border-top:0}
+.feed button{font:600 14px "Public Sans",system-ui,sans-serif;background:none;border:0;padding:0;color:var(--ink);text-decoration:underline;cursor:pointer;text-align:left}
+footer{margin-top:44px;padding-top:18px;border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
+footer p{margin:6px 0;max-width:90ch}
+.credit{color:var(--ink);font-size:15px;margin-top:16px!important;padding-top:14px;border-top:1px solid var(--line)}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+[hidden]{display:none!important}
+@media print{
+ body{background:#fff;color:#000}.find,.acts,.tabs,.intro,.qbar,.qchips,.links .btn:not(.keep),#toCsv{display:none!important}
+ .card{break-inside:avoid;border-color:#bbb}.wrap{padding:0}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<p class="kick">Illinois school districts · public records</p>
+<h1>District Contract Finder</h1>
+<p class="sub">Look up any Illinois public school district to get its posted union contracts, its Illinois Report Card, pupil-to-staff ratios, per-pupil spending and state funding adequacy. Add several districts to compare them side by side.</p>
+
+<div class="find">
+  <label for="q">Search for a school district</label>
+  <input id="q" type="search" autocomplete="off" placeholder="Name, district number, or county — e.g. “Argo 217”, “Cook”" role="combobox" aria-expanded="false" aria-controls="sug" aria-autocomplete="list">
+  <ul id="sug" class="sug" role="listbox" hidden></ul>
+  <p class="hint">Pick as many districts as you like. Your list is saved in the page address, so you can bookmark it or send it to a colleague.</p>
+</div>
+<div class="chips" id="chips" aria-live="polite"></div>
+<div class="acts" id="acts" hidden>
+  <button class="btn" id="comp" type="button">＋ Add comparable districts</button>
+  <button class="btn" id="share" type="button">Copy link to this list</button>
+  <button class="btn" id="clear" type="button">Clear all</button>
+</div>
+
+<div id="main" hidden>
+  <div class="tabs" role="tablist">
+    <button role="tab" id="t-cards" aria-selected="true" aria-controls="p-cards">Districts</button>
+    <button role="tab" id="t-cmp" aria-selected="false" aria-controls="p-cmp">Compare</button>
+    <button role="tab" id="t-lang" aria-selected="false" aria-controls="p-lang">Search contracts</button>
+  </div>
+  <section id="p-cards" role="tabpanel" aria-labelledby="t-cards"><div class="cards" id="cards"></div></section>
+  <section id="p-cmp" role="tabpanel" aria-labelledby="t-cmp" hidden>
+    <div class="acts" style="margin:0 0 12px"><button class="btn" id="toCsv" type="button">Download as spreadsheet (CSV)</button><button class="btn" type="button" onclick="print()">Print</button></div>
+    <div class="tblwrap"><table id="cmp"></table></div>
+    <p class="note">Green = the best value among the districts shown (lowest caseload, highest spending or salary); red = the least favorable. Ratios are students per one full-time staff member.</p>
+  </section>
+  <section id="p-lang" role="tabpanel" aria-labelledby="t-lang" hidden>
+    <form class="qbar" id="qform"><label class="vh" for="lq">Words or phrase to find</label>
+      <input id="lq" type="search" placeholder="Find words in these districts’ contracts, e.g. “class size”">
+      <button class="btn pri" type="submit">Search contracts</button></form>
+    <div class="qchips" id="qchips"></div>
+    <div id="lres" class="res" aria-live="polite"></div>
+  </section>
+</div>
+
+<div class="intro" id="intro">
+  <div class="panel">
+    <h2>Recently posted or updated contracts</h2>
+    <ul class="feed" id="feed"><li>Loading…</li></ul>
+    <p class="note"><a href="data/feed.xml">Follow these changes in a feed reader (RSS/Atom)</a></p>
+  </div>
+  <div class="panel">
+    <h2>What you’ll find for each district</h2>
+    <ul>
+      <li><b>Union contracts</b> the district posts online — teachers, paraprofessionals, custodial, clerical, transportation — with their years, the union, and whether they’re current.</li>
+      <li><b>Report Card links</b> and student-to-staff ratios: teachers, administrators, counselors, nurses, psychologists and social workers, compared with professional recommendations.</li>
+      <li><b>Money:</b> spending per pupil, average teacher and administrator salaries, and how close the district is to its state funding adequacy target.</li>
+      <li><b>Compare</b> any set of districts in one table, download it, and <b>search contract language</b> (“class size”, “sick leave bank”) across all of them.</li>
+    </ul>
+  </div>
+</div>
+
+<footer id="foot">
+  <p><b>Where this comes from.</b> Contracts: each district’s own website, checked every week (Illinois law, 105 ILCS 5/10-20.44, requires districts with websites to post every contract with an exclusive bargaining representative). Ratios, spending and salaries: the ISBE Illinois Report Card Public Data Set. Funding adequacy: ISBE’s Evidence-Based Funding calculation. Both ISBE files are checked daily and refresh when ISBE posts a new year.</p>
+  <p id="asof"></p>
+  <p>Contracts are found automatically and may be missed or mislabeled; always read the posted document itself. If a contract is missing, out of date or wrong, <a id="report" href="#">tell us here</a>.</p>
+  <p class="credit">Created by <b>Kyle Stern</b>, President of West Suburban Teachers Union, Local 571.</p>
+</footer>
+</div>
+
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt = (v, d=0) => v==null||isNaN(v) ? "—" : Number(v).toLocaleString("en-US",{maximumFractionDigits:d,minimumFractionDigits:d});
+const money = v => v==null ? "—" : "$" + fmt(v);
+const bigMoney = v => v==null ? "—" : Math.abs(v)>=1e6 ? "$"+(v/1e6).toFixed(1)+"M" : "$"+fmt(v);
+const ratio = v => v==null||!v ? "—" : "1 : " + fmt(v);
+const dateFmt = s => { if(!s) return ""; const d=new Date(s+"T12:00:00"); return d.toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"}); };
+// GitHub repository (for "report a problem" links): taken from the GitHub Pages address, or set here.
+const REPO = (() => { const h=location.hostname, p=location.pathname.split("/").filter(Boolean);
+  return h.endsWith(".github.io") && p.length ? h.split(".")[0]+"/"+p[0] : "iwukyle1/il-district-contracts"; })();
+
+const RECO = {pco:[250,"ASCA recommends 1 : 250"], pnu:[750,"NASN recommends 1 : 750"], pps:[500,"NASP recommends 1 : 500"], psw:[250,"NASW/SSWAA recommend 1 : 250"]};
+const RATIOS = [["pte","Teachers (elementary)"],["pth","Teachers (high school)"],["pad","Administrators"],
+  ["pco","School counselors"],["pnu","School nurses"],["pps","School psychologists"],["psw","School social workers"],["pcs","All licensed staff"]];
+const UNIT_ORDER = ["Teachers","Paraprofessionals","Support staff","Custodial & maintenance","Secretarial & clerical","Transportation","Food service","Other / not sure","Administrator"];
+let D, RC, EBF, K, CON, CHG, META, MED = {}, sel = [];
+const now = new Date(), syEnd = now.getMonth() >= 6 ? now.getFullYear()+1 : now.getFullYear();
+
+async function j(u, d) { try { const r = await fetch(u, {cache:"no-cache"}); if(!r.ok) throw 0; return await r.json(); } catch { return d; } }
+
+async function boot() {
+  [D, RC, EBF, CON, CHG, META] = await Promise.all([j("data/districts.json",{}), j("data/reportcard.json",{k:[],d:{}}),
+    j("data/ebf.json",{d:{}}), j("data/contracts.json",{d:{}}), j("data/changes.json",[]), j("data/meta.json",{})]);
+  K = Object.fromEntries((RC.k||[]).map((k,i)=>[k,i]));
+  for (const k of Object.keys(K)) {            // Illinois median district, for comparison
+    const vs = Object.values(RC.d).map(r=>r[K[k]]).filter(v=>v!=null && v>0).sort((a,b)=>a-b);
+    MED[k] = vs.length ? vs[Math.floor(vs.length/2)] : null;
+  }
+  const ep = Object.values(EBF.d||{}).map(r=>r[3]).filter(v=>v>0).sort((a,b)=>a-b); MED.ebf = ep[Math.floor(ep.length/2)];
+  for (const [g,v] of Object.entries(D)) v.key = norm(`${v.n} ${v.c} county ${v.rc} ${g} ${(v.n.match(/\d+[-\w]*/g)||[]).join(" ")}`);
+  $("#report").href = `https://github.com/${REPO}/issues/new?template=contract.yml`;
+  const bits = [];
+  if (CON.checked) bits.push(`Contracts last checked ${dateFmt(CON.checked)}`);
+  if (RC.y) bits.push(`Report Card data: ${RC.y} (${RC.y-1}–${String(RC.y).slice(2)} school year)`);
+  if (EBF.fy) bits.push(`Evidence-Based Funding: FY ${EBF.fy}`);
+  $("#asof").textContent = bits.join(" · ") + ".";
+  feed();
+  fromHash(); render();
+}
+const norm = s => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9]+/g," ").trim();
+
+// ---------------------------------------------------------------- search box
+const q = $("#q"), sug = $("#sug"); let hits = [], act = -1;
+function search(text) {
+  const t = norm(text); if (!t) return [];
+  const words = t.split(" ");
+  const out = [];
+  for (const [g,v] of Object.entries(D)) {
+    if (!words.every(w => v.key.includes(w))) continue;
+    let s = 0; const n = norm(v.n);
+    if (n.startsWith(t)) s += 5; if (words.some(w => /^\d/.test(w) && new RegExp(`\\b${w}\\b`).test(n))) s += 4;
+    if (norm(v.c) === t) s += 1;
+    out.push([s, v.e||0, g]);
+  }
+  return out.sort((a,b)=>b[0]-a[0]||b[1]-a[1]).slice(0,40).map(x=>x[2]);
+}
+function showSug() {
+  hits = search(q.value); act = hits.length ? 0 : -1;
+  if (!q.value.trim()) { sug.hidden = true; q.setAttribute("aria-expanded","false"); return; }
+  sug.innerHTML = hits.length ? hits.map((g,i)=>{ const v=D[g], on=sel.includes(g);
+    return `<li role="option" id="o${i}"><button type="button" data-g="${g}" class="${i===act?"act":""}" tabindex="-1"><span>${esc(v.n)}</span><small>${on?'<span class="on">✓ added</span>':esc(v.c+" Co."+(v.e?" · "+fmt(v.e)+" students":""))}</small></button></li>`; }).join("")
+    : `<li style="padding:12px 14px;color:var(--mute)">No district matches “${esc(q.value)}”.</li>`;
+  sug.hidden = false; q.setAttribute("aria-expanded","true");
+}
+q.addEventListener("input", showSug);
+q.addEventListener("keydown", e => {
+  if (e.key==="ArrowDown"||e.key==="ArrowUp") { e.preventDefault(); if(!hits.length) return;
+    act = (act + (e.key==="ArrowDown"?1:-1) + hits.length) % hits.length;
+    sug.querySelectorAll("button").forEach((b,i)=>b.classList.toggle("act",i===act));
+    sug.querySelector(".act")?.scrollIntoView({block:"nearest"}); q.setAttribute("aria-activedescendant","o"+act); }
+  else if (e.key==="Enter") { e.preventDefault(); if (act>=0) add(hits[act]); }
+  else if (e.key==="Escape") { sug.hidden = true; }
+});
+sug.addEventListener("click", e => { const b = e.target.closest("button[data-g]"); if (b) add(b.dataset.g); });
+document.addEventListener("click", e => { if (!e.target.closest(".find")) sug.hidden = true; });
+
+function add(g, quiet) { if (!sel.includes(g)) sel.push(g); if(!quiet){ q.value=""; sug.hidden=true; q.focus(); } sync(); }
+function remove(g) { sel = sel.filter(x=>x!==g); sync(); }
+function sync() { history.replaceState(null,"",sel.length?"#d="+sel.join(","):location.pathname+location.search); render(); }
+function fromHash() { const m = location.hash.match(/d=([\w,]+)/); sel = m ? m[1].split(",").filter(g=>D[g]) : []; }
+window.addEventListener("hashchange", () => { fromHash(); render(); });
+
+$("#clear").onclick = () => { sel = []; sync(); };
+$("#share").onclick = async e => { try { await navigator.clipboard.writeText(location.href); e.target.textContent="Link copied ✓"; } catch { prompt("Copy this link:", location.href); } setTimeout(()=>e.target.textContent="Copy link to this list",2500); };
+$("#comp").onclick = () => {          // same kind of district, closest in size; same county first
+  const base = sel[sel.length-1], b = D[base]; if (!b) return;
+  const pool = Object.entries(D).filter(([g,v]) => !sel.includes(g) && v.t===b.t && v.e && b.e);
+  const dist = ([g,v]) => Math.abs(Math.log(v.e/b.e)) + (v.c===b.c ? 0 : .35);
+  pool.sort((x,y)=>dist(x)-dist(y)).slice(0,5).forEach(([g])=>add(g,true));
+};
+
+// ---------------------------------------------------------------- tabs
+const TABS = ["cards","cmp","lang"];
+TABS.forEach(t => $("#t-"+t).onclick = () => tab(t));
+function tab(t) { TABS.forEach(x => { $("#t-"+x).setAttribute("aria-selected", x===t); $("#p-"+x).hidden = x!==t; }); if (t==="lang") langChips(); }
+
+// ---------------------------------------------------------------- render
+function rc(g, k) { const r = RC.d[g]; return r && k in K ? r[K[k]] : null; }
+function render() {
+  $("#chips").innerHTML = sel.map(g=>`<span class="chip">${esc(D[g].n)}<button type="button" aria-label="Remove ${esc(D[g].n)}" data-x="${g}">×</button></span>`).join("");
+  $("#chips").querySelectorAll("[data-x]").forEach(b=>b.onclick=()=>remove(b.dataset.x));
+  $("#acts").hidden = $("#main").hidden = !sel.length;
+  $("#intro").hidden = !!sel.length;
+  document.title = sel.length ? sel.map(g=>D[g].n).slice(0,3).join(", ") + " — Contract Finder" : "Illinois School District Contract Finder";
+  if (!sel.length) return;
+  $("#cards").innerHTML = sel.map(card).join("");
+  compare();
+  if (!$("#p-lang").hidden) langChips();
+}
+
+function status(y) {
+  if (!y) return "";
+  const [a,b] = y;
+  if (b < syEnd) return `<span class="tag exp">Expired ${b}</span>`;
+  if (b === syEnd) return `<span class="tag due">Expires June ${b} · bargaining year</span>`;
+  return `<span class="tag cur">Current through ${b}</span>`;
+}
+function docLi(d) {
+  const recent = d.chg && (now - new Date(d.chg+"T12:00:00"))/864e5 < 90 && !d.gone;
+  const isNew = recent && d.chg === d.first;
+  const yrs = d.y ? `${d.y[0]}–${d.y[1]}` : "";
+  return `<li class="doc${d.gone?" gone":""}">
+    <span class="tag">${esc(d.unit||"Contract")}</span>${d.gone?'<span class="tag">No longer linked</span>':status(d.y)}${recent?`<span class="tag new">${isNew?"New":"Updated"} ${dateFmt(d.chg)}</span>`:""}
+    <a class="t" href="${esc(d.u)}" target="_blank" rel="noopener">${esc(d.t || "Contract document")}${yrs && !(d.t||"").includes(String(d.y[0]))?` (${yrs})`:""} ↗</a>
+    ${d.un?`<div class="u">${esc(d.un)}</div>`:""}
+    <div class="f">${d.pg?`<span>${d.pg} pages</span>`:""}${d.txt?"<span>Searchable</span>":d.h?"<span>Scanned image — not searchable</span>":""}${d.on?`<a href="${esc(d.on)}" target="_blank" rel="noopener">Where it’s posted</a>`:""}${d.gone?`<span>Not on the district site since ${dateFmt(d.gone)}</span>`:""}${d.src==="manual"?"<span>Added by hand</span>":""}</div></li>`;
+}
+function contractsHtml(g) {
+  const c = CON.d?.[g], docs = (c?.docs||[]).filter(d=>d.k!=="admin");
+  const adm = (c?.docs||[]).filter(d=>d.k==="admin" && !d.gone);
+  docs.sort((a,b)=>(!!a.gone-!!b.gone) || UNIT_ORDER.indexOf(a.unit)-UNIT_ORDER.indexOf(b.unit) || (b.y?.[1]||0)-(a.y?.[1]||0));
+  const issue = `https://github.com/${REPO}/issues/new?template=contract.yml&title=${encodeURIComponent("Contract: "+D[g].n)}`;
+  let h = docs.length ? `<ul class="docs">${docs.map(docLi).join("")}</ul>`
+    : `<div class="empty">${c?.err==="no website on file"?"We don’t have this district’s website address yet.":c?.chk?"No union contract was found on the district’s website.":"Contracts for this district will appear after the weekly check."} Illinois law requires districts with websites to post them. <a href="${issue}" target="_blank" rel="noopener">Know where it is? Send the link →</a></div>`;
+  if (adm.length) h += `<p class="note" style="margin-top:10px"><b>Administrator contracts posted:</b> ${adm.map(d=>`<a href="${esc(d.u)}" target="_blank" rel="noopener">${esc(d.t)}</a>`).join(" · ")}</p>`;
+  const chk = c?.chk ? `checked ${dateFmt(c.chk)}` : "";
+  return `<div class="sec"><h3>Union contracts <small>${chk}${docs.length?` · <a href="${issue}" target="_blank" rel="noopener">report a problem</a>`:""}</small></h3>${h}</div>`;
+}
+function meterRow(k, label, g) {
+  const v = rc(g,k); if (v==null && ["pcs","pte","pth"].includes(k)) return "";
+  const rec = RECO[k], med = MED[k];
+  const cls = rec && v ? (v <= rec[0] ? "good" : v <= rec[0]*1.5 ? "warn" : "bad") : "";
+  const max = Math.max(v||0, med||0, rec?.[0]||0) * 1.15 || 1;
+  const pct = x => Math.min(100, x/max*100).toFixed(1)+"%";
+  const cmp = [rec?.[1], med ? `IL median district 1 : ${fmt(med)}` : ""].filter(Boolean).join(" · ");
+  const fte = {pco:"cofte",pnu:"nufte",pps:"psfte",psw:"swfte"}[k], f = fte ? rc(g,fte) : null;
+  return `<div class="row"><div class="top"><span class="lab">${label}</span><span class="val num">${v?ratio(v):"none reported"}</span></div>
+    ${v?`<div class="meter" aria-hidden="true"><i class="${cls}" style="width:${pct(v)}"></i>${rec?`<b style="left:${pct(rec[0])}" title="Recommended"></b>`:""}${med?`<b class="st" style="left:${pct(med)}" title="Illinois median"></b>`:""}</div>`:""}
+    <div class="cmp">${f!=null?`${fmt(f,1)} full-time staff · `:""}${cmp}${v&&rec?` · ${v<=rec[0]?"meets the recommendation":`${(v/rec[0]).toFixed(1)}× the recommended caseload`}`:""}</div></div>`;
+}
+function stat(k, v, c) { return `<div class="stat"><div class="k">${k}</div><div class="v num">${v}</div>${c?`<div class="c">${c}</div>`:""}</div>`; }
+function card(g) {
+  const v = D[g], rcdt = String(v.rc).slice(0,11), e = EBF.d?.[g], w = CON.d?.[g]?.w;
+  const yr = RC.y ? `${RC.y} Report Card` : "Report Card";
+  const ratios = RATIOS.map(([k,l]) => meterRow(k,l,g)).join("");
+  const sp = [];
+  const o = rc(g,"oepp"), i = rc(g,"iepp"), st = rc(g,"salt"), sa = rc(g,"sala"), rt = rc(g,"ret"), tf = rc(g,"tfte"), cl = rc(g,"cls");
+  sp.push(stat("Operating spending per pupil", money(o), MED.oepp?`IL median ${money(MED.oepp)}`:"from the next Report Card refresh"));
+  sp.push(stat("Instructional spending per pupil", money(i), MED.iepp?`IL median ${money(MED.iepp)}`:""));
+  if (st!=null) sp.push(stat("Average teacher salary", money(st), MED.salt?`IL median ${money(MED.salt)}`:""));
+  if (sa!=null) sp.push(stat("Average administrator salary", money(sa), MED.sala?`IL median ${money(MED.sala)}`:""));
+  if (e) {
+    sp.push(stat("Funding adequacy (EBF)", Math.round(e[3]*100)+"%", `of its state adequacy target · Tier ${e[5]}`));
+    sp.push(stat("Adequacy target per student", money(e[1]/e[0]), e[4]>0?`${bigMoney(e[4])} short of adequacy`:"at or above adequacy"));
+  }
+  if (rt!=null) sp.push(stat("Teacher retention", fmt(rt,1)+"%", MED.ret?`IL median ${fmt(MED.ret,1)}%`:""));
+  if (tf!=null) sp.push(stat("Teachers (full-time equivalent)", fmt(tf,1), v.e?`${fmt(v.e)} students`:""));
+  if (cl!=null) sp.push(stat("Average class size", fmt(cl,1), MED.cls?`IL median ${fmt(MED.cls,1)}`:""));
+  const li = rc(g,"li"), el = rc(g,"el"), iep = rc(g,"iep");
+  const demo = [li!=null?`${fmt(li,1)}% low income`:"", el!=null?`${fmt(el,1)}% English learners`:"", iep!=null?`${fmt(iep,1)}% with IEPs`:""].filter(Boolean).join(" · ");
+  return `<article class="card" aria-label="${esc(v.n)}">
+    <header><h2>${esc(v.n)}</h2>
+      <p class="meta">${esc([v.t, v.g?`Grades ${v.g}`:"", v.c?`${v.c} County`:"", v.e?`${fmt(v.e)} students`:""].filter(Boolean).join(" · "))}</p>
+      ${demo?`<p class="meta">${esc(demo)}</p>`:""}
+      <div class="links"><a class="btn pri keep" href="https://www.illinoisreportcard.com/District.aspx?districtid=${encodeURIComponent(rcdt)}" target="_blank" rel="noopener">Illinois Report Card ↗</a>
+      <a class="btn" href="https://www.illinoisreportcard.com/District.aspx?source=environment&source2=perstudentspending&Districtid=${encodeURIComponent(rcdt)}" target="_blank" rel="noopener">Spending page ↗</a>
+      ${w?`<a class="btn" href="${esc(w)}" target="_blank" rel="noopener">District website ↗</a>`:""}</div>
+    </header>
+    ${contractsHtml(g)}
+    <div class="sec"><h3>Students per staff member <small>${yr}</small></h3><div class="rows">${ratios}</div>
+      <p class="note">Shorter bars are better. Black tick = professional recommendation; grey tick = the median Illinois district.</p></div>
+    <div class="sec"><h3>Money and staff <small>${yr}${EBF.fy?` · EBF FY ${EBF.fy}`:""}</small></h3><div class="stats">${sp.join("")}</div></div>
+  </article>`;
+}
+
+// ---------------------------------------------------------------- compare
+const CMP = [
+  ["Contracts"],
+  ["Teacher contract", g => cur(g,"Teachers"), null, "txt"],
+  ["Support staff contracts", g => { const c=(CON.d?.[g]?.docs||[]).filter(d=>!d.gone&&d.k==="cba"&&d.unit!=="Teachers"); return c.length?c.map(d=>`${d.unit}${d.y?" "+d.y[0]+"–"+d.y[1]:""}`).join("; "):"—"; }, null, "txt"],
+  ["District"],
+  ["Enrollment", g => D[g].e, v=>fmt(v)],
+  ["Type", g => D[g].t, null, "txt"],
+  ["County", g => D[g].c, null, "txt"],
+  ["Students per staff member"],
+  ...RATIOS.map(([k,l]) => [l, g => rc(g,k) || null, ratio, "low"]),
+  ["Money"],
+  ["Operating spending per pupil", g => rc(g,"oepp"), money, "high"],
+  ["Instructional spending per pupil", g => rc(g,"iepp"), money, "high"],
+  ["Average teacher salary", g => rc(g,"salt"), money, "high"],
+  ["Average administrator salary", g => rc(g,"sala"), money, ""],
+  ["EBF % of adequacy", g => EBF.d?.[g]?.[3], v=>Math.round(v*100)+"%", ""],
+  ["EBF tier (1 = furthest from adequacy)", g => EBF.d?.[g]?.[5], v=>v, ""],
+  ["Adequacy target per student", g => { const e=EBF.d?.[g]; return e&&e[0]?e[1]/e[0]:null; }, money, ""],
+  ["Gap to adequacy", g => EBF.d?.[g]?.[4], v=>v>0?bigMoney(v):"none (at/above)", ""],
+  ["Staff"],
+  ["Teachers (FTE)", g => rc(g,"tfte"), v=>fmt(v,1), ""],
+  ["Counselors (FTE)", g => rc(g,"cofte"), v=>fmt(v,1), ""],
+  ["Nurses (FTE)", g => rc(g,"nufte"), v=>fmt(v,1), ""],
+  ["Psychologists (FTE)", g => rc(g,"psfte"), v=>fmt(v,1), ""],
+  ["Social workers (FTE)", g => rc(g,"swfte"), v=>fmt(v,1), ""],
+  ["Teacher retention", g => rc(g,"ret"), v=>fmt(v,1)+"%", "high"],
+  ["Average class size", g => rc(g,"cls"), v=>fmt(v,1), "low"],
+  ["Students"],
+  ["Low income", g => rc(g,"li"), v=>fmt(v,1)+"%", ""],
+  ["English learners", g => rc(g,"el"), v=>fmt(v,1)+"%", ""],
+  ["Students with IEPs", g => rc(g,"iep"), v=>fmt(v,1)+"%", ""],
+];
+function cur(g, unit) {
+  const d = (CON.d?.[g]?.docs||[]).filter(d=>!d.gone && d.k==="cba" && d.unit===unit).sort((a,b)=>(b.y?.[1]||0)-(a.y?.[1]||0))[0];
+  return d ? (d.y ? `${d.y[0]}–${d.y[1]}` : "posted, years unclear") : "not found";
+}
+function cmpRows() {
+  const r = CMP.filter(r => r.length===1 || sel.some(g => { const v=r[1](g); return v!=null && v!=="—"; }));
+  return r.filter((x,i) => x.length>1 || (r[i+1] && r[i+1].length>1));      // drop empty section headings
+}
+function compare() {
+  const rows = cmpRows();
+  let h = `<thead><tr><th scope="col">Measure</th>${sel.map(g=>`<th scope="col">${esc(D[g].n)}</th>`).join("")}${sel.length>1?'<th scope="col">IL median</th>':""}</tr></thead><tbody>`;
+  for (const r of rows) {
+    if (r.length===1) { h += `<tr class="grp"><td colspan="${sel.length+2}">${r[0]}</td></tr>`; continue; }
+    const [lab, get, f, dir] = r, vals = sel.map(get);
+    const nums = vals.filter(v=>typeof v==="number");
+    const best = dir==="low"?Math.min(...nums):dir==="high"?Math.max(...nums):null, worst = dir==="low"?Math.max(...nums):dir==="high"?Math.min(...nums):null;
+    const key = {"Operating spending per pupil":"oepp","Instructional spending per pupil":"iepp","Average teacher salary":"salt","Average administrator salary":"sala","Teacher retention":"ret","Average class size":"cls"}[lab] || RATIOS.find(x=>x[1]===lab)?.[0];
+    h += `<tr><td>${lab}</td>${vals.map(v=>{ const c = nums.length>1&&dir&&typeof v==="number" ? (v===best?"best":v===worst?"worst":"") : "";
+      return `<td class="num ${c}">${v==null?"—":f?f(v):esc(v)}</td>`; }).join("")}${sel.length>1?`<td class="num">${key&&MED[key]!=null?(f?f(MED[key]):MED[key]):lab==="EBF % of adequacy"&&MED.ebf?Math.round(MED.ebf*100)+"%":""}</td>`:""}</tr>`;
+  }
+  $("#cmp").innerHTML = h + "</tbody>";
+}
+$("#toCsv").onclick = () => {
+  const rows = cmpRows().filter(r=>r.length>1);
+  const cell = v => `"${String(v??"").replace(/"/g,'""')}"`;
+  const lines = [["Measure", ...sel.map(g=>D[g].n)].map(cell).join(",")];
+  for (const [lab, get] of rows) lines.push([lab, ...sel.map(g=>{ const v=get(g); return typeof v==="number"?Math.round(v*100)/100:v; })].map(cell).join(","));
+  lines.push(""); lines.push(cell(`Sources: ISBE Illinois Report Card ${RC.y||""}; ISBE Evidence-Based Funding FY ${EBF.fy||""}; district websites (contracts). Downloaded ${new Date().toLocaleDateString()}.`));
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob(["﻿"+lines.join("\r\n")],{type:"text/csv"}));
+  a.download = "district-comparison.csv"; a.click();
+};
+
+// ---------------------------------------------------------------- contract language search
+const TOPICS = ["class size","salary schedule","sick leave","personal days","bereavement","insurance","stipend","planning time","reduction in force","evaluation","grievance","seniority","extra duty","retirement","tuition reimbursement","workday","lane","longevity"];
+let TEXT = {};
+function langChips() {
+  const n = sel.reduce((s,g)=>s+(CON.d?.[g]?.docs||[]).filter(d=>d.txt&&!d.gone).length,0);
+  $("#qchips").innerHTML = TOPICS.map(t=>`<button type="button">${t}</button>`).join("") +
+    `<p class="note" style="width:100%">${n?`Searches the full text of ${n} posted contract${n>1?"s":""} from the districts you picked.`:"None of the districts you picked has a searchable contract on file yet."}</p>`;
+  $("#qchips").querySelectorAll("button").forEach(b=>b.onclick=()=>{ $("#lq").value=b.textContent; runLang(); });
+}
+async function loadText(h) {
+  if (TEXT[h] !== undefined) return TEXT[h];
+  try {
+    const r = await fetch(`data/text/${h.slice(0,16)}.txt.gz`); if (!r.ok) throw 0;
+    const buf = new Uint8Array(await r.arrayBuffer());
+    let txt;
+    if (buf[0]===0x1f && buf[1]===0x8b) txt = await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
+    else txt = new TextDecoder().decode(buf);
+    return TEXT[h] = txt;
+  } catch { return TEXT[h] = null; }
+}
+$("#qform").onsubmit = e => { e.preventDefault(); runLang(); };
+async function runLang() {
+  const term = $("#lq").value.trim(); const out = $("#lres");
+  if (term.length < 3) { out.innerHTML = '<p class="note">Type at least 3 letters.</p>'; return; }
+  out.innerHTML = '<p class="note">Searching…</p>';
+  const re = new RegExp(term.split(/\s+/).map(w=>w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("[\\s\\-]+"), "gi");
+  let html = "", total = 0;
+  for (const g of sel) {
+    const docs = (CON.d?.[g]?.docs||[]).filter(d=>d.txt && !d.gone && d.h);
+    if (!docs.length) continue;
+    let part = "";
+    for (const d of docs) {
+      const t = await loadText(d.h); if (!t) continue;
+      const found = [...t.matchAll(re)].slice(0, 6);
+      if (!found.length) continue;
+      total += found.length;
+      const isPdf = /\.pdf(\?|$)|DownloadPDF/i.test(d.u);
+      part += `<div class="hit"><b>${esc(d.unit)}${d.y?` · ${d.y[0]}–${d.y[1]}`:""}</b> — <a href="${esc(d.u)}" target="_blank" rel="noopener">${esc(d.t)}</a>` +
+        found.map(m => { const i=m.index, page=(t.slice(0,i).match(/\f/g)||[]).length+1;
+          const a=Math.max(0,i-170), b=Math.min(t.length,i+m[0].length+230);
+          const snip = esc((a?"…":"")+t.slice(a,i)) + "<mark>"+esc(m[0])+"</mark>" + esc(t.slice(i+m[0].length,b)+(b<t.length?"…":""));
+          return `<p>${snip.replace(/\f/g," ").replace(/\s+/g," ")} <a href="${esc(d.u)}${isPdf?"#page="+page:""}" target="_blank" rel="noopener">page ${page} ↗</a></p>`; }).join("") +
+        (found.length===6?'<p class="note">Showing the first 6 matches in this contract.</p>':"") + "</div>";
+    }
+    html += `<h4>${esc(D[g].n)}</h4>` + (part || '<p class="note">No matches in this district’s contracts.</p>');
+  }
+  out.innerHTML = total ? html : `<p class="note">No matches for “${esc(term)}” in the searchable contracts of the districts you picked.</p>` + (html.includes("<h4>")?"":"");
+}
+
+// ---------------------------------------------------------------- recent changes
+function feed() {
+  const items = (CHG||[]).filter(c=>c.kind!=="removed" && D[c.id]).slice(0,12);
+  $("#feed").innerHTML = items.length ? items.map(c=>`<li><button type="button" data-g="${c.id}">${esc(c.n)}</button> — ${c.kind==="new"?"posted":"updated"} ${esc(c.unit||"contract")}${c.y?` (${c.y[0]}–${c.y[1]})`:""}<br><small style="color:var(--mute)">${dateFmt(c.d)}</small></li>`).join("")
+    : `<li style="color:var(--mute)">The first weekly check hasn’t run yet. New and updated contracts will be listed here.</li>`;
+  $("#feed").querySelectorAll("button").forEach(b=>b.onclick=()=>add(b.dataset.g,true));
+}
+boot();
+</script>
+</body>
+</html>
