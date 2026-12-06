@@ -532,7 +532,7 @@ function staffHtml(g) {
     if (u.p) st.push(stat("Unfilled paraprofessional positions", fmt(u.p,1), ""));
     if (u.s) st.push(stat("Unfilled support positions", fmt(u.s,1), "counselors, nurses, psychologists …"));
     if (u.a) st.push(stat("Unfilled administrator positions", fmt(u.a,1), ""));
-  } else if (UNF.y) st.push(stat("Unfilled positions", "0 reported", `ISBE ${UNF.y}`));
+  } else if (UNF.v >= 3) st.push(stat("Unfilled positions", "0 reported", `ISBE ${UNF.y}`));
   if (!st.length) return "";
   return `<div class="sec"><h3>Staffing and vacancies <small>${RC.y?`${RC.y} Report Card`:""}${UNF.y?` · ISBE Unfilled Positions, Oct. 1 ${UNF.y-1}`:""}</small></h3>
     <div class="stats">${st.join("")}</div>
