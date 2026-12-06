@@ -263,6 +263,8 @@ def find_links(site, home, max_pages=MAX_PAGES):
         n += 1
         if not html: continue
         soup = BeautifulSoup(html, "html.parser")
+        ptitle = soup.title.get_text(" ", strip=True) if soup.title else ""
+        hot_page = bool(NAV_STRONG.search(unquote(urlsplit(final).path) + " " + ptitle))
         for a in soup.find_all("a", href=True):
             href = a["href"].strip()
             if not href or href.startswith("#") or NAV_SKIP.search(href): continue
@@ -270,6 +272,10 @@ def find_links(site, home, max_pages=MAX_PAGES):
             if not u.startswith("http"): continue
             text, path = link_text(a, u)
             kind = classify_link(text, path)
+            if not kind and hot_page and is_doc_url(u) and CONTRACT.search(f"{text} {path}") and not EXCLUDE.search(text):
+                # e.g. "ECCFA Contract 2026-2028" on an HR page: keep it if its text reads like a union contract
+                docs.setdefault(u, {"t": text or path.strip()[:120], "on": final, "k": "cba", "weak": True})
+                continue
             if kind and is_doc_url(u):
                 if u not in docs or len(text) > len(docs[u]["t"]):
                     docs[u] = {"t": text or path.strip()[:120], "on": final, "k": kind}
@@ -324,6 +330,8 @@ def check_doc(sess, url, info, prev, now_year):
         text, pages = "", 0
     has_text = len(text.strip()) > 400
     kind = info.get("k", "cba")
+    if info.get("weak") and not (has_text and confirms_cba(text)):
+        return None
     if has_text and not info.get("manual"):
         if kind == "cba" and not confirms_cba(text):
             if confirms_admin(text) and ADMIN.search(text[:3000]): kind = "admin"
@@ -332,6 +340,8 @@ def check_doc(sess, url, info, prev, now_year):
     t = info.get("t") or ""
     if len(t) < 8 or re.fullmatch(r"(click here|here|download|view|pdf|link|open)\W*", t, re.I):
         t = title_of(text, t or url.rsplit("/", 1)[-1])
+    elif has_text and not re.search(r"agreement|contract|cba|bargain", t, re.I):
+        t = f"{t} – {title_of(text, '')}"           # e.g. "Faculty" -> "Faculty – Agreement between ..."
     rec = {
         "u": url, "t": t[:160], "k": kind,
         "unit": info.get("unit") or ("Administrator" if kind == "admin" else unit_of(t, text)),
