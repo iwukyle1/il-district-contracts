@@ -8,8 +8,12 @@ Jobs (each runs on its own; if one fails the others still run and the site keeps
   history     a few Report Card figures for each past year ISBE still offers (for trends)
   websites    each district's website address (ISBE directory, NCES; corrections in data/websites.csv)
   contracts   crawl every district website for posted bargaining agreements; note new/changed ones
+  salary      read the salary schedule grid (BA start, MA start, top) out of each posted teachers' contract
+  cpi         Chicago-area and U.S. inflation (Consumer Price Index) from the Bureau of Labor Statistics
+  insurance   the board's share of health-insurance premiums (single and family), read from each posted contract
+  unfilled    unfilled teacher, paraprofessional, administrator and support positions (ISBE, each Oct. 1)
 
-Usage:  python scripts/update.py [--only reportcard,ebf,finance,history,websites,contracts] [--districts 1704020,1733270]
+Usage:  python scripts/update.py [--only reportcard,ebf,finance,history,websites,contracts,salary,cpi,insurance,unfilled] [--districts 1704020,1733270]
                                  [--force] [--dry-run]
 """
 import argparse, datetime as dt, sys, traceback
@@ -17,11 +21,11 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from common import load, log, save
-import contracts, finance, reportcard
+import contracts, finance, reportcard, salary, staffing
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--only", default="reportcard,ebf,finance,history,websites,contracts")
+    ap.add_argument("--only", default="reportcard,ebf,finance,history,websites,contracts,salary,cpi,insurance,unfilled")
     ap.add_argument("--districts", default="", help="comma-separated NCES ids; only crawl these")
     ap.add_argument("--force", action="store_true", help="re-read the Report Card file even if it isn't new")
     ap.add_argument("--dry-run", action="store_true")
@@ -39,6 +43,10 @@ def main():
         ("history", lambda: reportcard.update_history(meta, a.dry_run)),
         ("websites", lambda: contracts.update_websites(meta, a.dry_run)),
         ("contracts", lambda: contracts.update_contracts(meta, a.dry_run, only=ids, workers=a.workers)),
+        ("salary", lambda: salary.update_salary(meta, a.dry_run)),
+        ("cpi", lambda: salary.update_cpi(meta, a.dry_run)),
+        ("insurance", lambda: salary.update_insurance(meta, a.dry_run)),
+        ("unfilled", lambda: staffing.update_unfilled(meta, a.dry_run)),
     ]
     for name, fn in jobs:
         if name not in only: continue
