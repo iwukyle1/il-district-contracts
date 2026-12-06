@@ -59,7 +59,7 @@ EXCLUDE = re.compile(
 NAV_STRONG = re.compile(
     rf"bargain|negotiat|contract|agreement|union|labor|transparen|required{SP}(web{SP})?postings?|public{SP}postings?|"
     rf"mandated|accountability|disclosure|compensation|human{SP}resources|\bhr\b|personnel|business{SP}(office|services)|"
-    rf"employee{SP}(resources|information)|staff{SP}(resources|information)", re.I)
+    rf"employee{SP}(resources|information)|staff{SP}(resources|information)|\bfoia\b|freedom{SP}of{SP}information", re.I)
 NAV_MED = re.compile(
     rf"employ|careers|financ|"
     rf"board{SP}(of{SP}education)?|budget|district{SP}(info|information|office)|departments?|administration|about{SP}us", re.I)
@@ -245,6 +245,7 @@ def title_of(text, fallback):
 class Site:
     def __init__(self, sess):
         self.s = sess
+        self.foia = (0, "")
         self.robots = {}
         self.lock = threading.Lock()
 
@@ -273,6 +274,44 @@ FALLBACK_PATHS = ["/staff/human-resources", "/human-resources", "/departments/hu
                   "/collective-bargaining-agreements", "/negotiated-agreements", "/district/transparency", "/transparency",
                   "/board-of-education/transparency", "/district/collective-bargaining-agreements"]
 
+EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}")
+FOIA_WORDS = re.compile(r"\bfoia\b|freedom\s+of\s+information", re.I)
+
+def cf_email(hexstr):
+    """Cloudflare hides addresses as hex with a one-byte key."""
+    try:
+        b = bytes.fromhex(hexstr); return "".join(chr(c ^ b[0]) for c in b[1:])
+    except Exception:
+        return ""
+
+def foia_emails(soup, page_hint):
+    """-> [(score, email)] for addresses on a page that look like the FOIA officer's."""
+    out = []
+    def add(e, ctx):
+        e = e.strip().strip(".").lower()
+        if not EMAIL.fullmatch(e) or re.search(r"\.(png|jpe?g|gif|svg|webp)$|example\.|sentry|wixpress|godaddy", e): return
+        sc = 10 if "foia" in e.split("@")[0] else 6 if FOIA_WORDS.search(ctx) else 3 if page_hint else 0
+        if sc: out.append((sc, e))
+    for a in soup.find_all("a", href=True):
+        h = a["href"]
+        e = h[7:].split("?")[0] if h.lower().startswith("mailto:") else cf_email(h.split("#", 1)[1]) if "email-protection#" in h else ""
+        if e:
+            box = a.find_parent(["p", "li", "td"]) or a.parent
+            ctx = box.get_text(" ", strip=True) if box else ""
+            if len(ctx) > 400 or len(EMAIL.findall(ctx)) > 1: ctx = ""   # a big block or a list of contacts: not specific
+            add(e, ctx)
+    for sp in soup.select("[data-cfemail]"):
+        e = cf_email(sp.get("data-cfemail", ""))
+        box = sp.find_parent(["p", "li", "td"])
+        ctx = box.get_text(" ", strip=True) if box else ""
+        add(e, ctx if len(ctx) <= 400 else "")
+    text = soup.get_text(" ", strip=True)
+    prev_end = 0
+    for m in EMAIL.finditer(text):                    # words between the previous address and this one
+        add(m.group(0), text[max(prev_end, m.start() - 160): m.start()])
+        prev_end = m.end()
+    return out
+
 def find_links(site, home, max_pages=MAX_PAGES):
     """Read up to max_pages pages of a district site, most promising first.
     -> ({doc url: {"t": link text, "on": page, "k": 'cba'|'admin'}}, pages read, error or '')"""
@@ -297,6 +336,11 @@ def find_links(site, home, max_pages=MAX_PAGES):
         soup = BeautifulSoup(html, "html.parser")
         ptitle = soup.title.get_text(" ", strip=True) if soup.title else ""
         hot_page = bool(NAV_STRONG.search(unquote(urlsplit(final).path) + " " + ptitle))
+        try:
+            for sc, e in foia_emails(soup, bool(FOIA_WORDS.search(unquote(urlsplit(final).path) + " " + ptitle))):
+                if sc > site.foia[0]: site.foia = (sc, e)
+        except Exception:
+            pass
         # a page that is itself the contracts page (e.g. "Negotiated Agreements") may label links just "TEACHERS"
         cba_page = bool(re.search(r"negotiat|bargain|union contract|labor (contract|agreement)|collectiv|employee (contracts|agreements)",
                                   unquote(urlsplit(final).path) + " " + ptitle, re.I))
@@ -464,7 +508,10 @@ def crawl_district(g, site_url, prev, manual, now_year, max_pages=MAX_PAGES):
     for d in sorted(docs, key=lambda d: (bool(d.get("gone")), -(d.get("y") or [0, 0])[1])):
         if d.get("h") and d["h"] in seen_h: continue
         seen_h.add(d.get("h")); uniq.append(d)
-    return {"w": site_url, "chk": today(), "pages": pages, "err": err, "docs": uniq}, events
+    foia = site.foia[1] if site.foia[0] >= 6 else (prev or {}).get("foia", "")
+    out = {"w": site_url, "chk": today(), "pages": pages, "err": err, "docs": uniq}
+    if foia: out["foia"] = foia
+    return out, events
 
 def update_contracts(meta, dry=False, only=None, workers=12, max_pages=MAX_PAGES):
     dist = load("districts.json", {})
