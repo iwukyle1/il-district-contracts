@@ -1,5 +1,11 @@
 {
  "changes": [
+  "2026-12-06 Trends: added 2026 Report Card figures (864 districts)",
+  "2026-12-06 Trends: 2025 Report Card file not read yet, will retry tomorrow (https://www.isbe.net/Documents/2025-Report-Card-Public-Data-Set.xlsx did not return a spreadsheet after 2 tries)",
+  "2026-12-06 Trends: 2024 Report Card file not read yet, will retry tomorrow (https://www.isbe.net/Documents/24-RC-Pub-Data-Set.xlsx did not return a spreadsheet after 2 tries)",
+  "2026-12-06 Trends: 2023 Report Card file not read yet, will retry tomorrow (https://www.isbe.net/Documents/23-RC-Pub-Data-Set.xlsx did not return a spreadsheet after 2 tries)",
+  "2026-12-06 Trends: 2022 Report Card file not read yet, will retry tomorrow (https://www.isbe.net/Documents/2022-Report-Card-Public-Data-Set.xlsx did not return a spreadsheet after 2 tries)",
+  "2026-12-06 Trends: 2021 Report Card file not read yet, will retry tomorrow (https://www.isbe.net/Documents/2021-RC-Pub-Data-Set.xlsx did not return a spreadsheet after 2 tries)",
   "2026-12-06 Contracts: 394 new, 1 updated, 8 no longer posted",
   "2026-12-06 Contracts: checked 1 districts; 148 have a contract on file (384 documents)",
   "2026-12-06 Contracts: 393 new, 1 updated, 8 no longer posted",
@@ -33,6 +39,9 @@
  "ebf_fy": 2027,
  "errors": [],
  "finance_year": 2026,
+ "history_years": [
+  "2026"
+ ],
  "rc_columns": {
   "adminp": "% General Admin (sheet: Finance)",
   "cls": "Avg Class Size - All Grades",
@@ -66,6 +75,6 @@
   "tfte": "Total Teacher FTE"
  },
  "rc_year": 2026,
- "updated": "2026-12-06T16:31:41Z",
+ "updated": "2026-12-06T16:35:41Z",
  "websites": 785
 }
