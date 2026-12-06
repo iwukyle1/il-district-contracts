@@ -155,7 +155,7 @@ def union_of(text):
     name = ""
     if m:
         name = re.split(r"\b(?:between|and|with|by|agreement|contract|of education of[^,]*?)\b", m.group(1), flags=re.I)[-1]
-        name = re.sub(r"^(?:the|an?)\s+", "", name.strip(" ,.\n"), flags=re.I).strip()
+        name = re.sub(r"^(?:(?:of|the|an?|and)\s+)+", "", name.strip(" ,.\n"), flags=re.I).strip()
         if name.isupper() or name.islower(): name = name.title().replace(" Of ", " of ").replace("'S", "'s")
     loc = LOCAL_RE.search(head)
     aff = AFFIL_RE.search(head)
@@ -313,17 +313,26 @@ def fetch_doc(sess, url, prev):
 def text_path(h):
     return DATA / "text" / f"{h[:16]}.txt.gz"
 
+def relabel(prev, now_year):
+    """Re-read a stored contract's labels with the current rules (so rule fixes reach old entries too)."""
+    if prev.get("src") == "manual" or not prev.get("h") or not text_path(prev["h"]).exists():
+        return prev
+    text = gzip.decompress(text_path(prev["h"]).read_bytes()).decode("utf-8", "ignore")
+    t = prev.get("t", "")
+    return dict(prev, unit="Administrator" if prev.get("k") == "admin" else unit_of(t, text),
+                un=union_of(text) if prev.get("k") == "cba" else "", y=years_of(t, text, now_year) or prev.get("y"))
+
 def check_doc(sess, url, info, prev, now_year):
     """-> doc record (new or carried forward) or None if it turns out not to be a contract."""
     data, hdrs, status = fetch_doc(sess, url, prev)
     if status == 304 and prev:
-        return dict(prev, seen=today())
+        return dict(relabel(prev, now_year), seen=today())
     if data is None:
         if prev: return dict(prev, seen=prev.get("seen"), err=f"HTTP {status}")
         return None
     h = hashlib.sha256(data).hexdigest()
     if prev and prev.get("h") == h:
-        return dict(prev, seen=today(), et=hdrs.get("etag", ""), lm=hdrs.get("last-modified", ""))
+        return dict(relabel(prev, now_year), seen=today(), et=hdrs.get("etag", ""), lm=hdrs.get("last-modified", ""))
     try:
         text, pages = doc_text(data, hdrs.get("content-type", ""))
     except Exception:
