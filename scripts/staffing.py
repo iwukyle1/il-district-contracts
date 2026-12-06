@@ -39,8 +39,9 @@ def read(xlsx):
         idc = next(c for h, c in hdr.items() if re.search(r"rcdts?|rcdt|region.?county", h, re.I))
         catc = next((c for h, c in hdr.items() if re.search(r"categor|position (type|group)|^position$|staff (type|group)", h, re.I)), None)
         fte = next((c for h, c in hdr.items() if re.search(r"unfilled.*(fte|positions?|count|total)|^unfilled$|(fte|number).*unfilled", h, re.I)), None)
-        rate = next((c for h, c in hdr.items() if re.search(r"vacancy rate", h, re.I) and re.search(r"teach", h, re.I)), None) \
+        rate = next((c for h, c in hdr.items() if re.search(r"vacancy ?rate", h, re.I) and re.search(r"teach", h, re.I)), None) \
             or next((c for h, c in hdr.items() if re.search(r"vacancy rate", h, re.I)), None)
+        filled = next((c for h, c in hdr.items() if re.search(r"(?<!un)filled.*fte", h, re.I)), None)
         wide = {k: c for h, c in hdr.items() if re.search(r"unfilled|vacan", h, re.I) and not re.search(r"rate", h, re.I)
                 for k in [cat_of(h)] if k}
         d = defaultdict(lambda: {"t": 0.0, "p": 0.0, "a": 0.0, "s": 0.0})
@@ -53,6 +54,8 @@ def read(xlsx):
                 k = cat_of(str(vals.get(catc) or ""))
                 v = num(vals.get(fte))
                 if k and v: d[rc][k] += v; n += 1
+                f = num(vals.get(filled)) if filled else None
+                if k and f: d[rc]["f" + k] = d[rc].get("f" + k, 0.0) + f
             elif wide:
                 for k, c in wide.items():
                     v = num(vals.get(c))
@@ -63,6 +66,10 @@ def read(xlsx):
             if rate:
                 r = num(vals.get(rate))
                 if r is not None: d[rc]["r"] = r if r > 1 else round(r * 100, 2)
+        for v in d.values():                                 # teacher vacancy rate: unfilled / (unfilled + filled)
+            ft = v.pop("ft", 0.0)
+            for k in ("fp", "fa", "fs"): v.pop(k, None)
+            if "r" not in v and ft + v["t"] > 0: v["r"] = round(100 * v["t"] / (ft + v["t"]), 1)
         if n and (best is None or n > best[0]):
             best = (n, dict(d), {"sheet": sname, "id": idc, "category": catc, "fte": fte, "rate": rate, "wide": wide,
                                  "headers": list(hdr)})
@@ -74,7 +81,7 @@ def update_unfilled(meta, dry=False):
     y0 = dt.date.today().year + 1
     for y in range(y0, y0 - 4, -1):
         if y < old.get("y", 0): break
-        if y == old.get("y") and old.get("d"): return []
+        if y == old.get("y") and old.get("d") and old.get("v") == 2: return []
         b = None
         for u in (URL, URL2):
             try: b = download_xlsx(u.format(y=y), tries=2, wait=20); break
@@ -88,7 +95,8 @@ def update_unfilled(meta, dry=False):
             d[g] = {k: (round(x, 1) if isinstance(x, float) else x) for k, x in v.items()}
         if len(d) < 300: raise RuntimeError(f"Unfilled Positions {y}: only {len(d)} districts read; keeping the old data")
         meta["unfilled_columns"] = cols
-        if not dry: save("unfilled.json", {"y": y, "sy": f"{y-1}-{str(y)[2:]}", "src": URL.format(y=y), "d": d})
+        meta["unfilled_columns"]["filled"] = bool(any("r" in v for v in rows.values()))
+        if not dry: save("unfilled.json", {"v": 2, "y": y, "sy": f"{y-1}-{str(y)[2:]}", "src": URL.format(y=y), "d": d})
         return [f"Unfilled positions updated to ISBE's {y} data set ({len(d)} districts)"]
     log("  Unfilled Positions: no data set could be downloaded yet (ISBE busy?); will retry tomorrow")
     return []
