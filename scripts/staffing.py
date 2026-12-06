@@ -13,6 +13,7 @@ from common import load, log, num, save
 from reportcard import _rows, _shared, _sheets, download_xlsx
 
 URL = "https://www.isbe.net/Documents/Unfilled-Positions-{y}-Data-Set.xlsx"
+URL2 = "https://www.isbe.net/_layouts/Download.aspx?SourceUrl=/Documents/Unfilled-Positions-{y}-Data-Set.xlsx"
 CATS = [("t", r"teach"), ("p", r"para"), ("a", r"admin|principal|superintend"), ("s", r"support|counsel|nurse|psycholog|social work|speech")]
 
 def cat_of(s):
@@ -74,10 +75,11 @@ def update_unfilled(meta, dry=False):
     for y in range(y0, y0 - 4, -1):
         if y < old.get("y", 0): break
         if y == old.get("y") and old.get("d"): return []
-        try:
-            b = download_xlsx(URL.format(y=y), tries=2, wait=20)
-        except Exception as e:
-            log(f"  unfilled {y}: {e}"); continue
+        b = None
+        for u in (URL, URL2):
+            try: b = download_xlsx(u.format(y=y), tries=2, wait=20); break
+            except Exception as e: log(f"  unfilled {y}: {e}")
+        if b is None: continue
         rows, cols = read(b)
         xw = load("crosswalk.json", {})
         d = {}
@@ -88,5 +90,5 @@ def update_unfilled(meta, dry=False):
         meta["unfilled_columns"] = cols
         if not dry: save("unfilled.json", {"y": y, "sy": f"{y-1}-{str(y)[2:]}", "src": URL.format(y=y), "d": d})
         return [f"Unfilled positions updated to ISBE's {y} data set ({len(d)} districts)"]
-    if not old.get("d"): raise RuntimeError("could not download ISBE's Unfilled Positions Public Data Set")
+    log("  Unfilled Positions: no data set could be downloaded yet (ISBE busy?); will retry tomorrow")
     return []
