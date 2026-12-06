@@ -560,7 +560,7 @@ function budgetHtml(g) {
   if (!any) return "";
   return `<div class="sec"><h3>Budget vs. actual <small>operating funds · ISBE</small></h3>
     <table class="trend"><thead><tr><th>Year</th><th>Budgeted result</th><th>Actual result</th><th></th></tr></thead><tbody>${rows}</tbody></table>
-    <p class="note">Result of operations = revenue minus spending in the Education, Operations &amp; Maintenance, Transportation and Working Cash funds. “Budgeted” is from the district’s adopted budget; “actual” from its audited Annual Financial Report. ISBE lists only districts with a deficit, so “no deficit” means the district wasn’t on that year’s list. A habit of budgeting deficits that never happen is worth raising at the table.</p></div>`;
+    <p class="note">Result of operations = revenue minus spending in the Education, Operations &amp; Maintenance, Transportation and Working Cash funds. “Budgeted” is from the district’s adopted budget; “actual” from its audited Annual Financial Report. ISBE’s archived reports cover different years for budgets and audits; as each new year is posted, the same year’s budget and actual line up here. A habit of budgeting deficits that never happen is worth raising at the table.</p></div>`;
 }
 function adminHtml(g) {
   const r = ADM.d?.[g]; if (!r) return "";
