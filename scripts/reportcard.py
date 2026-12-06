@@ -163,18 +163,24 @@ def read_report_card(xlsx_bytes):
             names[k] = f"{n2[k]} (sheet: {sname})"; want.discard(k); missing.remove(k)
     return rows, state, names, missing, allh
 
-def download_xlsx(url, tries=3):
-    """ISBE sometimes answers with a web page instead of the file (busy or rate-limited): wait and retry."""
+def download_xlsx(url, tries=3, wait=90):
+    """ISBE sometimes answers with a web page or an empty body instead of the file (busy or
+    rate-limited): read it in pieces, uncompressed, and wait and retry."""
     import time
     browser = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) "
-                             "Chrome/131.0 Safari/537.36", "Accept": "*/*", "Referer": ISBE_RC_PAGE}
+                             "Chrome/131.0 Safari/537.36", "Accept": "*/*", "Referer": ISBE_RC_PAGE,
+               "Accept-Encoding": "identity"}
     for i in range(tries):
-        r = get(url, timeout=600, headers=browser if i else {})
-        b = r.content
-        if b[:2] == b"PK": return b
+        r = get(url, timeout=600, stream=True, headers=browser)
+        try:
+            b = b"".join(r.iter_content(1 << 20))
+        except Exception as e:                    # connection dropped part way
+            b = b""; log(f"  {url}: download interrupted ({e})")
+        want = r.headers.get("content-length")
+        if b[:2] == b"PK" and (not want or len(b) >= int(want)): return b
         log(f"  {url} did not return a spreadsheet (try {i + 1}: HTTP {r.status_code}, "
-            f"{r.headers.get('content-type', '')}, {len(b)} bytes: {b[:120]!r}); waiting ...")
-        time.sleep(90 * (i + 1))
+            f"{r.headers.get('content-type', '')}, {len(b)} of {want or '?'} bytes: {b[:120]!r}); waiting ...")
+        if i + 1 < tries: time.sleep(wait * (i + 1))
     raise RuntimeError(f"{url} did not return a spreadsheet after {tries} tries")
 
 def rc_links(html):
@@ -282,9 +288,9 @@ def update_history(meta, dry=False, years_back=6):
         else:
             log(f"  history: downloading {y} Report Card file ...")
             try:
-                rows, _, _, _, _ = read_report_card(download_xlsx(links[y]))
+                rows, _, _, _, _ = read_report_card(download_xlsx(links[y], tries=2, wait=30))
             except Exception as e:                       # one odd old file should not stop the other years
-                out.append(f"Trends: skipped {y} Report Card file ({e})"); continue
+                out.append(f"Trends: {y} Report Card file not read yet, will retry tomorrow ({str(e)[:150]})"); continue
             if len(rows) < 500:
                 out.append(f"Trends: skipped {y} Report Card file (only {len(rows)} districts read)"); continue
             hist["y"][str(y)] = {xw.get(rc) or rc: [rec.get(k) for k in HIST_KEYS] for rc, rec in rows.items()}
