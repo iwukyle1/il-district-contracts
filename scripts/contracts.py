@@ -322,6 +322,13 @@ def relabel(prev, now_year):
     return dict(prev, unit="Administrator" if prev.get("k") == "admin" else unit_of(t, text),
                 un=union_of(text) if prev.get("k") == "cba" else "", y=years_of(t, text, now_year) or prev.get("y"))
 
+def manual_stub(url, info, now_year, err):
+    """A hand-added link that couldn't be downloaded right now (some sites block cloud servers): still list it."""
+    t = info.get("t") or url.rsplit("/", 1)[-1]
+    return {"u": url, "t": t[:160], "k": info.get("k", "cba"), "unit": info.get("unit") or unit_of(t, ""),
+            "un": info.get("un", ""), "y": years_of(t, "", now_year), "h": "", "pg": 0, "txt": False, "on": "",
+            "first": today(), "chg": "", "seen": "", "src": "manual", "err": err}
+
 def check_doc(sess, url, info, prev, now_year):
     """-> doc record (new or carried forward) or None if it turns out not to be a contract."""
     data, hdrs, status = fetch_doc(sess, url, prev)
@@ -329,7 +336,7 @@ def check_doc(sess, url, info, prev, now_year):
         return dict(relabel(prev, now_year), seen=today())
     if data is None:
         if prev: return dict(prev, seen=prev.get("seen"), err=f"HTTP {status}")
-        return None
+        return manual_stub(url, info, now_year, f"HTTP {status}") if info.get("manual") else None
     h = hashlib.sha256(data).hexdigest()
     if prev and prev.get("h") == h:
         return dict(relabel(prev, now_year), seen=today(), et=hdrs.get("etag", ""), lm=hdrs.get("last-modified", ""))
@@ -396,7 +403,7 @@ def crawl_district(g, site_url, prev, manual, now_year, max_pages=MAX_PAGES):
         try:
             rec = check_doc(sess, u, info, p, now_year)
         except Exception as e:
-            rec = dict(p, err=str(e)[:120]) if p else None
+            rec = dict(p, err=str(e)[:120]) if p else (manual_stub(u, info, now_year, type(e).__name__) if info.get("manual") else None)
         if not rec: continue
         if not p: events.append(("new", rec))
         elif p.get("h") and p.get("h") != rec.get("h"): events.append(("updated", rec))
