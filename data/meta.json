@@ -1,5 +1,9 @@
 {
  "changes": [
+  "2026-12-06 Contracts: 388 new, 1 updated, 8 no longer posted",
+  "2026-12-06 Contracts: checked 5 districts; 144 have a contract on file (376 documents)",
+  "2026-12-06 Websites: none found for 80 districts — add them to data/websites.csv: Bond County Community Unit School District 2; Hononegah Community High School District 207; Pecatonica Community Unit School District 321; River Trails School District 26; Rosemont Elementary School District 78; River Forest School District 90",
+  "2026-12-06 Websites: 785 of 865 districts on file",
   "2026-12-06 Contracts: 373 new, 1 updated, 8 no longer posted",
   "2026-12-06 Contracts: checked 865 districts; 141 have a contract on file (364 documents)",
   "2026-12-06 Contracts: 273 new, 0 updated, 0 no longer posted",
@@ -16,8 +20,8 @@
   "2026-12-06 Report Card figures updated to 2026 (864 districts)"
  ],
  "contracts_checked": "2026-12-06",
- "contracts_found": 364,
- "districts_with_contracts": 141,
+ "contracts_found": 376,
+ "districts_with_contracts": 144,
  "ebf_fy": 2027,
  "errors": [
   "reportcard: File is not a zip file"
@@ -47,6 +51,6 @@
   "tfte": "Total Teacher FTE"
  },
  "rc_year": 2026,
- "updated": "2026-12-06T15:47:21Z",
- "websites": 784
+ "updated": "2026-12-06T15:56:05Z",
+ "websites": 785
 }
