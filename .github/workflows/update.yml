@@ -1,7 +1,7 @@
 # Keeps the Contract Finder up to date and publishes it with GitHub Pages.
 # Settings > Pages > Source must be set to "GitHub Actions". No secrets or API keys are needed.
 #
-#   Every day   - checks ISBE for a new Report Card or Evidence-Based Funding year (downloads only when new)
+#   Every day   - checks ISBE for a new Report Card, Evidence-Based Funding or Financial Profile year (downloads only when new)
 #   Every week  - (Sunday night) visits every district website for new, changed or removed union contracts
 #   On demand   - Actions tab > "Update data and publish" > Run workflow (choose what to refresh)
 
@@ -14,8 +14,8 @@ on:
   workflow_dispatch:
     inputs:
       jobs:
-        description: "What to refresh (comma-separated): reportcard, ebf, websites, contracts"
-        default: "reportcard,ebf,websites,contracts"
+        description: "What to refresh (comma-separated): reportcard, ebf, finance, history, websites, contracts"
+        default: "reportcard,ebf,finance,history,websites,contracts"
       districts:
         description: "Optional: only check contracts for these districts (NCES ids from the site address, comma-separated)"
         default: ""
@@ -54,7 +54,7 @@ jobs:
           elif [ "${{ github.event.schedule }}" = "41 5 * * 1" ]; then
             echo "jobs=websites,contracts" >> "$GITHUB_OUTPUT"
           else
-            echo "jobs=reportcard,ebf" >> "$GITHUB_OUTPUT"
+            echo "jobs=reportcard,ebf,finance,history" >> "$GITHUB_OUTPUT"
           fi
       - name: Refresh data
         run: |
