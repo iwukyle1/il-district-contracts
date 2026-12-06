@@ -245,8 +245,14 @@ class Site:
     def page(self, url):
         r = self.s.get(url, timeout=PAGE_TIMEOUT, headers=UA, allow_redirects=True)
         ct = r.headers.get("content-type", "")
+        self.last = f"HTTP {r.status_code}" if r.status_code >= 400 else ("not a web page" if "html" not in ct else "")
         if r.status_code >= 400 or "html" not in ct: return None, r.url
         return r.text[:3_000_000], r.url
+
+FALLBACK_PATHS = ["/staff/human-resources", "/human-resources", "/departments/human-resources", "/district/human-resources",
+                  "/about-us/human-resources", "/hr", "/page/human-resources", "/o/district/page/human-resources",
+                  "/collective-bargaining-agreements", "/negotiated-agreements", "/district/transparency", "/transparency",
+                  "/board-of-education/transparency", "/district/collective-bargaining-agreements"]
 
 def find_links(site, home, max_pages=MAX_PAGES):
     """Read up to max_pages pages of a district site, most promising first.
@@ -262,6 +268,12 @@ def find_links(site, home, max_pages=MAX_PAGES):
             if n == 0: err = f"website unreachable ({type(e).__name__})"
             continue
         n += 1
+        if n == 1 and (not html or html.count("<a ") < 5):
+            # home page refused or built by script: also try the usual staff / HR / contracts pages directly
+            if not html: err = f"home page not readable ({getattr(site, 'last', '') or 'no links'})"
+            for p in FALLBACK_PATHS:
+                fu = urljoin(home, p)
+                if fu not in seen: seen.add(fu); heapq.heappush(queue, (-3, 1, fu))
         if not html: continue
         soup = BeautifulSoup(html, "html.parser")
         ptitle = soup.title.get_text(" ", strip=True) if soup.title else ""
@@ -291,6 +303,7 @@ def find_links(site, home, max_pages=MAX_PAGES):
             if sc == 0 and depth >= 1: continue
             seen.add(u)
             heapq.heappush(queue, (-sc + depth, depth + 1, u))
+    if docs and err.startswith("home page"): err = ""
     return docs, n, err
 
 def fetch_doc(sess, url, prev):
