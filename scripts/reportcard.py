@@ -159,10 +159,14 @@ def read_report_card(xlsx_bytes):
 def download_xlsx(url, tries=3):
     """ISBE sometimes answers with a web page instead of the file (busy or rate-limited): wait and retry."""
     import time
+    browser = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) "
+                             "Chrome/131.0 Safari/537.36", "Accept": "*/*", "Referer": ISBE_RC_PAGE}
     for i in range(tries):
-        b = get(url, timeout=600).content
+        r = get(url, timeout=600, headers=browser if i else {})
+        b = r.content
         if b[:2] == b"PK": return b
-        log(f"  {url} did not return a spreadsheet (try {i + 1}); waiting ...")
+        log(f"  {url} did not return a spreadsheet (try {i + 1}: HTTP {r.status_code}, "
+            f"{r.headers.get('content-type', '')}, {len(b)} bytes: {b[:120]!r}); waiting ...")
         time.sleep(90 * (i + 1))
     raise RuntimeError(f"{url} did not return a spreadsheet after {tries} tries")
 
