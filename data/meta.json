@@ -1,5 +1,7 @@
 {
  "changes": [
+  "2026-12-06 Contracts: 578 new, 1 updated, 8 no longer posted",
+  "2026-12-06 Contracts: checked 96 districts; 244 have a contract on file (570 documents)",
   "2026-12-06 Trends: added 2026 Report Card figures (864 districts)",
   "2026-12-06 Trends: 2025 Report Card file not read yet, will retry tomorrow (https://www.isbe.net/Documents/2025-Report-Card-Public-Data-Set.xlsx did not return a spreadsheet after 2 tries)",
   "2026-12-06 Trends: 2024 Report Card file not read yet, will retry tomorrow (https://www.isbe.net/Documents/24-RC-Pub-Data-Set.xlsx did not return a spreadsheet after 2 tries)",
@@ -34,8 +36,8 @@
   "2026-12-06 Report Card figures updated to 2026 (864 districts)"
  ],
  "contracts_checked": "2026-12-06",
- "contracts_found": 384,
- "districts_with_contracts": 148,
+ "contracts_found": 570,
+ "districts_with_contracts": 244,
  "ebf_fy": 2027,
  "errors": [],
  "finance_year": 2026,
@@ -75,6 +77,6 @@
   "tfte": "Total Teacher FTE"
  },
  "rc_year": 2026,
- "updated": "2026-12-06T16:35:41Z",
+ "updated": "2026-12-06T17:39:58Z",
  "websites": 785
 }
