@@ -4,10 +4,12 @@
 Jobs (each runs on its own; if one fails the others still run and the site keeps the last good data):
   reportcard  ratios, per-pupil spending, salaries ... from a new ISBE Report Card Public Data Set
   ebf         Evidence-Based Funding adequacy from a new ISBE EBF Full Calculation
+  finance     ISBE School District Financial Profile scores (reserves, deficit spending, cash on hand)
+  history     a few Report Card figures for each past year ISBE still offers (for trends)
   websites    each district's website address (ISBE directory, NCES; corrections in data/websites.csv)
   contracts   crawl every district website for posted bargaining agreements; note new/changed ones
 
-Usage:  python scripts/update.py [--only reportcard,ebf,websites,contracts] [--districts 1704020,1733270]
+Usage:  python scripts/update.py [--only reportcard,ebf,finance,history,websites,contracts] [--districts 1704020,1733270]
                                  [--force] [--dry-run]
 """
 import argparse, datetime as dt, sys, traceback
@@ -15,11 +17,11 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from common import load, log, save
-import contracts, reportcard
+import contracts, finance, reportcard
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--only", default="reportcard,ebf,websites,contracts")
+    ap.add_argument("--only", default="reportcard,ebf,finance,history,websites,contracts")
     ap.add_argument("--districts", default="", help="comma-separated NCES ids; only crawl these")
     ap.add_argument("--force", action="store_true", help="re-read the Report Card file even if it isn't new")
     ap.add_argument("--dry-run", action="store_true")
@@ -33,6 +35,8 @@ def main():
     jobs = [
         ("reportcard", lambda: reportcard.update_report_card(meta, a.dry_run, force=a.force)),
         ("ebf", lambda: reportcard.update_ebf(meta, a.dry_run)),
+        ("finance", lambda: finance.update_finance(meta, a.dry_run)),
+        ("history", lambda: reportcard.update_history(meta, a.dry_run)),
         ("websites", lambda: contracts.update_websites(meta, a.dry_run)),
         ("contracts", lambda: contracts.update_contracts(meta, a.dry_run, only=ids, workers=a.workers)),
     ]
