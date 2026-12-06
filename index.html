@@ -496,7 +496,7 @@ const TERMS = [
   ["Starting (base) salary", /\b(BA|B\.A\.|bachelor'?s?|base salary|beginning salary|starting salary|base)\b[^.]{0,60}?\$\s?\d{2},?\d{3}/gi],
   ["Health insurance", /\b(percent(age)?|%)\s+of\s+(the\s+)?([^.]{0,40}?)premium[^.]{0,160}|\bpremium[^.]{0,160}?\d+(\.\d+)?\s?%|\d+(\.\d+)?\s?%[^.]{0,100}?\b(premium|single coverage|family coverage|employee only|employee \+)/gi],
   ["Sick days", new RegExp(`\\b${NUMW}\\s*(\\(\\d+\\)\\s*)?(full\\s+|paid\\s+|working\\s+)?(days?|workdays?)[^.]{0,50}?\\bsick|\\bsick\\s+(leave|days?)\\b[^.]{0,160}?\\b${NUMW}\\s*(\\(\\d+\\)\\s*)?(days?|hours)`, "gi")],
-  ["Personal days", new RegExp(`\\b${NUMW}\\s*(\\(\\d+\\)\\s*)?(full\\s+|paid\\s+|working\\s+)?days?[^.]{0,50}?\\bpersonal|\\bpersonal\\s+(leave|business|days?)\\b[^.]{0,160}?\\b${NUMW}\\s*(\\(\\d+\\)\\s*)?days?`, "gi")],
+  ["Personal days", new RegExp(`\\b${NUMW}\\s*(\\(\\d+\\)\\s*)?(full\\s+|paid\\s+|working\\s+)?days?[^.]{0,50}?\\bpersonal\\b(?!ly)|\\bpersonal\\s+(leave|business|days?)\\b[^.]{0,160}?\\b${NUMW}\\s*(\\(\\d+\\)\\s*)?days?`, "gi")],
   ["Retirement incentive", /\bretire\w*\b[^.]{0,160}?(\d+(\.\d+)?\s?%|\$\s?\d)/gi],
   ["Class size / caseload", /\b(class size|students per (class|section)|maximum of \d+ students|caseload)\b[^.]{0,140}?\d+/gi],
 ];
@@ -520,7 +520,9 @@ function snippets(t, re, n=2, pref) {
 }
 const PREF = {"Raises":[/salar|wage|schedule|base|step|pay\b/i,/premium|insurance|retire|SURS|TRS|cost/i],
   "Health insurance":[/board|employer|district|college|employee|single|family/i,/retire|SURS|TRS|disability|post-retirement/i],
-  "Retirement incentive":[/incentive|bonus|notice/i,null]};
+  "Retirement incentive":[/incentive|bonus|notice/i,null],
+  "Sick days":[/per (school |work )?year|annual|each year|accumulat|cumulat/i,/retire|TRS|IMRF|SURS|creditable|bank\b/i],
+  "Personal days":[/per (school |work )?year|annual|each year|business/i,null]};
 async function keyTerms() {
   const units = [...new Set(sel.flatMap(g=>(CON.d?.[g]?.docs||[]).filter(d=>d.k==="cba"&&d.txt&&!d.gone).map(d=>d.unit)))].sort((a,b)=>UNIT_ORDER.indexOf(a)-UNIT_ORDER.indexOf(b));
   const us = $("#ktUnit"), keep = us.value;
