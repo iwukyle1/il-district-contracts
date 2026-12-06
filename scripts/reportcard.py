@@ -39,6 +39,9 @@ EXACT = [
     ("li", "% Student Enrollment - Low Income"),
     ("el", "% Student Enrollment - EL"),
     ("iep", "% Student Enrollment - IEP"),
+    ("nov", "% Novice Teachers"),
+    ("oof", "% Out-of-Field Teachers"),
+    ("prov", "% Teachers with Short-Term or Provisional License"),
 ]
 # ... and fields found by pattern, because ISBE words these differently from year to year.
 # (key, pattern that must match, pattern that must not match). The first matching column wins;
@@ -196,9 +199,14 @@ def update_report_card(meta, dry=False, xlsx_bytes=None, year=None, force=False)
         if not links: raise RuntimeError("no Report Card Public Data Set link on ISBE's Report Card data page")
         year = max(links)
         old = load("reportcard.json", {})
-        if not force and year <= old.get("y", 0) and old.get("full") == 3: return []
+        if not force and year <= old.get("y", 0) and old.get("full") == 4: return []
         log(f"  downloading {year} Report Card Public Data Set ...")
-        xlsx_bytes = download_xlsx(links[year])
+        if year <= old.get("y", 0):                # same year, re-read only to add new fields: retry tomorrow if ISBE is busy
+            try: xlsx_bytes = download_xlsx(links[year], tries=1)
+            except Exception as e:
+                log(f"  Report Card: re-reading {year} for the staffing fields didn't work yet ({e}); will retry tomorrow"); return []
+        else:
+            xlsx_bytes = download_xlsx(links[year])
     rows, state, names, missing, headers = read_report_card(xlsx_bytes)
     xw = load("crosswalk.json", {})
     dist = load("districts.json", {})
@@ -216,7 +224,7 @@ def update_report_card(meta, dry=False, xlsx_bytes=None, year=None, force=False)
     if len(d) < 800: raise RuntimeError(f"Report Card workbook: only {len(d)} district rows; keeping the old data")
     st = [state.get(k) if state else None for k in keys]
     if not dry:
-        save("reportcard.json", {"y": year, "full": 3, "k": keys, "d": d, "state": st, "checked": today()})
+        save("reportcard.json", {"y": year, "full": 4, "k": keys, "d": d, "state": st, "checked": today()})
         save("districts.json", dist)
         (DATA / "rc_columns.txt").write_text("\n".join(headers), encoding="utf-8")
     meta["rc_year"] = year
