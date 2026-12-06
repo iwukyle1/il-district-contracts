@@ -251,16 +251,17 @@ const RECO = {pco:[250,"ASCA recommends 1 : 250"], pnu:[750,"NASN recommends 1 :
 const RATIOS = [["pte","Teachers (elementary)"],["pth","Teachers (high school)"],["pad","Administrators"],
   ["pco","School counselors"],["pnu","School nurses"],["pps","School psychologists"],["psw","School social workers"],["pcs","All licensed staff"]];
 const UNIT_ORDER = ["Teachers","Paraprofessionals","Support staff","Custodial & maintenance","Secretarial & clerical","Transportation","Food service","Other / not sure","Administrator"];
-let D, RC, EBF, K, CON, CHG, META, FIN, HIST, SAL, CPI, INS, UNF, MED = {}, sel = [];
+let D, RC, EBF, K, CON, CHG, META, FIN, HIST, SAL, CPI, INS, UNF, BUD, ADM, LEG, MED = {}, sel = [];
 const now = new Date(), syEnd = now.getMonth() >= 6 ? now.getFullYear()+1 : now.getFullYear();
 
 async function j(u, d) { try { const r = await fetch(u, {cache:"no-cache"}); if(!r.ok) throw 0; return await r.json(); } catch { return d; } }
 
 async function boot() {
-  [D, RC, EBF, CON, CHG, META, FIN, HIST, SAL, CPI, INS, UNF] = await Promise.all([j("data/districts.json",{}), j("data/reportcard.json",{k:[],d:{}}),
+  [D, RC, EBF, CON, CHG, META, FIN, HIST, SAL, CPI, INS, UNF, BUD, ADM, LEG] = await Promise.all([j("data/districts.json",{}), j("data/reportcard.json",{k:[],d:{}}),
     j("data/ebf.json",{d:{}}), j("data/contracts.json",{d:{}}), j("data/changes.json",[]), j("data/meta.json",{}),
     j("data/finance.json",{d:{}}), j("data/rc_history.json",{k:[],y:{}}), j("data/salary.json",{d:{}}), j("data/cpi.json",{}),
-    j("data/insurance.json",{d:{}}), j("data/unfilled.json",{d:{}})]);
+    j("data/insurance.json",{d:{}}), j("data/unfilled.json",{d:{}}), j("data/budget.json",{b:{},a:{}}),
+    j("data/admin.json",{d:{}}), j("data/legal.json",{d:{}})]);
   for (const k of ["ba1","ma1","bamax","mamax","top","steps"]) {   // median of the schedules read so far
     const vs = Object.values(SAL.d||{}).map(r=>r.s[r.cur]?.[k]).filter(v=>v>0).sort((a,b)=>a-b);
     MED["s_"+k] = vs.length>=10 ? vs[Math.floor(vs.length/2)] : null; MED.sN = vs.length;
@@ -379,8 +380,8 @@ function docLi(d) {
     <div class="f">${d.pg?`<span>${d.pg} pages</span>`:""}${d.txt?"<span>Searchable</span>":d.h?"<span>Scanned image — not searchable</span>":""}${d.on?`<a href="${esc(d.on)}" target="_blank" rel="noopener">Where it’s posted</a>`:""}${d.gone?`<span>Not on the district site since ${dateFmt(d.gone)}</span>`:""}${d.src==="manual"?"<span>Added by hand</span>":""}</div></li>`;
 }
 function contractsHtml(g) {
-  const c = CON.d?.[g], docs = (c?.docs||[]).filter(d=>d.k!=="admin" && d.k!=="pay");
-  const adm = (c?.docs||[]).filter(d=>(d.k==="admin"||d.k==="pay") && !d.gone);
+  const c = CON.d?.[g], docs = (c?.docs||[]).filter(d=>d.k!=="admin" && d.k!=="pay" && d.k!=="asa");
+  const adm = (c?.docs||[]).filter(d=>(d.k==="admin"||d.k==="pay"||d.k==="asa") && !d.gone);
   docs.sort((a,b)=>(!!a.gone-!!b.gone) || UNIT_ORDER.indexOf(a.unit)-UNIT_ORDER.indexOf(b.unit) || (b.y?.[1]||0)-(a.y?.[1]||0));
   const issue = `https://github.com/${REPO}/issues/new?template=contract.yml&title=${encodeURIComponent("Contract: "+D[g].n)}`;
   let h = docs.length ? `<ul class="docs">${docs.map(docLi).join("")}</ul>`
@@ -436,6 +437,9 @@ function card(g) {
     ${insHtml(g)}
     ${staffHtml(g)}
     ${payHtml(g)}
+    ${budgetHtml(g)}
+    ${adminHtml(g)}
+    ${legalHtml(g)}
     ${trendHtml(g)}
   </article>`;
 }
@@ -539,6 +543,58 @@ function staffHtml(g) {
     <p class="note">Low retention, many new or out-of-field teachers and open positions are evidence that pay and conditions aren’t keeping staff. Novice = in the first two years of teaching.</p></div>`;
 }
 
+// ---------------------------------------------------------------- budget vs. actual, administrator pay, legal fees
+const $m = v => v==null ? "—" : (v<0?"−":"")+"$"+fmt(Math.abs(v)/1e6, Math.abs(v)>=1e7?1:2)+"M";
+function budgetHtml(g) {
+  const yrs = [...new Set([...Object.keys(BUD.b||{}), ...Object.keys(BUD.a||{})])].sort().slice(-6);
+  if (!yrs.length) return "";
+  const cell = (k, y) => { const v = BUD[k]?.[y]?.[g]; if (v) return v[4];
+    return (BUD.deficit_only?.[k]||[]).includes(y) && BUD[k]?.[y] ? "none" : null; };
+  let any = false;
+  const rows = yrs.map(y => { const b = cell("b", y), a = cell("a", y); if (b!=null && b!=="none" || a!=null && a!=="none") any = true;
+    const show = v => v==="none" ? `<span class="est">no deficit</span>` : v==null ? "—" : `<span class="${v<0?"dn":"up"}">${$m(v)}</span>`;
+    const diff = typeof b==="number" && typeof a==="number" ? a-b : typeof b==="number" && a==="none" ? null : null;
+    const note = typeof b==="number" && a==="none" ? `<b>budgeted a deficit; ended without one</b>` : diff!=null ? `${diff>=0?"better":"worse"} than budgeted by ${$m(Math.abs(diff))}` : "";
+    if (b==null && a==null) return "";
+    return `<tr><td>FY ${y}</td><td class="num">${show(b)}</td><td class="num">${show(a)}</td><td>${note}</td></tr>`; }).join("");
+  if (!any) return "";
+  return `<div class="sec"><h3>Budget vs. actual <small>operating funds · ISBE</small></h3>
+    <table class="trend"><thead><tr><th>Year</th><th>Budgeted result</th><th>Actual result</th><th></th></tr></thead><tbody>${rows}</tbody></table>
+    <p class="note">Result of operations = revenue minus spending in the Education, Operations &amp; Maintenance, Transportation and Working Cash funds. “Budgeted” is from the district’s adopted budget; “actual” from its audited Annual Financial Report. ISBE lists only districts with a deficit, so “no deficit” means the district wasn’t on that year’s list. A habit of budgeting deficits that never happen is worth raising at the table.</p></div>`;
+}
+function adminHtml(g) {
+  const r = ADM.d?.[g]; if (!r) return "";
+  const ys = Object.keys(r.y||{}).sort(), last = ys.length ? r.y[ys[ys.length-1]] : null, out = [];
+  if (last) {
+    const st = [];
+    if (last.sup) { const s = last.sup, extra = s.tot - s.base;
+      st.push(stat("Superintendent base salary", money(s.base), esc(s.n)));
+      if (extra > 0) st.push(stat("Superintendent extras", money(extra), [s.bonus&&`bonus ${money(s.bonus)}`, s.ann&&`annuity ${money(s.ann)}`, s.ret&&`retirement ${money(s.ret)}`, s.oth&&`other ${money(s.oth)}`].filter(Boolean).join(" · "))); }
+    st.push(stat("Administrators", fmt(last.na), `base pay ${money(last.ab)}${last.ax?` + ${money(last.ax)} extras`:""}`));
+    if (last.tb) st.push(stat("Average teacher base salary", money(last.tb), `${fmt(last.nt)} teachers, full-time equivalent`));
+    out.push(`<div class="stats">${st.join("")}</div>`);
+    if (ys.length > 1) {
+      const rows = ys.slice(1).map((y,i) => { if (+y !== +ys[i]+1) return ""; const a = r.y[ys[i]], b = r.y[y], c = (x,z) => x&&z ? (z/x-1)*100 : null;
+        return `<tr><td>${syLab(+ys[i]-1)} → ${syLab(+y-1)}</td><td class="num">${pct(c(a.sup?.base, b.sup?.base))}</td><td class="num">${pct(c(a.sup?.tot, b.sup?.tot))}</td><td class="num">${pct(c(a.tb, b.tb))}</td><td class="num">${pct(c(a.ab, b.ab))}</td></tr>`; }).join("");
+      if (rows) out.push(`<table class="trend" style="margin-top:12px"><thead><tr><th>Change</th><th>Supt. base</th><th>Supt. total</th><th>Avg. teacher base</th><th>All admin base pay</th></tr></thead><tbody>${rows}</tbody></table>`);
+    }
+  }
+  const c = (r.c||[]).find(x=>x.sup) || (r.c||[])[0];
+  if (c) out.push(`<p style="margin:10px 0 0"><b>${c.sup?"Superintendent":"Administrator"} contract:</b> ${[c.term&&`${c.term[0]}–${c.term[1]}`, c.sal&&`salary ${money(c.sal)}`, c.raise&&`${fmt(c.raise,1)}% raises`].filter(Boolean).join(", ")}${c.perks?.length?`. Also: ${c.perks.join(", ")}`:""}. <a href="${esc(c.u)}" target="_blank" rel="noopener">Read it ↗</a></p>`);
+  if (!out.length) return "";
+  return `<div class="sec"><h3>Administrator pay <small>${last?`EIS salary &amp; benefits report, ${last.sy-1}–${String(last.sy).slice(2)}`:"posted contracts"}</small></h3>${out.join("")}
+    <p class="note">From the salary &amp; benefits report and contracts the district posts on its website${last?` (<a href="${esc(last.u)}" target="_blank" rel="noopener">report ↗</a>)`:""}. Compare the superintendent’s and administrators’ raises with what’s offered to staff.</p></div>`;
+}
+function legalHtml(g) {
+  const r = LEG.d?.[g]; if (!r) return "";
+  const ys = Object.keys(r).sort().slice(-5);
+  const rows = ys.map(y => `<tr><td>FY ${y}</td><td class="num"><b>${money(r[y].tot)}</b></td><td>${Object.entries(r[y].firms).slice(0,3).map(([n,v])=>`${esc(n)} ${money(v)}`).join("; ")} <a href="${esc(r[y].u)}" target="_blank" rel="noopener">↗</a></td></tr>`).join("");
+  return `<div class="sec"><h3>Payments to law firms <small>Annual Statement of Affairs</small></h3>
+    <table class="trend"><thead><tr><th>Year</th><th>Total</th><th>Largest</th></tr></thead><tbody>${rows}</tbody></table>
+    <p class="note">Every district must publish what it paid each vendor; these are the payments to law firms found in it. They cover all legal work, but labor law firms’ fees rise in bargaining and grievance years.</p></div>`;
+}
+function emmaLink(g) { return `<a href="https://emma.msrb.org/" target="_blank" rel="noopener" title="Search EMMA for ${esc(D[g].n)}">Bonds, credit ratings &amp; disclosures to investors (EMMA) ↗</a>`; }
+
 // ---------------------------------------------------------------- ability to pay
 const DESIG = s => s>=3.54?["Financial Recognition","r4"]:s>=3.08?["Financial Review","r3"]:s>=2.62?["Early Warning","r2"]:["Financial Watch","r1"];
 const IND = [
@@ -561,7 +617,8 @@ function payHtml(g) {
   if (eb!=null) st.push(stat("Revenue from state EBF", fmt(eb,1)+"%", MED.ebfp?`IL median ${fmt(MED.ebfp,1)}%`:""));
   if (st.length) h += `<div class="stats" style="margin-top:12px">${st.join("")}</div>`;
   return `<div class="sec"><h3>Ability to pay <small>${FIN.y?`ISBE Financial Profile ${FIN.y} (FY ${FIN.fy} audit)`:""}</small></h3>${h}
-    ${f?`<p class="note">A district rated “Recognition” has healthy reserves and balanced books. <a href="https://www.isbe.net/pages/school-district-financial-profile.aspx" target="_blank" rel="noopener">How ISBE scores districts ↗</a></p>`:""}</div>`;
+    ${f?`<p class="note">A district rated “Recognition” has healthy reserves and balanced books. <a href="https://www.isbe.net/pages/school-district-financial-profile.aspx" target="_blank" rel="noopener">How ISBE scores districts ↗</a></p>`:""}
+    <p class="note">${emmaLink(g)} — search for the district’s name. When a district borrows, it tells bond investors about its finances, reserves and credit rating; compare that with what it says at the table.</p></div>`;
 }
 // ---------------------------------------------------------------- trends
 const TRD = [["enr","Enrollment",v=>fmt(v)],["tfte","Teachers (FTE)",v=>fmt(v,1)],["pad","Students per administrator",v=>ratio(v)],
@@ -694,6 +751,12 @@ const CMP = [
   ["Teachers, family coverage", g => ins(g,"Teachers","family"), v=>fmt(v,0)+"%", "high"],
   ["Support staff, single coverage", g => insOther(g,"single"), v=>fmt(v,0)+"%", "high"],
   ["Support staff, family coverage", g => insOther(g,"family"), v=>fmt(v,0)+"%", "high"],
+  ["Budget, administration and legal costs"],
+  ["Latest actual result of operations", g => { const y=Object.keys(BUD.a||{}).sort().pop(); const v=BUD.a?.[y]?.[g]; return v?v[4]:(y&&(BUD.deficit_only?.a||[]).includes(y)?"no deficit":null); }, v=>typeof v==="string"?v:$m(v), "txt"],
+  ["Superintendent base salary", g => { const r=ADM.d?.[g]; const y=r&&Object.keys(r.y||{}).sort().pop(); return y?r.y[y].sup?.base:null; }, money, ""],
+  ["Superintendent total with extras", g => { const r=ADM.d?.[g]; const y=r&&Object.keys(r.y||{}).sort().pop(); return y?r.y[y].sup?.tot:null; }, money, ""],
+  ["Administrators (from salary report)", g => { const r=ADM.d?.[g]; const y=r&&Object.keys(r.y||{}).sort().pop(); return y?r.y[y].na:null; }, v=>fmt(v), ""],
+  ["Payments to law firms (latest year)", g => { const r=LEG.d?.[g]; const y=r&&Object.keys(r).sort().pop(); return y?r[y].tot:null; }, money, ""],
   ["Staffing and vacancies"],
   ["Teacher retention", g => rc(g,"ret"), v=>fmt(v,1)+"%", "high"],
   ["New (novice) teachers", g => rc(g,"nov"), v=>fmt(v,1)+"%", "low"],
