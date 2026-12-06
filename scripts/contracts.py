@@ -46,6 +46,7 @@ UNIT = re.compile(
 PAY = re.compile(r"salar(y|ies)[\s_\-+%20.]*(and|&|amp)[\s_\-+%20.]*benefits?|compensation[\s_\-+%20.]*report|"
                  r"\b(imrf|trs)\b.{0,40}(report|compensation|salar)|employee[\s_\-+%20.]*compensation|"
                  r"administrator[\s_\-+%20.]*(and|&)[\s_\-+%20.]*teacher[\s_\-+%20.]*salary|public[\s_\-+%20.]*act[\s_\-+%20.]*(97-0?609|101-0?504)", re.I)
+ASA = re.compile(r"statement[\s_\-+%20.]*of[\s_\-+%20.]*affairs|\basa\b[\s_\-+%20.]*(fy|20\d\d)|\b(fy[\s_\-]?\d{2,4}|20\d\d)[\s_\-+%20.]*asa\b", re.I)
 ADMIN = re.compile(r"superintendent|administrator'?s?\b|principal|performance[\s_-]*based[\s_-]*contract", re.I)
 EXCLUDE = re.compile(
     rf"\bbid\b|\brfp\b|request{SP}for{SP}(proposal|qualification)|\blease\b|intergovernmental|\biga\b|data{SP}privacy|"
@@ -90,8 +91,10 @@ def link_text(a, url):
     return re.sub(r"\s+", " ", t).strip(), re.sub(r"[_\-+/.]", " ", path)
 
 def classify_link(text, path):
-    """-> 'cba', 'admin', 'pay' or None, from a link's words and its address."""
+    """-> 'cba', 'admin', 'pay', 'asa' or None, from a link's words and its address."""
     both = f"{text} {path}"
+    if ASA.search(both):
+        return "asa"                # Annual Statement of Affairs (105 ILCS 5/10-17): payments to each vendor
     if PAY.search(both) and not re.search(r"schedule|step|lane", text, re.I):
         return "pay"                # salary & benefits reports (105 ILCS 5/10-20.47), IMRF/TRS compensation reports
     if EXCLUDE.search(text) and not CBA_STRONG.search(text):
@@ -220,6 +223,17 @@ def doc_text(data, ctype):
         xml = z.read("word/document.xml").decode("utf8", "ignore")
         xml = re.sub(r"</w:p>", "\n", xml)
         return htmlmod.unescape(re.sub(r"<[^>]+>", "", xml)), 0
+    if data[:2] == b"PK" and b"xl/" in data[:4000]:          # Excel (some Statements of Affairs are posted as .xlsx)
+        import zipfile
+        from reportcard import _rows, _shared, _sheets
+        z = zipfile.ZipFile(io.BytesIO(data)); ss = _shared(z); lines = []
+        for _, path in _sheets(z):
+            for vals in _rows(z, path, ss):
+                cells = [str(v) for _, v in sorted(vals.items(), key=lambda kv: (len(kv[0]), kv[0])) if v not in (None, "")]
+                cells = [f"{float(c):,.2f}" if re.fullmatch(r"-?\d+\.\d+|\d{5,}", c) else c for c in cells]
+                lines.append(" ".join(cells))
+                if len(lines) > 60000: break
+        return "\n".join(lines), 0
     return "", 0
 
 def title_of(text, fallback):
@@ -342,7 +356,7 @@ def relabel(prev, now_year):
         return prev
     text = gzip.decompress(text_path(prev["h"]).read_bytes()).decode("utf-8", "ignore")
     t = prev.get("t", "")
-    if prev.get("k") == "pay": return prev
+    if prev.get("k") in ("pay", "asa"): return prev
     return dict(prev, unit="Administrator" if prev.get("k") == "admin" else unit_of(t, text),
                 un=union_of(text) if prev.get("k") == "cba" else "", y=years_of(t, text, now_year) or prev.get("y"))
 
@@ -385,6 +399,7 @@ def check_doc(sess, url, info, prev, now_year):
     rec = {
         "u": url, "t": t[:160], "k": kind,
         "unit": info.get("unit") or ("Administrator" if kind == "admin" else "Salary & benefits report" if kind == "pay"
+                                     else "Annual Statement of Affairs" if kind == "asa"
                                      else unit_of(t, text)),
         "un": info.get("un") or (union_of(text) if kind == "cba" else ""),
         "y": years_of(t, text, now_year), "h": h, "pg": pages, "txt": bool(has_text),
