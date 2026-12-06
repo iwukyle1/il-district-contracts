@@ -1,5 +1,7 @@
 {
  "changes": [
+  "2026-12-06 Contracts: 526 new, 1 updated, 143 no longer posted",
+  "2026-12-06 Contracts: checked 84 districts; 244 have a contract on file (705 documents)",
   "2026-12-06 Contracts: 578 new, 1 updated, 8 no longer posted",
   "2026-12-06 Contracts: checked 96 districts; 244 have a contract on file (570 documents)",
   "2026-12-06 Trends: added 2026 Report Card figures (864 districts)",
@@ -36,7 +38,7 @@
   "2026-12-06 Report Card figures updated to 2026 (864 districts)"
  ],
  "contracts_checked": "2026-12-06",
- "contracts_found": 570,
+ "contracts_found": 705,
  "districts_with_contracts": 244,
  "ebf_fy": 2027,
  "errors": [],
@@ -77,6 +79,6 @@
   "tfte": "Total Teacher FTE"
  },
  "rc_year": 2026,
- "updated": "2026-12-06T17:39:58Z",
+ "updated": "2026-12-06T18:02:22Z",
  "websites": 785
 }
