@@ -1,0 +1,899 @@
+# CRDC Advanced Placement Coursework
+# CRDC Dual Credit Courses
+# CRDC Enrolled PreK
+# CRDC IB Course
+# Out-of-Field Teachers
+# Out-of-Field Teachers - High Poverty Schools
+# Out-of-Field Teachers - Low Poverty Schools
+# Student Enrollment
+# Student Enrollment - American Indian or Alaska Native
+# Student Enrollment - Asian
+# Student Enrollment - Black or African American
+# Student Enrollment - Children with Disabilities
+# Student Enrollment - EL
+# Student Enrollment - Female
+# Student Enrollment - Former EL
+# Student Enrollment - Hispanic or Latino
+# Student Enrollment - Homeless
+# Student Enrollment - IEP
+# Student Enrollment - Low Income
+# Student Enrollment - Male
+# Student Enrollment - Middle Eastern or North African
+# Student Enrollment - Migrant
+# Student Enrollment - Military
+# Student Enrollment - Native Hawaiian or Other Pacific Islander
+# Student Enrollment - Never EL
+# Student Enrollment - Non-binary
+# Student Enrollment - Two or More Races
+# Student Enrollment - White
+# Student Enrollment - Youth in Care
+# Student Enrollment -Grade 1
+# Student Enrollment -Grade 10
+# Student Enrollment -Grade 11
+# Student Enrollment -Grade 12
+# Student Enrollment -Grade 2
+# Student Enrollment -Grade 3
+# Student Enrollment -Grade 4
+# Student Enrollment -Grade 5
+# Student Enrollment -Grade 6
+# Student Enrollment -Grade 7
+# Student Enrollment -Grade 8
+# Student Enrollment -Grade 9
+# Student Enrollment -Grade K
+# Student Enrollment -Grade PK
+# Students Assessed for Giftedness  - American Indian or Alaska Native
+# Students Assessed for Giftedness  - Asian
+# Students Assessed for Giftedness  - Black or African American
+# Students Assessed for Giftedness  - EL
+# Students Assessed for Giftedness  - Female
+# Students Assessed for Giftedness  - Hispanic or Latino
+# Students Assessed for Giftedness  - Homeless
+# Students Assessed for Giftedness  - IEP
+# Students Assessed for Giftedness  - Low Income
+# Students Assessed for Giftedness  - MENA
+# Students Assessed for Giftedness  - Male
+# Students Assessed for Giftedness  - Native Hawaiian or Other Pacific Islander
+# Students Assessed for Giftedness  - Non-binary
+# Students Assessed for Giftedness  - Total
+# Students Assessed for Giftedness  - Two or More Race
+# Students Assessed for Giftedness  - White
+# Students Assessed for Giftedness  - Youth in Care
+# Students Identified as Gifted  - American Indian or Alaska Native
+# Students Identified as Gifted  - Asian
+# Students Identified as Gifted  - Black or African American
+# Students Identified as Gifted  - CWD
+# Students Identified as Gifted  - EL
+# Students Identified as Gifted  - Female
+# Students Identified as Gifted  - Hispanic or Latino
+# Students Identified as Gifted  - Homeless
+# Students Identified as Gifted  - IEP
+# Students Identified as Gifted  - Low Income
+# Students Identified as Gifted  - MENA
+# Students Identified as Gifted  - Male
+# Students Identified as Gifted  - Native Hawaiian or Other Pacific Islander
+# Students Identified as Gifted  - Non-binary
+# Students Identified as Gifted  - Total
+# Students Identified as Gifted  - Two or More Race
+# Students Identified as Gifted  - White
+# Students Identified as Gifted  - Youth in Care
+# Students Identified as Gifted Taught by Gifted-endorsed Teachers  - American Indian or Alaska Native
+# Students Identified as Gifted Taught by Gifted-endorsed Teachers  - Asian
+# Students Identified as Gifted Taught by Gifted-endorsed Teachers  - Black or African American
+# Students Identified as Gifted Taught by Gifted-endorsed Teachers  - CWD
+# Students Identified as Gifted Taught by Gifted-endorsed Teachers  - EL
+# Students Identified as Gifted Taught by Gifted-endorsed Teachers  - Female
+# Students Identified as Gifted Taught by Gifted-endorsed Teachers  - Hispanic or Latino
+# Students Identified as Gifted Taught by Gifted-endorsed Teachers  - Homeless
+# Students Identified as Gifted Taught by Gifted-endorsed Teachers  - IEP
+# Students Identified as Gifted Taught by Gifted-endorsed Teachers  - Low Income
+# Students Identified as Gifted Taught by Gifted-endorsed Teachers  - MENA
+# Students Identified as Gifted Taught by Gifted-endorsed Teachers  - Male
+# Students Identified as Gifted Taught by Gifted-endorsed Teachers  - Native Hawaiian or Other Pacific Islander
+# Students Identified as Gifted Taught by Gifted-endorsed Teachers  - Non-binary
+# Students Identified as Gifted Taught by Gifted-endorsed Teachers  - Total
+# Students Identified as Gifted Taught by Gifted-endorsed Teachers  - Two or More Race
+# Students Identified as Gifted Taught by Gifted-endorsed Teachers  - White
+# Students Identified as Gifted Taught by Gifted-endorsed Teachers  - Youth in Care
+# Students who are Accelerated Math Only - All
+# Students who are Accelerated Math Only - Asian
+# Students who are Accelerated Math Only - Black
+# Students who are Accelerated Math Only - Female
+# Students who are Accelerated Math Only - Hawaiian/Pac Islander
+# Students who are Accelerated Math Only - Hispanic
+# Students who are Accelerated Math Only - Male
+# Students who are Accelerated Math Only - Non-Binary
+# Students who are Accelerated Math Only - White
+# Students who are identified as Accelerated - All
+# Students who are identified as Accelerated - Am Ind/Alaska Nat
+# Students who are identified as Accelerated - Asian
+# Students who are identified as Accelerated - Black
+# Students who are identified as Accelerated - CWD
+# Students who are identified as Accelerated - EL
+# Students who are identified as Accelerated - Female
+# Students who are identified as Accelerated - Hawaiian/Pac Islander
+# Students who are identified as Accelerated - Hispanic
+# Students who are identified as Accelerated - Homeless
+# Students who are identified as Accelerated - IEP
+# Students who are identified as Accelerated - Low Income
+# Students who are identified as Accelerated - MENA
+# Students who are identified as Accelerated - Male
+# Students who are identified as Accelerated - Non-binary
+# Students who are identified as Accelerated - Two or More Races
+# Students who are identified as Accelerated - White
+# Students who are identified as Accelerated - Youth in Care
+# Students who took AP classes Grade 10 - American Indian or Alaska Native
+# Students who took AP classes Grade 10 - Asian
+# Students who took AP classes Grade 10 - Black or African American
+# Students who took AP classes Grade 10 - Children with Disabilities
+# Students who took AP classes Grade 10 - EL
+# Students who took AP classes Grade 10 - Hispanic or Latino
+# Students who took AP classes Grade 10 - IEP
+# Students who took AP classes Grade 10 - Low Income
+# Students who took AP classes Grade 10 - MENA
+# Students who took AP classes Grade 10 - Native Hawaiian or Other Pacific Islander
+# Students who took AP classes Grade 10 - Two or More Races
+# Students who took AP classes Grade 10 - White
+# Students who took AP classes Grade 10 Total
+# Students who took AP classes Grade 11 - American Indian or Alaska Native
+# Students who took AP classes Grade 11 - Asian
+# Students who took AP classes Grade 11 - Black or African American
+# Students who took AP classes Grade 11 - Children with Disabilities
+# Students who took AP classes Grade 11 - EL
+# Students who took AP classes Grade 11 - Hispanic or Latino
+# Students who took AP classes Grade 11 - IEP
+# Students who took AP classes Grade 11 - Low Income
+# Students who took AP classes Grade 11 - MENA
+# Students who took AP classes Grade 11 - Native Hawaiian or Other Pacific Islander
+# Students who took AP classes Grade 11 - Two or More Races
+# Students who took AP classes Grade 11 - White
+# Students who took AP classes Grade 11 Total
+# Students who took AP classes Grade 12 - American Indian or Alaska Native
+# Students who took AP classes Grade 12 - Asian
+# Students who took AP classes Grade 12 - Black or African American
+# Students who took AP classes Grade 12 - Children with Disabilities
+# Students who took AP classes Grade 12 - EL
+# Students who took AP classes Grade 12 - Hispanic or Latino
+# Students who took AP classes Grade 12 - IEP
+# Students who took AP classes Grade 12 - Low Income
+# Students who took AP classes Grade 12 - MENA
+# Students who took AP classes Grade 12 - Native Hawaiian or Other Pacific Islander
+# Students who took AP classes Grade 12 - Two or More Races
+# Students who took AP classes Grade 12 - White
+# Students who took AP classes Grade 12 Total
+# Students who took AP classes Grade 9 - American Indian or Alaska Native
+# Students who took AP classes Grade 9 - Asian
+# Students who took AP classes Grade 9 - Black or African American
+# Students who took AP classes Grade 9 - Children with Disabilities
+# Students who took AP classes Grade 9 - EL
+# Students who took AP classes Grade 9 - Hispanic or Latino
+# Students who took AP classes Grade 9 - IEP
+# Students who took AP classes Grade 9 - Low Income
+# Students who took AP classes Grade 9 - MENA
+# Students who took AP classes Grade 9 - Native Hawaiian or Other Pacific Islander
+# Students who took AP classes Grade 9 - Two or More Races
+# Students who took AP classes Grade 9 - White
+# Students who took AP classes Grade 9 Total
+# Students who took Dual Credit classes Grade 10 - American Indian or Alaska Native
+# Students who took Dual Credit classes Grade 10 - Asian
+# Students who took Dual Credit classes Grade 10 - Black or African American
+# Students who took Dual Credit classes Grade 10 - Children with Disabilities
+# Students who took Dual Credit classes Grade 10 - EL
+# Students who took Dual Credit classes Grade 10 - Hispanic or Latino
+# Students who took Dual Credit classes Grade 10 - IEP
+# Students who took Dual Credit classes Grade 10 - Low Income
+# Students who took Dual Credit classes Grade 10 - MENA
+# Students who took Dual Credit classes Grade 10 - Native Hawaiian or Other Pacific Islander
+# Students who took Dual Credit classes Grade 10 - Two or More Races
+# Students who took Dual Credit classes Grade 10 - White
+# Students who took Dual Credit classes Grade 10 Total
+# Students who took Dual Credit classes Grade 11 - American Indian or Alaska Native
+# Students who took Dual Credit classes Grade 11 - Asian
+# Students who took Dual Credit classes Grade 11 - Black or African American
+# Students who took Dual Credit classes Grade 11 - Children with Disabilities
+# Students who took Dual Credit classes Grade 11 - EL
+# Students who took Dual Credit classes Grade 11 - Hispanic or Latino
+# Students who took Dual Credit classes Grade 11 - IEP
+# Students who took Dual Credit classes Grade 11 - Low Income
+# Students who took Dual Credit classes Grade 11 - MENA
+# Students who took Dual Credit classes Grade 11 - Native Hawaiian or Other Pacific Islander
+# Students who took Dual Credit classes Grade 11 - Two or More Races
+# Students who took Dual Credit classes Grade 11 - White
+# Students who took Dual Credit classes Grade 11 Total
+# Students who took Dual Credit classes Grade 12 - American Indian or Alaska Native
+# Students who took Dual Credit classes Grade 12 - Asian
+# Students who took Dual Credit classes Grade 12 - Black or African American
+# Students who took Dual Credit classes Grade 12 - Children with Disabilities
+# Students who took Dual Credit classes Grade 12 - EL
+# Students who took Dual Credit classes Grade 12 - Hispanic or Latino
+# Students who took Dual Credit classes Grade 12 - IEP
+# Students who took Dual Credit classes Grade 12 - Low Income
+# Students who took Dual Credit classes Grade 12 - MENA
+# Students who took Dual Credit classes Grade 12 - Native Hawaiian or Other Pacific Islander
+# Students who took Dual Credit classes Grade 12 - Two or More Races
+# Students who took Dual Credit classes Grade 12 - White
+# Students who took Dual Credit classes Grade 12 Total
+# Students who took Dual Credit classes Grade 9 - American Indian or Alaska Native
+# Students who took Dual Credit classes Grade 9 - Asian
+# Students who took Dual Credit classes Grade 9 - Black or African American
+# Students who took Dual Credit classes Grade 9 - Children with Disabilities
+# Students who took Dual Credit classes Grade 9 - EL
+# Students who took Dual Credit classes Grade 9 - Hispanic or Latino
+# Students who took Dual Credit classes Grade 9 - IEP
+# Students who took Dual Credit classes Grade 9 - Low Income
+# Students who took Dual Credit classes Grade 9 - MENA
+# Students who took Dual Credit classes Grade 9 - Native Hawaiian or Other Pacific Islander
+# Students who took Dual Credit classes Grade 9 - Two or More Races
+# Students who took Dual Credit classes Grade 9 - White
+# Students who took Dual Credit classes Grade 9 Total
+# Students who took IB classes Grade 10 - American Indian or Alaska Native
+# Students who took IB classes Grade 10 - Asian
+# Students who took IB classes Grade 10 - Black or African American
+# Students who took IB classes Grade 10 - Children with Disabilities
+# Students who took IB classes Grade 10 - EL
+# Students who took IB classes Grade 10 - Hispanic or Latino
+# Students who took IB classes Grade 10 - IEP
+# Students who took IB classes Grade 10 - Low Income
+# Students who took IB classes Grade 10 - MENA
+# Students who took IB classes Grade 10 - Native Hawaiian or Other Pacific Islander
+# Students who took IB classes Grade 10 - Two or More Races
+# Students who took IB classes Grade 10 - White
+# Students who took IB classes Grade 10 Total
+# Students who took IB classes Grade 11 - American Indian or Alaska Native
+# Students who took IB classes Grade 11 - Asian
+# Students who took IB classes Grade 11 - Black or African American
+# Students who took IB classes Grade 11 - Children with Disabilities
+# Students who took IB classes Grade 11 - EL
+# Students who took IB classes Grade 11 - Hispanic or Latino
+# Students who took IB classes Grade 11 - IEP
+# Students who took IB classes Grade 11 - Low Income
+# Students who took IB classes Grade 11 - MENA
+# Students who took IB classes Grade 11 - Native Hawaiian or Other Pacific Islander
+# Students who took IB classes Grade 11 - Two or More Races
+# Students who took IB classes Grade 11 - White
+# Students who took IB classes Grade 11 Total
+# Students who took IB classes Grade 12 - American Indian or Alaska Native
+# Students who took IB classes Grade 12 - Asian
+# Students who took IB classes Grade 12 - Black or African American
+# Students who took IB classes Grade 12 - Children with Disabilities
+# Students who took IB classes Grade 12 - EL
+# Students who took IB classes Grade 12 - Hispanic or Latino
+# Students who took IB classes Grade 12 - IEP
+# Students who took IB classes Grade 12 - Low Income
+# Students who took IB classes Grade 12 - MENA
+# Students who took IB classes Grade 12 - Native Hawaiian or Other Pacific Islander
+# Students who took IB classes Grade 12 - Two or More Races
+# Students who took IB classes Grade 12 - White
+# Students who took IB classes Grade 12 Total
+# Students who took IB classes Grade 9 - American Indian or Alaska Native
+# Students who took IB classes Grade 9 - Asian
+# Students who took IB classes Grade 9 - Black or African American
+# Students who took IB classes Grade 9 - Children with Disabilities
+# Students who took IB classes Grade 9 - EL
+# Students who took IB classes Grade 9 - Hispanic or Latino
+# Students who took IB classes Grade 9 - IEP
+# Students who took IB classes Grade 9 - Low Income
+# Students who took IB classes Grade 9 - MENA
+# Students who took IB classes Grade 9 - Native Hawaiian or Other Pacific Islander
+# Students who took IB classes Grade 9 - Two or More Races
+# Students who took IB classes Grade 9 - White
+# Students who took IB classes Grade 9 Total
+# of Students Assessed for Giftedness Taught by Gifted-endorsed Teachers  - American Indian or Alaska Native
+# of Students Assessed for Giftedness Taught by Gifted-endorsed Teachers  - Asian
+# of Students Assessed for Giftedness Taught by Gifted-endorsed Teachers  - Black or African American
+# of Students Assessed for Giftedness Taught by Gifted-endorsed Teachers  - CWD
+# of Students Assessed for Giftedness Taught by Gifted-endorsed Teachers  - EL
+# of Students Assessed for Giftedness Taught by Gifted-endorsed Teachers  - Female
+# of Students Assessed for Giftedness Taught by Gifted-endorsed Teachers  - Hispanic or Latino
+# of Students Assessed for Giftedness Taught by Gifted-endorsed Teachers  - Homeless
+# of Students Assessed for Giftedness Taught by Gifted-endorsed Teachers  - IEP
+# of Students Assessed for Giftedness Taught by Gifted-endorsed Teachers  - Low Income
+# of Students Assessed for Giftedness Taught by Gifted-endorsed Teachers  - MENA
+# of Students Assessed for Giftedness Taught by Gifted-endorsed Teachers  - Male
+# of Students Assessed for Giftedness Taught by Gifted-endorsed Teachers  - Native Hawaiian or Other Pacific Islander
+# of Students Assessed for Giftedness Taught by Gifted-endorsed Teachers  - Non-binary
+# of Students Assessed for Giftedness Taught by Gifted-endorsed Teachers  - Total
+# of Students Assessed for Giftedness Taught by Gifted-endorsed Teachers  - Two or More Race
+# of Students Assessed for Giftedness Taught by Gifted-endorsed Teachers  - White
+# of Students Assessed for Giftedness Taught by Gifted-endorsed Teachers  - Youth in Care
+% 4-year Institution Remediation
+% 4-year Institution Remediation - ELA
+% 4-year Institution Remediation - Math
+% 8th Grade Passing Algebra 1
+% 8th Grade Passing Algebra 1 - American Indian or Alaska Native
+% 8th Grade Passing Algebra 1 - Asian
+% 8th Grade Passing Algebra 1 - Black or African American
+% 8th Grade Passing Algebra 1 - Children with Disabilities
+% 8th Grade Passing Algebra 1 - EL
+% 8th Grade Passing Algebra 1 - Female
+% 8th Grade Passing Algebra 1 - Hispanic or Latino
+% 8th Grade Passing Algebra 1 - Homeless
+% 8th Grade Passing Algebra 1 - IEP
+% 8th Grade Passing Algebra 1 - MENA
+% 8th Grade Passing Algebra 1 - Male
+% 8th Grade Passing Algebra 1 - Migrant
+% 8th Grade Passing Algebra 1 - Military
+% 8th Grade Passing Algebra 1 - Native Hawaiian or Other Pacific Islander
+% 8th Grade Passing Algebra 1 - Non-binary
+% 8th Grade Passing Algebra 1 - Two or More Races
+% 8th Grade Passing Algebra 1 - White
+% 8th Grade Passing Algebra 1 - Youth in Care
+% 9th Grade on Track
+% 9th Grade on Track - American Indian or Alaska Native
+% 9th Grade on Track - Asian
+% 9th Grade on Track - Black or African American
+% 9th Grade on Track - Children with Disabilities
+% 9th Grade on Track - EL
+% 9th Grade on Track - Former EL
+% 9th Grade on Track - Hispanic or Latino
+% 9th Grade on Track - IEP
+% 9th Grade on Track - Low Income
+% 9th Grade on Track - MENA
+% 9th Grade on Track - Native Hawaiian or Other Pacific Islander
+% 9th Grade on Track - Two or More Races
+% 9th Grade on Track - White
+% CRDC Advanced Placement Coursework
+% CRDC Chronic Absenteeism
+% CRDC Dual Credit Courses
+% CRDC Enrolled PreK
+% CRDC Expulsions
+% CRDC IB Course
+% CRDC In-School Suspensions
+% CRDC Incidents of Harassment or Bullying
+% CRDC Incidents of Violence
+% CRDC Out-of-School Suspensions
+% CRDC Referral to Law Enforcement
+% CRDC School Related Arrests
+% Community College Remediation
+% Community College Remediation - Communication
+% Community College Remediation - Math
+% Community College Remediation - Reading
+% Graduates enrolled in a Postsecondary Institution within 12 months
+% Graduates enrolled in a Postsecondary Institution within 12 months - Four-year Institution
+% Graduates enrolled in a Postsecondary Institution within 12 months - Private Institution
+% Graduates enrolled in a Postsecondary Institution within 12 months - Public Institition
+% Graduates enrolled in a Postsecondary Institution within 12 months - Trade/Vocational School
+% Graduates enrolled in a Postsecondary Institution within 12 months - Two-year Institution
+% Graduates enrolled in a Postsecondary Institution within 16 months
+% Graduates enrolled in a Postsecondary Institution within 16 months - Four-year Institution
+% Graduates enrolled in a Postsecondary Institution within 16 months - Private Institution
+% Graduates enrolled in a Postsecondary Institution within 16 months - Public Institition
+% Graduates enrolled in a Postsecondary Institution within 16 months - Trade/Vocational School
+% Graduates enrolled in a Postsecondary Institution within 16 months - Two-year Institution
+% Novice Teachers
+% Novice Teachers - High Poverty Schools
+% Novice Teachers - Low Poverty Schools
+% Out-of-Field Teachers
+% Out-of-Field Teachers - High Poverty Schools
+% Out-of-Field Teachers - Low Poverty Schools
+% Student Enrollment - American Indian or Alaska Native
+% Student Enrollment - Asian
+% Student Enrollment - Black or African American
+% Student Enrollment - Children with Disabilities
+% Student Enrollment - EL
+% Student Enrollment - Female
+% Student Enrollment - Former EL
+% Student Enrollment - Hispanic or Latino
+% Student Enrollment - Homeless
+% Student Enrollment - IEP
+% Student Enrollment - Low Income
+% Student Enrollment - Middle Eastern or North African
+% Student Enrollment - Migrant
+% Student Enrollment - Military
+% Student Enrollment - Native Hawaiian or Other Pacific Islander
+% Student Enrollment - Never EL
+% Student Enrollment - Non-binary
+% Student Enrollment - Two or More Races
+% Student Enrollment - White
+% Student Enrollment - Youth in Care
+% Student Enrollment -Male
+% Students Assessed for Giftedness  - American Indian or Alaska Native
+% Students Assessed for Giftedness  - Asian
+% Students Assessed for Giftedness  - Black or African American
+% Students Assessed for Giftedness  - CWD
+% Students Assessed for Giftedness  - EL
+% Students Assessed for Giftedness  - Female
+% Students Assessed for Giftedness  - Hispanic or Latino
+% Students Assessed for Giftedness  - Homeless
+% Students Assessed for Giftedness  - IEP
+% Students Assessed for Giftedness  - Low Income
+% Students Assessed for Giftedness  - MENA
+% Students Assessed for Giftedness  - Male
+% Students Assessed for Giftedness  - Native Hawaiian or Other Pacific Islander
+% Students Assessed for Giftedness  - Non-binary
+% Students Assessed for Giftedness  - Total
+% Students Assessed for Giftedness  - Two or More Race
+% Students Assessed for Giftedness  - White
+% Students Assessed for Giftedness  - Youth in Care
+% Students Identified as Gifted  - American Indian or Alaska Native
+% Students Identified as Gifted  - Asian
+% Students Identified as Gifted  - Black or African American
+% Students Identified as Gifted  - CWD
+% Students Identified as Gifted  - EL
+% Students Identified as Gifted  - Female
+% Students Identified as Gifted  - Hispanic or Latino
+% Students Identified as Gifted  - Homeless
+% Students Identified as Gifted  - IEP
+% Students Identified as Gifted  - Low Income
+% Students Identified as Gifted  - MENA
+% Students Identified as Gifted  - Male
+% Students Identified as Gifted  - Native Hawaiian or Other Pacific Islander
+% Students Identified as Gifted  - Non-binary
+% Students Identified as Gifted  - Total
+% Students Identified as Gifted  - Two or More Race
+% Students Identified as Gifted  - White
+% Students Identified as Gifted  - Youth in Care
+% Students Identified as Gifted Taught by Gifted-endorsed Teachers  - American Indian or Alaska Native
+% Students Identified as Gifted Taught by Gifted-endorsed Teachers  - Asian
+% Students Identified as Gifted Taught by Gifted-endorsed Teachers  - Black or African American
+% Students Identified as Gifted Taught by Gifted-endorsed Teachers  - CWD
+% Students Identified as Gifted Taught by Gifted-endorsed Teachers  - EL
+% Students Identified as Gifted Taught by Gifted-endorsed Teachers  - Female
+% Students Identified as Gifted Taught by Gifted-endorsed Teachers  - Hispanic or Latino
+% Students Identified as Gifted Taught by Gifted-endorsed Teachers  - Homeless
+% Students Identified as Gifted Taught by Gifted-endorsed Teachers  - IEP
+% Students Identified as Gifted Taught by Gifted-endorsed Teachers  - Low Income
+% Students Identified as Gifted Taught by Gifted-endorsed Teachers  - MENA
+% Students Identified as Gifted Taught by Gifted-endorsed Teachers  - Male
+% Students Identified as Gifted Taught by Gifted-endorsed Teachers  - Native Hawaiian or Other Pacific Islander
+% Students Identified as Gifted Taught by Gifted-endorsed Teachers  - Non-binary
+% Students Identified as Gifted Taught by Gifted-endorsed Teachers  - Total
+% Students Identified as Gifted Taught by Gifted-endorsed Teachers  - Two or More Race
+% Students Identified as Gifted Taught by Gifted-endorsed Teachers  - White
+% Students Identified as Gifted Taught by Gifted-endorsed Teachers  - Youth in Care
+% Students who are identified as Accelerated - All
+% Students who are identified as Accelerated - Am Ind/Alaska Nat
+% Students who are identified as Accelerated - Asian
+% Students who are identified as Accelerated - Black
+% Students who are identified as Accelerated - CWD
+% Students who are identified as Accelerated - EL
+% Students who are identified as Accelerated - Female
+% Students who are identified as Accelerated - Hawaiian/Pac Islander
+% Students who are identified as Accelerated - Hispanic
+% Students who are identified as Accelerated - Homeless
+% Students who are identified as Accelerated - IEP
+% Students who are identified as Accelerated - Low Income
+% Students who are identified as Accelerated - MENA
+% Students who are identified as Accelerated - Male
+% Students who are identified as Accelerated - Non-binary
+% Students who are identified as Accelerated - Two or More Races
+% Students who are identified as Accelerated - White
+% Students who are identified as Accelerated - Youth in Care
+% Teachers - American Indian or Alaska Native
+% Teachers - Asian
+% Teachers - Black or African American
+% Teachers - Female
+% Teachers - Hispanic or Latino
+% Teachers - MENA
+% Teachers - Male
+% Teachers - Native Hawaiian or Other Pacific Islander
+% Teachers - Non-binary
+% Teachers - Two or More Races
+% Teachers - Unknown
+% Teachers - White
+% Teachers with Short-Term or Provisional License
+% Teachers with Short-Term or Provisional License - High Poverty Schools
+% Teachers with Short-Term or Provisional License - Low Poverty Schools
+% of Students Assessed for Giftedness Taught by Gifted-endorsed Teachers  - American Indian or Alaska Native
+% of Students Assessed for Giftedness Taught by Gifted-endorsed Teachers  - Asian
+% of Students Assessed for Giftedness Taught by Gifted-endorsed Teachers  - Black or African American
+% of Students Assessed for Giftedness Taught by Gifted-endorsed Teachers  - CWD
+% of Students Assessed for Giftedness Taught by Gifted-endorsed Teachers  - EL
+% of Students Assessed for Giftedness Taught by Gifted-endorsed Teachers  - Female
+% of Students Assessed for Giftedness Taught by Gifted-endorsed Teachers  - Hispanic or Latino
+% of Students Assessed for Giftedness Taught by Gifted-endorsed Teachers  - Homeless
+% of Students Assessed for Giftedness Taught by Gifted-endorsed Teachers  - IEP
+% of Students Assessed for Giftedness Taught by Gifted-endorsed Teachers  - Low Income
+% of Students Assessed for Giftedness Taught by Gifted-endorsed Teachers  - MENA
+% of Students Assessed for Giftedness Taught by Gifted-endorsed Teachers  - Male
+% of Students Assessed for Giftedness Taught by Gifted-endorsed Teachers  - Native Hawaiian or Other Pacific Islander
+% of Students Assessed for Giftedness Taught by Gifted-endorsed Teachers  - Non-binary
+% of Students Assessed for Giftedness Taught by Gifted-endorsed Teachers  - Total
+% of Students Assessed for Giftedness Taught by Gifted-endorsed Teachers  - Two or More Race
+% of Students Assessed for Giftedness Taught by Gifted-endorsed Teachers  - White
+% of Students Assessed for Giftedness Taught by Gifted-endorsed Teachers  - Youth in Care
+Admin Avg Salary
+Avg Class Size - All Grades
+Avg Class Size - Grade 1
+Avg Class Size - Grade 10
+Avg Class Size - Grade 11
+Avg Class Size - Grade 12
+Avg Class Size - Grade 2
+Avg Class Size - Grade 3
+Avg Class Size - Grade 4
+Avg Class Size - Grade 5
+Avg Class Size - Grade 6
+Avg Class Size - Grade 7
+Avg Class Size - Grade 8
+Avg Class Size - Grade 9
+Avg Class Size - Kindergarten
+Avg Number of Days of Physical Education per Week Per Student
+Avg Teaching Exp
+Avg Teaching Exp - High Poverty
+Avg Teaching Exp - Low Poverty
+CRDC Firearm Indicator
+CRDC Homicide Indicator
+Chronic Absenteeism
+Chronic Absenteeism - American Indian or Alaska Native
+Chronic Absenteeism - Asian
+Chronic Absenteeism - Black or African American
+Chronic Absenteeism - Children with Disabilities
+Chronic Absenteeism - EL
+Chronic Absenteeism - Female
+Chronic Absenteeism - Former EL
+Chronic Absenteeism - Grade 1
+Chronic Absenteeism - Grade 10
+Chronic Absenteeism - Grade 11
+Chronic Absenteeism - Grade 12
+Chronic Absenteeism - Grade 2
+Chronic Absenteeism - Grade 3
+Chronic Absenteeism - Grade 4
+Chronic Absenteeism - Grade 5
+Chronic Absenteeism - Grade 6
+Chronic Absenteeism - Grade 7
+Chronic Absenteeism - Grade 8
+Chronic Absenteeism - Grade 9
+Chronic Absenteeism - Grade K
+Chronic Absenteeism - Hispanic or Latino
+Chronic Absenteeism - Homeless
+Chronic Absenteeism - IEP
+Chronic Absenteeism - Low Income
+Chronic Absenteeism - MENA
+Chronic Absenteeism - Male
+Chronic Absenteeism - Military
+Chronic Absenteeism - Native Hawaiian or Other Pacific Islander
+Chronic Absenteeism - Non-binary
+Chronic Absenteeism - Two or More Races
+Chronic Absenteeism - White
+Chronic Absenteeism - Youth in Care
+Chronic Truancy Rate
+City
+Climate Survey Schools with over 50% Response Rate
+Climate Survey Student Response Rate
+Climate Survey Teacher Response Rate
+Consistent Attendance Rate
+Consistent Attendance Rate - American Indian or Alaska Native
+Consistent Attendance Rate - Asian
+Consistent Attendance Rate - Black or African American
+Consistent Attendance Rate - Children with Disabilities
+Consistent Attendance Rate - EL
+Consistent Attendance Rate - Female
+Consistent Attendance Rate - Former EL
+Consistent Attendance Rate - Grade 1
+Consistent Attendance Rate - Grade 10
+Consistent Attendance Rate - Grade 11
+Consistent Attendance Rate - Grade 12
+Consistent Attendance Rate - Grade 2
+Consistent Attendance Rate - Grade 3
+Consistent Attendance Rate - Grade 4
+Consistent Attendance Rate - Grade 5
+Consistent Attendance Rate - Grade 6
+Consistent Attendance Rate - Grade 7
+Consistent Attendance Rate - Grade 8
+Consistent Attendance Rate - Grade 9
+Consistent Attendance Rate - Grade K
+Consistent Attendance Rate - Hispanic or Latino
+Consistent Attendance Rate - Homeless
+Consistent Attendance Rate - IEP
+Consistent Attendance Rate - Low Income
+Consistent Attendance Rate - MENA
+Consistent Attendance Rate - Male
+Consistent Attendance Rate - Military
+Consistent Attendance Rate - Native Hawaiian or Other Pacific Islander
+Consistent Attendance Rate - Non-binary
+Consistent Attendance Rate - Two or More Races
+Consistent Attendance Rate - White
+Consistent Attendance Rate - Youth in Care
+County
+District
+District Type
+Five Essential Survey Ambitious Instruction
+Five Essential Survey Ambitious Instruction Level
+Five Essential Survey Collaborative Teachers
+Five Essential Survey Collaborative Teachers Level
+Five Essential Survey Effective Leaders
+Five Essential Survey Involved Families
+Five Essential Survey Involved Families Level
+Five Essential Survey Leaders Level
+Five Essential Survey Supportive Environment
+Five Essential Survey Supportive Environment Level
+Grades Served
+High School 4-Year Cohort Graduates - American Indian or Alaska Native
+High School 4-Year Cohort Graduates - Asian
+High School 4-Year Cohort Graduates - Black or African American
+High School 4-Year Cohort Graduates - Children with Disabilities
+High School 4-Year Cohort Graduates - EL
+High School 4-Year Cohort Graduates - Female
+High School 4-Year Cohort Graduates - Former EL
+High School 4-Year Cohort Graduates - Hispanic or Latino
+High School 4-Year Cohort Graduates - Homeless
+High School 4-Year Cohort Graduates - IEP
+High School 4-Year Cohort Graduates - Low Income
+High School 4-Year Cohort Graduates - MENA
+High School 4-Year Cohort Graduates - Male
+High School 4-Year Cohort Graduates - Migrant
+High School 4-Year Cohort Graduates - Military
+High School 4-Year Cohort Graduates - Native Hawaiian or Other Pacific Islander
+High School 4-Year Cohort Graduates - Non-binary
+High School 4-Year Cohort Graduates - Total
+High School 4-Year Cohort Graduates - Two or More Races
+High School 4-Year Cohort Graduates - White
+High School 4-Year Cohort Graduates - Youth In Care
+High School 4-Year Graduation Rate - American Indian or Alaska Native
+High School 4-Year Graduation Rate - Asian
+High School 4-Year Graduation Rate - Black or African American
+High School 4-Year Graduation Rate - Children with Disabilities
+High School 4-Year Graduation Rate - EL
+High School 4-Year Graduation Rate - Female
+High School 4-Year Graduation Rate - Former EL
+High School 4-Year Graduation Rate - Hispanic or Latino
+High School 4-Year Graduation Rate - Homeless
+High School 4-Year Graduation Rate - IEP
+High School 4-Year Graduation Rate - Low Income
+High School 4-Year Graduation Rate - MENA
+High School 4-Year Graduation Rate - Male
+High School 4-Year Graduation Rate - Migrant
+High School 4-Year Graduation Rate - Military
+High School 4-Year Graduation Rate - Native Hawaiian or Other Pacific Islander
+High School 4-Year Graduation Rate - Non-binary
+High School 4-Year Graduation Rate - Total
+High School 4-Year Graduation Rate - Two or More Races
+High School 4-Year Graduation Rate - White
+High School 4-Year Graduation Rate - Youth In Care
+High School 4-Year IEP Continuing Rate - American Indian or Alaska Native
+High School 4-Year IEP Continuing Rate - Asian
+High School 4-Year IEP Continuing Rate - Black or African American
+High School 4-Year IEP Continuing Rate - Children with Disabilities
+High School 4-Year IEP Continuing Rate - EL
+High School 4-Year IEP Continuing Rate - Female
+High School 4-Year IEP Continuing Rate - Former EL
+High School 4-Year IEP Continuing Rate - Hispanic or Latino
+High School 4-Year IEP Continuing Rate - Homeless
+High School 4-Year IEP Continuing Rate - IEP
+High School 4-Year IEP Continuing Rate - Low Income
+High School 4-Year IEP Continuing Rate - MENA
+High School 4-Year IEP Continuing Rate - Male
+High School 4-Year IEP Continuing Rate - Migrant
+High School 4-Year IEP Continuing Rate - Military
+High School 4-Year IEP Continuing Rate - Native Hawaiian or Other Pacific Islander
+High School 4-Year IEP Continuing Rate - Non-binary
+High School 4-Year IEP Continuing Rate - Total
+High School 4-Year IEP Continuing Rate - Two or More Races
+High School 4-Year IEP Continuing Rate - White
+High School 4-Year IEP Continuing Rate - Youth In Care
+High School 5-Year Cohort Graduates - American Indian or Alaska Native
+High School 5-Year Cohort Graduates - Asian
+High School 5-Year Cohort Graduates - Black or African American
+High School 5-Year Cohort Graduates - Children with Disabilities
+High School 5-Year Cohort Graduates - EL
+High School 5-Year Cohort Graduates - Female
+High School 5-Year Cohort Graduates - Former EL
+High School 5-Year Cohort Graduates - Hispanic or Latino
+High School 5-Year Cohort Graduates - Homeless
+High School 5-Year Cohort Graduates - IEP
+High School 5-Year Cohort Graduates - Low Income
+High School 5-Year Cohort Graduates - MENA
+High School 5-Year Cohort Graduates - Male
+High School 5-Year Cohort Graduates - Migrant
+High School 5-Year Cohort Graduates - Military
+High School 5-Year Cohort Graduates - Native Hawaiian or Other Pacific Islander
+High School 5-Year Cohort Graduates - Non-binary
+High School 5-Year Cohort Graduates - Total
+High School 5-Year Cohort Graduates - Two or More Races
+High School 5-Year Cohort Graduates - White
+High School 5-Year Cohort Graduates - Youth In Care
+High School 5-Year Graduation Rate - American Indian or Alaska Native
+High School 5-Year Graduation Rate - Asian
+High School 5-Year Graduation Rate - Black or African American
+High School 5-Year Graduation Rate - Children with Disabilities
+High School 5-Year Graduation Rate - EL
+High School 5-Year Graduation Rate - Female
+High School 5-Year Graduation Rate - Former EL
+High School 5-Year Graduation Rate - Hispanic or Latino
+High School 5-Year Graduation Rate - Homeless
+High School 5-Year Graduation Rate - IEP
+High School 5-Year Graduation Rate - Low Income
+High School 5-Year Graduation Rate - MENA
+High School 5-Year Graduation Rate - Male
+High School 5-Year Graduation Rate - Migrant
+High School 5-Year Graduation Rate - Military
+High School 5-Year Graduation Rate - Native Hawaiian or Other Pacific Islander
+High School 5-Year Graduation Rate - Non-binary
+High School 5-Year Graduation Rate - Total
+High School 5-Year Graduation Rate - Two or More Races
+High School 5-Year Graduation Rate - White
+High School 5-Year Graduation Rate - Youth In Care
+High School 5-Year IEP Continuing Rate - American Indian or Alaska Native
+High School 5-Year IEP Continuing Rate - Asian
+High School 5-Year IEP Continuing Rate - Black or African American
+High School 5-Year IEP Continuing Rate - Children with Disabilities
+High School 5-Year IEP Continuing Rate - EL
+High School 5-Year IEP Continuing Rate - Female
+High School 5-Year IEP Continuing Rate - Former EL
+High School 5-Year IEP Continuing Rate - Hispanic or Latino
+High School 5-Year IEP Continuing Rate - Homeless
+High School 5-Year IEP Continuing Rate - IEP
+High School 5-Year IEP Continuing Rate - Low Income
+High School 5-Year IEP Continuing Rate - MENA
+High School 5-Year IEP Continuing Rate - Male
+High School 5-Year IEP Continuing Rate - Migrant
+High School 5-Year IEP Continuing Rate - Military
+High School 5-Year IEP Continuing Rate - Native Hawaiian or Other Pacific Islander
+High School 5-Year IEP Continuing Rate - Non-binary
+High School 5-Year IEP Continuing Rate - Total
+High School 5-Year IEP Continuing Rate - Two or More Races
+High School 5-Year IEP Continuing Rate - White
+High School 5-Year IEP Continuing Rate - Youth In Care
+High School 6-Year Cohort Graduates - American Indian or Alaska Native
+High School 6-Year Cohort Graduates - Asian
+High School 6-Year Cohort Graduates - Black or African American
+High School 6-Year Cohort Graduates - Children with Disabilities
+High School 6-Year Cohort Graduates - EL
+High School 6-Year Cohort Graduates - Female
+High School 6-Year Cohort Graduates - Former EL
+High School 6-Year Cohort Graduates - Hispanic or Latino
+High School 6-Year Cohort Graduates - Homeless
+High School 6-Year Cohort Graduates - IEP
+High School 6-Year Cohort Graduates - Low Income
+High School 6-Year Cohort Graduates - MENA
+High School 6-Year Cohort Graduates - Male
+High School 6-Year Cohort Graduates - Migrant
+High School 6-Year Cohort Graduates - Military
+High School 6-Year Cohort Graduates - Native Hawaiian or Other Pacific Islander
+High School 6-Year Cohort Graduates - Non-binary
+High School 6-Year Cohort Graduates - Total
+High School 6-Year Cohort Graduates - Two or More Races
+High School 6-Year Cohort Graduates - White
+High School 6-Year Cohort Graduates - Youth In Care
+High School 6-Year Graduation Rate - American Indian or Alaska Native
+High School 6-Year Graduation Rate - Asian
+High School 6-Year Graduation Rate - Black or African American
+High School 6-Year Graduation Rate - Children with Disabilities
+High School 6-Year Graduation Rate - EL
+High School 6-Year Graduation Rate - Female
+High School 6-Year Graduation Rate - Former EL
+High School 6-Year Graduation Rate - Hispanic or Latino
+High School 6-Year Graduation Rate - Homeless
+High School 6-Year Graduation Rate - IEP
+High School 6-Year Graduation Rate - Low Income
+High School 6-Year Graduation Rate - MENA
+High School 6-Year Graduation Rate - Male
+High School 6-Year Graduation Rate - Migrant
+High School 6-Year Graduation Rate - Military
+High School 6-Year Graduation Rate - Native Hawaiian or Other Pacific Islander
+High School 6-Year Graduation Rate - Non-binary
+High School 6-Year Graduation Rate - Total
+High School 6-Year Graduation Rate - Two or More Races
+High School 6-Year Graduation Rate - White
+High School 6-Year Graduation Rate - Youth In Care
+High School 6-Year IEP Continuing Rate - American Indian or Alaska Native
+High School 6-Year IEP Continuing Rate - Asian
+High School 6-Year IEP Continuing Rate - Black or African American
+High School 6-Year IEP Continuing Rate - Children with Disabilities
+High School 6-Year IEP Continuing Rate - EL
+High School 6-Year IEP Continuing Rate - Female
+High School 6-Year IEP Continuing Rate - Former EL
+High School 6-Year IEP Continuing Rate - Hispanic or Latino
+High School 6-Year IEP Continuing Rate - Homeless
+High School 6-Year IEP Continuing Rate - IEP
+High School 6-Year IEP Continuing Rate - Low Income
+High School 6-Year IEP Continuing Rate - MENA
+High School 6-Year IEP Continuing Rate - Male
+High School 6-Year IEP Continuing Rate - Migrant
+High School 6-Year IEP Continuing Rate - Military
+High School 6-Year IEP Continuing Rate - Native Hawaiian or Other Pacific Islander
+High School 6-Year IEP Continuing Rate - Non-binary
+High School 6-Year IEP Continuing Rate - Total
+High School 6-Year IEP Continuing Rate - Two or More Races
+High School 6-Year IEP Continuing Rate - White
+High School 6-Year IEP Continuing Rate - Youth In Care
+High School Dropout Count - American Indian or Alaska Native
+High School Dropout Count - Asian
+High School Dropout Count - Black or African American
+High School Dropout Count - Children with Disabilities
+High School Dropout Count - EL
+High School Dropout Count - Female
+High School Dropout Count - Hispanic or Latino
+High School Dropout Count - Homeless
+High School Dropout Count - IEP
+High School Dropout Count - Low Income
+High School Dropout Count - MENA
+High School Dropout Count - Male
+High School Dropout Count - Migrant
+High School Dropout Count - Native Hawaiian or Other Pacific Islander
+High School Dropout Count - Non-binary
+High School Dropout Count - Total
+High School Dropout Count - Two or More Races
+High School Dropout Count - White
+High School Dropout Rate - American Indian or Alaska Native
+High School Dropout Rate - Asian
+High School Dropout Rate - Black or African American
+High School Dropout Rate - Children with Disabilities
+High School Dropout Rate - EL
+High School Dropout Rate - Female
+High School Dropout Rate - Hispanic or Latino
+High School Dropout Rate - IEP
+High School Dropout Rate - Low Income
+High School Dropout Rate - MENA
+High School Dropout Rate - Male
+High School Dropout Rate - Native Hawaiian or Other Pacific Islander
+High School Dropout Rate - Non-binary
+High School Dropout Rate - Total
+High School Dropout Rate - Two or More Races
+High School Dropout Rate - White
+High School Dropout Rate- Homeless
+High School Dropout Rate- Migrant
+Level
+Principal Turnover within 6 Years
+Pupil Admin Ratio
+Pupil Certified Staff Ratio
+Pupil School Counselor Ratio
+Pupil School Nurse Ratio
+Pupil School Psychologist Ratio
+Pupil School Social Worker Ratio
+Pupil Teacher Ratio - Elementary
+Pupil Teacher Ratio - High School
+RCDTS
+School Counselor FTE
+School Name
+School Nurse FTE
+School Psychologist FTE
+School Social Worker FTE
+School Type
+State House District
+State Senate District
+Student Attendance Rate
+Student Mobility Rate
+Student Mobility Rate - American Indian or Alaska Native
+Student Mobility Rate - Asian
+Student Mobility Rate - Black or African American
+Student Mobility Rate - Children with Disabilities
+Student Mobility Rate - EL
+Student Mobility Rate - Female
+Student Mobility Rate - Hispanic or Latino
+Student Mobility Rate - Homeless
+Student Mobility Rate - IEP
+Student Mobility Rate - Low Income
+Student Mobility Rate - MENA
+Student Mobility Rate - Male
+Student Mobility Rate - Migrant
+Student Mobility Rate - Military
+Student Mobility Rate - Native Hawaiian or Other Pacific Islander
+Student Mobility Rate - Non-binary
+Student Mobility Rate - Two or More Races
+Student Mobility Rate - White
+Student Mobility Rate - Youth in Care
+Students Eligible to Earn College Credit for One or More AP Exams Grade 10
+Students Eligible to Earn College Credit for One or More AP Exams Grade 11
+Students Eligible to Earn College Credit for One or More AP Exams Grade 12
+Students Eligible to Earn College Credit for One or More AP Exams Grade 9
+Students Taking One or More AP Exams Grade 10
+Students Taking One or More AP Exams Grade 11
+Students Taking One or More AP Exams Grade 12
+Students Taking One or More AP Exams Grade 9
+Summative Designation
+Summative Designation: Student Group(s)
+Teacher Attendance Rate
+Teacher Avg Salary
+Teacher Evaluation
+Teacher Evaluation - High Poverty
+Teacher Evaluation - Low Poverty
+Teacher Retention Rate
+Teacher with a Bachelor’s Degree
+Teacher with a Bachelor’s Degree - High Poverty
+Teacher with a Bachelor’s Degree - Low Poverty
+Teacher with a Master’s Degree or Above
+Teacher with a Master’s Degree or Above - High Poverty
+Teacher with a Master’s Degree or Above - Low Poverty
+Title I Status
+Total AP Exams Eligible to Earn College Credit Grade 10
+Total AP Exams Eligible to Earn College Credit Grade 11
+Total AP Exams Eligible to Earn College Credit Grade 12
+Total AP Exams Eligible to Earn College Credit Grade 9
+Total AP Exams Taken Grade 10
+Total AP Exams Taken Grade 11
+Total AP Exams Taken Grade 12
+Total AP Exams Taken Grade 9
+Total Number of School Days
+Total Teacher FTE
+Total Teacher Headcount
+Truancy Rate
