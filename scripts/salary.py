@@ -235,10 +235,10 @@ def update_cpi(meta, dry=False):
             if key in old: out[key] = old[key]; continue
             raise RuntimeError("; ".join(errs))
         m = {k: v for k, v in m.items() if k >= "2000"}
-        last = max(m)
-        ago = f"{int(last[:4]) - 1}{last[4:]}"
+        ago = lambda k: f"{int(k[:4]) - 1}{k[4:]}"
+        last = max(k for k in m if ago(k) in m)            # newest month with a year-earlier figure (Oct. 2025 was never collected)
         out[key] = {"name": name, "m": m, "sy": school_years(m), "last": last,
-                    "yoy": round((m[last] / m[ago] - 1) * 100, 2) if ago in m else None}
+                    "yoy": round((m[last] / m[ago(last)] - 1) * 100, 2)}
     msgs = []
     if old.get("chi", {}).get("last") != out.get("chi", {}).get("last"):
         c = out["chi"]; msgs.append(f"Inflation: Chicago-area CPI for {c['last']} is {c['yoy']}% over a year earlier")
