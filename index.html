@@ -124,6 +124,9 @@ footer p{margin:6px 0;max-width:90ch}
 .ind{display:grid;grid-template-columns:1fr auto;gap:4px 12px;font-size:14px;margin-top:10px}
 .ind .lv{font-weight:700;text-align:right}
 .trend{width:100%;border-collapse:collapse;font-size:14px}
+.calc{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:0 0 12px}.calc label{font-size:13px;color:var(--mute);display:flex;flex-direction:column;gap:4px}
+.calc input,.calc select{font:inherit;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:inherit}
+.calc input{width:13em}.est{color:var(--mute);font-style:italic}
 .trend td,.trend th{padding:5px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
 .trend th:first-child,.trend td:first-child{text-align:left;position:static;min-width:0;background:none;white-space:normal}
 .trend{table-layout:auto}.trend td,.trend th{padding:5px 4px}
@@ -170,6 +173,7 @@ footer p{margin:6px 0;max-width:90ch}
     <button role="tab" id="t-cmp" aria-selected="false" aria-controls="p-cmp">Compare</button>
     <button role="tab" id="t-terms" aria-selected="false" aria-controls="p-terms">Key contract terms</button>
     <button role="tab" id="t-lang" aria-selected="false" aria-controls="p-lang">Search contracts</button>
+    <button role="tab" id="t-inf" aria-selected="false" aria-controls="p-inf">Raises vs. inflation</button>
   </div>
   <section id="p-cards" role="tabpanel" aria-labelledby="t-cards"><div class="cards" id="cards"></div></section>
   <section id="p-cmp" role="tabpanel" aria-labelledby="t-cmp" hidden>
@@ -189,6 +193,7 @@ footer p{margin:6px 0;max-width:90ch}
     <div class="qchips" id="qchips"></div>
     <div id="lres" class="res" aria-live="polite"></div>
   </section>
+  <section id="p-inf" role="tabpanel" aria-labelledby="t-inf" hidden><div class="panel" id="calcB"></div></section>
 </div>
 
 <div class="intro" id="intro">
@@ -198,6 +203,7 @@ footer p{margin:6px 0;max-width:90ch}
     <p class="note" id="calN" style="margin:0 0 8px"></p>
     <ul class="cal" id="cal"></ul>
   </div>
+  <div class="panel wide" id="calcA"></div>
   <div class="panel">
     <h2>Recently posted or updated contracts</h2>
     <ul class="feed" id="feed"><li>Loading…</li></ul>
@@ -210,7 +216,10 @@ footer p{margin:6px 0;max-width:90ch}
       <li><b>Report Card links</b> and student-to-staff ratios: teachers, administrators, counselors, nurses, psychologists and social workers, compared with professional recommendations.</li>
       <li><b>Money:</b> spending per pupil, average teacher and administrator salaries, and how close the district is to its state funding adequacy target.</li>
       <li><b>Ability to pay:</b> ISBE’s Financial Profile rating of the district’s reserves, deficit spending and cash on hand, plus property wealth and tax rate.</li>
-      <li><b>Trends:</b> enrollment, teachers, salaries and spending over the last several years.</li>
+      <li><b>Salary schedules</b> read from each posted teachers’ contract — BA start, MA start, MA top, top of schedule — and how each year’s schedule raise compares with inflation.</li>
+      <li><b>Health insurance:</b> the board’s share of single and family premiums, read from each contract, with the page to check.</li>
+      <li><b>Staffing:</b> teacher retention, new and out-of-field teachers, and ISBE’s count of unfilled positions.</li>
+      <li><b>Trends:</b> enrollment, teachers, salaries and spending over the last several years, next to Chicago-area inflation.</li>
       <li><b>Key contract terms</b> pulled from the contracts (raises, starting pay, insurance, leave), and a <b>bargaining calendar</b> of contracts expiring soon.</li>
       <li><b>Compare</b> any set of districts in one table, download it, and <b>search contract language</b> (“class size”, “sick leave bank”) across all of them.</li>
     </ul>
@@ -218,7 +227,7 @@ footer p{margin:6px 0;max-width:90ch}
 </div>
 
 <footer id="foot">
-  <p><b>Where this comes from.</b> Contracts: each district’s own website, checked every week (Illinois law, 105 ILCS 5/10-20.44, requires districts with websites to post every contract with an exclusive bargaining representative). Ratios, spending and salaries: the ISBE Illinois Report Card Public Data Set. Funding adequacy: ISBE’s Evidence-Based Funding calculation. Ability to pay: ISBE’s School District Financial Profile (from each district’s audited Annual Financial Report). ISBE files are checked daily and refresh when ISBE posts a new year.</p>
+  <p><b>Where this comes from.</b> Contracts: each district’s own website, checked every week (Illinois law, 105 ILCS 5/10-20.44, requires districts with websites to post every contract with an exclusive bargaining representative). Ratios, spending and salaries: the ISBE Illinois Report Card Public Data Set. Funding adequacy: ISBE’s Evidence-Based Funding calculation. Ability to pay: ISBE’s School District Financial Profile (from each district’s audited Annual Financial Report). Salary schedules: read automatically from each district’s posted teachers’ contract. Unfilled positions: ISBE’s annual Unfilled Positions data set (counted Oct. 1). Inflation: the U.S. Bureau of Labor Statistics Consumer Price Index (CPI-U) for the Chicago-Naperville-Elgin area, checked daily. ISBE files are checked daily and refresh when ISBE posts a new year.</p>
   <p id="asof"></p>
   <p>Contracts are found automatically and may be missed or mislabeled; always read the posted document itself. If a contract is missing, out of date or wrong, <a id="report" href="#">tell us here</a>.</p>
   <p class="credit">Created by <b>Kyle Stern</b>, President of West Suburban Teachers Union, Local 571.</p>
@@ -242,20 +251,26 @@ const RECO = {pco:[250,"ASCA recommends 1 : 250"], pnu:[750,"NASN recommends 1 :
 const RATIOS = [["pte","Teachers (elementary)"],["pth","Teachers (high school)"],["pad","Administrators"],
   ["pco","School counselors"],["pnu","School nurses"],["pps","School psychologists"],["psw","School social workers"],["pcs","All licensed staff"]];
 const UNIT_ORDER = ["Teachers","Paraprofessionals","Support staff","Custodial & maintenance","Secretarial & clerical","Transportation","Food service","Other / not sure","Administrator"];
-let D, RC, EBF, K, CON, CHG, META, FIN, HIST, MED = {}, sel = [];
+let D, RC, EBF, K, CON, CHG, META, FIN, HIST, SAL, CPI, INS, UNF, MED = {}, sel = [];
 const now = new Date(), syEnd = now.getMonth() >= 6 ? now.getFullYear()+1 : now.getFullYear();
 
 async function j(u, d) { try { const r = await fetch(u, {cache:"no-cache"}); if(!r.ok) throw 0; return await r.json(); } catch { return d; } }
 
 async function boot() {
-  [D, RC, EBF, CON, CHG, META, FIN, HIST] = await Promise.all([j("data/districts.json",{}), j("data/reportcard.json",{k:[],d:{}}),
+  [D, RC, EBF, CON, CHG, META, FIN, HIST, SAL, CPI, INS, UNF] = await Promise.all([j("data/districts.json",{}), j("data/reportcard.json",{k:[],d:{}}),
     j("data/ebf.json",{d:{}}), j("data/contracts.json",{d:{}}), j("data/changes.json",[]), j("data/meta.json",{}),
-    j("data/finance.json",{d:{}}), j("data/rc_history.json",{k:[],y:{}})]);
+    j("data/finance.json",{d:{}}), j("data/rc_history.json",{k:[],y:{}}), j("data/salary.json",{d:{}}), j("data/cpi.json",{}),
+    j("data/insurance.json",{d:{}}), j("data/unfilled.json",{d:{}})]);
+  for (const k of ["ba1","ma1","bamax","mamax","top","steps"]) {   // median of the schedules read so far
+    const vs = Object.values(SAL.d||{}).map(r=>r.s[r.cur]?.[k]).filter(v=>v>0).sort((a,b)=>a-b);
+    MED["s_"+k] = vs.length>=10 ? vs[Math.floor(vs.length/2)] : null; MED.sN = vs.length;
+  }
   K = Object.fromEntries((RC.k||[]).map((k,i)=>[k,i]));
   for (const k of Object.keys(K)) {            // Illinois median district, for comparison
     const vs = Object.values(RC.d).map(r=>r[K[k]]).filter(v=>v!=null && v>0).sort((a,b)=>a-b);
     MED[k] = vs.length ? vs[Math.floor(vs.length/2)] : null;
   }
+  for (const k of ["t","r"]) { const vs = Object.values(UNF.d||{}).map(r=>r[k]).filter(v=>v!=null).sort((a,b)=>a-b); MED["u_"+k] = vs.length ? vs[Math.floor(vs.length/2)] : null; }
   const ep = Object.values(EBF.d||{}).map(r=>r[3]).filter(v=>v>0).sort((a,b)=>a-b); MED.ebf = ep[Math.floor(ep.length/2)];
   for (const [g,v] of Object.entries(D)) v.key = norm(`${v.n} ${v.c} county ${v.rc} ${g} ${(v.n.match(/\d+[-\w]*/g)||[]).join(" ")}`);
   $("#report").href = `https://github.com/${REPO}/issues/new?template=contract.yml`;
@@ -264,7 +279,11 @@ async function boot() {
   if (RC.y) bits.push(`Report Card data: ${RC.y} (${RC.y-1}–${String(RC.y).slice(2)} school year)`);
   if (EBF.fy) bits.push(`Evidence-Based Funding: FY ${EBF.fy}`);
   if (FIN.y) bits.push(`Financial Profile: ${FIN.y} (FY ${FIN.fy} audits)`);
+  if (UNF.y) bits.push(`Unfilled positions: ISBE ${UNF.y} (Oct. 1, ${UNF.y-1})`);
   $("#asof").textContent = bits.join(" · ") + ".";
+  if (CPI.chi?.last) bits.push(`Inflation: BLS CPI through ${monthFmt(CPI.chi.last)}`);
+  $("#asof").textContent = bits.join(" · ") + ".";
+  calcInit("calcA"); calcInit("calcB");
   feed(); calendar();
   fromHash(); render();
 }
@@ -323,7 +342,7 @@ $("#comp").onclick = () => {          // same kind of district; closest in size,
 };
 
 // ---------------------------------------------------------------- tabs
-const TABS = ["cards","cmp","terms","lang"];
+const TABS = ["cards","cmp","terms","lang","inf"];
 TABS.forEach(t => $("#t-"+t).onclick = () => tab(t));
 function tab(t) { TABS.forEach(x => { $("#t-"+x).setAttribute("aria-selected", x===t); $("#p-"+x).hidden = x!==t; }); if (t==="lang") langChips(); if (t==="terms") keyTerms(); }
 
@@ -397,7 +416,6 @@ function card(g) {
     sp.push(stat("Funding adequacy (EBF)", Math.round(e[3]*100)+"%", `of its state adequacy target · Tier ${e[5]}`));
     sp.push(stat("Adequacy target per student", money(e[1]/e[0]), e[4]>0?`${bigMoney(e[4])} short of adequacy`:"at or above adequacy"));
   }
-  if (rt!=null) sp.push(stat("Teacher retention", fmt(rt,1)+"%", MED.ret?`IL median ${fmt(MED.ret,1)}%`:""));
   if (tf!=null) sp.push(stat("Teachers (full-time equivalent)", fmt(tf,1), v.e?`${fmt(v.e)} students`:""));
   if (cl!=null) sp.push(stat("Average class size", fmt(cl,1), MED.cls?`IL median ${fmt(MED.cls,1)}`:""));
   const li = rc(g,"li"), el = rc(g,"el"), iep = rc(g,"iep");
@@ -414,9 +432,111 @@ function card(g) {
     <div class="sec"><h3>Students per staff member <small>${yr}</small></h3><div class="rows">${ratios}</div>
       <p class="note">Shorter bars are better. Black tick = professional recommendation; grey tick = the median Illinois district.</p></div>
     <div class="sec"><h3>Money and staff <small>${yr}${EBF.fy?` · EBF FY ${EBF.fy}`:""}</small></h3><div class="stats">${sp.join("")}</div></div>
+    ${salaryHtml(g)}
+    ${insHtml(g)}
+    ${staffHtml(g)}
     ${payHtml(g)}
     ${trendHtml(g)}
   </article>`;
+}
+
+// ---------------------------------------------------------------- salary schedule and inflation
+const syLab = y => y ? `${y}–${String(y+1).slice(2)}` : "year not stated";
+const pct = v => { if (v==null||isNaN(v)) return "—"; v = Math.round(v*10)/10 || 0; return (v>0?"+":"")+fmt(v,1)+"%"; };
+const monthFmt = s => s ? new Date(+s.slice(0,4), +s.slice(5,7)-1, 15).toLocaleDateString("en-US",{month:"long",year:"numeric"}) : "";
+const syNow = syEnd - 1;                                        // school year now under way, by its starting year
+function sal(g) { const r = SAL.d?.[g]; return r ? r.s[r.cur] : null; }
+// Inflation from school year a to school year b (Jul–Jun averages); a year still under way uses the months so far.
+function cpiChg(a, b, k="chi") { const s = CPI[k]?.sy; return s && s[a] && s[b] ? (s[b]/s[a]-1)*100 : null; }
+// One school year's inflation: actual if BLS has it, otherwise the latest 12-month rate as an estimate.
+function infYear(y) { const v = cpiChg(y-1, y); if (v!=null && y < syNow) return [v, false];
+  const e = CPI.chi?.yoy; return e!=null ? [e, "est."] : [null, false]; }
+function schedRaises(g) {
+  const r = SAL.d?.[g]; if (!r) return [];
+  const s = r.s.filter(x=>x.yr).sort((a,b)=>a.yr-b.yr), out = [];
+  for (let i=1;i<s.length;i++) { if (s[i].yr !== s[i-1].yr+1) continue;
+    const c = k => s[i][k] && s[i-1][k] ? (s[i][k]/s[i-1][k]-1)*100 : null, [inf, est] = infYear(s[i].yr);
+    out.push({yr:s[i].yr, ba:c("ba1"), ma:c("mamax"), top:c("top"), inf, est}); }
+  return out;
+}
+function salaryHtml(g) {
+  const r = SAL.d?.[g]; if (!r) return "";
+  const s = r.s[r.cur], m = k => MED["s_"+k] ? `median ${money(MED["s_"+k])} of ${MED.sN} schedules read` : "";
+  const st = [];
+  if (s.ba1) st.push(stat("BA start", money(s.ba1), m("ba1")));
+  if (s.ma1) st.push(stat("MA start", money(s.ma1), m("ma1")));
+  if (s.bamax) st.push(stat("BA maximum", money(s.bamax), m("bamax")));
+  if (s.mamax) st.push(stat("MA maximum", money(s.mamax), m("mamax")));
+  if (s.top) st.push(stat("Top of schedule", money(s.top), m("top")));
+  if (s.steps) st.push(stat("Rows on the schedule", fmt(s.steps), s.lanes?`${s.lanes} lanes`:""));
+  const rs = schedRaises(g);
+  const tbl = rs.length ? `<table class="trend" style="margin-top:12px"><thead><tr><th>Schedule raise</th><th>BA start</th><th>MA max</th><th>Top</th><th>Inflation</th><th>BA start after inflation</th></tr></thead><tbody>${
+    rs.map(x=>{ const real = x.ba!=null&&x.inf!=null ? ((1+x.ba/100)/(1+x.inf/100)-1)*100 : null;
+      return `<tr><td>${syLab(x.yr)}</td><td class="num">${pct(x.ba)}</td><td class="num">${pct(x.ma)}</td><td class="num">${pct(x.top)}</td><td class="num">${pct(x.inf)}${x.est?` <span class="est">${x.est}</span>`:""}</td><td class="num ${real==null?"":real<=-0.05?"dn":real>=0.05?"up":""}">${pct(real)}</td></tr>`; }).join("")}</tbody></table>` : "";
+  const old = s.yr && s.yr < syNow - 1 ? ` <b>This is the newest schedule in the posted contract, which may be out of date.</b>` : "";
+  return `<div class="sec"><h3>Teacher salary schedule <small>${syLab(s.yr)} schedule${r.src==="manual"?" · entered by hand":""}</small></h3>
+    <div class="stats">${st.join("")}</div>${tbl}
+    <p class="note">${r.src==="manual"?"Entered by hand.":"Read automatically from"} <a href="${esc(r.u)}" target="_blank" rel="noopener">${esc(r.t||"the posted contract")} ↗</a> — check the contract before quoting.${old}
+    ${rs.length?" A schedule raise is the change in the same cell from one year’s schedule to the next; teachers moving a step get more. Inflation is the Chicago-area CPI for that July–June school year.":""}</p></div>`;
+}
+function calcInit(id) {
+  const el = $("#"+id); if (!el) return;
+  const c = CPI.chi, u = CPI.us;
+  const years = []; for (let y = syNow - 8; y <= syNow + 4; y++) years.push(y);
+  el.innerHTML = `<h2>Raises vs. inflation</h2>
+    ${c?.last ? `<p class="note" style="margin:0 0 10px">Prices in the Chicago area rose <b>${fmt(c.yoy,1)}%</b> in the year to ${monthFmt(c.last)}${u?.yoy!=null?` (U.S.: ${fmt(u.yoy,1)}%)`:""}. Source: U.S. Bureau of Labor Statistics CPI-U, updated monthly.</p>`
+      : `<p class="note" style="margin:0 0 10px">Inflation figures load after the site’s next daily update.</p>`}
+    <div class="calc"><label>First school year<select id="${id}y">${years.map(y=>`<option value="${y}"${y===syNow-2?" selected":""}>${syLab(y)}</option>`).join("")}</select></label>
+      <label>Raise each year, % (e.g. 3.5, 3, 3)<input id="${id}r" inputmode="decimal" value="3, 3, 3"></label></div>
+    <div id="${id}o"></div>
+    <p class="note">Years that haven’t finished use the latest 12-month inflation rate as an estimate. Raises here are the increase to the same salary schedule cell; step movement is on top of this.</p>`;
+  const go = () => calcRun(id); $("#"+id+"y").onchange = go; $("#"+id+"r").oninput = go; go();
+}
+function calcRun(id) {
+  const y0 = +$("#"+id+"y").value, rs = $("#"+id+"r").value.split(/[,;\s]+/).map(x=>parseFloat(x)).filter(x=>!isNaN(x)).slice(0,12);
+  if (!rs.length) { $("#"+id+"o").innerHTML = ""; return; }
+  let pay = 1, price = 1, missing = false;
+  const rows = rs.map((r,i) => { const y = y0+i, [inf, est] = infYear(y); pay *= 1+r/100; if (inf==null) missing = true; else price *= 1+inf/100;
+    const real = inf==null ? null : ((1+r/100)/(1+inf/100)-1)*100;
+    return `<tr><td>${syLab(y)}</td><td class="num">${pct(r)}</td><td class="num">${pct(inf)}${est?` <span class="est">${est}</span>`:""}</td><td class="num ${real==null?"":real<=-0.05?"dn":real>=0.05?"up":""}">${pct(real)}</td></tr>`; }).join("");
+  const real = (pay/price-1)*100, catchup = (price/pay-1)*100;
+  $("#"+id+"o").innerHTML = `<table class="trend"><thead><tr><th>School year</th><th>Raise</th><th>Inflation</th><th>After inflation</th></tr></thead><tbody>${rows}
+    <tr><td><b>Total</b></td><td class="num"><b>${pct((pay-1)*100)}</b></td><td class="num"><b>${missing?"—":pct((price-1)*100)}</b></td><td class="num ${real<0?"dn":"up"}"><b>${missing?"—":pct(real)}</b></td></tr></tbody></table>
+    ${missing?"":`<p style="margin:10px 0 0">${real<0?`Buying power <b>falls ${fmt(-real,1)}%</b>. It would take a further <b>${fmt(catchup,1)}%</b> raise to catch up with prices.`:`Buying power <b>rises ${fmt(real,1)}%</b> over these years.`}</p>`}`;
+}
+
+// ---------------------------------------------------------------- health insurance and staffing
+function ins(g, unit, tier) { return INS.d?.[g]?.[unit]?.[tier]?.v ?? null; }
+function insOther(g, tier) { const r = INS.d?.[g]; if (!r) return null; const u = UNIT_ORDER.find(u => u!=="Teachers" && r[u]?.[tier]); return u ? r[u][tier].v : null; }
+function insHtml(g) {
+  const r = INS.d?.[g]; if (!r) return "";
+  const units = Object.keys(r).sort((a,b)=>UNIT_ORDER.indexOf(a)-UNIT_ORDER.indexOf(b));
+  const rows = units.map(u => { const x = r[u], link = p => `${esc(x.u)}#page=${p}`;
+    const cell = t => x[t] ? `<td class="num"><b>${fmt(x[t].v,0)}%</b> <a href="${link(x[t].p)}" target="_blank" rel="noopener" title="${esc(x[t].q)}">p.${x[t].p} ↗</a></td>` : `<td class="num">—</td>`;
+    return `<tr><td>${esc(u)}</td>${cell("single")}${cell("family")}</tr>`; }).join("");
+  const q = (r.Teachers?.family || r.Teachers?.single || r[units[0]].family || r[units[0]].single);
+  return `<div class="sec"><h3>Health insurance <small>board’s share of the premium</small></h3>
+    <table class="trend"><thead><tr><th>Contract</th><th>Single</th><th>Family</th></tr></thead><tbody>${rows}</tbody></table>
+    ${q?`<p class="note">“${esc(q.q.length>260?q.q.slice(0,260)+"…":q.q)}”</p>`:""}
+    <p class="note">Read automatically from the contract’s own wording; many contracts set a dollar amount, a cap or different shares by plan (PPO, HMO), so open the page before quoting.</p></div>`;
+}
+function staffHtml(g) {
+  const u = UNF.d?.[g], st = [], m = k => MED[k]!=null ? `IL median ${fmt(MED[k],1)}%` : "";
+  const rt = rc(g,"ret"), nv = rc(g,"nov"), of = rc(g,"oof"), pv = rc(g,"prov");
+  if (rt!=null) st.push(stat("Teacher retention", fmt(rt,1)+"%", m("ret")));
+  if (nv!=null) st.push(stat("New (novice) teachers", fmt(nv,1)+"%", m("nov")));
+  if (of!=null) st.push(stat("Teachers out of field", fmt(of,1)+"%", m("oof")));
+  if (pv!=null) st.push(stat("On short-term or provisional licenses", fmt(pv,1)+"%", m("prov")));
+  if (u) {
+    st.push(stat("Unfilled teacher positions", fmt(u.t,1), u.r!=null?`vacancy rate ${fmt(u.r,1)}%${MED.u_r!=null?` · IL median ${fmt(MED.u_r,1)}%`:""}`:"full-time equivalent"));
+    if (u.p) st.push(stat("Unfilled paraprofessional positions", fmt(u.p,1), ""));
+    if (u.s) st.push(stat("Unfilled support positions", fmt(u.s,1), "counselors, nurses, psychologists …"));
+    if (u.a) st.push(stat("Unfilled administrator positions", fmt(u.a,1), ""));
+  } else if (UNF.y) st.push(stat("Unfilled positions", "0 reported", `ISBE ${UNF.y}`));
+  if (!st.length) return "";
+  return `<div class="sec"><h3>Staffing and vacancies <small>${RC.y?`${RC.y} Report Card`:""}${UNF.y?` · ISBE Unfilled Positions, Oct. 1 ${UNF.y-1}`:""}</small></h3>
+    <div class="stats">${st.join("")}</div>
+    <p class="note">Low retention, many new or out-of-field teachers and open positions are evidence that pay and conditions aren’t keeping staff. Novice = in the first two years of teaching.</p></div>`;
 }
 
 // ---------------------------------------------------------------- ability to pay
@@ -454,9 +574,16 @@ function trendHtml(g) {
     return `<tr><td>${l}</td><td class="num">${f(a)}</td><td class="num">${f(b)}</td><td class="num ${k==="pad"?(ch<0?"up":"dn"):""}">${ch>=0?"+":""}${fmt(ch,1)}%</td></tr>`; }).join("");
   if (!rows) return "";
   const ys = Object.keys(HIST.y).sort();
+  const inf = cpiChg(+ys[0]-1, +ys[ys.length-1]-1), hs = hist(g,"salt");
+  let extra = "";
+  if (inf!=null) {
+    extra += `<tr><td>Inflation, Chicago-area CPI (same school years)</td><td></td><td></td><td class="num">${pct(inf)}</td></tr>`;
+    if (hs.length>1 && hs[0][0]==+ys[0] && hs[hs.length-1][0]==+ys[ys.length-1]) { const r = ((hs[hs.length-1][1]/hs[0][1])/(1+inf/100)-1)*100;
+      extra += `<tr><td><b>Average teacher salary after inflation</b></td><td></td><td></td><td class="num ${r<0?"dn":"up"}"><b>${pct(r)}</b></td></tr>`; }
+  }
   return `<div class="sec"><h3>Trends <small>Report Cards ${ys[0]}–${ys[ys.length-1]}</small></h3>
-    <table class="trend"><thead><tr><th></th><th>${ys[0]}</th><th>${ys[ys.length-1]}</th><th>Change</th></tr></thead><tbody>${rows}</tbody></table>
-    <p class="note">Compare salary growth with inflation and with administrator pay; compare teacher counts with enrollment.</p></div>`;
+    <table class="trend"><thead><tr><th></th><th>${ys[0]}</th><th>${ys[ys.length-1]}</th><th>Change</th></tr></thead><tbody>${rows}${extra}</tbody></table>
+    <p class="note">Compare salary growth with inflation and with administrator pay; compare teacher counts with enrollment.${inf!=null?" “After inflation” is the change in what the average salary can buy.":""}</p></div>`;
 }
 function chg(g,k) { const h = hist(g,k); return h.length>1 ? (h[h.length-1][1]-h[0][1])/h[0][1]*100 : null; }
 
@@ -552,6 +679,30 @@ const CMP = [
   ["Contracts"],
   ["Teacher contract", g => cur(g,"Teachers"), null, "txt"],
   ["Support staff contracts", g => { const c=(CON.d?.[g]?.docs||[]).filter(d=>!d.gone&&d.k==="cba"&&d.unit!=="Teachers"); return c.length?c.map(d=>`${d.unit}${d.y?" "+d.y[0]+"–"+d.y[1]:""}`).join("; "):"—"; }, null, "txt"],
+  ["Teacher salary schedule (read from the posted contract)"],
+  ["Schedule school year", g => { const x=sal(g); return x ? syLab(x.yr) : null; }, null, "txt"],
+  ["BA start", g => sal(g)?.ba1, money, "high"],
+  ["MA start", g => sal(g)?.ma1, money, "high"],
+  ["BA maximum", g => sal(g)?.bamax, money, "high"],
+  ["MA maximum", g => sal(g)?.mamax, money, "high"],
+  ["Top of schedule", g => sal(g)?.top, money, "high"],
+  ["Rows (steps) on the schedule", g => sal(g)?.steps, v=>fmt(v), ""],
+  ["Latest schedule raise (BA start)", g => schedRaises(g).filter(x=>x.ba!=null).pop()?.ba, pct, "high"],
+  ["Inflation that year (Chicago CPI)", g => { const x=schedRaises(g).filter(x=>x.ba!=null).pop(); return x?.inf; }, pct, ""],
+  ["Health insurance: board’s share of the premium (read from the contract)"],
+  ["Teachers, single coverage", g => ins(g,"Teachers","single"), v=>fmt(v,0)+"%", "high"],
+  ["Teachers, family coverage", g => ins(g,"Teachers","family"), v=>fmt(v,0)+"%", "high"],
+  ["Support staff, single coverage", g => insOther(g,"single"), v=>fmt(v,0)+"%", "high"],
+  ["Support staff, family coverage", g => insOther(g,"family"), v=>fmt(v,0)+"%", "high"],
+  ["Staffing and vacancies"],
+  ["Teacher retention", g => rc(g,"ret"), v=>fmt(v,1)+"%", "high"],
+  ["New (novice) teachers", g => rc(g,"nov"), v=>fmt(v,1)+"%", "low"],
+  ["Teachers out of field", g => rc(g,"oof"), v=>fmt(v,1)+"%", "low"],
+  ["Teachers on short-term or provisional licenses", g => rc(g,"prov"), v=>fmt(v,1)+"%", "low"],
+  ["Unfilled teacher positions (FTE)", g => UNF.d?.[g]?.t, v=>fmt(v,1), "low"],
+  ["Teacher vacancy rate", g => UNF.d?.[g]?.r, v=>fmt(v,1)+"%", "low"],
+  ["Unfilled paraprofessional positions (FTE)", g => UNF.d?.[g]?.p, v=>fmt(v,1), "low"],
+  ["Unfilled support positions (FTE)", g => UNF.d?.[g]?.s, v=>fmt(v,1), "low"],
   ["District"],
   ["Enrollment", g => D[g].e, v=>fmt(v)],
   ["Type", g => D[g].t, null, "txt"],
@@ -579,6 +730,8 @@ const CMP = [
   ["Enrollment change", g => chg(g,"enr"), v=>(v>=0?"+":"")+fmt(v,1)+"%", ""],
   ["Teacher FTE change", g => chg(g,"tfte"), v=>(v>=0?"+":"")+fmt(v,1)+"%", ""],
   ["Average teacher salary change", g => chg(g,"salt"), v=>(v>=0?"+":"")+fmt(v,1)+"%", "high"],
+  ["Inflation over the same years (Chicago CPI)", g => { const h=hist(g,"salt"); return h.length>1 ? cpiChg(h[0][0]-1, h[h.length-1][0]-1) : null; }, pct, ""],
+  ["Average teacher salary change after inflation", g => { const h=hist(g,"salt"); if(h.length<2) return null; const i=cpiChg(h[0][0]-1, h[h.length-1][0]-1); return i==null?null:((h[h.length-1][1]/h[0][1])/(1+i/100)-1)*100; }, pct, "high"],
   ["Average administrator salary change", g => chg(g,"sala"), v=>(v>=0?"+":"")+fmt(v,1)+"%", ""],
   ["Staff"],
   ["Teachers (FTE)", g => rc(g,"tfte"), v=>fmt(v,1), ""],
@@ -586,7 +739,6 @@ const CMP = [
   ["Nurses (FTE)", g => rc(g,"nufte"), v=>fmt(v,1), ""],
   ["Psychologists (FTE)", g => rc(g,"psfte"), v=>fmt(v,1), ""],
   ["Social workers (FTE)", g => rc(g,"swfte"), v=>fmt(v,1), ""],
-  ["Teacher retention", g => rc(g,"ret"), v=>fmt(v,1)+"%", "high"],
   ["Average class size", g => rc(g,"cls"), v=>fmt(v,1), "low"],
   ["Students"],
   ["Low income", g => rc(g,"li"), v=>fmt(v,1)+"%", ""],
@@ -609,7 +761,7 @@ function compare() {
     const [lab, get, f, dir] = r, vals = sel.map(get);
     const nums = vals.filter(v=>typeof v==="number");
     const best = dir==="low"?Math.min(...nums):dir==="high"?Math.max(...nums):null, worst = dir==="low"?Math.max(...nums):dir==="high"?Math.min(...nums):null;
-    const key = {"Total spending per pupil":"oepp","Instructional spending per pupil":"iepp","Average teacher salary":"salt","Average administrator salary":"sala","Teacher retention":"ret","Average class size":"cls","EAV (property wealth) per pupil":"eav","School tax rate per $100":"taxr","% of revenue from local property taxes":"lptp"}[lab] || RATIOS.find(x=>x[1]===lab)?.[0];
+    const key = {"Teacher retention":"ret","New (novice) teachers":"nov","Teachers out of field":"oof","Teachers on short-term or provisional licenses":"prov","Unfilled teacher positions (FTE)":"u_t","Teacher vacancy rate":"u_r","BA start":"s_ba1","MA start":"s_ma1","BA maximum":"s_bamax","MA maximum":"s_mamax","Top of schedule":"s_top","Total spending per pupil":"oepp","Instructional spending per pupil":"iepp","Average teacher salary":"salt","Average administrator salary":"sala","Average class size":"cls","EAV (property wealth) per pupil":"eav","School tax rate per $100":"taxr","% of revenue from local property taxes":"lptp"}[lab] || RATIOS.find(x=>x[1]===lab)?.[0];
     h += `<tr><td>${lab}</td>${vals.map(v=>{ const c = nums.length>1&&dir&&typeof v==="number" ? (v===best?"best":v===worst?"worst":"") : "";
       return `<td class="num ${c}">${v==null?"—":f?f(v):esc(v)}</td>`; }).join("")}${sel.length>1?`<td class="num">${key&&MED[key]!=null?(f?f(MED[key]):MED[key]):lab==="EBF % of adequacy"&&MED.ebf?Math.round(MED.ebf*100)+"%":""}</td>`:""}</tr>`;
   }
