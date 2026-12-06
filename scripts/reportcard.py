@@ -44,7 +44,7 @@ EXACT = [
 # (key, pattern that must match, pattern that must not match). The first matching column wins;
 # what was matched is written to data/meta.json so it can be checked.
 FUZZY = [
-    ("oepp", r"operat\w*.*(expen|spend)\w*.*per (pupil|student)|oepp", r"federal|state (and|&) local|school|site|tuition"),
+    ("oepp", r"total per.?pupil expenditures? - subtotal|operat\w*.*(expen|spend)\w*.*per (pupil|student)|oepp", r"federal|state ?(and|&|/) ?local|school|site|tuition"),
     ("iepp", r"instruction\w*.*(expen|spend)\w*.*per (pupil|student)", r"federal|state (and|&) local|school|site"),
     ("tabs", r"teacher.*(chronic|absen)", r"student"),
     ("adfte", r"(total )?administrator.*fte|admin.*fte", r"ratio"),
@@ -161,7 +161,7 @@ def update_report_card(meta, dry=False, xlsx_bytes=None, year=None, force=False)
         if not links: raise RuntimeError("no Report Card Public Data Set link on ISBE's Report Card data page")
         year = max(links)
         old = load("reportcard.json", {})
-        if not force and year <= old.get("y", 0) and old.get("full") == 2: return []
+        if not force and year <= old.get("y", 0) and old.get("full") == 3: return []
         log(f"  downloading {year} Report Card Public Data Set ...")
         xlsx_bytes = get(links[year], timeout=600).content
     rows, state, names, missing, headers = read_report_card(xlsx_bytes)
@@ -181,7 +181,7 @@ def update_report_card(meta, dry=False, xlsx_bytes=None, year=None, force=False)
     if len(d) < 800: raise RuntimeError(f"Report Card workbook: only {len(d)} district rows; keeping the old data")
     st = [state.get(k) if state else None for k in keys]
     if not dry:
-        save("reportcard.json", {"y": year, "full": 2, "k": keys, "d": d, "state": st, "checked": today()})
+        save("reportcard.json", {"y": year, "full": 3, "k": keys, "d": d, "state": st, "checked": today()})
         save("districts.json", dist)
         (DATA / "rc_columns.txt").write_text("\n".join(headers), encoding="utf-8")
     meta["rc_year"] = year
