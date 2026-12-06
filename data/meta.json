@@ -1,5 +1,7 @@
 {
  "changes": [
+  "2026-12-06 Contracts: 394 new, 1 updated, 8 no longer posted",
+  "2026-12-06 Contracts: checked 1 districts; 148 have a contract on file (384 documents)",
   "2026-12-06 Contracts: 393 new, 1 updated, 8 no longer posted",
   "2026-12-06 Contracts: checked 6 districts; 147 have a contract on file (381 documents)",
   "2026-12-06 Financial Profile: 6 names not matched to a district, e.g. Aptakisic-Tripp CCSD 102; Carrier Mills-Stonefort CUSD 2; Gardner S Wilmington Twp HSD 73; St Anne CCSD 256; St Anne CHSD 302; SD 115",
@@ -26,12 +28,10 @@
   "2026-12-06 Report Card figures updated to 2026 (864 districts)"
  ],
  "contracts_checked": "2026-12-06",
- "contracts_found": 381,
- "districts_with_contracts": 147,
+ "contracts_found": 384,
+ "districts_with_contracts": 148,
  "ebf_fy": 2027,
- "errors": [
-  "history: Report Card workbook: column 'Level' not found"
- ],
+ "errors": [],
  "finance_year": 2026,
  "rc_columns": {
   "adminp": "% General Admin (sheet: Finance)",
@@ -66,6 +66,6 @@
   "tfte": "Total Teacher FTE"
  },
  "rc_year": 2026,
- "updated": "2026-12-06T16:11:21Z",
+ "updated": "2026-12-06T16:31:41Z",
  "websites": 785
 }
