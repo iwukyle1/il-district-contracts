@@ -116,13 +116,20 @@ def read_report_card(xlsx_bytes):
     for vals in _rows(z, general, ss):
         if hdr is None:
             hdr = {(h or "").strip(): k for k, h in vals.items() if h}
-            for need in ("RCDTS", "Level"):
-                if need not in hdr: raise RuntimeError(f"Report Card workbook: column '{need}' not found")
+            if "RCDTS" not in hdr: raise RuntimeError("Report Card workbook: column 'RCDTS' not found")
+            # older files call the row-type column "Type" or "School Type"; if none, tell rows apart by RCDTS
+            lcol = next((hdr[h] for h in hdr if h.lower() in ("level", "type", "school type", "entity type", "level type")), None)
             cols, names, missing = pick_columns(hdr)
             cname = next((h for h in hdr if h.lower() in ("district", "district name")), None)
             county = next((h for h in hdr if h.lower() == "county"), None)
             continue
-        lvl = (vals.get(hdr["Level"]) or "").strip()
+        lvl = (vals.get(lcol) or "").strip() if lcol else ""
+        if lvl.lower() in ("dist", "district"): lvl = "District"
+        elif lvl.lower() in ("st", "state", "statewide"): lvl = "State"
+        if not lcol or lvl not in ("State", "District"):
+            rcx = re.sub(r"[^0-9A-Z]", "", (vals.get(hdr["RCDTS"]) or "").upper())
+            if not lcol and not rcx: lvl = "State"
+            elif not lcol and len(rcx) >= 15 and rcx[-4:] == "0000": lvl = "District"
         rec = {k: num(vals.get(c)) for k, c in cols.items()}
         if lvl == "State":
             state = rec
@@ -274,7 +281,12 @@ def update_history(meta, dry=False, years_back=6):
             hist["y"][str(y)] = {g: [r[i] for i in idx] for g, r in cur["d"].items()}
         else:
             log(f"  history: downloading {y} Report Card file ...")
-            rows, _, _, _, _ = read_report_card(download_xlsx(links[y]))
+            try:
+                rows, _, _, _, _ = read_report_card(download_xlsx(links[y]))
+            except Exception as e:                       # one odd old file should not stop the other years
+                out.append(f"Trends: skipped {y} Report Card file ({e})"); continue
+            if len(rows) < 500:
+                out.append(f"Trends: skipped {y} Report Card file (only {len(rows)} districts read)"); continue
             hist["y"][str(y)] = {xw.get(rc) or rc: [rec.get(k) for k in HIST_KEYS] for rc, rec in rows.items()}
         out.append(f"Trends: added {y} Report Card figures ({len(hist['y'][str(y)])} districts)")
         if not dry: save("rc_history.json", hist)          # save after each year: a later failure keeps the rest
