@@ -321,13 +321,22 @@ def _ebf_parse(xlsx_bytes):
     f = lambda v: float(v) if isinstance(v, (int, float)) else num(v)
     for ws in wb.worksheets:
         rows = ws.iter_rows(values_only=True)
-        hdr = None
+        top = []                                     # header cells can be spread over several rows
         for i, r in enumerate(rows):
-            if i > 60: break
-            if r and sum(1 for c in r if isinstance(c, str) and c.strip()) >= 5 and \
-                    any(isinstance(c, str) and re.search(r"percent of adequacy", c, re.I) for c in r):
-                hdr = [re.sub(r"\s+", " ", str(c)).strip() if c else "" for c in r]; break
-        if not hdr: continue
+            if r and r[0] and len(re.sub(r"[^0-9]", "", str(r[0]))) >= 11 and str(r[0]).strip()[:2].isdigit():
+                first = r; break
+            top.append(r or ())
+            if i > 60: first = None; break
+        else:
+            first = None
+        if not first: continue
+        w = max(len(r) for r in top + [first])
+        hdr = [" ".join(str(r[c]).strip() for r in top if c < len(r) and isinstance(r[c], str) and r[c].strip())
+               for c in range(w)]
+        hdr = [re.sub(r"\s+", " ", h) for h in hdr]
+        if not any(re.search(r"percent of adequacy", h, re.I) for h in hdr): continue
+        import itertools
+        rows = itertools.chain([first], rows)
         def col(*pats):
             for p in pats:
                 for i, h in enumerate(hdr):
@@ -365,7 +374,7 @@ def _ebf_parse(xlsx_bytes):
 def update_ebf_hist(meta, dry=False):
     """Percent of adequacy, tier and new state money for every EBF year since FY 2018 (downloaded once each)."""
     H = load("ebf_hist.json", {"k": ["pct", "tier", "new", "gap", "target"], "y": {}, "src": {}})
-    if H.get("v") != 2: H = {"k": H["k"], "y": {}, "src": {}, "hdr": {}, "v": 2}     # first version misread columns
+    if H.get("v") != 3: H = {"k": H["k"], "y": {}, "src": {}, "hdr": {}, "v": 3}     # earlier versions misread columns
     html = ""
     try: html = get(ISBE_EBF_PAGE).text
     except Exception as e: log(f"  EBF page: {e}")
