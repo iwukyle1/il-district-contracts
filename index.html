@@ -637,6 +637,8 @@ function foiaOpen(g) {
   const w = CON.d?.[g]?.w;
   const fe = CON.d?.[g]?.foia;
   $("#fWhere").innerHTML = fe ? `Send it to the district’s FOIA officer: <a href="mailto:${esc(fe)}">${esc(fe)}</a> (found on the district website${w?` — <a href="${esc(w)}" target="_blank" rel="noopener">check it ↗</a>`:""}). “Open in email” fills this in. Keep a copy and note the date you sent it.` : `Send it to the district’s FOIA officer. Every public body must post its FOIA officer’s name and how to submit requests${w?` — look on the <a href="${esc(w)}" target="_blank" rel="noopener">district website ↗</a> (often under “FOIA” or “Transparency”)`:""}. Keep a copy and note the date you sent it.`;
+  const fu = CON.d?.[g]?.foiaurl;
+  if (fu) $("#fWhere").innerHTML += ` This district also takes requests through an <a href="${esc(fu)}" target="_blank" rel="noopener">online FOIA form ↗</a>.`;
   d.querySelectorAll("input,textarea").forEach(x => x.oninput = x.onchange = foiaBuild);
   foiaBuild(); d.showModal();
 }
