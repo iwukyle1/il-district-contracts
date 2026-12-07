@@ -448,7 +448,7 @@ def check_doc(sess, url, info, prev, now_year):
     t = info.get("t") or ""
     if len(t) < 8 or re.fullmatch(r"(click here|here|download|view|pdf|link|open)\W*", t, re.I):
         t = title_of(text, t or url.rsplit("/", 1)[-1])
-    elif has_text and not re.search(r"agreement|contract|cba|bargain", t, re.I):
+    elif has_text and not info.get("manual") and not re.search(r"agreement|contract|cba|bargain|schedule|memorandum|\bmou\b", t, re.I):
         t = f"{t} – {title_of(text, '')}"           # e.g. "Faculty" -> "Faculty – Agreement between ..."
     rec = {
         "u": url, "t": t[:160], "k": kind,
