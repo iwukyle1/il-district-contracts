@@ -15,8 +15,9 @@ Jobs (each runs on its own; if one fails the others still run and the site keeps
   budget      budgeted vs. actual results of operations (ISBE budget and Annual Financial Report summaries)
   admin       superintendent and administrator pay (posted salary & benefits reports) and contract terms
   legal       payments to law firms, from each district's posted Annual Statement of Affairs
+  affil       which union (IEA, IFT, SEIU, ...) each posted contract belongs to
 
-Usage:  python scripts/update.py [--only reportcard,ebf,finance,history,websites,contracts,salary,cpi,insurance,unfilled,budget,admin,legal] [--districts 1704020,1733270]
+Usage:  python scripts/update.py [--only reportcard,ebf,finance,history,websites,contracts,salary,cpi,insurance,unfilled,budget,admin,legal,affil] [--districts 1704020,1733270]
                                  [--force] [--dry-run]
 """
 import argparse, datetime as dt, sys, traceback
@@ -28,7 +29,7 @@ import admin, budget, contracts, finance, reportcard, salary, staffing
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--only", default="reportcard,ebf,finance,history,websites,contracts,salary,cpi,insurance,unfilled,budget,admin,legal")
+    ap.add_argument("--only", default="reportcard,ebf,finance,history,websites,contracts,salary,cpi,insurance,unfilled,budget,admin,legal,affil")
     ap.add_argument("--districts", default="", help="comma-separated NCES ids; only crawl these")
     ap.add_argument("--force", action="store_true", help="re-read the Report Card file even if it isn't new")
     ap.add_argument("--dry-run", action="store_true")
@@ -53,6 +54,7 @@ def main():
         ("budget", lambda: budget.update_budget(meta, a.dry_run)),
         ("admin", lambda: admin.update_admin(meta, a.dry_run)),
         ("legal", lambda: admin.update_legal(meta, a.dry_run)),
+        ("affil", lambda: admin.update_affil(meta, a.dry_run)),
     ]
     for name, fn in jobs:
         if name not in only: continue
