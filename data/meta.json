@@ -1,6 +1,7 @@
 {
  "afr_found": 84,
  "changes": [
+  "2026-12-07 Contract language library: 282 contracts, 24 topics",
   "2026-12-07 Salary schedules: read 1 new district(s); 72 in all",
   "2026-12-07 Contracts: 402 new, 1 updated, 9 no longer posted",
   "2026-12-07 Contracts: checked 2 districts; 266 have a contract on file (2074 documents)",
@@ -79,9 +80,9 @@
   "2026-12-06 Contracts: checked 84 districts; 244 have a contract on file (705 documents)",
   "2026-12-06 Contracts: 578 new, 1 updated, 8 no longer posted",
   "2026-12-06 Contracts: checked 96 districts; 244 have a contract on file (570 documents)",
-  "2026-12-06 Trends: added 2026 Report Card figures (864 districts)",
-  "2026-12-06 Trends: 2025 Report Card file not read yet, will retry tomorrow (https://www.isbe.net/Documents/2025-Report-Card-Public-Data-Set.xlsx did not return a spreadsheet after 2 tries)"
+  "2026-12-06 Trends: added 2026 Report Card figures (864 districts)"
  ],
+ "clauses": "2026-12-07",
  "contracts_checked": "2026-12-07",
  "contracts_found": 2074,
  "districts_with_contracts": 266,
@@ -155,6 +156,6 @@
   "sheet": "PositionCode-EmployerWorkingLoc",
   "wide": {}
  },
- "updated": "2026-12-07T22:12:56Z",
+ "updated": "2026-12-07T22:26:17Z",
  "websites": 785
 }
