@@ -16,8 +16,9 @@ Jobs (each runs on its own; if one fails the others still run and the site keeps
   admin       superintendent and administrator pay (posted salary & benefits reports) and contract terms
   legal       payments to law firms, from each district's posted Annual Statement of Affairs
   affil       which union (IEA, IFT, SEIU, ...) each posted contract belongs to
+  afr         figures from each district's posted audited Annual Financial Report (fund balance, salaries, budget)
 
-Usage:  python scripts/update.py [--only reportcard,ebf,finance,history,websites,contracts,salary,cpi,insurance,unfilled,budget,admin,legal,affil] [--districts 1704020,1733270]
+Usage:  python scripts/update.py [--only reportcard,ebf,finance,history,websites,contracts,salary,cpi,insurance,unfilled,budget,admin,legal,affil,afr] [--districts 1704020,1733270]
                                  [--force] [--dry-run]
 """
 import argparse, datetime as dt, sys, traceback
@@ -25,11 +26,11 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from common import load, log, save
-import admin, budget, contracts, finance, reportcard, salary, staffing
+import admin, afr, budget, contracts, finance, reportcard, salary, staffing
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--only", default="reportcard,ebf,finance,history,websites,contracts,salary,cpi,insurance,unfilled,budget,admin,legal,affil")
+    ap.add_argument("--only", default="reportcard,ebf,finance,history,websites,contracts,salary,cpi,insurance,unfilled,budget,admin,legal,affil,afr")
     ap.add_argument("--districts", default="", help="comma-separated NCES ids; only crawl these")
     ap.add_argument("--force", action="store_true", help="re-read the Report Card file even if it isn't new")
     ap.add_argument("--dry-run", action="store_true")
@@ -55,6 +56,7 @@ def main():
         ("admin", lambda: admin.update_admin(meta, a.dry_run)),
         ("legal", lambda: admin.update_legal(meta, a.dry_run)),
         ("affil", lambda: admin.update_affil(meta, a.dry_run)),
+        ("afr", lambda: afr.update_afr(meta, a.dry_run)),
     ]
     for name, fn in jobs:
         if name not in only: continue
