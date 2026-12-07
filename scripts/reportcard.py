@@ -9,7 +9,8 @@ Both are checked on every run; a file is only downloaded when ISBE posts a newer
 import io, re, zipfile
 import xml.etree.ElementTree as ET
 
-from common import DATA, get, load, log, num, save, today
+import requests
+from common import DATA, UA, get, load, log, num, save, today
 
 ISBE_RC_PAGE = "https://www.isbe.net/pages/illinois-state-report-card-data.aspx"
 ISBE_EBF_PAGE = "https://www.isbe.net/Pages/ebfdistribution.aspx"
@@ -308,3 +309,92 @@ def update_history(meta, dry=False, years_back=6):
     if not dry: save("rc_history.json", hist)
     meta["history_years"] = sorted(hist["y"])
     return out
+
+
+# ----------------------------------------------------------------- EBF history (new state money each year)
+def _ebf_parse(xlsx_bytes):
+    """Read one EBF Full Calculation workbook (any year). Column names have changed over the years,
+    so each column is looked up by a loose pattern; only percent of adequacy is required."""
+    import openpyxl
+    wb = openpyxl.load_workbook(io.BytesIO(xlsx_bytes), read_only=True, data_only=True)
+    xw = load("crosswalk.json", {})
+    f = lambda v: float(v) if isinstance(v, (int, float)) else num(v)
+    for ws in wb.worksheets:
+        rows = ws.iter_rows(values_only=True)
+        hdr = None
+        for i, r in enumerate(rows):
+            if i > 40: break
+            if r and any(isinstance(c, str) and re.search(r"percent of adequacy", c, re.I) for c in r):
+                hdr = [re.sub(r"\s+", " ", str(c)).strip() if c else "" for c in r]; break
+        if not hdr: continue
+        def col(*pats):
+            for p in pats:
+                for i, h in enumerate(hdr):
+                    if h and re.search(p, h, re.I): return i
+            return None
+        C = dict(pct=col(r"final percent of adequacy", r"percent of adequacy"),
+                 tier=col(r"tier assignment", r"^tier$", r"\btier\b"),
+                 new=col(r"calculated new fy ?\d+ funding", r"new fy ?\d+ (tier )?funding", r"total new .*funding", r"new funding"),
+                 gap=col(r"adequacy funding gap", r"funding gap"),
+                 tgt=col(r"final adequacy target", r"adequacy target"),
+                 org=col(r"organization type", r"district type"))
+        d = {}
+        for r in rows:
+            if not r or not r[0]: continue
+            raw = str(r[0]).strip().upper()
+            rc = re.sub(r"[^0-9A-Za-z]", "", raw)
+            if len(rc) < 11 or not rc[:2].isdigit(): continue
+            if C["org"] is not None and str(r[C["org"]] or "").strip() not in ("Unit", "Elementary", "High School"): continue
+            pct = f(r[C["pct"]]) if C["pct"] is not None else None
+            if pct is None: continue
+            if pct > 5: pct = pct / 100            # some years store 72.4 instead of 0.724
+            g = xw.get(raw) or xw.get(rc) or xw.get(rc[:11] + "00") or rc
+            v = lambda k: (f(r[C[k]]) if C[k] is not None and C[k] < len(r) else None)
+            t = v("tier")
+            d[g] = [round(pct, 4), int(t) if t else None,
+                    round(v("new")) if v("new") is not None else None,
+                    round(v("gap")) if v("gap") is not None else None,
+                    round(v("tgt")) if v("tgt") is not None else None]
+        if len(d) > 700: return d
+    raise RuntimeError("no sheet with a 'Percent of Adequacy' column and district rows")
+
+def update_ebf_hist(meta, dry=False):
+    """Percent of adequacy, tier and new state money for every EBF year since FY 2018 (downloaded once each)."""
+    H = load("ebf_hist.json", {"k": ["pct", "tier", "new", "gap", "target"], "y": {}, "src": {}})
+    html = ""
+    try: html = get(ISBE_EBF_PAGE).text
+    except Exception as e: log(f"  EBF page: {e}")
+    links = {}
+    for m in re.finditer(r'href="([^"]+\.xlsx?)"', html, re.I):
+        u = m.group(1)
+        fy = re.search(r"FY[ _-]?(?:20)?(\d\d)", u, re.I)
+        if fy and re.search(r"calc", u, re.I) and re.search(r"ebf", u, re.I) and not re.search(r"pre|prelim|est", u, re.I):
+            links.setdefault(2000 + int(fy.group(1)), []).append(u if u.startswith("http") else "https://www.isbe.net" + (u if u.startswith("/") else "/" + u))
+    cur = load("ebf.json", {}).get("fy") or dt_year()
+    out = []
+    for fy in range(2018, cur + 1):
+        if str(fy) in H["y"]: continue
+        yy = fy % 100
+        cands = links.get(fy, []) + [f"https://www.isbe.net/Documents/FY{yy}-EBF-Full-Calc.xlsx",
+                                     f"https://www.isbe.net/Documents/FY{yy}-EBF-Full-Calculation.xlsx",
+                                     f"https://www.isbe.net/Documents/FY{fy}-EBF-Full-Calc.xlsx",
+                                     f"https://www.isbe.net/Documents/FY-{fy}-EBF-Full-Calc.xlsx"]
+        for u in dict.fromkeys(cands):
+            try:
+                r = requests.get(u, headers=UA, timeout=300)
+                if r.status_code != 200 or r.content[:2] != b"PK": continue
+                d = _ebf_parse(r.content)
+                H["y"][str(fy)] = d; H["src"][str(fy)] = u
+                out.append(f"EBF history: FY {fy} added ({len(d)} districts)")
+                break
+            except Exception as e:
+                log(f"  EBF FY{fy} {u}: {e}")
+        else:
+            log(f"  EBF FY{fy}: no full-calculation workbook found")
+    if out and not dry:
+        save("ebf_hist.json", H)
+    return out
+
+def dt_year():
+    import datetime
+    return datetime.date.today().year
