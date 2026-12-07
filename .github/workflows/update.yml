@@ -5,7 +5,8 @@
 #                 and ISBE's Unfilled Positions data, and refreshes inflation (CPI) and the salary schedules and
 #                 health-insurance terms read from posted contracts, and ISBE's budget vs. actual summaries
 #   Every week  - (Sunday night) visits every district website for new, changed or removed union contracts,
-#                 administrator pay reports and contracts, and Annual Statements of Affairs (legal fees)
+#                 administrator pay reports and contracts, and Annual Statements of Affairs (legal fees),
+#                 and union affiliation (IEA / IFT / SEIU) of each contract
 #   On demand   - Actions tab > "Update data and publish" > Run workflow (choose what to refresh)
 
 name: Update data and publish
@@ -17,8 +18,8 @@ on:
   workflow_dispatch:
     inputs:
       jobs:
-        description: "What to refresh (comma-separated): reportcard, ebf, finance, history, websites, contracts, salary, cpi, insurance, unfilled, budget, admin, legal"
-        default: "reportcard,ebf,finance,history,websites,contracts,salary,cpi,insurance,unfilled,budget,admin,legal"
+        description: "What to refresh (comma-separated): reportcard, ebf, finance, history, websites, contracts, salary, cpi, insurance, unfilled, budget, admin, legal, affil"
+        default: "reportcard,ebf,finance,history,websites,contracts,salary,cpi,insurance,unfilled,budget,admin,legal,affil"
       districts:
         description: "Optional: only check contracts for these districts (NCES ids from the site address, comma-separated)"
         default: ""
@@ -55,9 +56,9 @@ jobs:
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             echo "jobs=${{ github.event.inputs.jobs }}" >> "$GITHUB_OUTPUT"
           elif [ "${{ github.event.schedule }}" = "41 5 * * 1" ]; then
-            echo "jobs=websites,contracts,salary,insurance,admin,legal" >> "$GITHUB_OUTPUT"
+            echo "jobs=websites,contracts,salary,insurance,admin,legal,affil" >> "$GITHUB_OUTPUT"
           else
-            echo "jobs=reportcard,ebf,finance,history,cpi,unfilled,budget,salary,insurance" >> "$GITHUB_OUTPUT"
+            echo "jobs=reportcard,ebf,finance,history,cpi,unfilled,budget,salary,insurance,affil" >> "$GITHUB_OUTPUT"
           fi
       - name: Refresh data
         run: |
