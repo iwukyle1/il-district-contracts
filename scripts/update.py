@@ -16,9 +16,10 @@ Jobs (each runs on its own; if one fails the others still run and the site keeps
   admin       superintendent and administrator pay (posted salary & benefits reports) and contract terms
   legal       payments to law firms, from each district's posted Annual Statement of Affairs
   affil       which union (IEA, IFT, SEIU, ...) each posted contract belongs to
+  foia        look harder for each district's FOIA officer email and online request form
   afr         figures from each district's posted audited Annual Financial Report (fund balance, salaries, budget)
 
-Usage:  python scripts/update.py [--only reportcard,ebf,finance,history,websites,contracts,salary,cpi,insurance,unfilled,budget,admin,legal,affil,afr] [--districts 1704020,1733270]
+Usage:  python scripts/update.py [--only reportcard,ebf,finance,history,websites,contracts,salary,cpi,insurance,unfilled,budget,admin,legal,affil,afr,foia] [--districts 1704020,1733270]
                                  [--force] [--dry-run]
 """
 import argparse, datetime as dt, sys, traceback
@@ -26,7 +27,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from common import load, log, save
-import admin, afr, budget, contracts, finance, reportcard, salary, staffing
+import admin, afr, budget, contracts, finance, foiafind, reportcard, salary, staffing
 
 def main():
     ap = argparse.ArgumentParser()
@@ -48,6 +49,7 @@ def main():
         ("history", lambda: reportcard.update_history(meta, a.dry_run)),
         ("websites", lambda: contracts.update_websites(meta, a.dry_run)),
         ("contracts", lambda: contracts.update_contracts(meta, a.dry_run, only=ids, workers=a.workers)),
+        ("foia", lambda: foiafind.update_foia(meta, a.dry_run, only=ids, workers=a.workers)),
         ("salary", lambda: salary.update_salary(meta, a.dry_run)),
         ("cpi", lambda: salary.update_cpi(meta, a.dry_run)),
         ("insurance", lambda: salary.update_insurance(meta, a.dry_run)),
