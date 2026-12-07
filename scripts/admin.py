@@ -11,7 +11,7 @@ Both kinds of document are found by the weekly contract check (kinds "pay" and "
 """
 import datetime as dt, re
 
-from common import load, save
+from common import load, save, DATA
 from salary import read_text
 
 ROW = re.compile(r"\$([\d,]+\.\d\d)\s+(\d+)\s+(\d+)\s+\$([\d,]+\.\d\d)\s+\$([\d,]+\.\d\d)\s+\$([\d,]+\.\d\d)\s+\$([\d,]+\.\d\d)\s*"
@@ -162,12 +162,27 @@ def affiliation(text, name="", title=""):
     if re.search(r"Federation of Teachers|Council of Teachers|Federation\b", n, re.I): return "IFT", True
     return "", False
 
+def affil_manual():
+    """data/affil_manual.csv: district,employee group (or part of the contract's link),union - entered by hand, wins."""
+    out = {}
+    p = DATA / "affil_manual.csv"
+    if p.exists():
+        for line in p.read_text(encoding="utf8").splitlines():
+            parts = [x.strip() for x in line.split(",")]
+            if len(parts) >= 3 and parts[0].isdigit() and parts[2]: out.setdefault(parts[0], []).append((parts[1].lower(), parts[2]))
+    return out
+
 def update_affil(meta, dry=False):
     data = load("contracts.json", {"d": {}})
+    man = affil_manual()
     n = 0
     for g, c in data["d"].items():
         for d in c.get("docs", []):
             if d.get("k") != "cba": continue
+            hit = [a for key, a in man.get(g, []) if key and (key == (d.get("unit") or "").lower() or key in (d.get("u") or "").lower())]
+            if hit:
+                d["aff"] = hit[0]; d.pop("affq", None); n += 1
+                continue
             t = read_text(d["h"]) if d.get("txt") and d.get("h") else ""
             a, guess = affiliation(t, d.get("un", ""), d.get("t", ""))
             if a: d["aff"] = a; n += 1
