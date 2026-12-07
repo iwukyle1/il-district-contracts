@@ -1,5 +1,6 @@
 {
  "changes": [
+  "2026-12-07 Legal fees: read Annual Statements of Affairs for 58 districts",
   "2026-12-07 Legal fees: read Annual Statements of Affairs for 63 districts",
   "2026-12-07 Unfilled positions updated to ISBE's 2026 data set (1074 districts)",
   "2026-12-07 Trends: added 2025 Report Card figures (864 districts)",
@@ -142,6 +143,6 @@
   "sheet": "PositionCode-EmployerWorkingLoc",
   "wide": {}
  },
- "updated": "2026-12-07T10:44:59Z",
+ "updated": "2026-12-07T10:47:59Z",
  "websites": 785
 }
