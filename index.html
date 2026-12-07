@@ -458,6 +458,7 @@ function card(g) {
     ${legalHtml(g)}
     ${trendHtml(g)}
     ${newsHtml(g)}
+    ${goodNewsHtml(g)}
     ${ielrbHtml(g)}
   </article>`;
 }
@@ -625,6 +626,12 @@ function ebfHistHtml(g) {
     <div class="stats">${stat(`New state money, ${rows.length} years shown`, bigMoney(tot), "each year’s increase stays in the base after")}${first!=null&&last!=null?stat("Percent of adequacy", Math.round(first*100)+"% → "+Math.round(last*100)+"%", `FY ${rows[0][0]} to FY ${rows[rows.length-1][0]}`):""}</div>
     <table class="trend"><thead><tr><th>Year</th><th>% of adequacy</th><th>Tier</th><th>New state money</th><th>Gap to adequacy</th></tr></thead><tbody>${tr}</tbody></table>
     <p class="note">Each year’s new Evidence-Based Funding is added permanently to the district’s base, so it keeps paying every year after. Tier 1 districts are furthest from adequacy and get the most new money per student. Source: ISBE EBF Full Calculation for each fiscal year; years ISBE no longer posts are left out of the total.</p></div>`;
+}
+function goodNewsHtml(g) {
+  const r = NEWS.p?.[g]; if (!r?.length) return "";
+  const li = r.map(x => `<li>${esc(x[0]||"")} \u00b7 <a href="${esc(x[3])}" target="_blank" rel="noopener">${esc(x[1])}</a>${x[2]?` \u00b7 <i>${esc(x[2])}</i>`:""}</li>`).join("");
+  return `<div class="sec"><h3>In the news: staff recognized <small>last 5 years</small></h3><ul class="plain">${li}</ul>
+    <p class="note">Good news about the people who work here \u2014 teachers, support staff and other union members who won awards, were honored or recognized \u2014 found by an automatic news search of this district in all news and in Illinois outlets like Patch, the Tribune, Sun-Times, Daily Herald, WGN and the Pantagraph. Worth citing at the table: the board\u2019s own staff are why the district earns recognition. Read each story before using it. Searched about once a month.</p></div>`;
 }
 function newsHtml(g) {
   const r = NEWS.d?.[g]; if (!r?.length) return "";
