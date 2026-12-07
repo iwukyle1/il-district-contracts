@@ -95,6 +95,7 @@ def update_ielrb(meta, dry=False, college=False, max_new=400):
     D = load("districts.json", {})
     idx = build_index(D, college)
     S = load("ielrb.json", {"seen": {}, "d": {}})
+    if S.get("v") != 2: S = {"seen": {}, "d": {}, "v": 2}      # first version matched citations, not parties
     seen = S.setdefault("seen", {})
     new = 0
     for page in PAGES:
@@ -119,19 +120,20 @@ def update_ielrb(meta, dry=False, college=False, max_new=400):
             head = ""
             if not g:
                 head = _pdf_head(href); time.sleep(0.5)
-                g = match(head[:3000], idx, college)
+                g = match(head[:1500], idx, college)     # the caption names the parties; later pages cite other cases
             case, code, cy = _case(label + " " + href.rsplit("/", 1)[-1].replace("-", "-")) if True else (None,)*3
             if not case: case, code, cy = _case(head[:1500])
             date = None
-            dm = re.search(r"(\d{1,2})/(\d{1,2})/(\d{2,4})", ctx) or re.search(
-                r"(January|February|March|April|May|June|July|August|September|October|November|December) (\d{1,2}), (\d{4})", head[-4000:] if head else "")
+            dm = re.search(r"(\d{1,2})/(\d{1,2})/(\d{2,4})", ctx)
             if dm:
-                if "/" in dm.group(0):
-                    yy = int(dm.group(3)); yy += 2000 if yy < 100 else 0
-                    date = f"{yy}-{int(dm.group(1)):02d}-{int(dm.group(2)):02d}"
-                else:
-                    mo = ["January","February","March","April","May","June","July","August","September","October","November","December"].index(dm.group(1)) + 1
-                    date = f"{dm.group(3)}-{mo:02d}-{int(dm.group(2)):02d}"
+                yy = int(dm.group(3)); yy += 2000 if yy < 100 else 0
+                date = f"{yy}-{int(dm.group(1)):02d}-{int(dm.group(2)):02d}"
+            elif head:                                # latest date in the text that isn't older than the case
+                MON = ["January","February","March","April","May","June","July","August","September","October","November","December"]
+                ds = [f"{y}-{MON.index(mo) + 1:02d}-{int(dd):02d}" for mo, dd, y in
+                      re.findall(r"(%s) (\d{1,2}), (\d{4})" % "|".join(MON), head)
+                      if (not cy or int(y) >= cy - 1) and int(y) <= time.localtime().tm_year]
+                date = max(ds) if ds else None
             what = {"posting": "Most recent offers posted before a possible strike", "award": "Arbitration award"}.get(kind_page) \
                    or KIND.get(code or "", "Board decision")
             if kind_page == "posting" and re.search(r"union", label, re.I): what += " (union offer)"
