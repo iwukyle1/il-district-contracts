@@ -733,7 +733,12 @@ function chg(g,k) { const h = hist(g,k); return h.length>1 ? (h[h.length-1][1]-h
 function calendar() {
   const units = [...new Set(Object.values(CON.d||{}).flatMap(c=>(c.docs||[]).filter(d=>d.k==="cba").map(d=>d.unit)))].sort((a,b)=>UNIT_ORDER.indexOf(a)-UNIT_ORDER.indexOf(b));
   const ctys = [...new Set(Object.values(D).map(v=>v.c).filter(Boolean))].sort();
-  $("#calWhen").innerHTML = [[syEnd,`Expiring June ${syEnd} (bargaining now)`],[syEnd+1,`Expiring ${syEnd+1}`],[0,`Expired, no newer contract posted`]].map(([v,l])=>`<option value="${v}">${l}</option>`).join("");
+  let lastEnd = syEnd + 6;                                                       // every expiration year that appears in the contracts
+  for (const rec of Object.values(CON.d||{})) for (const d of rec.docs||[]) if (d.k==="cba" && !d.gone && d.y?.[1] > lastEnd && d.y[1] < syEnd + 15) lastEnd = d.y[1];
+  const whens = [[syEnd,`Expiring June ${syEnd} (bargaining now)`]];
+  for (let y = syEnd + 1; y <= lastEnd; y++) whens.push([y, `Expiring ${y}`]);
+  whens.push([0,`Expired, no newer contract posted`]);
+  $("#calWhen").innerHTML = whens.map(([v,l])=>`<option value="${v}">${l}</option>`).join("");
   $("#calUnit").innerHTML = `<option value="">All employee groups</option>` + units.map(u=>`<option>${esc(u)}</option>`).join("");
   $("#calCty").innerHTML = `<option value="">All counties</option>` + ctys.map(c=>`<option>${esc(c)}</option>`).join("");
   $("#calAff").innerHTML = [["","All unions"],["IEA","IEA-NEA"],["IFT","IFT-AFT"],["SEIU","SEIU"],["other","Other unions"],["none","Union not identified"]].map(([v,l])=>`<option value="${v}">${l}</option>`).join("");
