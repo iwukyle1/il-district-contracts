@@ -47,6 +47,8 @@ PAY = re.compile(r"salar(y|ies)[\s_\-+%20.]*(and|&|amp)[\s_\-+%20.]*benefits?|co
                  r"\b(imrf|trs)\b.{0,40}(report|compensation|salar)|employee[\s_\-+%20.]*compensation|"
                  r"administrator[\s_\-+%20.]*(and|&)[\s_\-+%20.]*teacher[\s_\-+%20.]*salary|public[\s_\-+%20.]*act[\s_\-+%20.]*(97-0?609|101-0?504)", re.I)
 ASA = re.compile(r"statement[\s_\-+%20.]*of[\s_\-+%20.]*affairs|\basa\b[\s_\-+%20.]*(fy|20\d\d)|\b(fy[\s_\-]?\d{2,4}|20\d\d)[\s_\-+%20.]*asa\b", re.I)
+AFR = re.compile(r"annual[\s_\-+%20.]*financial[\s_\-+%20.]*report|\bafr\b|\b50[\s_\-]?35\b|comprehensive[\s_\-+%20.]*annual[\s_\-+%20.]*financial|annual[\s_\-+%20.]*comprehensive[\s_\-+%20.]*financial|\bacfr\b|"
+                 r"\b(financial|annual|fy[\s_\-]?\d{2,4}|20\d\d)[\s_\-+%20.]*audit(ed)?\b(?![\s_\-+%20.]*committee)|\baudit(ed)?[\s_\-+%20.]*(report|financial[\s_\-+%20.]*statements?|fy|20\d\d)", re.I)
 ADMIN = re.compile(r"superintendent|administrator'?s?\b|principal|performance[\s_-]*based[\s_-]*contract", re.I)
 EXCLUDE = re.compile(
     rf"\bbid\b|\brfp\b|request{SP}for{SP}(proposal|qualification)|\blease\b|intergovernmental|\biga\b|data{SP}privacy|"
@@ -59,7 +61,8 @@ EXCLUDE = re.compile(
 NAV_STRONG = re.compile(
     rf"bargain|negotiat|contract|agreement|union|labor|transparen|required{SP}(web{SP})?postings?|public{SP}postings?|"
     rf"mandated|accountability|disclosure|compensation|human{SP}resources|\bhr\b|personnel|business{SP}(office|services)|"
-    rf"employee{SP}(resources|information)|staff{SP}(resources|information)|\bfoia\b|freedom{SP}of{SP}information", re.I)
+    rf"employee{SP}(resources|information)|staff{SP}(resources|information)|\bfoia\b|freedom{SP}of{SP}information|"
+    rf"annual{SP}financial|\baudits?\b|finance{SP}(office|department)|financial{SP}(reports?|information)", re.I)
 NAV_MED = re.compile(
     rf"employ|careers|financ|"
     rf"board{SP}(of{SP}education)?|budget|district{SP}(info|information|office)|departments?|administration|about{SP}us", re.I)
@@ -91,10 +94,12 @@ def link_text(a, url):
     return re.sub(r"\s+", " ", t).strip(), re.sub(r"[_\-+/.]", " ", path)
 
 def classify_link(text, path):
-    """-> 'cba', 'admin', 'pay', 'asa' or None, from a link's words and its address."""
+    """-> 'cba', 'admin', 'pay', 'asa', 'afr' or None, from a link's words and its address."""
     both = f"{text} {path}"
     if ASA.search(both):
         return "asa"                # Annual Statement of Affairs (105 ILCS 5/10-17): payments to each vendor
+    if AFR.search(both) and not re.search(r"request|rfp|proposal|committee|agenda|minutes", text, re.I):
+        return "afr"                # audited Annual Financial Report (ISBE Form 50-35) / financial audit
     if PAY.search(both) and not re.search(r"schedule|step|lane", text, re.I):
         return "pay"                # salary & benefits reports (105 ILCS 5/10-20.47), IMRF/TRS compensation reports
     if EXCLUDE.search(text) and not CBA_STRONG.search(text):
@@ -199,6 +204,10 @@ def confirms_cba(text):
     return bool(re.search(r"agreement|contract", head, re.I) and
                 re.search(r"association|federation|union|local\s*#?\s*\d|bargaining|council|seiu|afscme|teamsters", head, re.I) and
                 re.search(r"board of education|school district|district no|board", head, re.I))
+
+def confirms_afr(text):
+    head = text[:40000]
+    return bool(re.search(r"annual financial report|independent auditor|statement of revenues|fund balances?|basic financial statements", head, re.I))
 
 def confirms_admin(text):
     head = text[:8000]
@@ -400,7 +409,7 @@ def relabel(prev, now_year):
         return prev
     text = gzip.decompress(text_path(prev["h"]).read_bytes()).decode("utf-8", "ignore")
     t = prev.get("t", "")
-    if prev.get("k") in ("pay", "asa"): return prev
+    if prev.get("k") in ("pay", "asa", "afr"): return prev
     return dict(prev, unit="Administrator" if prev.get("k") == "admin" else unit_of(t, text),
                 un=union_of(text) if prev.get("k") == "cba" else "", y=years_of(t, text, now_year) or prev.get("y"))
 
@@ -435,6 +444,7 @@ def check_doc(sess, url, info, prev, now_year):
             if confirms_admin(text) and ADMIN.search(text[:3000]): kind = "admin"
             else: return None
         if kind == "admin" and not confirms_admin(text): return None
+        if kind == "afr" and not confirms_afr(text): return None
     t = info.get("t") or ""
     if len(t) < 8 or re.fullmatch(r"(click here|here|download|view|pdf|link|open)\W*", t, re.I):
         t = title_of(text, t or url.rsplit("/", 1)[-1])
@@ -444,6 +454,7 @@ def check_doc(sess, url, info, prev, now_year):
         "u": url, "t": t[:160], "k": kind,
         "unit": info.get("unit") or ("Administrator" if kind == "admin" else "Salary & benefits report" if kind == "pay"
                                      else "Annual Statement of Affairs" if kind == "asa"
+                                     else "Annual Financial Report" if kind == "afr"
                                      else unit_of(t, text)),
         "un": info.get("un") or (union_of(text) if kind == "cba" else ""),
         "y": years_of(t, text, now_year), "h": h, "pg": pages, "txt": bool(has_text),
@@ -504,14 +515,15 @@ def crawl_district(g, site_url, prev, manual, now_year, max_pages=MAX_PAGES):
         if not rec: continue
         rec = {k: v for k, v in rec.items() if k != "gone"}   # linked again -> no longer 'removed'
         if info.get("manual"): rec["src"] = "manual"
-        if not p: events.append(("new", rec))
+        if rec.get("k") == "afr": pass                      # financial reports aren't contract news
+        elif not p: events.append(("new", rec))
         elif p.get("h") and p.get("h") != rec.get("h"): events.append(("updated", rec))
         docs.append(rec)
     # contracts that are no longer linked: keep for a while, marked, so members can still see what was there
     for u, p in prev_docs.items():
         if u in found: continue
         if not p.get("gone"):
-            events.append(("removed", p))
+            if p.get("k") != "afr": events.append(("removed", p))
             p = dict(p, gone=today())
         age = (time.mktime(time.strptime(today(), "%Y-%m-%d")) - time.mktime(time.strptime(p["gone"], "%Y-%m-%d"))) / 86400
         if age <= KEEP_REMOVED_DAYS and not err: docs.append(p)
