@@ -97,6 +97,7 @@ dialog.foia::backdrop{background:rgba(0,0,0,.45)}
 .stat .v{font-size:21px;font-weight:800;line-height:1.25;margin-top:2px}
 .stat .c{font-size:12px;color:var(--mute)}
 .note{font-size:13px;color:var(--mute);margin:8px 0 0}
+ul.plain{margin:.3rem 0 .4rem;padding-left:1.1rem;font-size:.9rem;line-height:1.5}
 /* compare */
 .tblwrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--card)}
 table{border-collapse:collapse;width:100%;font-size:14px}
@@ -262,17 +263,18 @@ const RECO = {pco:[250,"ASCA recommends 1 : 250"], pnu:[750,"NASN recommends 1 :
 const RATIOS = [["pte","Teachers (elementary)"],["pth","Teachers (high school)"],["pad","Administrators"],
   ["pco","School counselors"],["pnu","School nurses"],["pps","School psychologists"],["psw","School social workers"],["pcs","All licensed staff"]];
 const UNIT_ORDER = ["Teachers","Paraprofessionals","Support staff","Custodial & maintenance","Secretarial & clerical","Transportation","Food service","Other / not sure","Administrator"];
-let D, RC, EBF, K, CON, CHG, META, FIN, HIST, SAL, CPI, INS, UNF, BUD, ADM, LEG, AFR, MED = {}, sel = [];
+let D, RC, EBF, K, CON, CHG, META, FIN, HIST, SAL, CPI, INS, UNF, BUD, ADM, LEG, AFR, EBH, IEL, MED = {}, sel = [];
 const now = new Date(), syEnd = now.getMonth() >= 6 ? now.getFullYear()+1 : now.getFullYear();
 
 async function j(u, d) { try { const r = await fetch(u, {cache:"no-cache"}); if(!r.ok) throw 0; return await r.json(); } catch { return d; } }
 
 async function boot() {
-  [D, RC, EBF, CON, CHG, META, FIN, HIST, SAL, CPI, INS, UNF, BUD, ADM, LEG, AFR] = await Promise.all([j("data/districts.json",{}), j("data/reportcard.json",{k:[],d:{}}),
+  [D, RC, EBF, CON, CHG, META, FIN, HIST, SAL, CPI, INS, UNF, BUD, ADM, LEG, AFR, EBH, IEL] = await Promise.all([j("data/districts.json",{}), j("data/reportcard.json",{k:[],d:{}}),
     j("data/ebf.json",{d:{}}), j("data/contracts.json",{d:{}}), j("data/changes.json",[]), j("data/meta.json",{}),
     j("data/finance.json",{d:{}}), j("data/rc_history.json",{k:[],y:{}}), j("data/salary.json",{d:{}}), j("data/cpi.json",{}),
     j("data/insurance.json",{d:{}}), j("data/unfilled.json",{d:{}}), j("data/budget.json",{b:{},a:{}}),
-    j("data/admin.json",{d:{}}), j("data/legal.json",{d:{}}), j("data/afr.json",{d:{}})]);
+    j("data/admin.json",{d:{}}), j("data/legal.json",{d:{}}), j("data/afr.json",{d:{}}),
+    j("data/ebf_hist.json",{y:{}}), j("data/ielrb.json",{d:{}})]);
   for (const k of ["ba1","ma1","bamax","mamax","top","steps"]) {   // median of the schedules read so far
     const vs = Object.values(SAL.d||{}).map(r=>r.s[r.cur]?.[k]).filter(v=>v>0).sort((a,b)=>a-b);
     MED["s_"+k] = vs.length>=10 ? vs[Math.floor(vs.length/2)] : null; MED.sN = vs.length;
@@ -449,11 +451,13 @@ function card(g) {
     ${insHtml(g)}
     ${staffHtml(g)}
     ${payHtml(g)}
+    ${ebfHistHtml(g)}
     ${afrHtml(g)}
     ${budgetHtml(g)}
     ${adminHtml(g)}
     ${legalHtml(g)}
     ${trendHtml(g)}
+    ${ielrbHtml(g)}
   </article>`;
 }
 
@@ -574,6 +578,27 @@ function budgetHtml(g) {
   return `<div class="sec"><h3>Budget vs. actual <small>operating funds · ISBE</small></h3>
     <table class="trend"><thead><tr><th>Year</th><th>Budgeted result</th><th>Actual result</th><th></th></tr></thead><tbody>${rows}</tbody></table>
     <p class="note">Result of operations = revenue minus spending in the Education, Operations &amp; Maintenance, Transportation and Working Cash funds. “Budgeted” is from the district’s adopted budget; “actual” from its audited Annual Financial Report. ISBE’s archived reports cover different years for budgets and audits; as each new year is posted, the same year’s budget and actual line up here. A habit of budgeting deficits that never happen is worth raising at the table.</p></div>`;
+}
+// ---------------------------------------------------------------- state funding history, labor board records
+function ebfHistHtml(g) {
+  const ys = Object.keys(EBH.y||{}).sort(), rows = ys.map(y => [y, EBH.y[y][g]]).filter(r => r[1]);
+  const cur = EBF.d?.[g];
+  if (EBF.fy && cur && !EBH.y?.[EBF.fy]) rows.push([String(EBF.fy), [cur[3], cur[5], cur[6], cur[4], cur[1]]]);
+  if (rows.length < 2) return "";
+  let tot = 0;
+  const tr = rows.map(([y, r]) => { if (r[2]>0) tot += r[2];
+    return `<tr><td>FY ${y}</td><td class="num">${r[0]!=null?Math.round(r[0]*100)+"%":"—"}</td><td class="num">${r[1]??"—"}</td><td class="num">${r[2]!=null?bigMoney(r[2]):"—"}</td><td class="num">${r[3]!=null?(r[3]>0?bigMoney(r[3]):"none"):"—"}</td></tr>`; }).join("");
+  const first = rows[0][1][0], last = rows[rows.length-1][1][0];
+  return `<div class="sec"><h3>State funding over time <small>Evidence-Based Funding · ISBE</small></h3>
+    <div class="stats">${stat("New state money since FY "+rows[0][0], bigMoney(tot), "added on top of each prior year’s base")}${first!=null&&last!=null?stat("Percent of adequacy", Math.round(first*100)+"% → "+Math.round(last*100)+"%", `FY ${rows[0][0]} to FY ${rows[rows.length-1][0]}`):""}</div>
+    <table class="trend"><thead><tr><th>Year</th><th>% of adequacy</th><th>Tier</th><th>New state money</th><th>Gap to adequacy</th></tr></thead><tbody>${tr}</tbody></table>
+    <p class="note">Each year’s new Evidence-Based Funding is added permanently to the district’s base, so it keeps paying every year after. Tier 1 districts are furthest from adequacy and get the most new money per student. Source: ISBE EBF Full Calculation for each fiscal year.</p></div>`;
+}
+function ielrbHtml(g) {
+  const r = IEL.d?.[g]; if (!r?.length) return "";
+  const li = r.slice(0, 25).map(x => `<li>${esc(x[0]||"")} · ${esc(x[1])}${x[2]?` · ${esc(x[2])}`:""} · <a href="${esc(x[3])}" target="_blank" rel="noopener">PDF ↗</a></li>`).join("");
+  return `<div class="sec"><h3>Labor board records <small>IELRB</small></h3><ul class="plain">${li}</ul>
+    <p class="note">Decisions, arbitration awards and posted final offers from the Illinois Educational Labor Relations Board that name this district, matched automatically by name and number — open each to confirm. Posted offers show each side’s last proposal before a possible strike. Strike notices themselves aren’t posted by the IELRB.</p></div>`;
 }
 function adminHtml(g) {
   const r = ADM.d?.[g]; if (!r) return "";
@@ -967,6 +992,7 @@ const CMP = [
   ["Average administrator salary", g => rc(g,"sala"), money, ""],
   ["EBF % of adequacy", g => EBF.d?.[g]?.[3], v=>Math.round(v*100)+"%", ""],
   ["EBF tier (1 = furthest from adequacy)", g => EBF.d?.[g]?.[5], v=>v, ""],
+  ["New EBF state money since FY 2018", g => { let t=0, n=0; for (const y in EBH.y||{}) { const v=EBH.y[y][g]?.[2]; if (v>0) { t+=v; n++; } } return n?t:null; }, bigMoney, ""],
   ["Adequacy target per student", g => { const e=EBF.d?.[g]; return e&&e[0]?e[1]/e[0]:null; }, money, ""],
   ["Gap to adequacy", g => EBF.d?.[g]?.[4], v=>v>0?bigMoney(v):"none (at/above)", ""],
   ["Ability to pay"],
