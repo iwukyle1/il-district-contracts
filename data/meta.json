@@ -1,6 +1,13 @@
 {
  "afr_found": 84,
  "changes": [
+  "2026-12-07 EBF history: FY 2027 added (850 districts)",
+  "2026-12-07 EBF history: FY 2026 added (850 districts)",
+  "2026-12-07 EBF history: FY 2025 added (850 districts)",
+  "2026-12-07 EBF history: FY 2022 added (851 districts)",
+  "2026-12-07 EBF history: FY 2020 added (851 districts)",
+  "2026-12-07 EBF history: FY 2019 added (851 districts)",
+  "2026-12-07 EBF history: FY 2018 added (851 districts)",
   "2026-12-07 IELRB: read 168 new documents; 91 matched to 47 districts",
   "2026-12-07 EBF history: FY 2027 added (850 districts)",
   "2026-12-07 EBF history: FY 2026 added (850 districts)",
@@ -73,14 +80,7 @@
   "2026-12-06 Trends: 2021 Report Card file not read yet, will retry tomorrow (https://www.isbe.net/Documents/2021-RC-Pub-Data-Set.xlsx did not return a spreadsheet after 2 tries)",
   "2026-12-06 Contracts: 394 new, 1 updated, 8 no longer posted",
   "2026-12-06 Contracts: checked 1 districts; 148 have a contract on file (384 documents)",
-  "2026-12-06 Contracts: 393 new, 1 updated, 8 no longer posted",
-  "2026-12-06 Contracts: checked 6 districts; 147 have a contract on file (381 documents)",
-  "2026-12-06 Financial Profile: 6 names not matched to a district, e.g. Aptakisic-Tripp CCSD 102; Carrier Mills-Stonefort CUSD 2; Gardner S Wilmington Twp HSD 73; St Anne CCSD 256; St Anne CHSD 302; SD 115",
-  "2026-12-06 Financial Profile 2026 (FY25 audits): 794 districts",
-  "2026-12-06 Report Card: no column found for tabs, adfte (see data/rc_columns.txt for every column name in ISBE's file)",
-  "2026-12-06 Report Card figures updated to 2026 (864 districts)",
-  "2026-12-06 Contracts: 388 new, 1 updated, 8 no longer posted",
-  "2026-12-06 Contracts: checked 5 districts; 144 have a contract on file (376 documents)"
+  "2026-12-06 Contracts: 393 new, 1 updated, 8 no longer posted"
  ],
  "contracts_checked": "2026-12-07",
  "contracts_found": 2059,
@@ -154,6 +154,6 @@
   "sheet": "PositionCode-EmployerWorkingLoc",
   "wide": {}
  },
- "updated": "2026-12-07T16:59:26Z",
+ "updated": "2026-12-07T17:01:37Z",
  "websites": 785
 }
