@@ -115,6 +115,8 @@ def search(q):
 def update_news(meta, dry=False, college=False, minutes=50, recheck_days=28, years=5):
     D = load("districts.json", {})
     S = load("news.json", {"d": {}, "chk": {}})
+    if S.get("v") != 2:   # v2 added the Illinois-outlet searches: search everyone again
+        S["chk"], S["v"] = {}, 2
     today = dt.date.today()
     since = today - dt.timedelta(days=365 * years)
     order = sorted(D, key=lambda g: S["chk"].get(g, ""))
