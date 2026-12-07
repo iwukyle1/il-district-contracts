@@ -1,5 +1,13 @@
 {
  "changes": [
+  "2026-12-07 Unfilled positions updated to ISBE's 2026 data set (1074 districts)",
+  "2026-12-07 Trends: added 2025 Report Card figures (864 districts)",
+  "2026-12-07 Trends: added 2024 Report Card figures (866 districts)",
+  "2026-12-07 Trends: added 2023 Report Card figures (867 districts)",
+  "2026-12-07 Trends: added 2022 Report Card figures (865 districts)",
+  "2026-12-07 Trends: added 2021 Report Card figures (868 districts)",
+  "2026-12-07 Report Card: no column found for tabs, adfte (see data/rc_columns.txt for every column name in ISBE's file)",
+  "2026-12-07 Report Card figures updated to 2026 (864 districts)",
   "2026-12-07 Legal fees: read Annual Statements of Affairs for 55 districts",
   "2026-12-07 Administrator pay: read reports or contracts for 41 districts",
   "2026-12-07 Salary schedules: read 2 new district(s); 70 in all",
@@ -68,6 +76,11 @@
  "errors": [],
  "finance_year": 2026,
  "history_years": [
+  "2021",
+  "2022",
+  "2023",
+  "2024",
+  "2025",
   "2026"
  ],
  "rc_columns": {
@@ -84,13 +97,16 @@
   "instp": "% Instruction (sheet: Finance)",
   "li": "% Student Enrollment - Low Income",
   "lptp": "% Local Property Taxes (sheet: Finance)",
+  "nov": "% Novice Teachers",
   "nufte": "School Nurse FTE",
   "oepp": "$ Total Per-Pupil Expenditures - Subtotal (sheet: Finance)",
+  "oof": "% Out-of-Field Teachers",
   "pad": "Pupil Admin Ratio",
   "pco": "Pupil School Counselor Ratio",
   "pcs": "Pupil Certified Staff Ratio",
   "pnu": "Pupil School Nurse Ratio",
   "pps": "Pupil School Psychologist Ratio",
+  "prov": "% Teachers with Short-Term or Provisional License",
   "psfte": "School Psychologist FTE",
   "psw": "Pupil School Social Worker Ratio",
   "pte": "Pupil Teacher Ratio - Elementary",
@@ -125,6 +141,6 @@
   "sheet": "PositionCode-EmployerWorkingLoc",
   "wide": {}
  },
- "updated": "2026-12-07T07:11:21Z",
+ "updated": "2026-12-07T10:35:45Z",
  "websites": 785
 }
