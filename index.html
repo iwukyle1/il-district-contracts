@@ -391,7 +391,7 @@ function docLi(d) {
     <div class="f">${d.pg?`<span>${d.pg} pages</span>`:""}${d.txt?"<span>Searchable</span>":d.h?"<span>Scanned image — not searchable</span>":""}${d.on?`<a href="${esc(d.on)}" target="_blank" rel="noopener">Where it’s posted</a>`:""}${d.gone?`<span>Not on the district site since ${dateFmt(d.gone)}</span>`:""}${d.src==="manual"?"<span>Added by hand</span>":""}</div></li>`;
 }
 function contractsHtml(g) {
-  const c = CON.d?.[g], docs = (c?.docs||[]).filter(d=>d.k!=="admin" && d.k!=="pay" && d.k!=="asa");
+  const c = CON.d?.[g], docs = (c?.docs||[]).filter(d=>d.k!=="admin" && d.k!=="pay" && d.k!=="asa" && d.k!=="afr");
   const adm = (c?.docs||[]).filter(d=>(d.k==="admin"||d.k==="pay"||d.k==="asa") && !d.gone);
   docs.sort((a,b)=>(!!a.gone-!!b.gone) || UNIT_ORDER.indexOf(a.unit)-UNIT_ORDER.indexOf(b.unit) || (b.y?.[1]||0)-(a.y?.[1]||0));
   const issue = `https://github.com/${REPO}/issues/new?template=contract.yml&title=${encodeURIComponent("Contract: "+D[g].n)}`;
