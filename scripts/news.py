@@ -6,6 +6,9 @@ and then within Illinois newspapers, TV and radio stations (Patch, Tribune, Sun-
 listed in OUTLETS). Only headlines that
 name the district and use one of those words are kept, so the list is short but may still include a story
 that is about something else; readers open each one. Each district is searched again about once a month.
+A second search looks for good news about the people who work there: teachers, support staff and other union
+members who win awards, are honored, or are recognized for their work. It keeps headlines that name the district,
+mention a staff member or the union, and use a word like award, honored or "teacher of the year".
 Only the headline, source, date and link are kept (no article text).
 
 Shared by the K-12 and community college sites.
@@ -31,6 +34,18 @@ KEEP = re.compile(r"embezzl|misspen|misus|fraud|theft|\bstole|\bstolen|\baudit(s
 GENERIC = set("""school schools district dist community consolidated unit high elementary township twp public of the and no
 cusd ccsd chsd sd esd usd county college colleges city area""".split())
 
+POS_TERMS = ('award OR honored OR honor OR "of the year" OR recognized OR recognition OR "Golden Apple" '
+             'OR "Those Who Excel" OR "National Board" OR celebrates OR hero OR retires OR named OR wins')
+POS = re.compile(r"\baward|\bhonor|of the year|recogni[sz]|golden apple|those who excel|national board|"
+                 r"\bcelebrat|\bhero|\bretir|\bwins?\b|\bwon\b|\bnamed\b|finalist|kohl|milken|presidential|"
+                 r"\bthank|lifesav|saves? (a )?(life|student)|scholarship|grant", re.I)
+STAFF = re.compile(r"teacher|educator|faculty|professor|instructor|\bstaff|employee|paraprofessional|\bpara\b|aide|"
+                   r"custodian|janitor|bus driver|driver|nurse|counselor|social worker|psychologist|librarian|coach|"
+                   r"secretary|cafeteria|lunch lad|food service|maintenance|union|federation|\bAFT\b|\bIEA\b|"
+                   r"\bIFT\b|local \d+", re.I)
+NEG = re.compile(r"charged|arrest|accused|lawsuit|sued|fired|resign|abuse|misconduct|investigat|indict|guilty|"
+                 r"sentenc|dies|died|death|killed|shooting|crash", re.I)
+
 def _name_bits(v, college):
     n = v.get("n") or ""
     words = [w for w in re.findall(r"[A-Za-z][A-Za-z'\-]+", n) if w.lower() not in GENERIC and len(w) > 2]
@@ -47,10 +62,12 @@ def _name_bits(v, college):
         q = f'"{n}"'
     return q, [n], words, num
 
-def _ok(t, names, words, num, college, uniq=False):
-    """Does the headline name this district/college and use a money-problem word?"""
+def _ok(t, names, words, num, college, uniq=False, kind="d"):
+    """Does the headline name this district/college and fit the kind of story?
+    kind "d": uses a money-problem word.  kind "p": good news about a staff member or the union."""
     tl = t.lower()
-    if not KEEP.search(t): return False
+    if kind == "d" and not KEEP.search(t): return False
+    if kind == "p" and not (POS.search(t) and STAFF.search(t) and not NEG.search(t)): return False
     if any(n and n.lower() in tl for n in names): return True
     if not words: return False
     if college:  # e.g. "Moraine Valley" + "college"
@@ -102,10 +119,19 @@ def _one(full):
         log(f"  news: Google failed ({e}); trying Bing")
         return _rss(f"https://www.bing.com/news/search?q={quote_plus(full)}&format=rss&count=50")
 
-def search(q):
-    """General news search, then one search per group of Illinois outlets. Fails only if every search fails."""
+POS_SITES = ["patch.com", "chicagotribune.com", "suntimes.com", "dailyherald.com", "shawlocal.com", "pantagraph.com",
+             "news-gazette.com", "pjstar.com", "sj-r.com", "rrstar.com", "herald-review.com", "wgntv.com", "nprillinois.org"]
+
+def search(q, kind="d"):
+    """General news search, then searches limited to Illinois outlets. Fails only if every search fails.
+    kind "d" (money problems): one search per outlet group.  kind "p" (good news): one search of the main local outlets."""
     out, errs = [], []
-    for full in [f"{q} ({TERMS})"] + [f"{q} ({SHORT_TERMS}) (" + " OR ".join("site:" + s for s in grp) + ")" for grp in OUTLETS]:
+    if kind == "d":
+        qs = [f"{q} ({TERMS})"] + [f"{q} ({SHORT_TERMS}) (" + " OR ".join("site:" + s for s in grp) + ")" for grp in OUTLETS]
+    else:
+        qs = [f"{q} (teacher OR teachers OR staff OR educator) ({POS_TERMS})",
+              f"{q} (teacher OR staff) (award OR honored OR recognized OR \"of the year\") (" + " OR ".join("site:" + s for s in POS_SITES) + ")"]
+    for full in qs:
         try: out += _one(full)
         except Exception as e: errs.append(str(e))
         time.sleep(1.5)
@@ -114,27 +140,29 @@ def search(q):
 
 def update_news(meta, dry=False, college=False, minutes=50, recheck_days=28, years=5):
     D = load("districts.json", {})
-    S = load("news.json", {"d": {}, "chk": {}})
-    if S.get("v") != 2:   # v2 added the Illinois-outlet searches: search everyone again
-        S["chk"], S["v"] = {}, 2
+    S = load("news.json", {"d": {}, "p": {}, "chk": {}})
+    S.setdefault("p", {})
+    if S.get("v") != 3:   # v2 added the Illinois-outlet searches, v3 the good-news search: search everyone again
+        S["chk"], S["v"] = {}, 3
     today = dt.date.today()
     since = today - dt.timedelta(days=365 * years)
     order = sorted(D, key=lambda g: S["chk"].get(g, ""))
     stop = time.time() + minutes * 60
-    done = found = fails = 0
+    done = found = good = fails = 0
     first = {}
     for g in D:
         w = _name_bits(D[g], college)[2]
         if w: first[w[0].lower()] = first.get(w[0].lower(), 0) + 1
     uq = lambda w: bool(w) and first.get(w[0].lower()) == 1
     cleaned = 0
-    for g in list(S["d"]):  # drop saved headlines that no longer pass the current name check
-        if g not in D: continue
-        _, names, words, num = _name_bits(D[g], college)
-        keep_old = [x for x in S["d"][g] if _ok(x[1], names, words, num, college, uq(words))]
-        cleaned += len(S["d"][g]) - len(keep_old)
-        if keep_old: S["d"][g] = keep_old
-        else: S["d"].pop(g)
+    for kind in ("d", "p"):  # drop saved headlines that no longer pass the current checks
+        for g in list(S[kind]):
+            if g not in D: continue
+            _, names, words, num = _name_bits(D[g], college)
+            keep_old = [x for x in S[kind][g] if _ok(x[1], names, words, num, college, uq(words), kind)]
+            cleaned += len(S[kind][g]) - len(keep_old)
+            if keep_old: S[kind][g] = keep_old
+            else: S[kind].pop(g)
     if cleaned and not dry: save("news.json", S)
     for g in order:
         if time.time() > stop or fails >= 8: break
@@ -142,26 +170,29 @@ def update_news(meta, dry=False, college=False, minutes=50, recheck_days=28, yea
         if last and (today - dt.date.fromisoformat(last)).days < recheck_days: continue
         q, names, words, num = _name_bits(D[g], college)
         try:
-            items, eng = search(q)
+            got = {kind: search(q, kind)[0] for kind in ("d", "p")}
             fails = 0
         except Exception as e:
             fails += 1; log(f"  news {g}: {e}"); time.sleep(10); continue
-        keep = {}
-        for d, t, src, link in items:
-            if d and d < since: continue
-            tl = t.lower()
-            if not _ok(t, names, words, num, college, uq(words)): continue
-            k = re.sub(r"\W+", " ", tl)[:80]
-            if k not in keep: keep[k] = [d.isoformat() if d else "", t, src, link]
-        old = {re.sub(r"\W+", " ", x[1].lower())[:80]: x for x in S["d"].get(g, [])}
-        old.update(keep)
-        lst = sorted((x for x in old.values() if not x[0] or x[0] >= since.isoformat()), key=lambda x: x[0], reverse=True)[:12]
-        if lst: S["d"][g] = lst
-        else: S["d"].pop(g, None)
+        for kind, items in got.items():
+            keep = {}
+            for d, t, src, link in items:
+                if d and d < since: continue
+                if not _ok(t, names, words, num, college, uq(words), kind): continue
+                k = re.sub(r"\W+", " ", t.lower())[:80]
+                if k not in keep: keep[k] = [d.isoformat() if d else "", t, src, link]
+            old = {re.sub(r"\W+", " ", x[1].lower())[:80]: x for x in S[kind].get(g, [])}
+            old.update(keep)
+            lst = sorted((x for x in old.values() if not x[0] or x[0] >= since.isoformat()), key=lambda x: x[0], reverse=True)[:12]
+            if lst: S[kind][g] = lst
+            else: S[kind].pop(g, None)
+            if kind == "d": found += len(keep)
+            else: good += len(keep)
         S["chk"][g] = today.isoformat()
-        done += 1; found += len(keep)
+        done += 1
         time.sleep(2.5)
         if done % 50 == 0 and not dry: save("news.json", S)
     if not dry and done: save("news.json", S)
     meta["news_checked"] = done
-    return [f"News: searched {done} districts, kept {found} headlines; {len(S['d'])} districts have stories"] if done else []
+    return [f"News: searched {done} districts; kept {found} spending-problem and {good} good-news headlines; "
+            f"{len(S['d'])} districts have spending stories, {len(S['p'])} have good news about staff"] if done else []
