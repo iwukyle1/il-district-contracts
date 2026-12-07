@@ -37,14 +37,17 @@ cusd ccsd chsd sd esd usd county college colleges city area""".split())
 POS_TERMS = ('award OR honored OR honor OR "of the year" OR recognized OR recognition OR "Golden Apple" '
              'OR "Those Who Excel" OR "National Board" OR celebrates OR hero OR retires OR named OR wins')
 POS = re.compile(r"\baward|\bhonor|of the year|recogni[sz]|golden apple|those who excel|national board|"
-                 r"\bcelebrat|\bhero|\bretir|\bwins?\b|\bwon\b|\bnamed\b|finalist|kohl|milken|presidential|"
+                 r"\bcelebrat|\bhero|\bretir|\bwins?\b|\bwon\b|finalist|kohl|milken|presidential|"
                  r"\bthank|lifesav|saves? (a )?(life|student)|scholarship|grant", re.I)
 STAFF = re.compile(r"teacher|educator|faculty|professor|instructor|\bstaff|employee|paraprofessional|\bpara\b|aide|"
                    r"custodian|janitor|bus driver|driver|nurse|counselor|social worker|psychologist|librarian|coach|"
                    r"secretary|cafeteria|lunch lad|food service|maintenance|union|federation|\bAFT\b|\bIEA\b|"
                    r"\bIFT\b|local \d+", re.I)
 NEG = re.compile(r"charged|arrest|accused|lawsuit|sued|fired|resign|abuse|misconduct|investigat|indict|guilty|"
-                 r"sentenc|dies|died|death|killed|shooting|crash", re.I)
+                 r"sentenc|dies|died|death|killed|shooting|crash|\bpresident\b|superintendent|chancellor|"
+                 r"\bhired\b|\bhires\b|new (head )?coach|head (\w+\W+){0,3}coach|assistant (\w+\W+){0,3}coach", re.I)
+STUDENTS_ONLY = re.compile(r"\bstudents?\b", re.I)
+STAFF_CORE = re.compile(r"teacher|educator|faculty|professor|instructor|\bstaff|employee|union|federation", re.I)
 
 def _name_bits(v, college):
     n = v.get("n") or ""
@@ -68,6 +71,7 @@ def _ok(t, names, words, num, college, uniq=False, kind="d"):
     tl = t.lower()
     if kind == "d" and not KEEP.search(t): return False
     if kind == "p" and not (POS.search(t) and STAFF.search(t) and not NEG.search(t)): return False
+    if kind == "p" and STUDENTS_ONLY.search(t) and not STAFF_CORE.search(t): return False   # students honored, not staff
     if any(n and n.lower() in tl for n in names): return True
     if not words: return False
     if college:  # e.g. "Moraine Valley" + "college"
