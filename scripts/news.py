@@ -43,6 +43,18 @@ def _name_bits(v, college):
         q = f'"{n}"'
     return q, [n], words, num
 
+def _ok(t, names, words, num, college):
+    """Does the headline name this district/college and use a money-problem word?"""
+    tl = t.lower()
+    if not KEEP.search(t): return False
+    if any(n and n.lower() in tl for n in names): return True
+    if not words: return False
+    if college:  # e.g. "Moraine Valley" + "college"
+        return all(w.lower() in tl for w in words[:2]) and "college" in tl
+    if num:      # e.g. "Lockport" + "205"
+        return words[0].lower() in tl and bool(re.search(rf"\b{re.escape(num[0])}\b", t))
+    return all(w.lower() in tl for w in words[:2]) and bool(re.search(r"school|district|board|superintendent", tl))
+
 def _rss(url):
     r = requests.get(url, headers=UA, timeout=40)
     if r.status_code != 200 or b"<rss" not in r.content[:500]:
@@ -76,6 +88,15 @@ def update_news(meta, dry=False, college=False, minutes=45, recheck_days=28, yea
     order = sorted(D, key=lambda g: S["chk"].get(g, ""))
     stop = time.time() + minutes * 60
     done = found = fails = 0
+    cleaned = 0
+    for g in list(S["d"]):  # drop saved headlines that no longer pass the current name check
+        if g not in D: continue
+        _, names, words, num = _name_bits(D[g], college)
+        keep_old = [x for x in S["d"][g] if _ok(x[1], names, words, num, college)]
+        cleaned += len(S["d"][g]) - len(keep_old)
+        if keep_old: S["d"][g] = keep_old
+        else: S["d"].pop(g)
+    if cleaned and not dry: save("news.json", S)
     for g in order:
         if time.time() > stop or fails >= 8: break
         last = S["chk"].get(g)
@@ -90,10 +111,7 @@ def update_news(meta, dry=False, college=False, minutes=45, recheck_days=28, yea
         for d, t, src, link in items:
             if d and d < since: continue
             tl = t.lower()
-            named = any(n.lower() in tl for n in names) or \
-                    (words and words[0].lower() in tl and (not num or re.search(rf"\b{re.escape(num[0])}\b", t) or
-                                                           re.search(r"school|district|board|college|superintendent", tl)))
-            if not named or not KEEP.search(t): continue
+            if not _ok(t, names, words, num, college): continue
             k = re.sub(r"\W+", " ", tl)[:80]
             if k not in keep: keep[k] = [d.isoformat() if d else "", t, src, link]
         old = {re.sub(r"\W+", " ", x[1].lower())[:80]: x for x in S["d"].get(g, [])}
