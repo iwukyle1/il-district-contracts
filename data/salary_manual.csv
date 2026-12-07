@@ -3,3 +3,7 @@
 # district = NCES id (in the site address after #d=); school_year_start = 2026 for the 2026-27 schedule.
 # Leave a figure blank if it doesn't apply. One row per school year.
 district,school_year_start,ba1,ma1,bamax,mamax,top,steps,source
+1704020,2026,64398,70893,87481,171557,179490,46,https://resources.finalsite.net/images/v1786565827/argohsnet/vvg34dfuvveu3tj7gymm/teachersalaryschedule26-27.pdf
+1704020,2027,66491,73197,90324,177133,185324,46,https://resources.finalsite.net/images/v1786375697/argohsnet/fqdxkim6prub7rqss0qq/teachersalaryschedule27-28.pdf
+1704020,2023,58000,63850,78790,154513,161658,46,https://resources.finalsite.net/images/v1724791437/argohsnet/c21ox0s4exsb4ubketps/TeachersUnionContract2023-2028.pdf
+1704020,2024,60320,66404,81942,160694,168124,46,https://resources.finalsite.net/images/v1724791437/argohsnet/c21ox0s4exsb4ubketps/TeachersUnionContract2023-2028.pdf
