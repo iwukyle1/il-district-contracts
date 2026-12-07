@@ -100,7 +100,7 @@ LAW_FIRMS = ("robbins,? schwartz|franczek|hodges,? loizzi|engler,? callaway|klei
              "fisher,? phillips|jackson,? lewis|littler mendelson|seyfarth|ogletree|freeborn|mickey,? wilson|tueth,? keeney|"
              "giffin,? winning|brown,? hay|hart,? southworth|del galdo|odelson,? sterk|kavanagh,? scully")
 LAW = re.compile(rf"\b({LAW_FIRMS})\b|\b(law (offices?|firm|group)|attorneys?(-|\s)at(-|\s)law|attorneys\b|\bllp\b|\bl\.l\.p\.|legal services)", re.I)
-AMT = re.compile(r"\$?\s?([\d]{1,3}(?:,\d{3})+(?:\.\d\d)?|\d{4,7}\.\d\d)\s*$")
+AMT = re.compile(r"\$?\s?(?<![\d,])(?<!\d\.)(\d{1,3}(?:,\d{3})+(?:\.\d\d)?|\d{4,7}\.\d\d|\d{4,7})(?![\d,])(?:\.(?!\d))?\$?")
 
 def read_asa(text, title=""):
     """-> {'fy': year, 'tot': total paid to law firms, 'firms': {name: amount}} or None"""
@@ -111,17 +111,17 @@ def read_asa(text, title=""):
         y = m.group(m.lastindex); fy = int(y) if len(y) == 4 else 2000 + int(y)
     firms = {}
     for line in text.splitlines():
-        line = line.strip()
-        if len(line) > 160 or not LAW.search(line) or re.search(r"title|guarant|insurance", line, re.I): continue
-        if re.match(r"^[A-Z'\-]+,\s+[A-Z]+(\s+[A-Z]\.?)?\s", line) and not re.search(r"\b(llp|ltd|p\.?c\.?|llc|law)\b", line, re.I):
-            continue                                       # "LAST, FIRST ..." - an employee, not a firm
-        a = AMT.search(line)
-        if not a: continue
-        v = float(a.group(1).replace(",", ""))
-        if v < 1000: continue
-        name = re.sub(r"\s+", " ", line[:a.start()]).strip(" .:$-")
-        name = re.sub(r"[\d,.$]+$", "", name).strip()[:70]
-        if name: firms[name] = firms.get(name, 0) + v
+        if len(line) > 400 or not LAW.search(line): continue
+        start = 0                                       # a line can hold two or three "VENDOR amount" pairs
+        for a in AMT.finditer(line):
+            name = re.sub(r"\s+", " ", line[start:a.start()]).strip(" .:$-;|")
+            start = a.end()
+            v = float(a.group(1).replace(",", ""))
+            if v < 1000 or not name or not LAW.search(name) or re.search(r"title|guarant|insurance", name, re.I): continue
+            if re.match(r"^[A-Z'\-]+,\s+[A-Z]+(\s+[A-Z]\.?)?(\s|$)", name) and not re.search(r"\b(llp|ltd|p\.?c\.?|llc|law)\b", name, re.I):
+                continue                                   # "LAST, FIRST" - an employee, not a firm
+            name = name[-70:].strip()
+            firms[name] = firms.get(name, 0) + v
     if not firms: return None
     return {"fy": fy, "tot": round(sum(firms.values())), "firms": {k: round(v) for k, v in sorted(firms.items(), key=lambda x: -x[1])[:8]}}
 
