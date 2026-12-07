@@ -1,6 +1,14 @@
 {
  "afr_found": 84,
  "changes": [
+  "2026-12-07 IELRB: read 168 new documents; 120 matched to 55 districts",
+  "2026-12-07 EBF history: FY 2027 added (936 districts)",
+  "2026-12-07 EBF history: FY 2026 added (934 districts)",
+  "2026-12-07 EBF history: FY 2025 added (928 districts)",
+  "2026-12-07 EBF history: FY 2022 added (922 districts)",
+  "2026-12-07 EBF history: FY 2020 added (921 districts)",
+  "2026-12-07 EBF history: FY 2019 added (922 districts)",
+  "2026-12-07 EBF history: FY 2018 added (922 districts)",
   "2026-12-07 FOIA contacts: looked at 89 districts; found 1 email addresses and 0 online request forms",
   "2026-12-07 Annual Financial Reports: 84 districts post one; figures read from 50",
   "2026-12-07 Legal fees: read Annual Statements of Affairs for 60 districts",
@@ -72,15 +80,7 @@
   "2026-12-06 Contracts: checked 865 districts; 141 have a contract on file (364 documents)",
   "2026-12-06 Contracts: 273 new, 0 updated, 0 no longer posted",
   "2026-12-06 Contracts: checked 865 districts; 128 have a contract on file (272 documents)",
-  "2026-12-06 Websites: none found for 81 districts — add them to data/websites.csv: Bond County Community Unit School District 2; Hononegah Community High School District 207; Pecatonica Community Unit School District 321; River Trails School District 26; Rosemont Elementary School District 78; River Forest School District 90",
-  "2026-12-06 Websites: 784 of 865 districts on file (784 new or changed)",
-  "2026-12-06 Report Card: no column found for oepp, tabs, adfte (see data/rc_columns.txt for every column name in ISBE's file)",
-  "2026-12-06 Report Card figures updated to 2026 (864 districts)",
-  "2026-12-06 Contracts: checked 865 districts; 5 have a contract on file (6 documents)",
-  "2026-12-06 Websites: none found for 865 districts — add them to data/websites.csv: Payson Community Unit School District 1; Liberty Community Unit School District 2; Central CUSD 3; Community Unit School District 4; Quincy School District 172; Brown County Community Unit School District 1",
-  "2026-12-06 Websites: 0 of 865 districts on file",
-  "2026-12-06 Report Card: 15 new districts added: ACE Amandla Charter School; Betty Shabazz  International Charter School; Bismarck Henning Rossville Alvin Cooperative High School; Elgin Math and Science Academy Charter School; Horizon Science Acad-Belmont Charter Sch; Horizon Science Acad-McKinley Park Charter Sch; IDJJ Sch Dist 428; Illinois Mathematics & Science Academy",
-  "2026-12-06 Report Card: no column found for oepp, iepp, salt, sala, tabs, adfte (see data/rc_columns.txt for every column name in ISBE's file)"
+  "2026-12-06 Websites: none found for 81 districts — add them to data/websites.csv: Bond County Community Unit School District 2; Hononegah Community High School District 207; Pecatonica Community Unit School District 321; River Trails School District 26; Rosemont Elementary School District 78; River Forest School District 90"
  ],
  "contracts_checked": "2026-12-07",
  "contracts_found": 2059,
@@ -154,6 +154,6 @@
   "sheet": "PositionCode-EmployerWorkingLoc",
   "wide": {}
  },
- "updated": "2026-12-07T12:11:09Z",
+ "updated": "2026-12-07T16:48:19Z",
  "websites": 785
 }
