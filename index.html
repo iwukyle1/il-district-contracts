@@ -79,6 +79,7 @@ dialog.foia::backdrop{background:rgba(0,0,0,.45)}
 .tag{display:inline-block;font:600 12px/1.2 "Public Sans",system-ui,sans-serif;padding:3px 8px;border-radius:999px;background:var(--soft);color:var(--ink);margin-right:6px;vertical-align:1px}
 .tag.cur{background:var(--goodbg);color:var(--good)}.tag.exp{background:var(--badbg);color:var(--bad)}
 .tag.due{background:var(--warnbg);color:var(--warn)}.tag.new{background:var(--accbg);color:var(--acc)}
+.tag.aff{border:1px solid currentColor;background:none}.tag.aff-IEA{color:light-dark(#1d4e89,#7fb2ff)}.tag.aff-IFT{color:light-dark(#8a1c1c,#ff8f8f)}.tag.aff-SEIU{color:light-dark(#5b2a86,#c9a2ff)}
 .empty{border:1px dashed var(--line);border-radius:10px;padding:12px 14px;color:var(--mute);font-size:14px}
 .rows{display:flex;flex-direction:column;gap:12px}
 .row .top{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
@@ -208,7 +209,8 @@ footer p{margin:6px 0;max-width:90ch}
 <div class="intro" id="intro">
   <div class="panel wide">
     <h2>Bargaining calendar: contracts that expire soon</h2>
-    <div class="filters"><select id="calWhen" aria-label="When"></select><select id="calUnit" aria-label="Employee group"></select><select id="calCty" aria-label="County"></select></div>
+    <div class="filters"><select id="calWhen" aria-label="When"></select><select id="calAff" aria-label="Union"></select><select id="calUnit" aria-label="Employee group"></select><select id="calCty" aria-label="County"></select>
+      <button class="btn" type="button" id="calXls">Download Excel: every contract by union</button></div>
     <p class="note" id="calN" style="margin:0 0 8px"></p>
     <ul class="cal" id="cal"></ul>
   </div>
@@ -383,7 +385,7 @@ function docLi(d) {
   const isNew = recent && d.chg === d.first;
   const yrs = d.y ? `${d.y[0]}–${d.y[1]}` : "";
   return `<li class="doc${d.gone?" gone":""}">
-    <span class="tag">${esc(d.unit||"Contract")}</span>${d.gone?'<span class="tag">No longer linked</span>':status(d.y)}${recent?`<span class="tag new">${isNew?"New":"Updated"} ${dateFmt(d.chg)}</span>`:""}
+    <span class="tag">${esc(d.unit||"Contract")}</span>${d.aff?`<span class="tag aff aff-${esc(d.aff)}" title="${d.affq?"Likely affiliation, from the union’s name":"Affiliation named in the contract"}">${esc(d.aff)}${d.affq?"?":""}</span>`:""}${d.gone?'<span class="tag">No longer linked</span>':status(d.y)}${recent?`<span class="tag new">${isNew?"New":"Updated"} ${dateFmt(d.chg)}</span>`:""}
     <a class="t" href="${esc(d.u)}" target="_blank" rel="noopener">${esc(d.t || "Contract document")}${yrs && !(d.t||"").includes(String(d.y[0]))?` (${yrs})`:""} ↗</a>
     ${d.un?`<div class="u">${esc(d.un)}</div>`:""}
     <div class="f">${d.pg?`<span>${d.pg} pages</span>`:""}${d.txt?"<span>Searchable</span>":d.h?"<span>Scanned image — not searchable</span>":""}${d.on?`<a href="${esc(d.on)}" target="_blank" rel="noopener">Where it’s posted</a>`:""}${d.gone?`<span>Not on the district site since ${dateFmt(d.gone)}</span>`:""}${d.src==="manual"?"<span>Added by hand</span>":""}</div></li>`;
@@ -734,11 +736,13 @@ function calendar() {
   $("#calWhen").innerHTML = [[syEnd,`Expiring June ${syEnd} (bargaining now)`],[syEnd+1,`Expiring ${syEnd+1}`],[0,`Expired, no newer contract posted`]].map(([v,l])=>`<option value="${v}">${l}</option>`).join("");
   $("#calUnit").innerHTML = `<option value="">All employee groups</option>` + units.map(u=>`<option>${esc(u)}</option>`).join("");
   $("#calCty").innerHTML = `<option value="">All counties</option>` + ctys.map(c=>`<option>${esc(c)}</option>`).join("");
-  ["#calWhen","#calUnit","#calCty"].forEach(x=>$(x).onchange = calList);
+  $("#calAff").innerHTML = [["","All unions"],["IEA","IEA-NEA"],["IFT","IFT-AFT"],["SEIU","SEIU"],["other","Other unions"],["none","Union not identified"]].map(([v,l])=>`<option value="${v}">${l}</option>`).join("");
+  ["#calWhen","#calUnit","#calCty","#calAff"].forEach(x=>$(x).onchange = calList);
+  $("#calXls").onclick = xlsExport;
   calList();
 }
 function calList() {
-  const w = +$("#calWhen").value, u = $("#calUnit").value, c = $("#calCty").value, out = [];
+  const w = +$("#calWhen").value, u = $("#calUnit").value, c = $("#calCty").value, af = $("#calAff").value, out = [];
   for (const [g, rec] of Object.entries(CON.d||{})) {
     const v = D[g]; if (!v || (c && v.c!==c)) continue;
     const docs = (rec.docs||[]).filter(d=>!d.gone && d.k==="cba" && d.y);
@@ -746,14 +750,64 @@ function calList() {
     for (const d of docs) if (!byUnit[d.unit] || d.y[1] > byUnit[d.unit].y[1]) byUnit[d.unit] = d;   // newest contract per group
     for (const d of Object.values(byUnit)) {
       if (u && d.unit!==u) continue;
+      if (af && !(af==="none" ? !d.aff : af==="other" ? d.aff && !["IEA","IFT","SEIU"].includes(d.aff) : d.aff===af)) continue;
       const end = d.y[1];
       if (w ? end===w : end<syEnd) out.push([v.c, v.n, g, d]);
     }
   }
   out.sort((a,b)=>a[0].localeCompare(b[0])||a[1].localeCompare(b[1]));
   $("#calN").textContent = `${out.length} contract${out.length===1?"":"s"} · from the contracts posted on district websites (years read from each document).`;
-  $("#cal").innerHTML = out.slice(0,400).map(([cty,n,g,d])=>`<li><button type="button" data-g="${g}">${esc(n)}</button> — ${esc(d.unit)} ${d.y[0]}–${d.y[1]} <small style="color:var(--mute)">${esc(cty)} Co.</small></li>`).join("") || `<li style="color:var(--mute)">None found.</li>`;
+  $("#cal").innerHTML = out.slice(0,400).map(([cty,n,g,d])=>`<li><button type="button" data-g="${g}">${esc(n)}</button> — ${esc(d.unit)}${d.aff?` (${esc(d.aff)}${d.affq?"?":""})`:""} ${d.y[0]}–${d.y[1]} <small style="color:var(--mute)">${esc(cty)} Co.</small></li>`).join("") || `<li style="color:var(--mute)">None found.</li>`;
   $("#cal").querySelectorAll("button").forEach(b=>b.onclick=()=>add(b.dataset.g,true));
+}
+
+// ---------------------------------------------------------------- Excel download: every current contract, one sheet per union
+async function xlsExport() {
+  const b = $("#calXls"), label = b.textContent; b.textContent = "Building…"; b.disabled = true;
+  try {
+    if (!window.XLSX) await new Promise((ok, no) => { const sc = document.createElement("script"); sc.src = "https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"; sc.onload = ok; sc.onerror = () => no(new Error("could not load the Excel library")); document.head.appendChild(sc); });
+    const rows = [];
+    for (const [g, rec] of Object.entries(CON.d||{})) {
+      const v = D[g]; if (!v) continue;
+      const byUnit = {};
+      for (const d of (rec.docs||[]).filter(d=>!d.gone && d.k==="cba")) {
+        const k = d.unit + "|" + (d.aff||"");
+        if (!byUnit[k] || (d.y?.[1]||0) > (byUnit[k].y?.[1]||0)) byUnit[k] = d;     // newest contract per group
+      }
+      for (const d of Object.values(byUnit)) {
+        const end = d.y?.[1];
+        rows.push({ "Union": d.aff ? d.aff + (d.affq ? " (likely)" : "") : "Not identified", "District": v.n, "County": v.c || "",
+          "Students": v.e || "", "Employee group": d.unit || "", "Local / union name": d.un || "",
+          "Starts": d.y?.[0] || "", "Ends": end || "",
+          "Status": !end ? "Years not read" : end < syEnd ? "Expired, no newer contract posted" : end === syEnd ? `Expires June ${syEnd} (bargaining now)` : end === syEnd+1 ? `Expires ${syEnd+1}` : "Current",
+          "Contract": d.u, "Where posted": d.on || "", "_aff": d.aff || "" });
+      }
+    }
+    rows.sort((a,b)=>(a.Ends||9999)-(b.Ends||9999) || a.District.localeCompare(b.District));
+    const cols = ["Union","District","County","Students","Employee group","Local / union name","Starts","Ends","Status","Contract","Where posted"];
+    const wb = XLSX.utils.book_new();
+    const sheet = (name, list) => {
+      const ws = XLSX.utils.json_to_sheet(list.map(r=>Object.fromEntries(cols.map(c=>[c, r[c]]))), {header: cols});
+      ws["!cols"] = [10,42,14,9,22,40,7,7,30,50,40].map(w=>({wch:w}));
+      ws["!autofilter"] = {ref: XLSX.utils.encode_range({s:{r:0,c:0}, e:{r:list.length, c:cols.length-1}})};
+      list.forEach((r,i) => { const c = ws[XLSX.utils.encode_cell({r:i+1, c:9})]; if (c && r.Contract) c.l = {Target: r.Contract}; });
+      XLSX.utils.book_append_sheet(wb, ws, name);
+    };
+    sheet("All contracts", rows);
+    sheet("IEA", rows.filter(r=>r._aff==="IEA"));
+    sheet("IFT", rows.filter(r=>r._aff==="IFT"));
+    sheet("SEIU", rows.filter(r=>r._aff==="SEIU"));
+    sheet("Other unions", rows.filter(r=>r._aff && !["IEA","IFT","SEIU"].includes(r._aff)));
+    sheet("Union not identified", rows.filter(r=>!r._aff));
+    const notes = XLSX.utils.aoa_to_sheet([["Illinois school district union contracts"],[`Downloaded ${new Date().toLocaleDateString()} from the Illinois School District Contract Finder.`],
+      ["One row per employee group per district: the newest contract posted on the district's website."],
+      ["Union: named in the contract itself; \"(likely)\" means it was judged from the union's name only. \"Not identified\": the contract doesn't say, or is a scanned image."],
+      ["Starts / Ends: school years read from each document (Ends 2027 = expires around June 2027). Check the contract for exact dates."]]);
+    notes["!cols"] = [{wch:120}];
+    XLSX.utils.book_append_sheet(wb, notes, "About");
+    XLSX.writeFile(wb, `Illinois school district contracts by union ${new Date().toISOString().slice(0,10)}.xlsx`);
+  } catch (e) { alert("Sorry, the Excel file couldn't be made: " + e.message); }
+  finally { b.textContent = label; b.disabled = false; }
 }
 
 // ---------------------------------------------------------------- key contract terms
