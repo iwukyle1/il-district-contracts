@@ -578,7 +578,35 @@ function budgetHtml(g) {
   if (!any) return "";
   return `<div class="sec"><h3>Budget vs. actual <small>operating funds · ISBE</small></h3>
     <table class="trend"><thead><tr><th>Year</th><th>Budgeted result</th><th>Actual result</th><th></th></tr></thead><tbody>${rows}</tbody></table>
+    ${budgetContext(g, yrs, cell)}
     <p class="note">Result of operations = revenue minus spending in the Education, Operations &amp; Maintenance, Transportation and Working Cash funds. “Budgeted” is from the district’s adopted budget; “actual” from its audited Annual Financial Report. ISBE’s archived reports cover different years for budgets and audits; as each new year is posted, the same year’s budget and actual line up here. A habit of budgeting deficits that never happen is worth raising at the table.</p></div>`;
+}
+function budgetContext(g, yrs, cell) {
+  // Plain-language reading of the budget vs. actual table for this district.
+  const B = yrs.map(y => cell("b", y)).filter(v => v != null), A = yrs.map(y => cell("a", y)).filter(v => v != null);
+  const num = a => a.filter(v => typeof v === "number"), avg = a => a.reduce((x, y) => x + y, 0) / a.length;
+  const all = n => n === 1 ? "the one" : n === 2 ? "both" : `all ${n}`;
+  const sur = a => a.filter(v => v === "none" || v > 0).length, rng = a => { const n = num(a); if (!n.length) return "";
+    const lo = Math.min(...n), hi = Math.max(...n); return lo === hi ? ` (${$m(lo)})` : ` (from ${$m(lo)} to ${$m(hi)})`; };
+  const part = (a, verb, noun) => !a.length ? "" : sur(a) === a.length ? `${verb} a surplus in ${all(a.length)} ${noun} shown${rng(a)}`
+    : sur(a) === 0 ? `${verb} a deficit in ${all(a.length)} ${noun} shown${rng(a)}` : `${verb} a surplus in ${sur(a)} of ${a.length} ${noun} shown${rng(a)}`;
+  const s = [];
+  const pb = part(B, "budgeted for", "budget years"), pa = part(A, "actually finished with", "audited years");
+  if (pb || pa) s.push(`This district ${[pb, pa].filter(Boolean).join(", and ")}.`);
+  const nb = num(B), na = num(A);
+  if (nb.length && na.length) {
+    const d = avg(na) - avg(nb);
+    if (Math.abs(d) >= 0.25e6) s.push(d > 0
+      ? `Its audited results have averaged ${$m(avg(na))} a year against ${$m(avg(nb))} budgeted, which suggests its budgets tend to understate how much money is left over at year’s end.`
+      : `Its audited results have averaged ${$m(avg(na))} a year against ${$m(avg(nb))} budgeted, so it has tended to finish worse than it planned.`);
+  }
+  if (B.some(v => typeof v === "number" && v < 0) && sur(A) === A.length && A.length)
+    s.push(`It has budgeted deficits, but every audit shown ended in surplus. Deficits that are projected but never happen are worth raising at the bargaining table.`);
+  else if (sur(A) === A.length && A.length)
+    s.push(`Steady surpluses are money the district had available after paying all operating costs, which is worth knowing when it says raises are unaffordable.`);
+  if (yrs.some(y => cell("b", y) == null || cell("a", y) == null))
+    s.push(`A dash (—) means ISBE has not posted that report for that year. The archived budget and audit reports happen to cover different years, so a year’s budget and actual will line up here once ISBE posts the matching report.`);
+  return s.length ? `<p>${s.join(" ")}</p>` : "";
 }
 // ---------------------------------------------------------------- state funding history, labor board records
 function ebfHistHtml(g) {
