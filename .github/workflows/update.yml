@@ -56,7 +56,7 @@ jobs:
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             echo "jobs=${{ github.event.inputs.jobs }}" >> "$GITHUB_OUTPUT"
           elif [ "${{ github.event.schedule }}" = "41 5 * * 1" ]; then
-            echo "jobs=websites,contracts,foia,salary,insurance,admin,legal,affil,afr,ebfhist,ielrb" >> "$GITHUB_OUTPUT"
+            echo "jobs=websites,contracts,foia,salary,insurance,admin,legal,affil,afr,ebfhist,ielrb,news" >> "$GITHUB_OUTPUT"
           else
             echo "jobs=reportcard,ebf,finance,history,cpi,unfilled,budget,salary,insurance,affil,afr" >> "$GITHUB_OUTPUT"
           fi
