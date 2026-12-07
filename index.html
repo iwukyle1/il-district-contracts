@@ -263,18 +263,18 @@ const RECO = {pco:[250,"ASCA recommends 1 : 250"], pnu:[750,"NASN recommends 1 :
 const RATIOS = [["pte","Teachers (elementary)"],["pth","Teachers (high school)"],["pad","Administrators"],
   ["pco","School counselors"],["pnu","School nurses"],["pps","School psychologists"],["psw","School social workers"],["pcs","All licensed staff"]];
 const UNIT_ORDER = ["Teachers","Paraprofessionals","Support staff","Custodial & maintenance","Secretarial & clerical","Transportation","Food service","Other / not sure","Administrator"];
-let D, RC, EBF, K, CON, CHG, META, FIN, HIST, SAL, CPI, INS, UNF, BUD, ADM, LEG, AFR, EBH, IEL, MED = {}, sel = [];
+let D, RC, EBF, K, CON, CHG, META, FIN, HIST, SAL, CPI, INS, UNF, BUD, ADM, LEG, AFR, EBH, IEL, NEWS, MED = {}, sel = [];
 const now = new Date(), syEnd = now.getMonth() >= 6 ? now.getFullYear()+1 : now.getFullYear();
 
 async function j(u, d) { try { const r = await fetch(u, {cache:"no-cache"}); if(!r.ok) throw 0; return await r.json(); } catch { return d; } }
 
 async function boot() {
-  [D, RC, EBF, CON, CHG, META, FIN, HIST, SAL, CPI, INS, UNF, BUD, ADM, LEG, AFR, EBH, IEL] = await Promise.all([j("data/districts.json",{}), j("data/reportcard.json",{k:[],d:{}}),
+  [D, RC, EBF, CON, CHG, META, FIN, HIST, SAL, CPI, INS, UNF, BUD, ADM, LEG, AFR, EBH, IEL, NEWS] = await Promise.all([j("data/districts.json",{}), j("data/reportcard.json",{k:[],d:{}}),
     j("data/ebf.json",{d:{}}), j("data/contracts.json",{d:{}}), j("data/changes.json",[]), j("data/meta.json",{}),
     j("data/finance.json",{d:{}}), j("data/rc_history.json",{k:[],y:{}}), j("data/salary.json",{d:{}}), j("data/cpi.json",{}),
     j("data/insurance.json",{d:{}}), j("data/unfilled.json",{d:{}}), j("data/budget.json",{b:{},a:{}}),
     j("data/admin.json",{d:{}}), j("data/legal.json",{d:{}}), j("data/afr.json",{d:{}}),
-    j("data/ebf_hist.json",{y:{}}), j("data/ielrb.json",{d:{}})]);
+    j("data/ebf_hist.json",{y:{}}), j("data/ielrb.json",{d:{}}), j("data/news.json",{d:{}})]);
   for (const k of ["ba1","ma1","bamax","mamax","top","steps"]) {   // median of the schedules read so far
     const vs = Object.values(SAL.d||{}).map(r=>r.s[r.cur]?.[k]).filter(v=>v>0).sort((a,b)=>a-b);
     MED["s_"+k] = vs.length>=10 ? vs[Math.floor(vs.length/2)] : null; MED.sN = vs.length;
@@ -457,6 +457,7 @@ function card(g) {
     ${adminHtml(g)}
     ${legalHtml(g)}
     ${trendHtml(g)}
+    ${newsHtml(g)}
     ${ielrbHtml(g)}
   </article>`;
 }
@@ -593,6 +594,12 @@ function ebfHistHtml(g) {
     <div class="stats">${stat(`New state money, ${rows.length} years shown`, bigMoney(tot), "each year’s increase stays in the base after")}${first!=null&&last!=null?stat("Percent of adequacy", Math.round(first*100)+"% → "+Math.round(last*100)+"%", `FY ${rows[0][0]} to FY ${rows[rows.length-1][0]}`):""}</div>
     <table class="trend"><thead><tr><th>Year</th><th>% of adequacy</th><th>Tier</th><th>New state money</th><th>Gap to adequacy</th></tr></thead><tbody>${tr}</tbody></table>
     <p class="note">Each year’s new Evidence-Based Funding is added permanently to the district’s base, so it keeps paying every year after. Tier 1 districts are furthest from adequacy and get the most new money per student. Source: ISBE EBF Full Calculation for each fiscal year; years ISBE no longer posts are left out of the total.</p></div>`;
+}
+function newsHtml(g) {
+  const r = NEWS.d?.[g]; if (!r?.length) return "";
+  const li = r.map(x => `<li>${esc(x[0]||"")} · <a href="${esc(x[3])}" target="_blank" rel="noopener">${esc(x[1])}</a>${x[2]?` · <i>${esc(x[2])}</i>`:""}</li>`).join("");
+  return `<div class="sec"><h3>In the news: spending problems <small>last 5 years</small></h3><ul class="plain">${li}</ul>
+    <p class="note">Headlines found by an automatic news search for this district together with words like embezzlement, misspent, fraud, theft, audit or investigation. Some may be about something else or about allegations that were later dropped — read each story before using it. Searched about once a month.</p></div>`;
 }
 function ielrbHtml(g) {
   const r = IEL.d?.[g]; if (!r?.length) return "";
