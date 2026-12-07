@@ -474,6 +474,19 @@ def load_manual():
                                                    "un": (r.get("union") or "").strip(), "k": "cba", "manual": True, "on": ""}
     return out
 
+_FOIA = None
+def foia_manual():
+    """data/foia_manual.csv: district,email - FOIA addresses entered by hand (win over what the crawl finds)."""
+    global _FOIA
+    if _FOIA is None:
+        _FOIA = {}
+        p = DATA / "foia_manual.csv"
+        if p.exists():
+            for line in p.read_text(encoding="utf8").splitlines():
+                parts = [x.strip() for x in line.split(",")]
+                if len(parts) >= 2 and parts[0].isdigit() and "@" in parts[1]: _FOIA[parts[0]] = parts[1]
+    return _FOIA
+
 def crawl_district(g, site_url, prev, manual, now_year, max_pages=MAX_PAGES):
     sess = requests.Session()
     site = Site(sess)
@@ -508,7 +521,7 @@ def crawl_district(g, site_url, prev, manual, now_year, max_pages=MAX_PAGES):
     for d in sorted(docs, key=lambda d: (bool(d.get("gone")), -(d.get("y") or [0, 0])[1])):
         if d.get("h") and d["h"] in seen_h: continue
         seen_h.add(d.get("h")); uniq.append(d)
-    foia = site.foia[1] if site.foia[0] >= 6 else (prev or {}).get("foia", "")
+    foia = foia_manual().get(g) or (site.foia[1] if site.foia[0] >= 6 else (prev or {}).get("foia", ""))
     out = {"w": site_url, "chk": today(), "pages": pages, "err": err, "docs": uniq}
     if foia: out["foia"] = foia
     return out, events
