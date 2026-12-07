@@ -99,7 +99,8 @@ LAW_FIRMS = ("robbins,? schwartz|franczek|hodges,? loizzi|engler,? callaway|klei
              "guin,? mundorf|querrey|chuhak|ancel,? glink|hinshaw|sraga,? hauser|thrush law|ice miller|clark,? baird|"
              "fisher,? phillips|jackson,? lewis|littler mendelson|seyfarth|ogletree|freeborn|mickey,? wilson|tueth,? keeney|"
              "giffin,? winning|brown,? hay|hart,? southworth|del galdo|odelson,? sterk|kavanagh,? scully")
-LAW = re.compile(rf"\b({LAW_FIRMS})\b|\b(law (offices?|firm|group)|attorneys?(-|\s)at(-|\s)law|attorneys\b|\bllp\b|\bl\.l\.p\.|legal services)", re.I)
+LAW = re.compile(rf"\b({LAW_FIRMS}|chapman,? (and|&) cutler|kohn,? (and|&)|ice,? miller)\b|\b(law (offices?|firm|group)|\blaw\b,? (llc|ltd|p\.?c)|attorneys?(-|\s)at(-|\s)law|attorneys\b|legal services)", re.I)
+NOT_LAW = re.compile(r"sikich|baker tilly|wipfli|lauterbach|eide bailly|clifton|crowe|\brsm\b|plante|miller cooper|forvis|bkd|kemper|gorenz|cpa|accounting|audit|consult", re.I)
 AMT = re.compile(r"\$?\s?(?<![\d,])(?<!\d\.)(\d{1,3}(?:,\d{3})+(?:\.\d\d)?|\d{4,7}\.\d\d|\d{4,7})(?![\d,])(?:\.(?!\d))?\$?")
 
 def read_asa(text, title=""):
@@ -117,7 +118,7 @@ def read_asa(text, title=""):
             name = re.sub(r"\s+", " ", line[start:a.start()]).strip(" .:$-;|")
             start = a.end()
             v = float(a.group(1).replace(",", ""))
-            if v < 1000 or not name or not LAW.search(name) or re.search(r"title|guarant|insurance", name, re.I): continue
+            if v < 1000 or not name or not LAW.search(name) or NOT_LAW.search(name) or re.search(r"title|guarant|insurance", name, re.I): continue
             if re.match(r"^[A-Z'\-]+,\s+[A-Z]+(\s+[A-Z]\.?)?(\s|$)", name) and not re.search(r"\b(llp|ltd|p\.?c\.?|llc|law)\b", name, re.I):
                 continue                                   # "LAST, FIRST" - an employee, not a firm
             name = name[-70:].strip()
