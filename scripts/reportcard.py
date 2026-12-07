@@ -323,8 +323,9 @@ def _ebf_parse(xlsx_bytes):
         rows = ws.iter_rows(values_only=True)
         hdr = None
         for i, r in enumerate(rows):
-            if i > 40: break
-            if r and any(isinstance(c, str) and re.search(r"percent of adequacy", c, re.I) for c in r):
+            if i > 60: break
+            if r and sum(1 for c in r if isinstance(c, str) and c.strip()) >= 5 and \
+                    any(isinstance(c, str) and re.search(r"percent of adequacy", c, re.I) for c in r):
                 hdr = [re.sub(r"\s+", " ", str(c)).strip() if c else "" for c in r]; break
         if not hdr: continue
         def col(*pats):
@@ -355,12 +356,16 @@ def _ebf_parse(xlsx_bytes):
                     round(v("new")) if v("new") is not None else None,
                     round(v("gap")) if v("gap") is not None else None,
                     round(v("tgt")) if v("tgt") is not None else None]
-        if len(d) > 700: return d
+        pv = sorted(x[0] for x in d.values())
+        if len(d) > 700 and 0.2 < pv[len(pv) // 2] < 2:
+            return d, hdr
+        log(f"  EBF sheet {ws.title}: {len(d)} rows, header {hdr[:12]} - not usable")
     raise RuntimeError("no sheet with a 'Percent of Adequacy' column and district rows")
 
 def update_ebf_hist(meta, dry=False):
     """Percent of adequacy, tier and new state money for every EBF year since FY 2018 (downloaded once each)."""
     H = load("ebf_hist.json", {"k": ["pct", "tier", "new", "gap", "target"], "y": {}, "src": {}})
+    if H.get("v") != 2: H = {"k": H["k"], "y": {}, "src": {}, "hdr": {}, "v": 2}     # first version misread columns
     html = ""
     try: html = get(ISBE_EBF_PAGE).text
     except Exception as e: log(f"  EBF page: {e}")
@@ -383,15 +388,16 @@ def update_ebf_hist(meta, dry=False):
             try:
                 r = requests.get(u, headers=UA, timeout=300)
                 if r.status_code != 200 or r.content[:2] != b"PK": continue
-                d = _ebf_parse(r.content)
-                H["y"][str(fy)] = d; H["src"][str(fy)] = u
+                d, hdr = _ebf_parse(r.content)
+                H["y"][str(fy)] = d; H["src"][str(fy)] = u; H["hdr"][str(fy)] = [h for h in hdr if h]
                 out.append(f"EBF history: FY {fy} added ({len(d)} districts)")
                 break
             except Exception as e:
                 log(f"  EBF FY{fy} {u}: {e}")
         else:
             log(f"  EBF FY{fy}: no full-calculation workbook found")
-    if out and not dry:
+    H["links"] = {str(k): v for k, v in links.items()}
+    if not dry:
         save("ebf_hist.json", H)
     return out
 
