@@ -1,5 +1,7 @@
 {
  "changes": [
+  "2026-12-07 Contracts: 399 new, 0 updated, 2 no longer posted",
+  "2026-12-07 Contracts: checked 9 districts; 263 have a contract on file (1516 documents)",
   "2026-12-07 Contracts: 398 new, 0 updated, 2 no longer posted",
   "2026-12-07 Contracts: checked 1 districts; 263 have a contract on file (1496 documents)",
   "2026-12-07 Legal fees: read Annual Statements of Affairs for 58 districts",
@@ -74,7 +76,7 @@
   "2026-12-06 Report Card figures updated to 2026 (864 districts)"
  ],
  "contracts_checked": "2026-12-07",
- "contracts_found": 1496,
+ "contracts_found": 1516,
  "districts_with_contracts": 263,
  "ebf_fy": 2027,
  "errors": [],
@@ -145,6 +147,6 @@
   "sheet": "PositionCode-EmployerWorkingLoc",
   "wide": {}
  },
- "updated": "2026-12-07T11:15:19Z",
+ "updated": "2026-12-07T11:21:29Z",
  "websites": 785
 }
