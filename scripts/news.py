@@ -77,8 +77,10 @@ def _ok(t, names, words, num, college, uniq=False, kind="d"):
     if college:  # e.g. "Moraine Valley" + "college"
         return all(w.lower() in tl for w in words[:2]) and "college" in tl
     if num:      # e.g. "Lockport" + "205"; or "Cicero school officials" when only one district starts with "Cicero"
-        return words[0].lower() in tl and (bool(re.search(rf"\b{re.escape(num[0])}\b", t)) or
-                                           (uniq and bool(re.search(r"school|district|board|superintendent", tl))))
+        n = re.escape(num[0])
+        numok = re.search(rf"\b(district|dist|d|sd|cusd|ccsd|chsd|esd|unit|no|#)\.?\s*#?{n}\b", t, re.I) or \
+                re.search(rf"\b{re.escape(words[0])}\W+(\w+\W+){{0,3}}?{n}\b", t, re.I)       # "Lockport 205", "District 99"
+        return words[0].lower() in tl and (bool(numok) or (uniq and bool(re.search(r"school|district|board|superintendent", tl))))
     return all(w.lower() in tl for w in words[:2]) and bool(re.search(r"school|district|board|superintendent", tl))
 
 def _rss(url):
