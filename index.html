@@ -262,17 +262,17 @@ const RECO = {pco:[250,"ASCA recommends 1 : 250"], pnu:[750,"NASN recommends 1 :
 const RATIOS = [["pte","Teachers (elementary)"],["pth","Teachers (high school)"],["pad","Administrators"],
   ["pco","School counselors"],["pnu","School nurses"],["pps","School psychologists"],["psw","School social workers"],["pcs","All licensed staff"]];
 const UNIT_ORDER = ["Teachers","Paraprofessionals","Support staff","Custodial & maintenance","Secretarial & clerical","Transportation","Food service","Other / not sure","Administrator"];
-let D, RC, EBF, K, CON, CHG, META, FIN, HIST, SAL, CPI, INS, UNF, BUD, ADM, LEG, MED = {}, sel = [];
+let D, RC, EBF, K, CON, CHG, META, FIN, HIST, SAL, CPI, INS, UNF, BUD, ADM, LEG, AFR, MED = {}, sel = [];
 const now = new Date(), syEnd = now.getMonth() >= 6 ? now.getFullYear()+1 : now.getFullYear();
 
 async function j(u, d) { try { const r = await fetch(u, {cache:"no-cache"}); if(!r.ok) throw 0; return await r.json(); } catch { return d; } }
 
 async function boot() {
-  [D, RC, EBF, CON, CHG, META, FIN, HIST, SAL, CPI, INS, UNF, BUD, ADM, LEG] = await Promise.all([j("data/districts.json",{}), j("data/reportcard.json",{k:[],d:{}}),
+  [D, RC, EBF, CON, CHG, META, FIN, HIST, SAL, CPI, INS, UNF, BUD, ADM, LEG, AFR] = await Promise.all([j("data/districts.json",{}), j("data/reportcard.json",{k:[],d:{}}),
     j("data/ebf.json",{d:{}}), j("data/contracts.json",{d:{}}), j("data/changes.json",[]), j("data/meta.json",{}),
     j("data/finance.json",{d:{}}), j("data/rc_history.json",{k:[],y:{}}), j("data/salary.json",{d:{}}), j("data/cpi.json",{}),
     j("data/insurance.json",{d:{}}), j("data/unfilled.json",{d:{}}), j("data/budget.json",{b:{},a:{}}),
-    j("data/admin.json",{d:{}}), j("data/legal.json",{d:{}})]);
+    j("data/admin.json",{d:{}}), j("data/legal.json",{d:{}}), j("data/afr.json",{d:{}})]);
   for (const k of ["ba1","ma1","bamax","mamax","top","steps"]) {   // median of the schedules read so far
     const vs = Object.values(SAL.d||{}).map(r=>r.s[r.cur]?.[k]).filter(v=>v>0).sort((a,b)=>a-b);
     MED["s_"+k] = vs.length>=10 ? vs[Math.floor(vs.length/2)] : null; MED.sN = vs.length;
@@ -449,6 +449,7 @@ function card(g) {
     ${insHtml(g)}
     ${staffHtml(g)}
     ${payHtml(g)}
+    ${afrHtml(g)}
     ${budgetHtml(g)}
     ${adminHtml(g)}
     ${legalHtml(g)}
@@ -500,7 +501,7 @@ function calcInit(id) {
   const c = CPI.chi, u = CPI.us;
   const years = []; for (let y = syNow - 8; y <= syNow + 4; y++) years.push(y);
   el.innerHTML = `<h2>Raises vs. inflation</h2>
-    ${c?.last ? `<p class="note" style="margin:0 0 10px">Prices in the Chicago area rose <b>${fmt(c.yoy,1)}%</b> in the year to ${monthFmt(c.last)}${u?.yoy!=null?` (U.S.: ${fmt(u.yoy,1)}%)`:""}. Source: U.S. Bureau of Labor Statistics CPI-U, updated monthly.</p>`
+    ${c?.last ? `<p class="note" style="margin:0 0 10px">Prices in the Chicago area rose <b>${fmt(c.yoy,1)}%</b> in the year to ${monthFmt(c.last)}${u?.yoy!=null?` (U.S.: ${fmt(u.yoy,1)}%)`:""}. Source: U.S. Bureau of Labor Statistics CPI-U, updated monthly.${ptell()?` Property tax cap (PTELL) for levy year ${ptell().levy} (taxes paid in ${ptell().paid}): <b>${fmt(ptell().cap,1)}%</b>, the U.S. CPI-U from Dec. ${ptell().y-1} to Dec. ${ptell().y}. Earlier levy years: ${ptell().hist.slice(1).map(([l,v])=>`${l} ${fmt(v,1)}%`).join(", ")}.`:""}</p>`
       : `<p class="note" style="margin:0 0 10px">Inflation figures load after the site’s next daily update.</p>`}
     <div class="calc"><label>First school year<select id="${id}y">${years.map(y=>`<option value="${y}"${y===syNow-2?" selected":""}>${syLab(y)}</option>`).join("")}</select></label>
       <label>Raise each year, % (e.g. 3.5, 3, 3)<input id="${id}r" inputmode="decimal" value="3, 3, 3"></label></div>
@@ -622,7 +623,7 @@ function foiaItems(g) {
     ["asa", !LEG.d?.[g], `The Annual Statement of Affairs for fiscal year ${fy-1}`, "Lists payments to every vendor"],
     ["legal", false, "Invoices and payment records for legal services related to labor relations, collective bargaining, grievances and arbitration for the past three fiscal years", ""],
     ["ins", !INS.d?.[g], "Current health, dental and vision insurance premium rates by coverage tier, and the employer and employee share of each, for each employee group", ""],
-    ["budget", false, `The adopted budget for fiscal year ${fy} and the audited Annual Financial Report and audit for fiscal year ${fy-1}`, ""],
+    ["budget", !AFR.d?.[g], `The adopted budget for fiscal year ${fy} and the audited Annual Financial Report and audit for fiscal year ${fy-1}`, ""],
     ["bills", false, "Board-approved bills lists or check registers for the past 12 months", ""],
     ["bonds", false, "Official statements, continuing disclosure filings and credit rating reports for any bonds or notes issued or outstanding in the past five years", ""],
     ["neg", false, "Any written proposals, costing analyses or financial projections the Board has shared with the union in current negotiations", "May be withheld while bargaining is under way; ask anyway"],
@@ -688,6 +689,47 @@ const IND = [
   ["Days of cash on hand", ["under 30 days","30–89 days","90–179 days","180 days or more"]],
   ["Short-term borrowing capacity left", ["under 25%","25–50%","50–75%","75% or more"]],
   ["Long-term debt capacity left", ["under 25%","25–50%","50–75%","75% or more"]]];
+// Property Tax Extension Limitation Law: a capped district's levy can grow by the lesser of 5% or the
+// U.S. CPI-U (all items, December to December) for the year before the levy year. 35 ILCS 200/18-185.
+function ptell() {
+  const m = CPI.us?.m; if (!m) return null;
+  for (let y = new Date().getFullYear(); y > 2000; y--) {
+    const a = m[`${y-1}-12`], b = m[`${y}-12`];
+    if (a && b) { const v = (b/a-1)*100; return {y, v, cap: Math.min(5, Math.round(v*10)/10), levy: y+1, paid: y+2,
+      hist: [0,1,2,3,4].map(i=>{ const p=m[`${y-i-1}-12`], q=m[`${y-i}-12`]; return p&&q ? [y-i+1, Math.min(5, Math.round((q/p-1)*1000)/10)] : null; }).filter(Boolean)}; }
+  }
+  return null;
+}
+const $M = v => v==null ? "—" : (v<0?"−":"") + "$" + (Math.abs(v)>=1e6 ? fmt(Math.abs(v)/1e6,1)+"M" : fmt(Math.abs(v)));
+function afrHtml(g) {
+  const r = AFR.d?.[g], w = CON.d?.[g]?.w;
+  if (!r) return CON.d?.[g]?.chk ? `<div class="sec"><h3>Annual Financial Report</h3><div class="empty">No audited Annual Financial Report was found on the district’s website. Districts file it with ISBE every fall; ask for it with the FOIA button above${w?`, or look on the <a href="${esc(w)}" target="_blank" rel="noopener">district website ↗</a>`:""}.</div></div>` : "";
+  const link = `<a href="${esc(r.u)}" target="_blank" rel="noopener">${esc(r.t)} ↗</a>${r.on?` · <a href="${esc(r.on)}" target="_blank" rel="noopener">where it’s posted</a>`:""}`;
+  const more = (r.more||[]).filter(x=>x.fy).slice(0,6).map(x=>`<a href="${esc(x.u)}" target="_blank" rel="noopener">FY ${x.fy} ${x.k}</a>`).join(" · ");
+  if (!r.ok) return `<div class="sec"><h3>Annual Financial Report <small>from the district website</small></h3>
+    <p style="margin:0">${link}</p><p class="note">This report isn’t in ISBE’s standard AFR layout (or is a scanned image), so its figures aren’t read automatically.${more?` Earlier: ${more}.`:""}</p></div>`;
+  const st = [], pc = (a,b) => a!=null&&b ? fmt(a/b*100,0)+"%" : null;
+  st.push(stat("Operating revenue", $M(r.rev), "Education, O&amp;M, Transportation, Working Cash funds"));
+  st.push(stat("Operating spending", $M(r.exp), r.net!=null?`<span class="${r.net<0?"dn":"up"}">${r.net<0?"deficit":"surplus"} of ${$M(Math.abs(r.net))}</span>`:""));
+  st.push(stat("Operating fund balance (reserves)", $M(r.fb), [pc(r.fb, r.exp)&&`${pc(r.fb, r.exp)} of a year’s spending`, r.exp&&r.fb!=null&&`about ${fmt(r.fb/(r.exp/12),1)} months`].filter(Boolean).join(" · ")));
+  if (r.dcoh!=null) st.push(stat("Days of cash on hand", fmt(r.dcoh,0), r.cash!=null?`${$M(r.cash)} in cash &amp; investments`:""));
+  if (r.sal!=null) st.push(stat("Education Fund salaries + benefits", $M(r.sal+(r.ben||0)), `${pc(r.sal+(r.ben||0), r.edexp2||r.edexp)} of Education Fund spending · salaries ${$M(r.sal)}, benefits ${$M(r.ben)}`));
+  if (r.edbud && (r.edexp2||r.edexp)) { const d = (r.edexp2||r.edexp) - r.edbud;
+    st.push(stat("Education Fund: spent vs. budget", `${d<=0?"−":"+"}${$M(Math.abs(d))}`, `spent ${$M(r.edexp2||r.edexp)} of ${$M(r.edbud)} budgeted (${fmt(Math.abs(d)/r.edbud*100,1)}% ${d<=0?"under":"over"})`)); }
+  if (r.edrev) st.push(stat("Education Fund revenue", $M(r.edrev), [r.loc!=null&&`local ${pc(r.loc,r.edrev)}`, r.st!=null&&`state ${pc(r.st,r.edrev)}`, r.fed!=null&&`federal ${pc(r.fed,r.edrev)}`].filter(Boolean).join(" · ")));
+  if (r.oepp) st.push(stat("Operating expense per pupil", money(Math.round(r.oepp)), r.pctc?`per capita tuition charge ${money(Math.round(r.pctc))}${r.ada?` · ${fmt(r.ada,0)} students (attendance)`:""}`:""));
+  if (r.rate) st.push(stat(`Tax rate, tax year ${r.ty||""}`, "$"+fmt(r.rate.tot,4), `per $100 EAV: Education $${fmt(r.rate.ed,4)} · O&amp;M $${fmt(r.rate.om,4)} · Transportation $${fmt(r.rate.tr,4)}${r.eav?` · EAV ${$M(r.eav)}`:""}`));
+  if (r.ltdmax) st.push(stat("Debt limit used", fmt((r.ltd||0)/r.ltdmax*100,1)+"%", `${$M(r.ltd||0)} of ${$M(r.ltdmax)} allowed`));
+  const pt = ptell();
+  if (r.ptell!=null) st.push(stat("Under the tax cap (PTELL)?", r.ptell?"Yes":"No", r.ptell&&pt?`levy growth limited to ${fmt(pt.cap,1)}% for levy year ${pt.levy}, plus new construction`:"levy isn’t limited by the CPI"));
+  const ys = Object.keys(r.h||{}).sort();
+  const rows = ys.map(y => { const h = r.h[y];
+    return `<tr><td><a href="${esc(h.u)}" target="_blank" rel="noopener">FY ${y}</a></td><td class="num">${$M(h.rev)}</td><td class="num">${$M(h.exp)}</td><td class="num ${h.net<0?"dn":"up"}">${$M(h.net)}</td><td class="num">${$M(h.fb)}</td><td class="num">${h.fb!=null&&h.exp?fmt(h.fb/h.exp*100,0)+"%":"—"}</td><td class="num">${h.sal!=null?$M(h.sal+(h.ben||0)):"—"}</td></tr>`; }).join("");
+  const tbl = ys.length>1 ? `<table class="trend" style="margin-top:12px"><thead><tr><th>Year</th><th>Revenue</th><th>Spending</th><th>Surplus</th><th>Fund balance</th><th>% of spending</th><th>Ed. salaries + benefits</th></tr></thead><tbody>${rows}</tbody></table>` : "";
+  return `<div class="sec"><h3>Annual Financial Report <small>FY ${r.fy} audit${r.score!=null?` · estimated profile ${fmt(r.score,2)} (${esc(r.desig||"")})`:""}</small></h3>
+    <div class="stats">${st.join("")}</div>${tbl}
+    <p class="note">${link}${more?` · Earlier: ${more}`:""}. Read automatically from the audited AFR (ISBE Form 50-35) the district posts on its website — check the report before quoting. “Operating” = Education, Operations &amp; Maintenance, Transportation and Working Cash funds. A large fund balance, steady surpluses, or spending well under budget all point to room to settle.</p></div>`;
+}
 function payHtml(g) {
   const f = FIN.d?.[g], eav = rc(g,"eav"), tx = rc(g,"taxr"), lp = rc(g,"lptp"), eb = rc(g,"ebfp");
   if (!f && eav==null && tx==null) return "";
@@ -700,6 +742,8 @@ function payHtml(g) {
   if (tx!=null) st.push(stat("School tax rate", "$"+fmt(tx,2), "per $100 of EAV"+(MED.taxr?` · IL median $${fmt(MED.taxr,2)}`:"")));
   if (lp!=null) st.push(stat("Revenue from local property taxes", fmt(lp,1)+"%", MED.lptp?`IL median ${fmt(MED.lptp,1)}%`:""));
   if (eb!=null) st.push(stat("Revenue from state EBF", fmt(eb,1)+"%", MED.ebfp?`IL median ${fmt(MED.ebfp,1)}%`:""));
+  const pt = ptell(), sub = AFR.d?.[g]?.ptell;
+  if (pt) st.push(stat(`Tax cap (PTELL), levy year ${pt.levy}`, fmt(pt.cap,1)+"%", `U.S. CPI-U, Dec. ${pt.y-1}–Dec. ${pt.y}${pt.v>5?" (capped at 5%)":""}${sub===true?" · this district is under the tax cap":sub===false?" · district not under the tax cap":""}`));
   if (st.length) h += `<div class="stats" style="margin-top:12px">${st.join("")}</div>`;
   return `<div class="sec"><h3>Ability to pay <small>${FIN.y?`ISBE Financial Profile ${FIN.y} (FY ${FIN.fy} audit)`:""}</small></h3>${h}
     ${f?`<p class="note">A district rated “Recognition” has healthy reserves and balanced books. <a href="https://www.isbe.net/pages/school-district-financial-profile.aspx" target="_blank" rel="noopener">How ISBE scores districts ↗</a></p>`:""}
