@@ -590,9 +590,9 @@ function ebfHistHtml(g) {
     return `<tr><td>FY ${y}</td><td class="num">${r[0]!=null?Math.round(r[0]*100)+"%":"—"}</td><td class="num">${r[1]??"—"}</td><td class="num">${r[2]!=null?bigMoney(r[2]):"—"}</td><td class="num">${r[3]!=null?(r[3]>0?bigMoney(r[3]):"none"):"—"}</td></tr>`; }).join("");
   const first = rows[0][1][0], last = rows[rows.length-1][1][0];
   return `<div class="sec"><h3>State funding over time <small>Evidence-Based Funding · ISBE</small></h3>
-    <div class="stats">${stat("New state money since FY "+rows[0][0], bigMoney(tot), "added on top of each prior year’s base")}${first!=null&&last!=null?stat("Percent of adequacy", Math.round(first*100)+"% → "+Math.round(last*100)+"%", `FY ${rows[0][0]} to FY ${rows[rows.length-1][0]}`):""}</div>
+    <div class="stats">${stat(`New state money, ${rows.length} years shown`, bigMoney(tot), "each year’s increase stays in the base after")}${first!=null&&last!=null?stat("Percent of adequacy", Math.round(first*100)+"% → "+Math.round(last*100)+"%", `FY ${rows[0][0]} to FY ${rows[rows.length-1][0]}`):""}</div>
     <table class="trend"><thead><tr><th>Year</th><th>% of adequacy</th><th>Tier</th><th>New state money</th><th>Gap to adequacy</th></tr></thead><tbody>${tr}</tbody></table>
-    <p class="note">Each year’s new Evidence-Based Funding is added permanently to the district’s base, so it keeps paying every year after. Tier 1 districts are furthest from adequacy and get the most new money per student. Source: ISBE EBF Full Calculation for each fiscal year.</p></div>`;
+    <p class="note">Each year’s new Evidence-Based Funding is added permanently to the district’s base, so it keeps paying every year after. Tier 1 districts are furthest from adequacy and get the most new money per student. Source: ISBE EBF Full Calculation for each fiscal year; years ISBE no longer posts are left out of the total.</p></div>`;
 }
 function ielrbHtml(g) {
   const r = IEL.d?.[g]; if (!r?.length) return "";
@@ -992,7 +992,7 @@ const CMP = [
   ["Average administrator salary", g => rc(g,"sala"), money, ""],
   ["EBF % of adequacy", g => EBF.d?.[g]?.[3], v=>Math.round(v*100)+"%", ""],
   ["EBF tier (1 = furthest from adequacy)", g => EBF.d?.[g]?.[5], v=>v, ""],
-  ["New EBF state money since FY 2018", g => { let t=0, n=0; for (const y in EBH.y||{}) { const v=EBH.y[y][g]?.[2]; if (v>0) { t+=v; n++; } } return n?t:null; }, bigMoney, ""],
+  ["New EBF state money (years ISBE still posts)", g => { let t=0, n=0; for (const y in EBH.y||{}) { const v=EBH.y[y][g]?.[2]; if (v>0) { t+=v; n++; } } return n?t:null; }, bigMoney, ""],
   ["Adequacy target per student", g => { const e=EBF.d?.[g]; return e&&e[0]?e[1]/e[0]:null; }, money, ""],
   ["Gap to adequacy", g => EBF.d?.[g]?.[4], v=>v>0?bigMoney(v):"none (at/above)", ""],
   ["Ability to pay"],
