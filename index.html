@@ -630,7 +630,7 @@ function newsHtml(g) {
   const r = NEWS.d?.[g]; if (!r?.length) return "";
   const li = r.map(x => `<li>${esc(x[0]||"")} · <a href="${esc(x[3])}" target="_blank" rel="noopener">${esc(x[1])}</a>${x[2]?` · <i>${esc(x[2])}</i>`:""}</li>`).join("");
   return `<div class="sec"><h3>In the news: spending problems <small>last 5 years</small></h3><ul class="plain">${li}</ul>
-    <p class="note">Headlines found by an automatic news search for this district together with words like embezzlement, misspent, fraud, theft, audit or investigation. Some may be about something else or about allegations that were later dropped — read each story before using it. Searched about once a month.</p></div>`;
+    <p class="note">Headlines found by an automatic news search for this district together with words like embezzlement, misspent, fraud, theft, audit or investigation, across all news and within Illinois outlets including Patch, the Chicago Tribune, Sun-Times, Daily Herald, WGN, WBEZ, the Pantagraph, News-Gazette and other newspapers, TV and radio stations. Some may be about something else or about allegations that were later dropped — read each story before using it. Searched about once a month.</p></div>`;
 }
 function ielrbHtml(g) {
   const r = IEL.d?.[g]; if (!r?.length) return "";
