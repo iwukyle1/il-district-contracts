@@ -58,7 +58,7 @@ jobs:
           elif [ "${{ github.event.schedule }}" = "41 5 * * 1" ]; then
             echo "jobs=websites,contracts,foia,salary,insurance,admin,legal,affil,afr,ebfhist,ielrb,news" >> "$GITHUB_OUTPUT"
           else
-            echo "jobs=reportcard,ebf,finance,history,cpi,unfilled,budget,salary,insurance,affil,afr" >> "$GITHUB_OUTPUT"
+            echo "jobs=reportcard,ebf,finance,history,cpi,unfilled,budget,salary,insurance,affil,afr,news" >> "$GITHUB_OUTPUT"
           fi
       - name: Refresh data
         run: |
