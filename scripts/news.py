@@ -22,10 +22,10 @@ from common import UA, load, log, save
 TERMS = ('embezzlement OR embezzled OR misspent OR misspending OR misuse OR "misused" OR fraud OR theft OR stole '
          'OR "audit" OR overspending OR overpaid OR kickback OR "inspector general" OR investigation OR indicted '
          'OR "credit card" OR "improper"')
-KEEP = re.compile(r"embezzl|misspen|misus|fraud|theft|\bstole|\bstolen|audit|overspen|overpa(id|y)|kickback|"
+KEEP = re.compile(r"embezzl|misspen|misus|fraud|theft|\bstole|\bstolen|\baudit(s|ed|ing|or|ors)?\b|overspen|overpa(id|y)|kickback|"
                   r"inspector general|investigat|indict|charged|credit card|improper|misconduct|missing (money|funds)|"
-                  r"waste|scandal|bid[- ]rigging|conflict of interest|overbill|double[- ]dipp|"
-                  r"severance|buyout|golden parachute|pension spik|no-bid|unauthori[sz]ed|"
+                  r"\bwaste(d|ful)?\b|scandal|bid[- ]rigging|conflict of interest|overbill|double[- ]dipp|"
+                  r"\bseverance|buyout|golden parachute|pension spik|no-bid|unauthori[sz]ed|"
                   r"probe|subpoena|lavish|perks?\b|junket|swank|questionable|spen\w* (thousands|millions|\$)|"
                   r"travel (costs|expenses|spending|bills)", re.I)
 GENERIC = set("""school schools district dist community consolidated unit high elementary township twp public of the and no
