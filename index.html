@@ -231,7 +231,7 @@ footer p{margin:6px 0;max-width:90ch}
       <li><b>Salary schedules</b> read from each posted teachers’ contract — BA start, MA start, MA top, top of schedule — and how each year’s schedule raise compares with inflation.</li>
       <li><b>Health insurance:</b> the board’s share of single and family premiums, read from each contract, with the page to check.</li>
       <li><b>Staffing:</b> teacher retention, new and out-of-field teachers, and ISBE’s count of unfilled positions.</li>
-      <li><b>Trends:</b> enrollment, teachers, salaries and spending over the last several years, next to Chicago-area inflation.</li>
+      <li><b>Trends:</b> enrollment, teachers, salaries and spending over the last several years, next to inflation (the U.S. CPI-U used for the property tax cap).</li>
       <li><b>Key contract terms</b> pulled from the contracts (raises, starting pay, insurance, leave), and a <b>bargaining calendar</b> of contracts expiring soon.</li>
       <li><b>Compare</b> any set of districts in one table, download it, and <b>search contract language</b> (“class size”, “sick leave bank”) across all of them.</li>
     </ul>
@@ -239,7 +239,7 @@ footer p{margin:6px 0;max-width:90ch}
 </div>
 
 <footer id="foot">
-  <p><b>Where this comes from.</b> Contracts: each district’s own website, checked every week (Illinois law, 105 ILCS 5/10-20.44, requires districts with websites to post every contract with an exclusive bargaining representative). Ratios, spending and salaries: the ISBE Illinois Report Card Public Data Set. Funding adequacy: ISBE’s Evidence-Based Funding calculation. Ability to pay: ISBE’s School District Financial Profile (from each district’s audited Annual Financial Report). Salary schedules: read automatically from each district’s posted teachers’ contract. Unfilled positions: ISBE’s annual Unfilled Positions data set (counted Oct. 1). Inflation: the U.S. Bureau of Labor Statistics Consumer Price Index (CPI-U) for the Chicago-Naperville-Elgin area, checked daily. ISBE files are checked daily and refresh when ISBE posts a new year.</p>
+  <p><b>Where this comes from.</b> Contracts: each district’s own website, checked every week (Illinois law, 105 ILCS 5/10-20.44, requires districts with websites to post every contract with an exclusive bargaining representative). Ratios, spending and salaries: the ISBE Illinois Report Card Public Data Set. Funding adequacy: ISBE’s Evidence-Based Funding calculation. Ability to pay: ISBE’s School District Financial Profile (from each district’s audited Annual Financial Report). Salary schedules: read automatically from each district’s posted teachers’ contract. Unfilled positions: ISBE’s annual Unfilled Positions data set (counted Oct. 1). Inflation: the U.S. Bureau of Labor Statistics Consumer Price Index for All Urban Consumers (CPI-U, U.S. city average, all items), December to December — the same measure Illinois uses to cap property tax levies under PTELL — checked daily. ISBE files are checked daily and refresh when ISBE posts a new year.</p>
   <p id="asof"></p>
   <p>Contracts are found automatically and may be missed or mislabeled; always read the posted document itself. If a contract is missing, out of date or wrong, <a id="report" href="#">tell us here</a>.</p>
   <p class="credit">Created by <b>Kyle Stern</b>, President of West Suburban Teachers Union, Local 571.</p>
@@ -295,7 +295,7 @@ async function boot() {
   if (FIN.y) bits.push(`Financial Profile: ${FIN.y} (FY ${FIN.fy} audits)`);
   if (UNF.y) bits.push(`Unfilled positions: ISBE ${UNF.y} (Oct. 1, ${UNF.y-1})`);
   $("#asof").textContent = bits.join(" · ") + ".";
-  if (CPI.chi?.last) bits.push(`Inflation: BLS CPI through ${monthFmt(CPI.chi.last)}`);
+  if (CPI.us?.last) bits.push(`Inflation: BLS CPI-U through ${monthFmt(CPI.us.last)}`);
   $("#asof").textContent = bits.join(" · ") + ".";
   calcInit("calcA"); calcInit("calcB");
   feed(); calendar();
@@ -468,11 +468,14 @@ const pct = v => { if (v==null||isNaN(v)) return "—"; v = Math.round(v*10)/10 
 const monthFmt = s => s ? new Date(+s.slice(0,4), +s.slice(5,7)-1, 15).toLocaleDateString("en-US",{month:"long",year:"numeric"}) : "";
 const syNow = syEnd - 1;                                        // school year now under way, by its starting year
 function sal(g) { const r = SAL.d?.[g]; return r ? r.s[r.cur] : null; }
-// Inflation from school year a to school year b (Jul–Jun averages); a year still under way uses the months so far.
-function cpiChg(a, b, k="chi") { const s = CPI[k]?.sy; return s && s[a] && s[b] ? (s[b]/s[a]-1)*100 : null; }
-// One school year's inflation: actual if BLS has it, otherwise the latest 12-month rate as an estimate.
-function infYear(y) { const v = cpiChg(y-1, y); if (v!=null && y < syNow) return [v, false];
-  const e = CPI.chi?.yoy; return e!=null ? [e, "est."] : [null, false]; }
+// Inflation = the U.S. CPI-U (all items, December to December), the same figure that sets the property tax cap
+// (PTELL, 35 ILCS 200/18-185). School year y–(y+1) is matched to levy year y, which the board adopts in December
+// of that school year and which is limited by the CPI-U from Dec. y-2 to Dec. y-1.
+// cpiChg(a, b): inflation from school year a to school year b on that basis.
+function cpiChg(a, b) { const m = CPI.us?.m, p = m?.[`${a-1}-12`], q = m?.[`${b-1}-12`]; return p && q ? (q/p-1)*100 : null; }
+// One school year's inflation: the levy-year CPI-U if BLS has published it, otherwise the latest 12-month U.S. rate as an estimate.
+function infYear(y) { const v = cpiChg(y-1, y); if (v!=null) return [v, false];
+  const e = CPI.us?.yoy; return e!=null ? [e, "est."] : [null, false]; }
 function schedRaises(g) {
   const r = SAL.d?.[g]; if (!r) return [];
   const s = r.s.filter(x=>x.yr).sort((a,b)=>a.yr-b.yr), out = [];
@@ -499,19 +502,19 @@ function salaryHtml(g) {
   return `<div class="sec"><h3>Teacher salary schedule <small>${syLab(s.yr)} schedule${r.src==="manual"?" · entered by hand":""}</small></h3>
     <div class="stats">${st.join("")}</div>${tbl}
     <p class="note">${r.src==="manual"?"Entered by hand.":"Read automatically from"} <a href="${esc(r.u)}" target="_blank" rel="noopener">${esc(r.t||"the posted contract")} ↗</a> — check the contract before quoting.${old}
-    ${rs.length?" A schedule raise is the change in the same cell from one year’s schedule to the next; teachers moving a step get more. Inflation is the Chicago-area CPI for that July–June school year.":""}</p></div>`;
+    ${rs.length?" A schedule raise is the change in the same cell from one year’s schedule to the next; teachers moving a step get more. Inflation is the U.S. CPI-U used for that school year’s tax levy (December to December, the year before the levy year).":""}</p></div>`;
 }
 function calcInit(id) {
   const el = $("#"+id); if (!el) return;
   const c = CPI.chi, u = CPI.us;
   const years = []; for (let y = syNow - 8; y <= syNow + 4; y++) years.push(y);
   el.innerHTML = `<h2>Raises vs. inflation</h2>
-    ${c?.last ? `<p class="note" style="margin:0 0 10px">Prices in the Chicago area rose <b>${fmt(c.yoy,1)}%</b> in the year to ${monthFmt(c.last)}${u?.yoy!=null?` (U.S.: ${fmt(u.yoy,1)}%)`:""}. Source: U.S. Bureau of Labor Statistics CPI-U, updated monthly.${ptell()?` Property tax cap (PTELL) for levy year ${ptell().levy} (taxes paid in ${ptell().paid}): <b>${fmt(ptell().cap,1)}%</b>, the U.S. CPI-U from Dec. ${ptell().y-1} to Dec. ${ptell().y}. Earlier levy years: ${ptell().hist.slice(1).map(([l,v])=>`${l} ${fmt(v,1)}%`).join(", ")}.`:""}</p>`
+    ${u?.last ? `<p class="note" style="margin:0 0 10px">U.S. prices (CPI-U) rose <b>${fmt(u.yoy,1)}%</b> in the year to ${monthFmt(u.last)}${c?.yoy!=null?` (Chicago area: ${fmt(c.yoy,1)}%)`:""}. Source: U.S. Bureau of Labor Statistics CPI-U, updated monthly.${ptell()?` Property tax cap (PTELL) for levy year ${ptell().levy} (taxes paid in ${ptell().paid}): <b>${fmt(ptell().cap,1)}%</b>, the U.S. CPI-U from Dec. ${ptell().y-1} to Dec. ${ptell().y}. Earlier levy years: ${ptell().hist.slice(1).map(([l,v])=>`${l} ${fmt(v,1)}%`).join(", ")}.`:""}</p>`
       : `<p class="note" style="margin:0 0 10px">Inflation figures load after the site’s next daily update.</p>`}
     <div class="calc"><label>First school year<select id="${id}y">${years.map(y=>`<option value="${y}"${y===syNow-2?" selected":""}>${syLab(y)}</option>`).join("")}</select></label>
       <label>Raise each year, % (e.g. 3.5, 3, 3)<input id="${id}r" inputmode="decimal" value="3, 3, 3"></label></div>
     <div id="${id}o"></div>
-    <p class="note">Years that haven’t finished use the latest 12-month inflation rate as an estimate. Raises here are the increase to the same salary schedule cell; step movement is on top of this.</p>`;
+    <p class="note">Inflation for each school year is the U.S. CPI-U used for that year’s tax levy: for 2025–26, the change from Dec. 2023 to Dec. 2024. Years BLS hasn’t finished use the latest 12-month U.S. rate as an estimate. Raises here are the increase to the same salary schedule cell; step movement is on top of this.</p>`;
   const go = () => calcRun(id); $("#"+id+"y").onchange = go; $("#"+id+"r").oninput = go; go();
 }
 function calcRun(id) {
@@ -825,7 +828,7 @@ function trendHtml(g) {
   const inf = cpiChg(+ys[0]-1, +ys[ys.length-1]-1), hs = hist(g,"salt");
   let extra = "";
   if (inf!=null) {
-    extra += `<tr><td>Inflation, Chicago-area CPI (same school years)</td><td></td><td></td><td class="num">${pct(inf)}</td></tr>`;
+    extra += `<tr><td>Inflation, U.S. CPI-U used for the tax levy (same school years)</td><td></td><td></td><td class="num">${pct(inf)}</td></tr>`;
     if (hs.length>1 && hs[0][0]==+ys[0] && hs[hs.length-1][0]==+ys[ys.length-1]) { const r = ((hs[hs.length-1][1]/hs[0][1])/(1+inf/100)-1)*100;
       extra += `<tr><td><b>Average teacher salary after inflation</b></td><td></td><td></td><td class="num ${r<0?"dn":"up"}"><b>${pct(r)}</b></td></tr>`; }
   }
@@ -993,7 +996,7 @@ const CMP = [
   ["Top of schedule", g => sal(g)?.top, money, "high"],
   ["Rows (steps) on the schedule", g => sal(g)?.steps, v=>fmt(v), ""],
   ["Latest schedule raise (BA start)", g => schedRaises(g).filter(x=>x.ba!=null).pop()?.ba, pct, "high"],
-  ["Inflation that year (Chicago CPI)", g => { const x=schedRaises(g).filter(x=>x.ba!=null).pop(); return x?.inf; }, pct, ""],
+  ["Inflation that year (CPI-U, tax levy basis)", g => { const x=schedRaises(g).filter(x=>x.ba!=null).pop(); return x?.inf; }, pct, ""],
   ["Health insurance: board’s share of the premium (read from the contract)"],
   ["Teachers, single coverage", g => ins(g,"Teachers","single"), v=>fmt(v,0)+"%", "high"],
   ["Teachers, family coverage", g => ins(g,"Teachers","family"), v=>fmt(v,0)+"%", "high"],
@@ -1042,7 +1045,7 @@ const CMP = [
   ["Enrollment change", g => chg(g,"enr"), v=>(v>=0?"+":"")+fmt(v,1)+"%", ""],
   ["Teacher FTE change", g => chg(g,"tfte"), v=>(v>=0?"+":"")+fmt(v,1)+"%", ""],
   ["Average teacher salary change", g => chg(g,"salt"), v=>(v>=0?"+":"")+fmt(v,1)+"%", "high"],
-  ["Inflation over the same years (Chicago CPI)", g => { const h=hist(g,"salt"); return h.length>1 ? cpiChg(h[0][0]-1, h[h.length-1][0]-1) : null; }, pct, ""],
+  ["Inflation over the same years (CPI-U, tax levy basis)", g => { const h=hist(g,"salt"); return h.length>1 ? cpiChg(h[0][0]-1, h[h.length-1][0]-1) : null; }, pct, ""],
   ["Average teacher salary change after inflation", g => { const h=hist(g,"salt"); if(h.length<2) return null; const i=cpiChg(h[0][0]-1, h[h.length-1][0]-1); return i==null?null:((h[h.length-1][1]/h[0][1])/(1+i/100)-1)*100; }, pct, "high"],
   ["Average administrator salary change", g => chg(g,"sala"), v=>(v>=0?"+":"")+fmt(v,1)+"%", ""],
   ["Staff"],
