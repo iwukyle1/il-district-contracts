@@ -20,8 +20,9 @@ Jobs (each runs on its own; if one fails the others still run and the site keeps
   afr         figures from each district's posted audited Annual Financial Report (fund balance, salaries, budget)
   ebfhist     Evidence-Based Funding for every year since FY 2018 (percent of adequacy, tier, new state money)
   ielrb       IELRB decisions, arbitration awards and posted final offers that name each district
+  news        news headlines about each district's misuse of money in the last 5 years
 
-Usage:  python scripts/update.py [--only reportcard,ebf,finance,history,websites,contracts,salary,cpi,insurance,unfilled,budget,admin,legal,affil,afr,foia,ebfhist,ielrb] [--districts 1704020,1733270]
+Usage:  python scripts/update.py [--only reportcard,ebf,finance,history,websites,contracts,salary,cpi,insurance,unfilled,budget,admin,legal,affil,afr,foia,ebfhist,ielrb,news] [--districts 1704020,1733270]
                                  [--force] [--dry-run]
 """
 import argparse, datetime as dt, sys, traceback
@@ -29,7 +30,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from common import load, log, save
-import admin, afr, budget, contracts, finance, foiafind, ielrb, reportcard, salary, staffing
+import admin, afr, budget, contracts, finance, foiafind, ielrb, news, reportcard, salary, staffing
 
 def main():
     ap = argparse.ArgumentParser()
@@ -63,6 +64,7 @@ def main():
         ("afr", lambda: afr.update_afr(meta, a.dry_run)),
         ("ebfhist", lambda: reportcard.update_ebf_hist(meta, a.dry_run)),
         ("ielrb", lambda: ielrb.update_ielrb(meta, a.dry_run)),
+        ("news", lambda: news.update_news(meta, a.dry_run)),
     ]
     for name, fn in jobs:
         if name not in only: continue
