@@ -1,6 +1,7 @@
 {
  "afr_found": 84,
  "changes": [
+  "2026-12-07 FOIA contacts: looked at 89 districts; found 1 email addresses and 0 online request forms",
   "2026-12-07 Annual Financial Reports: 84 districts post one; figures read from 50",
   "2026-12-07 Legal fees: read Annual Statements of Affairs for 60 districts",
   "2026-12-07 Administrator pay: read reports or contracts for 42 districts",
@@ -79,8 +80,7 @@
   "2026-12-06 Websites: none found for 865 districts — add them to data/websites.csv: Payson Community Unit School District 1; Liberty Community Unit School District 2; Central CUSD 3; Community Unit School District 4; Quincy School District 172; Brown County Community Unit School District 1",
   "2026-12-06 Websites: 0 of 865 districts on file",
   "2026-12-06 Report Card: 15 new districts added: ACE Amandla Charter School; Betty Shabazz  International Charter School; Bismarck Henning Rossville Alvin Cooperative High School; Elgin Math and Science Academy Charter School; Horizon Science Acad-Belmont Charter Sch; Horizon Science Acad-McKinley Park Charter Sch; IDJJ Sch Dist 428; Illinois Mathematics & Science Academy",
-  "2026-12-06 Report Card: no column found for oepp, iepp, salt, sala, tabs, adfte (see data/rc_columns.txt for every column name in ISBE's file)",
-  "2026-12-06 Report Card figures updated to 2026 (864 districts)"
+  "2026-12-06 Report Card: no column found for oepp, iepp, salt, sala, tabs, adfte (see data/rc_columns.txt for every column name in ISBE's file)"
  ],
  "contracts_checked": "2026-12-07",
  "contracts_found": 2059,
@@ -154,6 +154,6 @@
   "sheet": "PositionCode-EmployerWorkingLoc",
   "wide": {}
  },
- "updated": "2026-12-07T12:03:11Z",
+ "updated": "2026-12-07T12:11:09Z",
  "websites": 785
 }
