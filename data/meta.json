@@ -1,6 +1,9 @@
 {
  "afr_found": 84,
  "changes": [
+  "2026-12-07 News: searched 865 districts, kept 331 headlines; 116 districts have stories",
+  "2026-12-07 Contracts: 393 new, 1 updated, 9 no longer posted",
+  "2026-12-07 Contracts: checked 1 districts; 266 have a contract on file (2062 documents)",
   "2026-12-07 EBF history: FY 2027 added (850 districts)",
   "2026-12-07 EBF history: FY 2026 added (850 districts)",
   "2026-12-07 EBF history: FY 2025 added (850 districts)",
@@ -77,14 +80,11 @@
   "2026-12-06 Trends: 2024 Report Card file not read yet, will retry tomorrow (https://www.isbe.net/Documents/24-RC-Pub-Data-Set.xlsx did not return a spreadsheet after 2 tries)",
   "2026-12-06 Trends: 2023 Report Card file not read yet, will retry tomorrow (https://www.isbe.net/Documents/23-RC-Pub-Data-Set.xlsx did not return a spreadsheet after 2 tries)",
   "2026-12-06 Trends: 2022 Report Card file not read yet, will retry tomorrow (https://www.isbe.net/Documents/2022-Report-Card-Public-Data-Set.xlsx did not return a spreadsheet after 2 tries)",
-  "2026-12-06 Trends: 2021 Report Card file not read yet, will retry tomorrow (https://www.isbe.net/Documents/2021-RC-Pub-Data-Set.xlsx did not return a spreadsheet after 2 tries)",
-  "2026-12-06 Contracts: 394 new, 1 updated, 8 no longer posted",
-  "2026-12-06 Contracts: checked 1 districts; 148 have a contract on file (384 documents)",
-  "2026-12-06 Contracts: 393 new, 1 updated, 8 no longer posted"
+  "2026-12-06 Trends: 2021 Report Card file not read yet, will retry tomorrow (https://www.isbe.net/Documents/2021-RC-Pub-Data-Set.xlsx did not return a spreadsheet after 2 tries)"
  ],
  "contracts_checked": "2026-12-07",
- "contracts_found": 2059,
- "districts_with_contracts": 265,
+ "contracts_found": 2062,
+ "districts_with_contracts": 266,
  "ebf_fy": 2027,
  "errors": [],
  "finance_year": 2026,
@@ -96,6 +96,7 @@
   "2025",
   "2026"
  ],
+ "news_checked": 865,
  "rc_columns": {
   "adminp": "% General Admin (sheet: Finance)",
   "cls": "Avg Class Size - All Grades",
@@ -154,6 +155,6 @@
   "sheet": "PositionCode-EmployerWorkingLoc",
   "wide": {}
  },
- "updated": "2026-12-07T17:01:37Z",
+ "updated": "2026-12-07T20:38:29Z",
  "websites": 785
 }
