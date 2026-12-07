@@ -467,6 +467,11 @@ def check_doc(sess, url, info, prev, now_year):
         text_path(h).write_bytes(gzip.compress(text.encode("utf-8"), 9))
     return rec
 
+MANUAL_KINDS = {"afr": ("afr", "Annual Financial Report"), "annual financial report": ("afr", "Annual Financial Report"),
+                "acfr": ("afr", "Annual Financial Report"), "asa": ("asa", "Annual Statement of Affairs"),
+                "annual statement of affairs": ("asa", "Annual Statement of Affairs"), "pay": ("pay", "Salary & benefits report"),
+                "salary & benefits report": ("pay", "Salary & benefits report")}
+
 def load_manual():
     """data/contracts_manual.csv: district,url,title,unit,union (district = NCES id, RCDTS, or exact name)."""
     p = DATA / "contracts_manual.csv"
@@ -481,8 +486,10 @@ def load_manual():
         g = key if key in dist else by_rc.get(key.upper()) or by_name.get(key.lower())
         if not g or not (r.get("url") or "").startswith("http"):
             log(f"  contracts_manual.csv: skipped row {r}"); continue
-        out.setdefault(g, {})[r["url"].strip()] = {"t": (r.get("title") or "").strip(), "unit": (r.get("unit") or "").strip(),
-                                                   "un": (r.get("union") or "").strip(), "k": "cba", "manual": True, "on": ""}
+        unit = (r.get("unit") or "").strip()
+        kind, unit = MANUAL_KINDS.get(unit.lower(), ("cba", unit))     # unit "AFR", "ASA" or "Pay" adds a financial report
+        out.setdefault(g, {})[r["url"].strip()] = {"t": (r.get("title") or "").strip(), "unit": unit,
+                                                   "un": (r.get("union") or "").strip(), "k": kind, "manual": True, "on": ""}
     return out
 
 _FOIA = None
