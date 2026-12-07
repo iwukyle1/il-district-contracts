@@ -139,3 +139,40 @@ def update_legal(meta, dry=False):
     msgs = [f"Legal fees: read Annual Statements of Affairs for {len(res)} districts"] if len(res) != len(old) else []
     if not dry: save("legal.json", {"made": dt.date.today().isoformat(), "d": res})
     return msgs
+
+# ------------------------------------------------------------------ which union each contract belongs to
+AFF = [("IEA", r"\bIEA\b|\bNEA\b|Illinois Education Association|National Education Association"),
+       ("IFT", r"\bIFT\b|\bAFT\b|Illinois Federation of Teachers|American Federation of Teachers"),
+       ("SEIU", r"\bSEIU\b|\bS\.E\.I\.U\b|Service Employees International"),
+       ("AFSCME", r"\bAFSCME\b|American Federation of State,? County"),
+       ("Teamsters", r"\bTeamsters?\b"),
+       ("IUOE", r"\bIUOE\b|Operating Engineers"),
+       ("Laborers", r"\bLaborers'? International|\bLIUNA\b")]
+
+def affiliation(text, name="", title=""):
+    """-> (affiliation, guessed?) e.g. ('IEA', False)"""
+    head = re.sub(r"\s+", " ", f"{name} {title} {text[:20000]}")
+    score = {a: len(re.findall(rx, head, re.I if a not in ("IEA", "IFT") else 0)) for a, rx in AFF}
+    score["IEA"] += 2 * len(re.findall(r"IEA[-/ ]NEA", head))
+    score["IFT"] += 2 * len(re.findall(r"IFT[-/ ]AFT|AFT[-/ ]IFT", head))
+    best = max(score, key=score.get)
+    if score[best] > 0: return best, False
+    n = f"{name} {title}"
+    if re.search(r"Education Association|Educational Support Professionals|\bESP\b", n, re.I): return "IEA", True
+    if re.search(r"Federation of Teachers|Council of Teachers|Federation\b", n, re.I): return "IFT", True
+    return "", False
+
+def update_affil(meta, dry=False):
+    data = load("contracts.json", {"d": {}})
+    n = 0
+    for g, c in data["d"].items():
+        for d in c.get("docs", []):
+            if d.get("k") != "cba": continue
+            t = read_text(d["h"]) if d.get("txt") and d.get("h") else ""
+            a, guess = affiliation(t, d.get("un", ""), d.get("t", ""))
+            if a: d["aff"] = a; n += 1
+            else: d.pop("aff", None)
+            if guess: d["affq"] = True
+            else: d.pop("affq", None)
+    if not dry: save("contracts.json", data)
+    return []
