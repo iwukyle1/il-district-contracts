@@ -146,6 +146,7 @@ footer p{margin:6px 0;max-width:90ch}
 .cal li{border-top:1px solid var(--line);padding:8px 0;font-size:14px}
 .cal li:first-child{border-top:0}
 .cal button{font:600 14px "Public Sans",system-ui,sans-serif;background:none;border:0;padding:0;color:var(--ink);text-decoration:underline;cursor:pointer;text-align:left}
+.lnk{font:inherit;font-weight:600;background:none;border:0;padding:0;color:var(--ink);text-decoration:underline;cursor:pointer;text-align:left}
 .filters{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
 .filters select{font:14px "Public Sans",system-ui,sans-serif;height:38px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 8px}
 .kt td{white-space:normal;vertical-align:top;text-align:left;min-width:220px;font-size:13px;line-height:1.45}
@@ -203,6 +204,9 @@ footer p{margin:6px 0;max-width:90ch}
       <button class="btn pri" type="submit">Search contracts</button></form>
     <div class="qchips" id="qchips"></div>
     <div id="lres" class="res" aria-live="polite"></div>
+    <h3 style="margin-top:28px">Contract language library: every district</h3>
+    <p class="note" style="margin:0 0 8px">How every Illinois district with a searchable contract handles the same topic — pick a topic, then narrow by county, union or type.</p>
+    <div id="langLib"></div>
   </section>
   <section id="p-inf" role="tabpanel" aria-labelledby="t-inf" hidden><div class="panel" id="calcB"></div></section>
 </div>
@@ -214,6 +218,18 @@ footer p{margin:6px 0;max-width:90ch}
       <button class="btn" type="button" id="calXls">Download Excel: every contract by union</button></div>
     <p class="note" id="calN" style="margin:0 0 8px"></p>
     <ul class="cal" id="cal"></ul>
+  </div>
+  <div class="panel wide">
+    <h2>Recent settlements: new contracts and their raises</h2>
+    <div class="filters"><select id="setCty" aria-label="County"></select><select id="setUnit" aria-label="Employee group"></select></div>
+    <p class="note" id="setN" style="margin:0 0 8px"></p>
+    <ul class="cal" id="setl"></ul>
+    <p class="note">Contracts posted on district websites that start this school year, last year or next year. Raises are read from the teacher salary schedule (change in the BA starting salary); open the contract for the full settlement.</p>
+  </div>
+  <div class="panel wide">
+    <h2>Contract language library</h2>
+    <p class="note" style="margin:0 0 8px">See how every district’s contract handles class size, prep time, sick leave, insurance, layoffs, evaluation and more — useful when writing proposals.</p>
+    <div id="introLib"></div>
   </div>
   <div class="panel wide" id="calcA"></div>
   <div class="panel">
@@ -234,6 +250,7 @@ footer p{margin:6px 0;max-width:90ch}
       <li><b>Trends:</b> enrollment, teachers, salaries and spending over the last several years, next to inflation (the U.S. CPI-U used for the property tax cap).</li>
       <li><b>Key contract terms</b> pulled from the contracts (raises, starting pay, insurance, leave), and a <b>bargaining calendar</b> of contracts expiring soon.</li>
       <li><b>Compare</b> any set of districts in one table, download it, and <b>search contract language</b> (“class size”, “sick leave bank”) across all of them.</li>
+      <li><b>Bargaining tools:</b> automatically chosen comparable districts with your district’s rank, what a raise costs next to surpluses and reserves, a levy check against the tax cap, recent settlements, a contract language library, and a printable bargaining fact sheet.</li>
     </ul>
   </div>
 </div>
@@ -298,7 +315,7 @@ async function boot() {
   if (CPI.us?.last) bits.push(`Inflation: BLS CPI-U through ${monthFmt(CPI.us.last)}`);
   $("#asof").textContent = bits.join(" · ") + ".";
   calcInit("calcA"); calcInit("calcB");
-  feed(); calendar();
+  feed(); calendar(); setInit(); libInit("intro");
   fromHash(); render();
 }
 const norm = s => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9]+/g," ").trim();
@@ -347,18 +364,14 @@ window.addEventListener("hashchange", () => { fromHash(); render(); });
 $("#clear").onclick = () => { sel = []; sync(); };
 $("#share").onclick = async e => { try { await navigator.clipboard.writeText(location.href); e.target.textContent="Link copied ✓"; } catch { prompt("Copy this link:", location.href); } setTimeout(()=>e.target.textContent="Copy link to this list",2500); };
 $("#comp").onclick = () => {          // same kind of district; closest in size, property wealth and low-income share; nearby first
-  const base = sel[sel.length-1], b = D[base]; if (!b) return;
-  const pool = Object.entries(D).filter(([g,v]) => !sel.includes(g) && v.t===b.t && v.e && b.e);
-  const be = rc(base,"eav"), bl = rc(base,"li");
-  const dist = ([g,v]) => { const e = rc(g,"eav"), l = rc(g,"li");
-    return Math.abs(Math.log(v.e/b.e)) + (be&&e ? .8*Math.abs(Math.log(e/be)) : .3) + (bl!=null&&l!=null ? Math.abs(l-bl)/40 : .2) + (v.c===b.c ? 0 : .3); };
-  pool.sort((x,y)=>dist(x)-dist(y)).slice(0,5).forEach(([g])=>add(g,true));
+  const base = sel[sel.length-1]; if (!D[base]) return;
+  peers(base, 5 + sel.length).filter(x=>!sel.includes(x)).slice(0,5).forEach(x=>add(x,true));
 };
 
 // ---------------------------------------------------------------- tabs
 const TABS = ["cards","cmp","terms","lang","inf"];
 TABS.forEach(t => $("#t-"+t).onclick = () => tab(t));
-function tab(t) { TABS.forEach(x => { $("#t-"+x).setAttribute("aria-selected", x===t); $("#p-"+x).hidden = x!==t; }); if (t==="lang") langChips(); if (t==="terms") keyTerms(); }
+function tab(t) { TABS.forEach(x => { $("#t-"+x).setAttribute("aria-selected", x===t); $("#p-"+x).hidden = x!==t; }); if (t==="lang") { langChips(); libInit("lang"); } if (t==="terms") keyTerms(); }
 
 // ---------------------------------------------------------------- render
 function rc(g, k) { const r = RC.d[g]; return r && k in K ? r[K[k]] : null; }
@@ -441,16 +454,20 @@ function card(g) {
       <div class="links"><a class="btn pri keep" href="https://www.illinoisreportcard.com/District.aspx?districtid=${encodeURIComponent(rcdt)}" target="_blank" rel="noopener">Illinois Report Card ↗</a>
       <a class="btn" href="https://www.illinoisreportcard.com/District.aspx?source=environment&source2=perstudentspending&Districtid=${encodeURIComponent(rcdt)}" target="_blank" rel="noopener">Spending page ↗</a>
       ${w?`<a class="btn" href="${esc(w)}" target="_blank" rel="noopener">District website ↗</a>`:""}
-      <button class="btn" type="button" onclick="foiaOpen('${g}')">Request missing records (FOIA)</button></div>
+      <button class="btn" type="button" onclick="foiaOpen('${g}')">Request missing records (FOIA)</button>
+      <button class="btn" type="button" onclick="factSheet('${g}')">Bargaining fact sheet (print)</button></div>
     </header>
     ${contractsHtml(g)}
     <div class="sec"><h3>Students per staff member <small>${yr}</small></h3><div class="rows">${ratios}</div>
       <p class="note">Shorter bars are better. Black tick = professional recommendation; grey tick = the median Illinois district.</p></div>
     <div class="sec"><h3>Money and staff <small>${yr}${EBF.fy?` · EBF FY ${EBF.fy}`:""}</small></h3><div class="stats">${sp.join("")}</div></div>
     ${salaryHtml(g)}
+    ${peerHtml(g)}
     ${insHtml(g)}
     ${staffHtml(g)}
     ${payHtml(g)}
+    ${costHtml(g)}
+    ${levyHtml(g)}
     ${ebfHistHtml(g)}
     ${afrHtml(g)}
     ${budgetHtml(g)}
@@ -695,6 +712,7 @@ function foiaItems(g) {
     ["ins", !INS.d?.[g], "Current health, dental and vision insurance premium rates by coverage tier, and the employer and employee share of each, for each employee group", ""],
     ["budget", !AFR.d?.[g], `The adopted budget for fiscal year ${fy} and the audited Annual Financial Report and audit for fiscal year ${fy-1}`, ""],
     ["bills", false, "Board-approved bills lists or check registers for the past 12 months", ""],
+    ["levy", levyRows(g).length < 2, "The Board’s tax levy resolutions and certificates of tax levy for the last three levy years, the Truth in Taxation notices and hearing minutes, and the county clerk’s tax extension reports for the district showing each fund’s levy, rate, extension and any reduction under the Property Tax Extension Limitation Law", "Shows whether the board levied all the tax cap allowed"],
     ["bonds", false, "Official statements, continuing disclosure filings and credit rating reports for any bonds or notes issued or outstanding in the past five years", ""],
     ["neg", false, "Any written proposals, costing analyses or financial projections the Board has shared with the union in current negotiations", "May be withheld while bargaining is under way; ask anyway"],
   ];
@@ -1155,6 +1173,229 @@ function feed() {
   $("#feed").innerHTML = items.length ? items.map(c=>`<li><button type="button" data-g="${c.id}">${esc(c.n)}</button> — ${c.kind==="new"?"posted":"updated"} ${esc(c.unit||"contract")}${c.y?` (${c.y[0]}–${c.y[1]})`:""}<br><small style="color:var(--mute)">${dateFmt(c.d)}</small></li>`).join("")
     : `<li style="color:var(--mute)">The first weekly check hasn’t run yet. New and updated contracts will be listed here.</li>`;
   $("#feed").querySelectorAll("button").forEach(b=>b.onclick=()=>add(b.dataset.g,true));
+}
+// ---------------------------------------------------------------- comparable districts (the way arbitrators and fact-finders pick them)
+// Same type of district (elementary / high school / unit), closest in enrollment, property wealth, low-income share and
+// state funding tier, same county first. Illinois public-sector interest arbitration weighs pay in comparable
+// communities, ability to pay and the cost of living (5 ILCS 315/14(h)); fact-finders under the IELRA use the same factors.
+function peers(g, n=10) {
+  const b = D[g]; if (!b) return [];
+  const be = rc(g,"eav"), bl = rc(g,"li"), bt = EBF.d?.[g]?.[5];
+  const pool = Object.entries(D).filter(([x,v]) => x!==g && v.t===b.t && v.e && b.e);
+  const dist = ([x,v]) => { const e = rc(x,"eav"), l = rc(x,"li"), t = EBF.d?.[x]?.[5];
+    return Math.abs(Math.log(v.e/b.e)) + (be&&e ? .8*Math.abs(Math.log(e/be)) : .3) + (bl!=null&&l!=null ? Math.abs(l-bl)/40 : .2)
+      + (v.c===b.c ? 0 : .3) + (bt&&t ? .12*Math.abs(bt-t) : .1); };
+  return pool.sort((x,y)=>dist(x)-dist(y)).slice(0,n).map(([x])=>x);
+}
+const ord = n => n + (n%100>=11&&n%100<=13 ? "th" : ["th","st","nd","rd"][n%10] || "th");
+const PEERM = [
+  ["BA start", g => sal(g)?.ba1, money, "high"],
+  ["MA maximum", g => sal(g)?.mamax, money, "high"],
+  ["Top of schedule", g => sal(g)?.top, money, "high"],
+  ["Average teacher salary", g => rc(g,"salt"), money, "high"],
+  ["Latest schedule raise (BA start)", g => schedRaises(g).filter(x=>x.ba!=null).pop()?.ba, pct, "high"],
+  ["Board’s share, family health premium", g => ins(g,"Teachers","family"), v=>fmt(v,0)+"%", "high"],
+  ["Board’s share, single health premium", g => ins(g,"Teachers","single"), v=>fmt(v,0)+"%", "high"],
+  ["Teacher retention", g => rc(g,"ret"), v=>fmt(v,1)+"%", "high"],
+  ["Students per teacher", g => rc(g, D[g].t==="High School" ? "pth" : "pte") || rc(g,"pth") || rc(g,"pte"), ratio, "low"],
+  ["Total spending per pupil", g => rc(g,"oepp"), money, "high"],
+  ["Financial Profile score (ability to pay)", g => FIN.d?.[g]?.[5], v=>v.toFixed(2), "ctx"],
+  ["Property wealth (EAV) per pupil", g => rc(g,"eav"), money, "ctx"],
+  ["State funding adequacy (EBF)", g => EBF.d?.[g]?.[3], v=>Math.round(v*100)+"%", "ctx"],
+];
+function peerStats(g, ps) {
+  return PEERM.map(([lab, get, f, dir]) => {
+    const v = get(g), others = ps.map(get).filter(x=>typeof x==="number");
+    if (v==null || typeof v!=="number" || others.length < 2) return null;
+    const all = [v, ...others].sort((a,b)=> dir==="low" ? a-b : b-a);
+    const med = [...others].sort((a,b)=>a-b)[Math.floor(others.length/2)];
+    return {lab, v, f, dir, med, rank: all.indexOf(v)+1, n: all.length};
+  }).filter(Boolean);
+}
+function peerHtml(g, sheet) {
+  const ps = peers(g); if (!ps.length) return "";
+  const st = peerStats(g, ps); if (!st.length) return "";
+  const rows = st.map(x => { const bad = x.dir!=="ctx" && x.rank > Math.ceil(x.n*2/3), good = x.dir!=="ctx" && x.rank <= Math.ceil(x.n/3);
+    const gap = x.dir!=="ctx" && x.med && x.v ? (x.dir==="low" ? x.med/x.v-1 : x.v/x.med-1)*100 : null;
+    return `<tr><td>${x.lab}</td><td class="num"><b>${x.f(x.v)}</b></td><td class="num">${x.f(x.med)}</td><td class="num ${bad?"dn":good?"up":""}">${x.dir==="ctx"?(x.rank===1?"highest":x.rank===x.n?"lowest":ord(x.rank)+" highest"):ord(x.rank)} of ${x.n}${gap!=null&&Math.abs(gap)>=0.5?` <small>(${gap>0?"+":""}${fmt(gap,1)}% vs. median)</small>`:""}</td></tr>`; }).join("");
+  const names = ps.map(x => sheet ? esc(D[x].n) : `<button type="button" class="lnk" onclick="add('${x}',true)">${esc(D[x].n)}</button>`).join(", ");
+  const below = st.filter(x=>x.dir!=="ctx" && x.rank > Math.ceil(x.n*2/3)).map(x=>x.lab.toLowerCase());
+  return `<div class="sec"><h3>Comparable districts <small>${ps.length} most similar ${esc((D[g].t||"").toLowerCase())} districts</small></h3>
+    ${below.length?`<p style="margin:0 0 8px">Among comparable districts, this district is in the <b>bottom third</b> for ${below.join(", ")}.</p>`:""}
+    <table class="trend"><thead><tr><th>Measure</th><th>This district</th><th>Comparables’ median</th><th>Rank</th></tr></thead><tbody>${rows}</tbody></table>
+    <p class="note">Compared with: ${names}. Picked automatically as the same type of district closest in enrollment, property wealth, low-income share and state funding tier, nearby first — the kind of comparison group arbitrators and fact-finders use (pay in comparable communities, ability to pay and cost of living, 5 ILCS 315/14(h)). Rank 1 = best for staff (highest pay, lowest caseload); green = top third, red = bottom third. Only districts with each figure on file are ranked.${sheet?"":` <button type="button" class="lnk" onclick="peers('${g}',5).forEach(x=>add(x,true))">Add the 5 closest to the comparison</button>`}</p></div>`;
+}
+
+// ---------------------------------------------------------------- what a raise costs
+const ONCOST = 0.027;   // about 1.45% Medicare + 0.58% TRS employer + 0.67% TRS retiree health (THIS), on top of salary
+function costParts(g) {
+  const st = rc(g,"salt"), tf = rc(g,"tfte"), a = AFR.d?.[g];
+  const pay = st && tf ? st * tf : null;
+  let sur = null, surN = 0, surSrc = "";
+  const hs = Object.values(a?.h||{}).map(h=>h.net).filter(v=>typeof v==="number");
+  if (hs.length) { sur = hs.reduce((s,v)=>s+v,0)/hs.length; surN = hs.length; surSrc = "audited Annual Financial Reports"; }
+  else { const vs = Object.keys(BUD.a||{}).map(y=>BUD.a[y]?.[g]?.[4]).filter(v=>typeof v==="number");
+    if (vs.length) { sur = vs.reduce((s,v)=>s+v,0)/vs.length; surN = vs.length; surSrc = "ISBE’s audited results of operations"; } }
+  const pt = ptell(), lv = levyRows(g).pop();
+  const levy = a?.ptell && pt && lv ? lv.ext * pt.cap/100 : null;
+  return {pay, tf, st, all: a?.sal || null, sur, surN, surSrc, fb: a?.fb ?? null, ebf: EBF.d?.[g]?.[6] || null, levy, pt};
+}
+function costOut(g, r) {
+  const c = costParts(g); if (!c.pay) return "";
+  const one = c.pay * (1+ONCOST) / 100, cost = one * r, out = [];
+  out.push(`<p style="margin:0 0 8px">Each <b>1%</b> raise for the district’s ${fmt(c.tf,0)} teachers costs about <b>${$M(one)}</b> a year. A <b>${fmt(r,1)}%</b> raise costs about <b>${$M(cost)}</b>.</p>`);
+  const li = [];
+  if (c.all) li.push(`Every employee paid from the Education Fund (${$M(c.all)} in salaries): ${fmt(r,1)}% ≈ <b>${$M(c.all*(1+ONCOST)*r/100)}</b>.`);
+  if (c.sur!=null) li.push(c.sur > 0 ? `Average yearly operating surplus${c.surN>1?` over ${c.surN} years`:""}: <b>${$M(c.sur)}</b> — enough for a raise of about <b>${fmt(c.sur/one,1)}%</b>${cost?`; this raise would use ${fmt(cost/c.sur*100,0)}% of it`:""}.`
+    : `Average yearly operating result: a deficit of ${$M(-c.sur)}.`);
+  if (c.fb) li.push(`Operating reserves (fund balance): <b>${$M(c.fb)}</b> — ${fmt(c.fb/cost,1)} times the yearly cost of this raise.`);
+  if (c.ebf) li.push(`New state Evidence-Based Funding this year: <b>${$M(c.ebf)}</b> — enough for a raise of about ${fmt(c.ebf/one,1)}%.`);
+  if (c.levy) li.push(`The tax cap lets the operating levy grow about <b>${$M(c.levy)}</b> for levy year ${c.pt.levy} (${fmt(c.pt.cap,1)}%, plus new property) — enough for a raise of about ${fmt(c.levy/one,1)}%.`);
+  return out.join("") + (li.length ? `<ul class="plain">${li.map(x=>`<li>${x}</li>`).join("")}</ul>` : "");
+}
+function costRun(g) { const v = parseFloat($("#cr-"+g).value); $("#co-"+g).innerHTML = isNaN(v) ? "" : costOut(g, v); }
+function costHtml(g) {
+  if (!costParts(g).pay) return "";
+  return `<div class="sec"><h3>What a raise costs <small>estimate</small></h3>
+    <div class="calc"><label>Raise, %<input id="cr-${g}" inputmode="decimal" value="3" oninput="costRun('${g}')"></label></div>
+    <div id="co-${g}">${costOut(g, 3)}</div>
+    <p class="note">Teacher payroll = average teacher salary × full-time teachers (${RC.y||""} Report Card), plus about ${fmt(ONCOST*100,1)}% for Medicare and the district’s TRS contributions. Step movement and changes in staff aren’t included. A raise is built into the base, so it costs this much every year after; surpluses, reserves and new state money are what the district has to pay for it.</p></div>`;
+}
+
+// ---------------------------------------------------------------- levy check
+// Operating funds' tax extension = EAV × (Education + O&M + Transportation + Working Cash rates), from the AFR.
+function capFor(L) { const m = CPI.us?.m, p = m?.[`${L-2}-12`], q = m?.[`${L-1}-12`]; return p && q ? Math.min(5, (q/p-1)*100) : null; }
+function levyRows(g) {
+  const r = AFR.d?.[g]; if (!r?.h) return [];
+  return Object.keys(r.h).sort().map(y => { const h = r.h[y]; if (!h.eav || !h.rate) return null;
+    const op = (h.rate.ed||0)+(h.rate.om||0)+(h.rate.tr||0)+(h.rate.wc||0);
+    return op ? {fy:+y, ty:+y-1, eav:h.eav, op, ext:h.eav*op/100, u:h.u} : null; }).filter(Boolean)
+    .map((x,i,a) => (i && a[i-1].eav===x.eav && Math.abs(a[i-1].op-x.op)<1e-6 ? {...x, dup:true} : x));   // an AFR that repeats last year's figures
+}
+function levyHtml(g) {
+  const r = AFR.d?.[g], rows = levyRows(g), pt = ptell();
+  if (!r && !pt) return "";
+  let body = "", verdict = "";
+  if (rows.length > 1) {
+    const ok = (x,p) => p && x.ty===p.ty+1 && !x.dup && !p.dup;
+    const tr = rows.map((x,i) => { const p = rows[i-1], ch = ok(x,p) ? (x.ext/p.ext-1)*100 : null, cap = capFor(x.ty);
+      const low = r.ptell && ch!=null && cap!=null && ch < cap - 0.5;
+      return `<tr><td>${x.ty}</td><td class="num">${$M(x.eav)}</td><td class="num">$${fmt(x.op,4)}</td><td class="num">${$M(x.ext)}</td><td class="num ${low?"dn":""}">${x.dup?'<small>same figures as the year before</small>':pct(ch)}</td><td class="num">${cap!=null?fmt(cap,1)+"%":"—"}</td></tr>`; }).join("");
+    body = `<table class="trend"><thead><tr><th>Levy (tax) year</th><th>EAV</th><th>Operating rate</th><th>Operating extension</th><th>Change</th><th>Tax cap that year</th></tr></thead><tbody>${tr}</tbody></table>`;
+    const lows = rows.filter((x,i)=>{ const p = rows[i-1], cap = capFor(x.ty); return ok(x,p) && cap!=null && (x.ext/p.ext-1)*100 < cap - 0.5; });
+    if (r.ptell && lows.length) verdict = `<p style="margin:8px 0 0">In ${lows.map(x=>x.ty).join(" and ")}, the operating extension grew <b>less than the tax cap allowed</b>. Under PTELL the levy may grow by the cap plus new property, so the board may have asked for less than it could — money it can’t recapture later. Ask why (FOIA the levy documents below).</p>`;
+    else if (r.ptell && rows.some((x,i)=>ok(x,rows[i-1]))) verdict = `<p style="margin:8px 0 0">The operating extension kept pace with the tax cap in the years that can be compared.</p>`;
+    if (rows.some(x=>x.dup)) verdict += `<p class="note">“Same figures as the year before”: that year’s audit repeats the previous year’s EAV and rates, so it can’t be compared.</p>`;
+  }
+  const capTxt = pt ? `For levy year ${pt.levy} (taxes paid in ${pt.paid}) a capped district’s levy may grow <b>${fmt(pt.cap,1)}%</b> plus new property.` : "";
+  return `<div class="sec"><h3>Levy check <small>${r?.ptell===true?"under the tax cap (PTELL)":r?.ptell===false?"not under the tax cap":"property tax cap"}</small></h3>
+    ${capTxt?`<p style="margin:0 0 8px">${capTxt}</p>`:""}${body}${verdict}
+    <p class="note">${rows.length>1?"From the tax rates and EAV in each year’s audited Annual Financial Report: Education, Operations &amp; Maintenance, Transportation and Working Cash funds only (IMRF, Social Security, tort, special education and other capped funds aren’t included). New property, TIF districts and assessment appeals also move these numbers, so treat a shortfall as a question to ask, not proof.":"We don’t have this district’s tax rates by year."} The board adopts its levy each December; ask for the levy resolution, the certificate of tax levy and the county clerk’s extension report (which shows any amount cut by the tax cap) with the FOIA button above.</p></div>`;
+}
+
+// ---------------------------------------------------------------- printable bargaining fact sheet
+function factSheet(g) {
+  const v = D[g], w = window.open("", "_blank");
+  if (!w) { alert("Your browser blocked the new window. Allow pop-ups for this site, then try again."); return; }
+  const css = [...document.querySelectorAll("style, link[rel=stylesheet], link[href*='fonts']")].map(s=>s.outerHTML).join("");
+  const c = CON.d?.[g], byUnit = {};
+  for (const d of (c?.docs||[]).filter(d=>!d.gone && d.k==="cba")) if (!byUnit[d.unit] || (d.y?.[1]||0) > (byUnit[d.unit].y?.[1]||0)) byUnit[d.unit] = d;
+  const cons = Object.values(byUnit).sort((a,b)=>UNIT_ORDER.indexOf(a.unit)-UNIT_ORDER.indexOf(b.unit))
+    .map(d=>`<li>${esc(d.unit)}${d.un?` (${esc(d.un)})`:""}: ${d.y?`${d.y[0]}–${d.y[1]}`:"years not read"}${d.y&&d.y[1]<=syEnd?" — <b>bargaining now</b>":""}</li>`).join("");
+  const top = [], f = FIN.d?.[g], a = AFR.d?.[g];
+  const st = rc(g,"salt"), sa = rc(g,"sala");
+  if (st!=null) top.push(stat("Average teacher salary", money(st), MED.salt?`IL median ${money(MED.salt)}`:""));
+  const cs = chg(g,"salt"), ca = chg(g,"sala"), hs = hist(g,"salt");
+  if (cs!=null && ca!=null && hs.length>1) top.push(stat(`Pay growth ${hs[0][0]}–${hs[hs.length-1][0]}`, `${pct(cs)} teachers`, `${pct(ca)} administrators · ${pct(cpiChg(hs[0][0]-1, hs[hs.length-1][0]-1))} inflation`));
+  if (f) top.push(stat("ISBE Financial Profile", DESIG(f[5])[0], `${f[5].toFixed(2)} of 4.00`));
+  if (a?.fb!=null) top.push(stat("Operating reserves", $M(a.fb), a.exp?`${fmt(a.fb/a.exp*100,0)}% of a year’s spending`:""));
+  const e = EBF.d?.[g]; if (e) top.push(stat("State funding adequacy", Math.round(e[3]*100)+"%", `Tier ${e[5]}${e[6]?` · ${$M(e[6])} new state money this year`:""}`));
+  const rt = rc(g,"ret"), u = UNF.d?.[g];
+  if (rt!=null) top.push(stat("Teacher retention", fmt(rt,1)+"%", u?`${fmt(u.t,1)} unfilled teacher positions`:MED.ret?`IL median ${fmt(MED.ret,1)}%`:""));
+  const news = (NEWS.d?.[g]||[]).slice(0,3), good = (NEWS.p?.[g]||[]).slice(0,3);
+  const nl = (r, h) => r.length ? `<div class="sec"><h3>${h}</h3><ul class="plain">${r.map(x=>`<li>${esc(x[0]||"")} · ${esc(x[1])}${x[2]?` · <i>${esc(x[2])}</i>`:""}</li>`).join("")}</ul></div>` : "";
+  const body = `<header><p class="kick">Bargaining fact sheet · ${new Date().toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"})}</p>
+      <h1 style="font-size:24px;margin:0">${esc(v.n)}</h1>
+      <p class="meta">${esc([v.t, v.g?`Grades ${v.g}`:"", v.c?`${v.c} County`:"", v.e?`${fmt(v.e)} students`:""].filter(Boolean).join(" · "))}</p></header>
+    ${cons?`<div class="sec"><h3>Union contracts</h3><ul class="plain">${cons}</ul></div>`:""}
+    <div class="sec"><h3>At a glance</h3><div class="stats">${top.join("")}</div></div>
+    ${salaryHtml(g)}${peerHtml(g, true)}
+    ${costParts(g).pay?`<div class="sec"><h3>What a raise costs <small>estimate, 3% shown</small></h3>${costOut(g,3)}</div>`:""}
+    ${budgetHtml(g)}${levyHtml(g)}${insHtml(g)}${adminHtml(g)}
+    ${nl(good, "In the news: staff recognized")}${nl(news, "In the news: spending problems")}
+    <p class="note">Sources: ISBE Illinois Report Card ${RC.y||""}, Evidence-Based Funding FY ${EBF.fy||""}, School District Financial Profile ${FIN.y||""}, the district’s audited Annual Financial Reports and posted contracts, U.S. Bureau of Labor Statistics CPI-U. Figures read automatically — check the source documents before quoting. Illinois School District Contract Finder · ${esc(location.origin+location.pathname)}#d=${g}</p>`;
+  w.document.write(`<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Bargaining fact sheet — ${esc(v.n)}</title>${css}
+    <style>body{background:#fff;font-size:12.5px}.wrap{max-width:860px;padding:18px}.sec{break-inside:avoid;margin-top:14px}.sec h3{font-size:14px}
+    .stats{grid-template-columns:repeat(3,1fr)}.stat .v{font-size:17px}.btn,.calc,.lnk{display:none!important}@page{margin:.5in}</style></head>
+    <body><div class="wrap">${body}</div><script>setTimeout(function(){window.print()},500)<\/script></body></html>`);
+  w.document.close();
+}
+
+// ---------------------------------------------------------------- who's bargaining: recent settlements
+function settlements() {
+  const out = [];
+  for (const [g, rec] of Object.entries(CON.d||{})) {
+    const v = D[g]; if (!v) continue;
+    const byUnit = {};
+    for (const d of (rec.docs||[]).filter(d=>!d.gone && d.k==="cba" && d.y)) if (!byUnit[d.unit] || d.y[1] > byUnit[d.unit].y[1]) byUnit[d.unit] = d;
+    for (const d of Object.values(byUnit)) {
+      if (d.y[0] < syNow - 1 || d.y[0] > syNow + 1) continue;
+      let first = null, avg = null;
+      if (d.unit === "Teachers") { const rs = schedRaises(g).filter(x => x.yr >= d.y[0] && x.yr < d.y[1] && x.ba != null);
+        first = rs.find(x=>x.yr===d.y[0])?.ba ?? null; avg = rs.length ? rs.reduce((s,x)=>s+x.ba,0)/rs.length : null; }
+      out.push({g, v, d, first, avg});
+    }
+  }
+  return out.sort((a,b)=>b.d.y[0]-a.d.y[0] || a.v.n.localeCompare(b.v.n));
+}
+function setInit() {
+  const el = $("#setl"); if (!el) return;
+  const all = settlements();
+  const ctys = [...new Set(all.map(x=>x.v.c).filter(Boolean))].sort();
+  $("#setCty").innerHTML = `<option value="">All counties</option>` + ctys.map(c=>`<option>${esc(c)}</option>`).join("");
+  $("#setUnit").innerHTML = `<option value="">All employee groups</option>` + [...new Set(all.map(x=>x.d.unit))].sort((a,b)=>UNIT_ORDER.indexOf(a)-UNIT_ORDER.indexOf(b)).map(u=>`<option>${esc(u)}</option>`).join("");
+  const run = () => {
+    const c = $("#setCty").value, u = $("#setUnit").value;
+    const r = all.filter(x => (!c || x.v.c===c) && (!u || x.d.unit===u));
+    const fr = r.map(x=>x.first).filter(v=>v!=null).sort((a,b)=>a-b), av = r.map(x=>x.avg).filter(v=>v!=null).sort((a,b)=>a-b);
+    const med = a => a.length ? a[Math.floor(a.length/2)] : null;
+    $("#setN").innerHTML = `${r.length} contract${r.length===1?"":"s"} starting ${syLab(syNow-1)} through ${syLab(syNow+1)}.` +
+      (fr.length ? ` Median first-year teacher schedule raise (BA start): <b>${pct(med(fr))}</b> across ${fr.length} contract${fr.length===1?"":"s"} with schedules read${av.length>1?`; median average yearly raise over the contract: <b>${pct(med(av))}</b>`:""}. Inflation for ${syLab(syNow)} (CPI-U, tax levy basis): ${pct(infYear(syNow)[0])}.` : "");
+    el.innerHTML = r.slice(0,300).map(x=>`<li><button type="button" data-g="${x.g}">${esc(x.v.n)}</button> — ${esc(x.d.unit)}${x.d.aff?` (${esc(x.d.aff)})`:""} ${x.d.y[0]}–${x.d.y[1]}${x.first!=null?` · first-year raise <b>${pct(x.first)}</b>`:""}${x.avg!=null?` · average ${pct(x.avg)}/yr`:""} <small style="color:var(--mute)">${esc(x.v.c)} Co.</small></li>`).join("") || `<li style="color:var(--mute)">None found.</li>`;
+    el.querySelectorAll("button").forEach(b=>b.onclick=()=>add(b.dataset.g,true));
+  };
+  $("#setCty").onchange = $("#setUnit").onchange = run; run();
+}
+
+// ---------------------------------------------------------------- contract language library (every district)
+let LIBI = null; const LIB = {};
+async function libInit(pre) {
+  const box = $("#"+pre+"Lib"); if (!box) return;
+  if (!LIBI) LIBI = await j("data/clauses/index.json", null);
+  if (!LIBI) { box.innerHTML = `<p class="note">The contract language library is being built and will appear after the next weekly update.</p>`; return; }
+  if (box.dataset.ready) return; box.dataset.ready = 1;
+  const ctys = [...new Set(Object.values(D).map(v=>v.c).filter(Boolean))].sort();
+  box.innerHTML = `<div class="filters"><select id="${pre}Top" aria-label="Topic">${LIBI.topics.map(([id,l,n])=>`<option value="${id}">${esc(l)} (${n} districts)</option>`).join("")}</select>
+      <select id="${pre}Cty" aria-label="County"><option value="">All counties</option>${ctys.map(c=>`<option>${esc(c)}</option>`).join("")}</select>
+      <select id="${pre}Aff" aria-label="Union"><option value="">All unions</option><option value="IEA">IEA-NEA</option><option value="IFT">IFT-AFT</option><option value="SEIU">SEIU</option></select>
+      <select id="${pre}Typ" aria-label="District type"><option value="">All district types</option><option>Elementary</option><option>High School</option><option>Unit</option></select>
+      <input id="${pre}Flt" type="search" placeholder="Filter the passages, e.g. “minutes”" style="height:38px;border-radius:8px;border:1px solid var(--line);padding:0 10px;font:inherit"></div>
+    <p class="note" id="${pre}LibN" style="margin:6px 0"></p><div class="res" id="${pre}LibR"></div>`;
+  const run = async () => {
+    const t = $("#"+pre+"Top").value, c = $("#"+pre+"Cty").value, af = $("#"+pre+"Aff").value, ty = $("#"+pre+"Typ").value, q = $("#"+pre+"Flt").value.trim().toLowerCase();
+    if (!LIB[t]) { $("#"+pre+"LibR").innerHTML = '<p class="note">Loading…</p>'; LIB[t] = await j(`data/clauses/${t}.json`, {d:{}}); }
+    const isPdf = u => /\.pdf(\?|$)|DownloadPDF/i.test(u);
+    const rows = Object.entries(LIB[t].d).filter(([g]) => D[g] && (!c || D[g].c===c) && (!ty || D[g].t===ty) && (!af || (CON.d?.[g]?.docs||[]).some(d=>d.aff===af && !d.gone)))
+      .map(([g, xs]) => [g, xs.filter(x => !q || x[4].toLowerCase().includes(q))]).filter(([g,xs]) => xs.length)
+      .sort((a,b)=>D[a[0]].n.localeCompare(D[b[0]].n));
+    $("#"+pre+"LibN").textContent = `${rows.length} district${rows.length===1?"":"s"} · passages picked automatically from each district’s newest posted contract for each employee group; open the page to read the full article.`;
+    $("#"+pre+"LibR").innerHTML = rows.slice(0,150).map(([g, xs]) => `<div class="hit"><b><button type="button" class="lnk" onclick="add('${g}',true)">${esc(D[g].n)}</button></b> <small style="color:var(--mute)">${esc(D[g].c)} Co.</small>` +
+      xs.slice(0,4).map(x => { const h = q ? esc(x[4]).replace(new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),"gi"), m=>`<mark>${m}</mark>`) : esc(x[4]);
+        return `<p><small><b>${esc(x[0])}${x[1]?` ${x[1]}–${x[2]}`:""}</b></small> ${h} <a href="${esc(x[5])}${isPdf(x[5])?"#page="+x[3]:""}" target="_blank" rel="noopener">page ${x[3]} ↗</a></p>`; }).join("") + `</div>`).join("")
+      + (rows.length>150 ? `<p class="note">Showing the first 150 districts — narrow by county, union or type.</p>` : "");
+  };
+  ["Top","Cty","Aff","Typ"].forEach(k => $("#"+pre+k).onchange = run); $("#"+pre+"Flt").oninput = run;
+  run();
 }
 boot();
 </script>
