@@ -1,6 +1,7 @@
 {
  "afr_found": 84,
  "changes": [
+  "2026-12-07 News: searched 201 districts; kept 95 spending-problem and 23 good-news headlines; 112 districts have spending stories, 12 have good news about staff",
   "2026-12-07 News: searched 865 districts, kept 331 headlines; 116 districts have stories",
   "2026-12-07 Contracts: 393 new, 1 updated, 9 no longer posted",
   "2026-12-07 Contracts: checked 1 districts; 266 have a contract on file (2062 documents)",
@@ -79,8 +80,7 @@
   "2026-12-06 Trends: 2025 Report Card file not read yet, will retry tomorrow (https://www.isbe.net/Documents/2025-Report-Card-Public-Data-Set.xlsx did not return a spreadsheet after 2 tries)",
   "2026-12-06 Trends: 2024 Report Card file not read yet, will retry tomorrow (https://www.isbe.net/Documents/24-RC-Pub-Data-Set.xlsx did not return a spreadsheet after 2 tries)",
   "2026-12-06 Trends: 2023 Report Card file not read yet, will retry tomorrow (https://www.isbe.net/Documents/23-RC-Pub-Data-Set.xlsx did not return a spreadsheet after 2 tries)",
-  "2026-12-06 Trends: 2022 Report Card file not read yet, will retry tomorrow (https://www.isbe.net/Documents/2022-Report-Card-Public-Data-Set.xlsx did not return a spreadsheet after 2 tries)",
-  "2026-12-06 Trends: 2021 Report Card file not read yet, will retry tomorrow (https://www.isbe.net/Documents/2021-RC-Pub-Data-Set.xlsx did not return a spreadsheet after 2 tries)"
+  "2026-12-06 Trends: 2022 Report Card file not read yet, will retry tomorrow (https://www.isbe.net/Documents/2022-Report-Card-Public-Data-Set.xlsx did not return a spreadsheet after 2 tries)"
  ],
  "contracts_checked": "2026-12-07",
  "contracts_found": 2062,
@@ -96,7 +96,7 @@
   "2025",
   "2026"
  ],
- "news_checked": 865,
+ "news_checked": 201,
  "rc_columns": {
   "adminp": "% General Admin (sheet: Finance)",
   "cls": "Avg Class Size - All Grades",
@@ -155,6 +155,6 @@
   "sheet": "PositionCode-EmployerWorkingLoc",
   "wide": {}
  },
- "updated": "2026-12-07T20:38:29Z",
+ "updated": "2026-12-07T22:11:42Z",
  "websites": 785
 }
