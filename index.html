@@ -186,6 +186,7 @@ footer p{margin:6px 0;max-width:90ch}
     <button role="tab" id="t-terms" aria-selected="false" aria-controls="p-terms">Key contract terms</button>
     <button role="tab" id="t-lang" aria-selected="false" aria-controls="p-lang">Search contracts</button>
     <button role="tab" id="t-inf" aria-selected="false" aria-controls="p-inf">Raises vs. inflation</button>
+    <button role="tab" id="t-ins" aria-selected="false" aria-controls="p-ins">Health insurance</button>
   </div>
   <section id="p-cards" role="tabpanel" aria-labelledby="t-cards"><div class="cards" id="cards"></div></section>
   <section id="p-cmp" role="tabpanel" aria-labelledby="t-cmp" hidden>
@@ -209,6 +210,13 @@ footer p{margin:6px 0;max-width:90ch}
     <div id="langLib"></div>
   </section>
   <section id="p-inf" role="tabpanel" aria-labelledby="t-inf" hidden><div class="panel" id="calcB"></div></section>
+  <section id="p-ins" role="tabpanel" aria-labelledby="t-ins" hidden>
+    <p class="note" style="margin:0 0 12px">Health insurance side by side: the board’s share and other terms read from each contract, and — where a district’s records are on file — what each plan actually costs employees a month. Green = best for employees among the districts shown, red = worst.</p>
+    <div class="filters"><label>Employee group: <select id="insUnit"></select></label></div>
+    <div class="tblwrap"><table id="insT" class="kt"></table></div>
+    <h3 style="margin-top:28px">Every district with health insurance terms on file</h3>
+    <div id="tabInsAll"></div>
+  </section>
 </div>
 
 <div class="intro" id="intro">
@@ -225,6 +233,11 @@ footer p{margin:6px 0;max-width:90ch}
     <p class="note" id="setN" style="margin:0 0 8px"></p>
     <ul class="cal" id="setl"></ul>
     <p class="note">Contracts posted on district websites that start this school year, last year or next year. Raises are read from the teacher salary schedule (change in the BA starting salary); open the contract for the full settlement.</p>
+  </div>
+  <div class="panel wide">
+    <h2>Health insurance across districts</h2>
+    <p class="note" style="margin:0 0 8px">The board’s share of the premium, plans, deductibles, HSA money and opt-out pay read from each district’s contracts, plus actual monthly costs where district records are on file. Sort by any column; pick districts to see them side by side on the Health insurance tab.</p>
+    <div id="introInsAll"></div>
   </div>
   <div class="panel wide">
     <h2>Contract language library</h2>
@@ -291,7 +304,7 @@ async function boot() {
     j("data/finance.json",{d:{}}), j("data/rc_history.json",{k:[],y:{}}), j("data/salary.json",{d:{}}), j("data/cpi.json",{}),
     j("data/insurance.json",{d:{}}), j("data/unfilled.json",{d:{}}), j("data/budget.json",{b:{},a:{}}),
     j("data/admin.json",{d:{}}), j("data/legal.json",{d:{}}), j("data/afr.json",{d:{}}),
-    j("data/ebf_hist.json",{y:{}}), j("data/ielrb.json",{d:{}}), j("data/news.json",{d:{}})]);
+    j("data/ebf_hist.json",{y:{}}), j("data/ielrb.json",{d:{}}), j("data/news.json",{d:{}}), loadRates()]);
   for (const k of ["ba1","ma1","bamax","mamax","top","steps"]) {   // median of the schedules read so far
     const vs = Object.values(SAL.d||{}).map(r=>r.s[r.cur]?.[k]).filter(v=>v>0).sort((a,b)=>a-b);
     MED["s_"+k] = vs.length>=10 ? vs[Math.floor(vs.length/2)] : null; MED.sN = vs.length;
@@ -315,7 +328,7 @@ async function boot() {
   if (CPI.us?.last) bits.push(`Inflation: BLS CPI-U through ${monthFmt(CPI.us.last)}`);
   $("#asof").textContent = bits.join(" · ") + ".";
   calcInit("calcA"); calcInit("calcB");
-  feed(); calendar(); setInit(); libInit("intro");
+  feed(); calendar(); setInit(); libInit("intro"); insAll("intro");
   fromHash(); render();
 }
 const norm = s => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9]+/g," ").trim();
@@ -369,9 +382,9 @@ $("#comp").onclick = () => {          // same kind of district; closest in size,
 };
 
 // ---------------------------------------------------------------- tabs
-const TABS = ["cards","cmp","terms","lang","inf"];
+const TABS = ["cards","cmp","terms","lang","inf","ins"];
 TABS.forEach(t => $("#t-"+t).onclick = () => tab(t));
-function tab(t) { TABS.forEach(x => { $("#t-"+x).setAttribute("aria-selected", x===t); $("#p-"+x).hidden = x!==t; }); if (t==="lang") { langChips(); libInit("lang"); } if (t==="terms") keyTerms(); }
+function tab(t) { TABS.forEach(x => { $("#t-"+x).setAttribute("aria-selected", x===t); $("#p-"+x).hidden = x!==t; }); if (t==="lang") { langChips(); libInit("lang"); } if (t==="terms") keyTerms(); if (t==="ins") { insCompare(); insAll("tab"); } }
 
 // ---------------------------------------------------------------- render
 function rc(g, k) { const r = RC.d[g]; return r && k in K ? r[K[k]] : null; }
@@ -551,18 +564,6 @@ function calcRun(id) {
 // ---------------------------------------------------------------- health insurance and staffing
 function ins(g, unit, tier) { return INS.d?.[g]?.[unit]?.[tier]?.v ?? null; }
 function insOther(g, tier) { const r = INS.d?.[g]; if (!r) return null; const u = UNIT_ORDER.find(u => u!=="Teachers" && r[u]?.[tier]); return u ? r[u][tier].v : null; }
-function insHtml(g) {
-  const r = INS.d?.[g]; if (!r) return "";
-  const units = Object.keys(r).sort((a,b)=>UNIT_ORDER.indexOf(a)-UNIT_ORDER.indexOf(b));
-  const rows = units.map(u => { const x = r[u], link = p => `${esc(x.u)}#page=${p}`;
-    const cell = t => x[t] ? `<td class="num"><b>${fmt(x[t].v,0)}%</b> <a href="${link(x[t].p)}" target="_blank" rel="noopener" title="${esc(x[t].q)}">p.${x[t].p} ↗</a></td>` : `<td class="num">—</td>`;
-    return `<tr><td>${esc(u)}</td>${cell("single")}${cell("family")}</tr>`; }).join("");
-  const q = (r.Teachers?.family || r.Teachers?.single || r[units[0]].family || r[units[0]].single);
-  return `<div class="sec"><h3>Health insurance <small>board’s share of the premium</small></h3>
-    <table class="trend"><thead><tr><th>Contract</th><th>Single</th><th>Family</th></tr></thead><tbody>${rows}</tbody></table>
-    ${q?`<p class="note">“${esc(q.q.length>260?q.q.slice(0,260)+"…":q.q)}”</p>`:""}
-    <p class="note">Read automatically from the contract’s own wording; many contracts set a dollar amount, a cap or different shares by plan (PPO, HMO), so open the page before quoting.</p></div>`;
-}
 function staffHtml(g) {
   const u = UNF.d?.[g], st = [], m = k => MED[k]!=null ? `IL median ${fmt(MED[k],1)}%` : "";
   const rt = rc(g,"ret"), nv = rc(g,"nov"), of = rc(g,"oof"), pv = rc(g,"prov");
@@ -1396,6 +1397,149 @@ async function libInit(pre) {
   };
   ["Top","Cty","Aff","Typ"].forEach(k => $("#"+pre+k).onchange = run); $("#"+pre+"Flt").oninput = run;
   run();
+}
+// ---------------------------------------------------------------- health insurance: compare districts
+// Two sources: (1) terms read from each contract (board's share, plans, deductibles, HSA, opt-out, dental, vision, life,
+// retiree coverage), (2) actual monthly premiums and employee costs by plan and tier from FOIA responses and benefit
+// guides, entered in data/insurance_rates.csv.
+let RATES = [];
+function parseCSV(t) {
+  const rows = []; let row = [], f = "", q = false;
+  for (let i = 0; i < t.length; i++) { const c = t[i];
+    if (q) { if (c === '"') { if (t[i+1] === '"') { f += '"'; i++; } else q = false; } else f += c; }
+    else if (c === '"') q = true; else if (c === ",") { row.push(f); f = ""; }
+    else if (c === "\n" || c === "\r") { if (c === "\r" && t[i+1] === "\n") i++; row.push(f); rows.push(row); row = []; f = ""; }
+    else f += c; }
+  if (f || row.length) { row.push(f); rows.push(row); }
+  return rows.filter(r => r.length > 1 && !r[0].trim().startsWith("#"));
+}
+async function loadRates() {
+  try { const t = await fetch("data/insurance_rates.csv", {cache:"no-cache"}).then(r => r.ok ? r.text() : "");
+    const rs = parseCSV(t), h = rs.shift() || [];
+    RATES = rs.map(r => Object.fromEntries(h.map((k,i) => [k.trim(), (r[i]||"").trim()]))).map(r => ({...r, year:+r.year, premium:+r.premium, employee:+r.employee}))
+      .filter(r => r.district && r.premium); } catch (e) { RATES = []; }
+}
+const TIERS = ["Employee", "Employee & Spouse", "Employee & Children", "Family"];
+function ratesFor(g, unit, kind="medical") {
+  const rs = RATES.filter(r => r.district===g && (!unit || r.unit===unit) && (!kind || r.kind===kind));
+  if (!rs.length) return [];
+  const y = Math.max(...rs.map(r => r.year)); return rs.filter(r => r.year===y);
+}
+const rateUnits = g => [...new Set(RATES.filter(r=>r.district===g).map(r=>r.unit))];
+function cheapest(g, unit, tier) {   // the medical plan that costs the employee least for this tier
+  const rs = ratesFor(g, unit).filter(r => r.tier===tier); if (!rs.length) return null;
+  return rs.reduce((a,b) => b.employee < a.employee ? b : a);
+}
+const bshare = r => r.premium ? Math.max(0, Math.min(100, (1 - r.employee/r.premium)*100)) : null;
+const m$ = v => v==null ? "—" : "$" + Math.round(v).toLocaleString("en-US");
+const INSX = [["plans","Plans named in the contract"],["byplan","Board’s share by plan (this school year)"],["cap","Board pays up to (dollar cap)"],["emp","Employee pays"],["ded","Deductible"],
+  ["hsa","Board deposit to HSA / HRA"],["opt","Paid to decline coverage (opt-out)"],["incr","Limit on premium increases"],
+  ["dental","Dental"],["vision","Vision"],["life","Life insurance"],["retiree","Insurance after retirement"]];
+const insUnit = (g, unit) => INS.d?.[g]?.[unit] || (unit==="Teachers" ? null : null);
+function insX(g, unit, k) {
+  const r = INS.d?.[g]?.[unit]; const x = r?.x?.[k]; if (!x) return null;
+  const isPdf = /\.pdf(\?|$)|DownloadPDF|drive\.google|export=download/i.test(r.u);
+  const v = Array.isArray(x.v) ? x.v.join(", ") : x.v;
+  return {v, html: `${esc(v)}${x.p?` <a href="${esc(r.u)}${isPdf?"#page="+x.p:""}" target="_blank" rel="noopener" title="${esc(x.q||"")}">p.${x.p} ↗</a>`:""}`, q: x.q};
+}
+function rateTable(g, unit) {
+  const med = ratesFor(g, unit, ""); if (!med.length) return "";
+  const plans = [...new Set(med.map(r => r.kind+"|"+r.plan))];
+  const rows = plans.map(pk => { const [kind, plan] = pk.split("|");
+    return `<tr><td>${esc(plan)}${kind!=="medical"?` <small>(${esc(kind)})</small>`:""}</td>` + TIERS.map(t => { const r = med.find(x => x.plan===plan && x.kind===kind && x.tier===t);
+      return r ? `<td class="num"><b>${m$(r.employee)}</b><br><small>of ${m$(r.premium)} · board ${fmt(bshare(r),0)}%</small></td>` : `<td class="num">—</td>`; }).join("") + `</tr>`; }).join("");
+  const src = med.find(r => r.source);
+  return `<p style="margin:10px 0 4px"><b>${esc(unit)}: what each plan costs a month, ${syLab(med[0].year)}</b> <small>(employee pays, of the total premium)</small></p>
+    <div class="tblwrap"><table class="trend"><thead><tr><th>Plan</th>${TIERS.map(t=>`<th>${t}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table></div>
+    ${src?`<p class="note">Source: <a href="${esc(src.source)}" target="_blank" rel="noopener">district record ↗</a>${src.note?` · ${esc(src.note)}`:""}</p>`:""}`;
+}
+function insDetailList(g) {
+  const r = INS.d?.[g]; if (!r) return "";
+  const unit = r.Teachers?.x ? "Teachers" : Object.keys(r).find(u => r[u].x && Object.keys(r[u].x).length);
+  if (!unit) return "";
+  const li = INSX.map(([k, lab]) => { const x = insX(g, unit, k); return x ? `<li><b>${lab}:</b> ${x.html}</li>` : ""; }).join("");
+  return li ? `<p style="margin:10px 0 4px"><b>Other insurance terms in the ${esc(unit.toLowerCase())} contract</b></p><ul class="plain">${li}</ul>` : "";
+}
+function insHtml(g) {
+  const r = INS.d?.[g], ru = rateUnits(g);
+  if (!r && !ru.length) return "";
+  let top = "";
+  if (r) {
+    const units = Object.keys(r).filter(u => r[u].single || r[u].family).sort((a,b)=>UNIT_ORDER.indexOf(a)-UNIT_ORDER.indexOf(b));
+    const rows = units.map(u => { const x = r[u], link = p => `${esc(x.u)}#page=${p}`;
+      const cell = t => x[t] ? `<td class="num"><b>${fmt(x[t].v,0)}%</b> <a href="${link(x[t].p)}" target="_blank" rel="noopener" title="${esc(x[t].q)}">p.${x[t].p} ↗</a></td>` : `<td class="num">—</td>`;
+      return `<tr><td>${esc(u)}</td>${cell("single")}${cell("family")}</tr>`; }).join("");
+    if (rows) top = `<table class="trend"><thead><tr><th>Contract</th><th>Board’s share, single</th><th>Board’s share, family</th></tr></thead><tbody>${rows}</tbody></table>`;
+  }
+  return `<div class="sec"><h3>Health insurance <small>board’s share, plans and costs</small></h3>
+    ${top}${ru.map(u => rateTable(g, u)).join("")}${insDetailList(g)}
+    <p class="note">Shares and terms are read automatically from the contract’s own wording — hover a page link to see the sentence, and open the page before quoting; many contracts set dollar caps or different shares by plan. Monthly costs come from district records (FOIA responses and benefit guides). Compare districts on the <button type="button" class="lnk" onclick="tab('ins')">Health insurance</button> tab.</p></div>`;
+}
+
+// side by side for the districts picked
+function insCompare() {
+  const us = $("#insUnit"), keep = us.value;
+  const units = [...new Set(sel.flatMap(g => [...Object.keys(INS.d?.[g]||{}), ...rateUnits(g)]))].sort((a,b)=>UNIT_ORDER.indexOf(a)-UNIT_ORDER.indexOf(b));
+  us.innerHTML = (units.length ? units : ["Teachers"]).map(u=>`<option>${esc(u)}</option>`).join("");
+  if (units.includes(keep)) us.value = keep; else if (units.includes("Teachers")) us.value = "Teachers";
+  us.onchange = insCompare;
+  const unit = us.value;
+  const rowsDef = [
+    ["Contract", g => { const x = INS.d?.[g]?.[unit]; return x ? `<a href="${esc(x.u)}" target="_blank" rel="noopener">${esc(x.t||"contract")} ↗</a>` : null; }],
+    ["Board’s share, single (contract)", g => ins(g,unit,"single"), v=>fmt(v,0)+"%", "high"],
+    ["Board’s share, family (contract)", g => ins(g,unit,"family"), v=>fmt(v,0)+"%", "high"],
+    ...TIERS.map(t => [`Lowest employee cost a month, ${t.toLowerCase()}`, g => cheapest(g,unit,t)?.employee, m$, "low", g => { const c = cheapest(g,unit,t); return c ? `${esc(c.plan)} · board pays ${fmt(bshare(c),0)}% of ${m$(c.premium)}` : ""; }]),
+    ["Highest-premium plan, family", g => { const rs = ratesFor(g,unit).filter(r=>r.tier==="Family"); if (!rs.length) return null; const r = rs.reduce((a,b)=>b.premium>a.premium?b:a); return `${esc(r.plan)}: ${m$(r.premium)}, employee pays ${m$(r.employee)}`; }],
+    ...INSX.map(([k, lab]) => [lab, g => insX(g, unit, k)?.html || null]),
+  ];
+  let h = `<thead><tr><th>${esc(unit)}</th>${sel.map(g=>`<th>${esc(D[g].n)}</th>`).join("")}</tr></thead><tbody>`;
+  for (const [lab, get, f, dir, sub] of rowsDef) {
+    const vals = sel.map(get), nums = vals.filter(v => typeof v === "number");
+    const best = dir && nums.length > 1 ? (dir==="low" ? Math.min(...nums) : Math.max(...nums)) : null, worst = dir && nums.length > 1 ? (dir==="low" ? Math.max(...nums) : Math.min(...nums)) : null;
+    if (vals.every(v => v==null)) continue;
+    h += `<tr><td><b>${lab}</b></td>` + vals.map((v,i) => v==null ? `<td style="color:var(--mute)">—</td>` :
+      `<td class="${typeof v==="number"?"num ":""}${v===best&&best!==worst?"up":v===worst&&best!==worst?"dn":""}">${typeof v==="number" ? (f?f(v):v) : v}${sub&&sub(sel[i])?`<br><small>${sub(sel[i])}</small>`:""}</td>`).join("") + "</tr>";
+  }
+  $("#insT").innerHTML = h + "</tbody>";
+}
+
+// every district with insurance terms on file, sortable
+let INSSORT = ["family", -1];
+function insAll(pre) {
+  const box = $("#"+pre+"InsAll"); if (!box) return;
+  const gs = [...new Set([...Object.keys(INS.d||{}), ...RATES.map(r=>r.district)])].filter(g => D[g]);
+  if (!box.dataset.ready) {
+    box.dataset.ready = 1;
+    const ctys = [...new Set(gs.map(g=>D[g].c).filter(Boolean))].sort();
+    const units = [...new Set(gs.flatMap(g=>[...Object.keys(INS.d?.[g]||{}), ...rateUnits(g)]))].sort((a,b)=>UNIT_ORDER.indexOf(a)-UNIT_ORDER.indexOf(b));
+    box.innerHTML = `<div class="filters"><select id="${pre}IU" aria-label="Employee group">${units.map(u=>`<option${u==="Teachers"?" selected":""}>${esc(u)}</option>`).join("")}</select>
+      <select id="${pre}IC" aria-label="County"><option value="">All counties</option>${ctys.map(c=>`<option>${esc(c)}</option>`).join("")}</select>
+      <select id="${pre}IT" aria-label="District type"><option value="">All district types</option><option>Elementary</option><option>High School</option><option>Unit</option></select></div>
+      <p class="note" id="${pre}IN" style="margin:0 0 6px"></p><div class="tblwrap"><table class="trend" id="${pre}ITb"></table></div>`;
+    ["IU","IC","IT"].forEach(k => $("#"+pre+k).onchange = () => insAll(pre));
+  }
+  const unit = $("#"+pre+"IU").value, c = $("#"+pre+"IC").value, ty = $("#"+pre+"IT").value;
+  const cols = [
+    ["n", "District", g => D[g].n],
+    ["single", "Board share, single", g => ins(g,unit,"single"), v=>fmt(v,0)+"%"],
+    ["family", "Board share, family", g => ins(g,unit,"family"), v=>fmt(v,0)+"%"],
+    ["es", "Employee pays/mo, single", g => cheapest(g,unit,"Employee")?.employee, m$],
+    ["ef", "Employee pays/mo, family", g => cheapest(g,unit,"Family")?.employee, m$],
+    ["plans", "Plans", g => insX(g,unit,"plans")?.v || null],
+    ["ded", "Deductible", g => insX(g,unit,"ded")?.v || null],
+    ["hsa", "HSA / HRA", g => insX(g,unit,"hsa")?.v || null],
+    ["opt", "Opt-out pay", g => insX(g,unit,"opt")?.v || null],
+  ];
+  const rows = gs.filter(g => (INS.d?.[g]?.[unit] || rateUnits(g).includes(unit)) && (!c || D[g].c===c) && (!ty || D[g].t===ty))
+    .map(g => [g, cols.map(col => col[2](g))]);
+  const si = Math.max(0, cols.findIndex(x => x[0]===INSSORT[0])), dir = INSSORT[1];
+  rows.sort((a,b) => { const x = a[1][si], y = b[1][si]; if (x==null) return 1; if (y==null) return -1;
+    return typeof x === "number" ? (x-y)*dir : String(x).localeCompare(String(y))*dir; });
+  $("#"+pre+"IN").textContent = `${rows.length} district${rows.length===1?"":"s"} with ${unit.toLowerCase()} insurance terms on file. Click a column to sort; click a district to add it to the side-by-side comparison.`;
+  $("#"+pre+"ITb").innerHTML = `<thead><tr>${cols.map(x=>`<th><button type="button" class="lnk" data-k="${x[0]}">${x[1]}${x[0]===INSSORT[0]?(dir<0?" ↓":" ↑"):""}</button></th>`).join("")}</tr></thead><tbody>` +
+    rows.map(([g, v]) => `<tr><td><button type="button" class="lnk" onclick="add('${g}',true)">${esc(D[g].n)}</button><br><small style="color:var(--mute)">${esc(D[g].c||"")} Co.</small></td>` +
+      v.slice(1).map((x,i) => `<td class="${typeof x==="number"?"num":""}">${x==null?'<span style="color:var(--mute)">—</span>':(cols[i+1][3]?cols[i+1][3](x):esc(x))}</td>`).join("") + "</tr>").join("") + "</tbody>";
+  $("#"+pre+"ITb").querySelectorAll("th button").forEach(b => b.onclick = () => { INSSORT = [b.dataset.k, INSSORT[0]===b.dataset.k ? -INSSORT[1] : (b.dataset.k==="n"||b.dataset.k.startsWith("e") ? 1 : -1)]; insAll(pre); });
 }
 boot();
 </script>
