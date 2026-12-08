@@ -297,6 +297,109 @@ def insurance_terms(text):
         out[t] = {"v": best, "p": x["p"], "q": x["q"], "n": len(set(vals))}
     return out
 
+# ------------------------------------------------------------------ health insurance plan details (for comparing districts)
+MONEY = r"\$\s?(\d{1,3}(?:,\d{3})+(?:\.\d{2})?|\d+(?:\.\d{2})?)"
+PER = r"(?:\s*(?:per|a|each|/)\s*(month|monthly|mo\.?|year|annually|annual|yr|pay ?period|paycheck|payroll period|week))?"
+PLAN_RX = re.compile(r"\b(PPO|HMO|HDHP|EPO|POS|high[- ]deductible|health savings account|HSA|HRA|Blue ?Advantage|Blue ?Choice|BlueCare|Blue Precision|HMO Illinois|consumer[- ]driven|self[- ]insured|cooperative|co-?op)\b", re.I)
+PLAN_NAME = {"high-deductible": "HDHP", "high deductible": "HDHP", "health savings account": "HSA", "consumer-driven": "HDHP", "consumer driven": "HDHP",
+             "blueadvantage": "Blue Advantage HMO", "blue advantage": "Blue Advantage HMO", "bluechoice": "Blue Choice PPO", "blue choice": "Blue Choice PPO",
+             "bluecare": "BlueCare", "blue precision": "Blue Precision HMO", "hmo illinois": "HMO Illinois", "co-op": "Insurance cooperative",
+             "coop": "Insurance cooperative", "cooperative": "Insurance cooperative", "self-insured": "Self-insured", "self insured": "Self-insured"}
+DETAIL = [   # key, label, sentence must match, sentence must not match, how to read the value
+    ("cap", "Board pays up to (dollar cap)", r"(board|district|employer)[^.;]{0,80}(up to|maximum|not (to )?exceed|cap(ped)?|contribut\w* (of )?\$|pay \$)", r"deductible|\blife\b|\bdental\b|\bvision\b|in lieu|opt|retire|disability|flexible|\bHSA\b|\bHRA\b|reimburs|declin|waive|\bFSA\b|not (to )?participate|elects? not", "money"),
+    ("emp", "Employee pays", r"(employee|teacher|member)s?[^.;]{0,60}(pay|contribut|cost)\w*[^.;]{0,60}(premium|coverage|insurance)|(employee|teacher)'?s? (cost|share|contribution)", r"deductible|\blife\b|\bdental\b|\bvision\b|in lieu|retire|dues|co-?pay|computing|device|flexible|medicare|\bHSA\b|\bHRA\b", "money"),
+    ("ded", "Deductible", r"(?<!high-)(?<!high )deductible", r"\blife\b|\bdental\b|\bvision\b|reimburs", "money"),
+    ("hsa", "Board deposit to HSA / HRA", r"\b(HSA|HRA|health savings|reimbursement account)\b", r"waive|in lieu|declin|opt[- ]?out", "money"),
+    ("opt", "Paid if you decline coverage (opt-out)", r"in lieu of (health|medical|the|group|insurance|coverage)|opt[- ]?out|waive[sd]? (the )?(health|medical|insurance|coverage)|decline[sd]? (the )?(district'?s? )?(health |medical |insurance )?coverage|choose not to (enroll|participate)|elects? not to (participate|enroll)|does not (participate|enroll)", r"retire|sick", "money"),
+    ("incr", "Limit on premium increases", r"(premium|insurance|rate)s?[^.;]{0,60}increase[^.;]{0,80}(\d+(\.\d+)?\s?%|percent)|increase[^.;]{0,60}(premium|insurance)[^.;]{0,60}(\d+(\.\d+)?\s?%|percent)", r"salary|wage|step", "pct"),
+    ("dental", "Dental", r"\bdental\b", r"\blife\b|retire", "share"),
+    ("vision", "Vision", r"\bvision\b", r"\blife\b|retire", "share"),
+    ("life", "Life insurance", r"\blife insurance\b|\bterm life\b", r"retire", "life"),
+    ("retiree", "Insurance after retirement", r"(retire(e|es|ment|d|s)?|retiring)\b[^.;]{0,80}(health|medical|insurance|premium|TRIP|TCHP)|(health|medical|insurance|TRIP|TCHP)[^.;]{0,80}\b(retire(e|es|d|s)?|retiring)\b", r"disability|remit|deduct|pick[- ]?up|creditable|IMRF|Teacher Retirement System \(TRS\) and", "retiree"),
+]
+DETAIL_RX = [(k, lab, re.compile(a, re.I), re.compile(b, re.I) if b else None, how) for k, lab, a, b, how in DETAIL]
+ANCHOR = {"ded": r"(?<!high-)(?<!high )deductible", "hsa": r"\b(HSA|HRA|health savings|reimbursement account)\b", "life": r"life", "dental": r"\bdental\b",
+          "vision": r"\bvision\b", "opt": r"in lieu|opt[- ]?out|waive|decline|choose not|not to participate|not to enroll", "emp": r"employee|teacher|member"}
+
+def _val(sent, how):
+    if how == "money" or how == "life":
+        ms = [(m.group(1), (m.group(2) or "").lower()) for m in re.finditer(MONEY + PER, sent, re.I)]
+        ms = [(a, p) for a, p in ms if 5 <= float(a.replace(",", "")) <= (2000000 if how == "life" else 60000)]
+        if ms:
+            a, p = ms[0]; p = {"monthly": "month", "mo": "month", "mo.": "month", "annually": "year", "annual": "year", "yr": "year",
+                                 "paycheck": "pay period", "payroll period": "pay period", "payperiod": "pay period"}.get(p.replace(" ", "") if p == "pay period" else p, p)
+            return f"${a}{' a ' + p if p else ''}"
+        if how == "life":
+            m = re.search(r"(\d{1,3}(?:,\d{3})+|\d+)\s*(?:times|x)\s*(?:the employee'?s?\s*)?(?:annual\s*)?salary|(one|two|three|1|2|3)\s+times", sent, re.I)
+            if m: return m.group(0)
+    if how == "share" and re.search(r"\bnot\b[^.;]{0,30}(covered|paid|provided)|optional|at (their|the employee'?s?|own) (own )?(cost|expense)|employee'?s? expense|(salary|payroll|paycheck) deduction|\bdeduct(ed|s)?\b", sent, re.I):
+        return "Employee pays (see page)"
+    if how == "retiree" and re.search(r"retirees? (will|shall|must) pay|at (their|the retiree'?s?|own) (own )?(cost|expense)|may (continue|remain)|COBRA", sent, re.I):
+        return "May stay on the plan at own cost"
+    if how in ("pct", "share", "retiree"):
+        m = PCT.search(sent)
+        if m: v = pct_of(m); return f"{v:g}%"
+        if re.search(r"\b(fully paid|full cost|full premium|entire (cost|premium)|at no cost|100%|pay(s)? the (full|total))\b", sent, re.I): return "100%"
+        if how == "share" and re.search(r"\b(board|district)\b[^.;]{0,60}\b(pay|provide|contribut)", sent, re.I):
+            mm = re.search(MONEY + PER, sent, re.I)
+            if mm: return f"${mm.group(1)}{' a ' + mm.group(2) if mm.group(2) else ''}"
+            return "Board pays (see page)"
+        if how == "share" and re.search(r"employee[^.;]{0,40}(pay|cost)", sent, re.I): return "Employee pays (see page)"
+        if how == "retiree":
+            if re.search(r"\b(board|district)\b[^.;]{0,80}\b(pay|contribut|reimburs)", sent, re.I): return "Board helps pay (see page)"
+            if re.search(r"may (continue|remain)|at (their|the retiree'?s?) own (cost|expense)|COBRA", sent, re.I): return "May stay on the plan at own cost"
+    return None
+
+def _share_table(flat):
+    """Year-by-year share tables: "HMO 23-24 24-25 25-26 26-27 District % 95 93 90 88 Teacher % 5 7 10 12"."""
+    today = dt.date.today(); sy = today.year if today.month >= 7 else today.year - 1
+    want = f"{sy % 100:02d}-{(sy + 1) % 100:02d}"
+    res = []
+    for m in re.finditer(r"\b(HMO|PPO|BCO|HSA|HDHP|POS|EPO|[A-Z][A-Za-z]+ PPO|PPO \d+)\s+((?:(?:20)?\d\d\s?[-/–]\s?(?:20)?\d\d\s+){2,8})(?:Board|District|Employer)\s*%?\s+((?:\d{1,3}(?:\.\d+)?%?\s+){2,8})", flat):
+        yrs = re.findall(r"(?:20)?(\d\d)\s?[-/–]\s?(?:20)?(\d\d)", m.group(2)); vals = re.findall(r"\d{1,3}(?:\.\d+)?", m.group(3))
+        yrs = [f"{a}-{b}" for a, b in yrs]
+        if len(vals) < len(yrs) or not yrs: continue
+        i = yrs.index(want) if want in yrs else (len(yrs) - 1 if want > yrs[-1] else 0)
+        v = float(vals[i])
+        if 40 <= v <= 100: res.append((m.group(1), v, yrs[i]))
+    if not res: return None
+    return {"v": ", ".join(f"{n} {v:g}%" for n, v, y in res) + f" ({res[0][2].replace('-', '–')})", "best": max(v for n, v, y in res),
+            "q": " ".join(f"{n}: board {v:g}% in {y}" for n, v, y in res)}
+
+def insurance_details(text):
+    """Plan types and other health-benefit terms, each with the page and the contract's own sentence."""
+    plans, out = {}, {}
+    for pi, pg in enumerate(text.split("\f")):
+        flat = re.sub(r"\s+", " ", pg)
+        if not re.search(r"insurance|health|medical|dental|vision|premium|deductible|HSA|HRA", flat, re.I): continue
+        tab = _share_table(flat)
+        if tab and "byplan" not in out: out["byplan"] = dict(tab, p=pi + 1)
+        sents = [x for x in re.split(r"(?<=[.;])\s+(?=[A-Za-z(0-9])|\s(?=[a-z]\)\s+[A-Z])", flat) if x]
+        for si, sent in enumerate(sents):
+            if len(sent) > 700: continue
+            if HEALTH.search(sent) or re.search(r"insurance|dental|vision|deductible", sent, re.I):
+                for m in PLAN_RX.finditer(sent):
+                    n = m.group(1); key = n.lower().replace("  ", " ")
+                    nm = PLAN_NAME.get(key, PLAN_NAME.get(key.replace(" ", ""), n.upper() if len(n) <= 4 else n.title()))
+                    plans.setdefault(nm, pi + 1)
+            for k, lab, rx, nrx, how in DETAIL_RX:
+                if k in out or not rx.search(sent) or (nrx and nrx.search(sent)): continue
+                if k == "incr" and not re.search(r"\bcap|limit|exceed|lesser of|maximum|not more than|no more than", sent, re.I): continue
+                if k in ("cap", "emp", "ded", "incr") and not (HEALTH.search(sent) or re.search(r"insurance|premium", sent, re.I)): continue
+                if k in ("dental", "vision", "life") and not re.search(r"insurance|coverage|plan|premium|benefit", sent, re.I): continue
+                win = sent
+                if k in ANCHOR:
+                    am = re.search(ANCHOR[k], sent, re.I)
+                    if am: win = sent[max(0, am.start() - 90):am.end() + 150]
+                v = _val(win, how)
+                if not v and k in ("life", "ded", "hsa", "opt") and si + 1 < len(sents) and len(sents[si + 1]) < 300:
+                    v = _val(sents[si + 1], how)          # "Life insurance shall be carried ... The face amount shall be $100,000."
+                if v and how in ("money", "life") and not v.startswith("$") and "times" not in v: v = None
+                if v and k == "life" and v.startswith("$") and float(re.sub(r"[^\d.]", "", v.split(" a ")[0]) or 0) < 5000: v = None
+                if v: out[k] = {"v": v, "p": pi + 1, "q": sent[:400]}
+    if plans: out["plans"] = {"v": sorted(plans, key=lambda n: plans[n]), "p": min(plans.values())}
+    return out
+
 def update_insurance(meta, dry=False):
     con = load("contracts.json", {"d": {}})["d"]
     res = {}
@@ -308,8 +411,11 @@ def update_insurance(meta, dry=False):
             if d.get("unit") in r: continue
             t = read_text(d["h"])
             if not t: continue
-            ins = insurance_terms(t)
-            if ins: r[d["unit"]] = dict(ins, u=d["u"], t=d.get("t", ""))
+            ins, x = insurance_terms(t), insurance_details(t)
+            bp = x.get("byplan")
+            if bp and not ins:          # only a year-by-year table states the shares: use the plan the board pays most of
+                ins = {k: {"v": bp["best"], "p": bp["p"], "q": bp["q"], "n": 1, "tab": 1} for k in ("single", "family")}
+            if ins or len(x) >= 2: r[d["unit"]] = dict(ins, x=x, u=d["u"], t=d.get("t", ""), y=d.get("y"))
         if r: res[g] = r
     old = load("insurance.json", {"d": {}}).get("d", {})
     msgs = [f"Health insurance terms: found in {len(res)} districts' contracts"] if len(res) != len(old) else []
