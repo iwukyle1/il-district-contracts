@@ -470,7 +470,8 @@ def check_doc(sess, url, info, prev, now_year):
 MANUAL_KINDS = {"afr": ("afr", "Annual Financial Report"), "annual financial report": ("afr", "Annual Financial Report"),
                 "acfr": ("afr", "Annual Financial Report"), "asa": ("asa", "Annual Statement of Affairs"),
                 "annual statement of affairs": ("asa", "Annual Statement of Affairs"), "pay": ("pay", "Salary & benefits report"),
-                "salary & benefits report": ("pay", "Salary & benefits report")}
+                "salary & benefits report": ("pay", "Salary & benefits report"),
+                "superintendent": ("admin", "Administrator"), "administrator": ("admin", "Administrator")}
 
 def load_manual():
     """data/contracts_manual.csv: district,url,title,unit,union (district = NCES id, RCDTS, or exact name)."""
