@@ -1229,9 +1229,16 @@ function peerHtml(g, sheet) {
 
 // ---------------------------------------------------------------- what a raise costs
 const ONCOST = 0.027;   // about 1.45% Medicare + 0.58% TRS employer + 0.67% TRS retiree health (THIS), on top of salary
+function staffPay(g) {    // exact payroll from step-and-lane placements, newest year on file
+  const rs = STAFF.filter(r => r.district===g && r.unit==="Teachers"); if (!rs.length) return null;
+  const y = Math.max(...rs.map(r=>r.year)), cur = rs.filter(r=>r.year===y);
+  const n = cur.reduce((s,r)=>s+r.count,0), pay = cur.reduce((s,r)=>s+r.count*r.salary,0);
+  const step = cur.reduce((s,r)=>s+r.count*(r.next-r.salary),0), top = cur.filter(r=>r.next===r.salary).reduce((s,r)=>s+r.count,0);
+  return {y, n, pay, step, top, src: cur[0].source, note: cur[0].note};
+}
 function costParts(g) {
-  const st = rc(g,"salt"), tf = rc(g,"tfte"), a = AFR.d?.[g];
-  const pay = st && tf ? st * tf : null;
+  const st = rc(g,"salt"), tf0 = rc(g,"tfte"), a = AFR.d?.[g], sp = staffPay(g);
+  const pay = sp ? sp.pay : st && tf0 ? st * tf0 : null, tf = sp ? sp.n : tf0;
   let sur = null, surN = 0, surSrc = "";
   const hs = Object.values(a?.h||{}).map(h=>h.net).filter(v=>typeof v==="number");
   if (hs.length) { sur = hs.reduce((s,v)=>s+v,0)/hs.length; surN = hs.length; surSrc = "audited Annual Financial Reports"; }
@@ -1239,18 +1246,19 @@ function costParts(g) {
     if (vs.length) { sur = vs.reduce((s,v)=>s+v,0)/vs.length; surN = vs.length; surSrc = "ISBE’s audited results of operations"; } }
   const pt = ptell(), lv = levyRows(g).pop();
   const levy = a?.ptell && pt && lv ? lv.ext * pt.cap/100 : null;
-  return {pay, tf, st, all: a?.sal || null, sur, surN, surSrc, fb: a?.fb ?? null, ebf: EBF.d?.[g]?.[6] || null, levy, pt};
+  return {pay, tf, st, sp, all: a?.sal || null, sur, surN, surSrc, fb: a?.fb ?? null, ebf: EBF.d?.[g]?.[6] || null, levy, pt};
 }
 function costOut(g, r) {
   const c = costParts(g); if (!c.pay) return "";
   const one = c.pay * (1+ONCOST) / 100, cost = one * r, out = [];
-  out.push(`<p style="margin:0 0 8px">Each <b>1%</b> raise for the district’s ${fmt(c.tf,0)} teachers costs about <b>${$M(one)}</b> a year. A <b>${fmt(r,1)}%</b> raise costs about <b>${$M(cost)}</b>.</p>`);
+  out.push(`<p style="margin:0 0 8px">Each <b>1%</b> raise for the district’s ${fmt(c.tf,0)} ${c.sp?"teachers and other licensed staff on the salary schedule":"teachers"} costs about <b>${$M(one)}</b> a year. A <b>${fmt(r,1)}%</b> raise costs about <b>${$M(cost)}</b>.</p>`);
   const li = [];
+  if (c.sp) li.push(`Step movement alone (everyone moving one step on this year’s schedule) costs about <b>${$M(c.sp.step*(1+ONCOST))}</b> — ${fmt(c.sp.step/c.sp.pay*100,1)}% of payroll. ${fmt(c.sp.top,0)} of ${fmt(c.sp.n,0)} staff (${fmt(c.sp.top/c.sp.n*100,0)}%) are at the top of their lane and get no step, so for them the raise on the schedule is the whole raise.`);
   if (c.all) li.push(`Every employee paid from the Education Fund (${$M(c.all)} in salaries): ${fmt(r,1)}% ≈ <b>${$M(c.all*(1+ONCOST)*r/100)}</b>.`);
   if (c.sur!=null) li.push(c.sur > 0 ? `Average yearly operating surplus${c.surN>1?` over ${c.surN} years`:""}: <b>${$M(c.sur)}</b> — enough for a raise of about <b>${fmt(c.sur/one,1)}%</b>${cost?`; this raise would use ${fmt(cost/c.sur*100,0)}% of it`:""}.`
     : `Average yearly operating result: a deficit of ${$M(-c.sur)}.`);
   if (c.fb) li.push(`Operating reserves (fund balance): <b>${$M(c.fb)}</b> — ${fmt(c.fb/cost,1)} times the yearly cost of this raise.`);
-  if (c.ebf) li.push(`New state Evidence-Based Funding this year: <b>${$M(c.ebf)}</b> — enough for a raise of about ${fmt(c.ebf/one,1)}%.`);
+  if (c.ebf && c.ebf/one >= 0.1) li.push(`New state Evidence-Based Funding this year: <b>${$M(c.ebf)}</b> — enough for a raise of about ${fmt(c.ebf/one,1)}%.`);
   if (c.levy) li.push(`The tax cap lets the operating levy grow about <b>${$M(c.levy)}</b> for levy year ${c.pt.levy} (${fmt(c.pt.cap,1)}%, plus new property) — enough for a raise of about ${fmt(c.levy/one,1)}%.`);
   return out.join("") + (li.length ? `<ul class="plain">${li.map(x=>`<li>${x}</li>`).join("")}</ul>` : "");
 }
@@ -1260,7 +1268,7 @@ function costHtml(g) {
   return `<div class="sec"><h3>What a raise costs <small>estimate</small></h3>
     <div class="calc"><label>Raise, %<input id="cr-${g}" inputmode="decimal" value="3" oninput="costRun('${g}')"></label></div>
     <div id="co-${g}">${costOut(g, 3)}</div>
-    <p class="note">Teacher payroll = average teacher salary × full-time teachers (${RC.y||""} Report Card), plus about ${fmt(ONCOST*100,1)}% for Medicare and the district’s TRS contributions. Step movement and changes in staff aren’t included. A raise is built into the base, so it costs this much every year after; surpluses, reserves and new state money are what the district has to pay for it.</p></div>`;
+    <p class="note">${staffPay(g) ? `Payroll = each staff member’s step and lane on the ${syLab(staffPay(g).y)} salary schedule, from <a href="${esc(staffPay(g).src)}" target="_blank" rel="noopener">district records ↗</a> (${esc(staffPay(g).note)})` : `Teacher payroll = average teacher salary × full-time teachers (${RC.y||""} Report Card)`}, plus about ${fmt(ONCOST*100,1)}% for Medicare and the district’s TRS contributions.${staffPay(g) ? "" : " Step movement and changes in staff aren’t included."} A raise is built into the base, so it costs this much every year after; surpluses, reserves and new state money are what the district has to pay for it.</p></div>`;
 }
 
 // ---------------------------------------------------------------- levy check
@@ -1413,7 +1421,12 @@ function parseCSV(t) {
   if (f || row.length) { row.push(f); rows.push(row); }
   return rows.filter(r => r.length > 1 && !r[0].trim().startsWith("#"));
 }
+let STAFF = [];   // staff on each step and lane, from FOIA responses (data/staff_counts.csv)
 async function loadRates() {
+  try { const t = await fetch("data/staff_counts.csv", {cache:"no-cache"}).then(r => r.ok ? r.text() : "");
+    const rs = parseCSV(t), h = rs.shift() || [];
+    STAFF = rs.map(r => Object.fromEntries(h.map((k,i) => [k.trim(), (r[i]||"").trim()]))).map(r => ({...r, year:+r.year, count:+r.count, salary:+r.salary, next:+r.next}))
+      .filter(r => r.district && r.count); } catch (e) { STAFF = []; }
   try { const t = await fetch("data/insurance_rates.csv", {cache:"no-cache"}).then(r => r.ok ? r.text() : "");
     const rs = parseCSV(t), h = rs.shift() || [];
     RATES = rs.map(r => Object.fromEntries(h.map((k,i) => [k.trim(), (r[i]||"").trim()]))).map(r => ({...r, year:+r.year, premium:+r.premium, employee:+r.employee}))
