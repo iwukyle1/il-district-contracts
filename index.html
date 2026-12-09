@@ -158,13 +158,44 @@ footer p{margin:6px 0;max-width:90ch}
  body{background:#fff;color:#000}.find,.acts,.tabs,.intro,.qbar,.qchips,.links .btn:not(.keep),#toCsv{display:none!important}
  .card{break-inside:avoid;border-color:#bbb}.wrap{padding:0}
 }
+
+/* ---- readability: section headings, collapsible sections, summary box, jump menu, home shortcuts ---- */
+.sec h3{font-size:17px;letter-spacing:0;text-transform:none;color:var(--ink);font-weight:700;margin:0 0 6px}
+.sec h3[role=button]{cursor:pointer;user-select:none}
+.sec h3[role=button]::before{content:"▾";display:inline-block;width:1.1em;color:var(--mute);transition:transform .15s}
+.sec.col h3[role=button]::before{transform:rotate(-90deg)}
+.sec.col > :not(h3){display:none!important}
+.sec .lead{margin:0 0 10px;color:var(--mute);font-size:14.5px}
+.glance{background:color-mix(in srgb,var(--acc) 7%,var(--card));border:1px solid color-mix(in srgb,var(--acc) 30%,var(--line));border-radius:12px;padding:14px 18px;margin:16px 0 6px}
+.glance h3{font-size:17px;margin:0 0 6px;text-transform:none;letter-spacing:0;color:var(--ink)}
+.glance ul{margin:0;padding-left:20px}.glance li{margin:5px 0;line-height:1.45}
+.glance a{color:inherit;text-decoration:none}.glance a:hover{text-decoration:underline}.glance a::after{content:" ›";color:var(--mute)}
+.jump{position:sticky;top:0;z-index:5;background:var(--card);display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:10px 0;margin:6px 0 0;border-bottom:1px solid var(--line)}
+.jump a,.jump button{font:600 13px "Public Sans",system-ui,sans-serif;padding:5px 10px;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--ink);text-decoration:none;cursor:pointer;white-space:nowrap}
+.jump a:hover,.jump button:hover{border-color:var(--ink)}
+.jump .lbl{font-size:13px;color:var(--mute);margin-right:2px}
+.tabs button{flex-shrink:0}
+.start{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin:12px 0 6px}
+.start button{font:inherit;text-align:left;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);cursor:pointer;line-height:1.35}
+.start button b{display:block;font-size:16px;margin-bottom:3px}
+.start button span{color:var(--mute);font-size:14px}
+.start button:hover{border-color:var(--ink)}
+details.panel > summary{list-style:none;cursor:pointer}
+details.panel > summary::-webkit-details-marker{display:none}
+details.panel > summary h2{display:inline;margin:0}
+details.panel > summary h2::before{content:"▸ ";color:var(--mute)}
+details.panel[open] > summary h2::before{content:"▾ "}
+details.panel > summary .sumd{display:block;color:var(--mute);font-size:14.5px;margin:4px 0 0 1.2em}
+details.panel[open] > summary{margin-bottom:12px}
+#toTop{position:fixed;right:16px;bottom:16px;z-index:20;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:10px 14px;font:600 14px "Public Sans",system-ui,sans-serif;box-shadow:0 2px 10px rgba(0,0,0,.12);cursor:pointer}
+@media print{.jump,#toTop,.start,.glance .lnk{display:none!important}.sec.col > :not(h3){display:revert!important}}
 </style>
 </head>
 <body>
 <div class="wrap">
 <p class="kick">Illinois school districts · public records</p>
 <h1>District Contract Finder</h1>
-<p class="sub">Look up any Illinois public school district to get its posted union contracts, its Illinois Report Card, pupil-to-staff ratios, per-pupil spending and state funding adequacy. Add several districts to compare them side by side.</p>
+<p class="sub">Look up any Illinois public school district to see its union contracts, pay, health insurance and finances — and how it compares with similar districts. Built for union members and bargaining teams; everything comes from public records.</p>
 
 <div class="find">
   <label for="q">Search for a school district</label>
@@ -220,30 +251,36 @@ footer p{margin:6px 0;max-width:90ch}
 </div>
 
 <div class="intro" id="intro">
-  <div class="panel wide">
-    <h2>Bargaining calendar: contracts that expire soon</h2>
+  <div class="panel wide" style="background:none;border:0;padding:0">
+    <h2 style="font-size:20px">What do you want to do?</h2>
+    <div class="start">
+      <button type="button" onclick="document.getElementById('q').focus();window.scrollTo({top:0,behavior:'smooth'})"><b>Look up a district</b><span>Contracts, pay, insurance and finances for one district</span></button>
+      <button type="button" onclick="openPanel('pn-cal')"><b>See who’s bargaining</b><span>Contracts that expire soon, by county and union</span></button>
+      <button type="button" onclick="openPanel('pn-set')"><b>Recent settlements</b><span>New contracts and the raises they gave</span></button>
+      <button type="button" onclick="openPanel('pn-ins')"><b>Compare health insurance</b><span>Board share, plans and monthly costs</span></button>
+      <button type="button" onclick="openPanel('pn-lib')"><b>Find contract language</b><span>How other contracts word class size, leave, layoffs…</span></button>
+      <button type="button" onclick="openPanel('calcA')"><b>Raises vs. inflation</b><span>Did pay keep up with prices?</span></button>
+    </div>
+  </div>
+  <details class="panel wide" id="pn-cal"><summary><h2>Bargaining calendar: contracts that expire soon</h2><span class="sumd">Which districts are bargaining now or soon — filter by union, employee group and county, or download every contract to Excel.</span></summary>
     <div class="filters"><select id="calWhen" aria-label="When"></select><select id="calAff" aria-label="Union"></select><select id="calUnit" aria-label="Employee group"></select><select id="calCty" aria-label="County"></select>
       <button class="btn" type="button" id="calXls">Download Excel: every contract by union</button></div>
     <p class="note" id="calN" style="margin:0 0 8px"></p>
     <ul class="cal" id="cal"></ul>
-  </div>
-  <div class="panel wide">
-    <h2>Recent settlements: new contracts and their raises</h2>
+  </details>
+  <details class="panel wide" id="pn-set"><summary><h2>Recent settlements: new contracts and their raises</h2><span class="sumd">Contracts that started this year, last year or next year, with the first-year raise where the salary schedule could be read.</span></summary>
     <div class="filters"><select id="setCty" aria-label="County"></select><select id="setUnit" aria-label="Employee group"></select></div>
     <p class="note" id="setN" style="margin:0 0 8px"></p>
     <ul class="cal" id="setl"></ul>
     <p class="note">Contracts posted on district websites that start this school year, last year or next year. Raises are read from the teacher salary schedule (change in the BA starting salary); open the contract for the full settlement.</p>
-  </div>
-  <div class="panel wide">
-    <h2>Health insurance across districts</h2>
+  </details>
+  <details class="panel wide" id="pn-ins"><summary><h2>Health insurance across districts</h2><span class="sumd">How much of the premium each board pays, plans, deductibles and monthly costs — sortable.</span></summary>
     <p class="note" style="margin:0 0 8px">The board’s share of the premium, plans, deductibles, HSA money and opt-out pay read from each district’s contracts, plus actual monthly costs where district records are on file. Sort by any column; pick districts to see them side by side on the Health insurance tab.</p>
     <div id="introInsAll"></div>
-  </div>
-  <div class="panel wide">
-    <h2>Contract language library</h2>
-    <p class="note" style="margin:0 0 8px">See how every district’s contract handles class size, prep time, sick leave, insurance, layoffs, evaluation and more — useful when writing proposals.</p>
+  </details>
+  <details class="panel wide" id="pn-lib"><summary><h2>Contract language library</h2><span class="sumd">See how every district’s contract handles class size, prep time, sick leave, insurance, layoffs, evaluation and more — useful when writing proposals.</span></summary>
     <div id="introLib"></div>
-  </div>
+  </details>
   <div class="panel wide" id="calcA"></div>
   <div class="panel">
     <h2>Recently posted or updated contracts</h2>
@@ -396,6 +433,7 @@ function render() {
   document.title = sel.length ? sel.map(g=>D[g].n).slice(0,3).join(", ") + " — Contract Finder" : "Illinois School District Contract Finder";
   if (!sel.length) return;
   $("#cards").innerHTML = sel.map(card).join("");
+  enhanceCards();
   compare();
   if (!$("#p-lang").hidden) langChips();
   if (!$("#p-terms").hidden) keyTerms();
@@ -470,6 +508,7 @@ function card(g) {
       <button class="btn" type="button" onclick="foiaOpen('${g}')">Request missing records (FOIA)</button>
       <button class="btn" type="button" onclick="factSheet('${g}')">Bargaining fact sheet (print)</button></div>
     </header>
+    ${glanceHtml(g)}
     ${contractsHtml(g)}
     <div class="sec"><h3>Students per staff member <small>${yr}</small></h3><div class="rows">${ratios}</div>
       <p class="note">Shorter bars are better. Black tick = professional recommendation; grey tick = the median Illinois district.</p></div>
@@ -1554,6 +1593,113 @@ function insAll(pre) {
       v.slice(1).map((x,i) => `<td class="${typeof x==="number"?"num":""}">${x==null?'<span style="color:var(--mute)">—</span>':(cols[i+1][3]?cols[i+1][3](x):esc(x))}</td>`).join("") + "</tr>").join("") + "</tbody>";
   $("#"+pre+"ITb").querySelectorAll("th button").forEach(b => b.onclick = () => { INSSORT = [b.dataset.k, INSSORT[0]===b.dataset.k ? -INSSORT[1] : (b.dataset.k==="n"||b.dataset.k.startsWith("e") ? 1 : -1)]; insAll(pre); });
 }
+// ---------------------------------------------------------------- readability: summary box, jump menu, collapsible sections
+// Each section heading maps to a short menu label, a key used in links, a one-line plain-language explanation, and
+// whether it starts open. Sections not listed keep their heading and start open.
+const SECS = [
+  ["Union contracts", "contracts", "Contracts", "The contracts this district posts online for each employee group, and when they expire.", 1],
+  ["Students per staff", "ratios", "Staffing ratios", "How many students each teacher, counselor, nurse and other staff member serves. Fewer is better.", 0],
+  ["Money and staff", "money", "Money", "Spending per student, average pay, and how close state funding gets the district to what Illinois says it needs.", 0],
+  ["Teacher salary schedule", "salary", "Salaries", "What teachers earn by step (years) and lane (education), and whether raises kept up with inflation.", 1],
+  ["Comparable districts", "peers", "Comparables", "How this district stacks up against the most similar districts — the comparison arbitrators and fact-finders use.", 1],
+  ["Health insurance", "insurance", "Insurance", "How much of the health premium the board pays, the plans offered, and what they cost employees.", 1],
+  ["Staffing and vacancies", "staffing", "Vacancies", "Teacher turnover, unfilled positions and teachers working outside their field.", 0],
+  ["Ability to pay", "pay", "Ability to pay", "Whether the district can afford raises: its reserves, surpluses and the state’s rating of its finances.", 1],
+  ["What a raise costs", "cost", "Raise cost", "What a raise would cost each year, next to the money the district has to pay for it.", 1],
+  ["Levy check", "levy", "Property taxes", "Whether the board asked for all the property tax the state’s tax cap allows. EAV is the taxable value of property in the district.", 0],
+  ["State funding over time", "ebf", "State funding", "New state money each year under Evidence-Based Funding (EBF), Illinois’ school funding formula.", 0],
+  ["Annual Financial Report", "afr", "Audits", "The district’s audited books: revenue, spending and reserves, year by year.", 0],
+  ["Budget vs. actual", "budget", "Budget vs. actual", "What the district planned in its budget compared with what actually happened.", 0],
+  ["Administrator", "admin", "Administrator pay", "Superintendent and administrator pay and contracts.", 0],
+  ["Trends", "trends", "Trends", "How enrollment, staff, pay and spending changed over recent years.", 0],
+  ["In the news: spending", "news", "News", "", 0],
+  ["In the news: staff", "goodnews", "Good news", "", 0],
+  ["Labor board", "ielrb", "Labor board", "Cases before the Illinois Educational Labor Relations Board that name this district.", 0],
+];
+const secFor = title => SECS.find(x => title.toLowerCase().startsWith(x[0].toLowerCase()));
+function secToggle(el, open) { el.classList.toggle("col", !open); const h = el.querySelector(":scope > h3"); if (h) h.setAttribute("aria-expanded", open); }
+function openSec(id) { const el = document.getElementById(id); if (!el) return; secToggle(el, true); el.scrollIntoView({behavior:"smooth", block:"start"}); }
+function enhanceCards() {
+  document.querySelectorAll("#cards article.card").forEach(card => {
+    const g = (card.querySelector("[onclick*=foiaOpen]")?.getAttribute("onclick").match(/'(\d+)'/)||[])[1] || "";
+    const menu = [];
+    card.querySelectorAll(":scope > .sec").forEach(sec => {
+      const h = sec.querySelector(":scope > h3"); if (!h) return;
+      const title = (h.childNodes[0]?.textContent || h.textContent).trim(), m = secFor(title);
+      const key = m ? m[1] : title.toLowerCase().replace(/[^a-z]+/g, "-").slice(0, 24);
+      sec.id = `s-${g}-${key}`; sec.style.scrollMarginTop = "64px";
+      h.setAttribute("role", "button"); h.tabIndex = 0;
+      h.onclick = e => { if (e.target.closest("a,button")) return; secToggle(sec, sec.classList.contains("col")); };
+      h.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); h.onclick(e); } };
+      if (m && m[3] && !sec.querySelector(":scope > .lead")) h.insertAdjacentHTML("afterend", `<p class="lead">${m[3]}</p>`);
+      secToggle(sec, m ? !!m[4] : true);
+      menu.push([sec.id, m ? m[2] : title]);
+    });
+    if (menu.length > 3 && !card.querySelector(".jump")) {
+      const nav = `<nav class="jump" aria-label="Sections"><span class="lbl">Jump to:</span>${menu.map(([id, l]) => `<a href="#${id}" data-sec="${id}">${esc(l)}</a>`).join("")}
+        <button type="button" data-all="1">Open all</button><button type="button" data-all="0">Close all</button></nav>`;
+      (card.querySelector(".glance") || card.querySelector("header")).insertAdjacentHTML("afterend", nav);
+    }
+  });
+}
+document.addEventListener("click", e => {
+  const a = e.target.closest("[data-sec]"); if (a) { e.preventDefault(); openSec(a.dataset.sec); return; }
+  const b = e.target.closest(".jump [data-all]");
+  if (b) b.closest("article").querySelectorAll(":scope > .sec").forEach(s => secToggle(s, b.dataset.all === "1"));
+});
+
+// plain-language summary at the top of each district
+function glanceHtml(g) {
+  const out = [], link = (key, txt) => `<a href="#s-${g}-${key}" data-sec="s-${g}-${key}">${txt}</a>`;
+  // contracts: the teachers' contract and anything expiring now
+  const docs = (CON.d?.[g]?.docs || []).filter(d => !d.gone && d.k === "cba" && d.y), byUnit = {};
+  for (const d of docs) if (!byUnit[d.unit] || d.y[1] > byUnit[d.unit].y[1]) byUnit[d.unit] = d;
+  const units = Object.values(byUnit);
+  if (units.length) {
+    const now = units.filter(d => d.y[1] <= syNow + 1).sort((a,b) => a.y[1]-b.y[1]);
+    const t = byUnit.Teachers;
+    let s = t ? `The teachers’ contract runs ${t.y[0]}–${t.y[1]}` : `${units.length} union contract${units.length>1?"s":""} posted`;
+    if (now.length) s += `; ${now.map(d => `${d.unit.toLowerCase()} (${d.y[1]})`).join(", ")} ${now.length>1?"expire":"expires"} soon — <b>bargaining now or next</b>`;
+    out.push(link("contracts", s + "."));
+  } else out.push(`No union contracts found on the district’s website — ${`<button type="button" class="lnk" onclick="foiaOpen('${g}')">request them with FOIA</button>`}.`);
+  // pay compared with similar districts
+  const ps = peers(g), st = ps.length ? peerStats(g, ps) : [];
+  const pick = st.find(x => x.lab === "Average teacher salary") || st.find(x => x.lab === "BA start");
+  if (pick) out.push(link("peers", `${pick.lab}: <b>${pick.f(pick.v)}</b>, ${ord(pick.rank)} of ${pick.n} comparable districts (median ${pick.f(pick.med)}).`));
+  // latest raise vs inflation
+  const rs = schedRaises(g).filter(x => x.ba != null && x.inf != null), lr = rs.filter(x => !x.est).pop() || rs.pop();
+  if (lr) { const gap = lr.ba - lr.inf;
+    out.push(link("salary", `Schedule raise for ${syLab(lr.yr)}: <b>${pct(lr.ba)}</b> vs. inflation of ${pct(lr.inf)}${lr.est?" (estimated)":""} — ${Math.abs(gap) < 0.25 ? "about even with prices" : gap > 0 ? "ahead of prices" : "<b>behind prices</b>"}.`)); }
+  // ability to pay
+  const c = costParts(g), f = FIN.d?.[g];
+  if (c.sur != null) out.push(link("pay", c.sur > 0 ? `The district ran an average operating <b>surplus of ${$M(c.sur)}</b> a year${c.surN>1?` over ${c.surN} years`:""}${f?`; the state rates its finances “${DESIG(f[5])[0]}”`:""}.` : `The district averaged an operating deficit of ${$M(-c.sur)} a year.`));
+  else if (f) out.push(link("pay", `The state rates the district’s finances “<b>${DESIG(f[5])[0]}</b>” (${f[5].toFixed(2)} of 4).`));
+  if (c.pay) out.push(link("cost", `Each 1% raise for teachers costs about <b>${$M(c.pay*(1+ONCOST)/100)}</b> a year${c.sur>0?` — the average yearly surplus alone would pay for about a <b>${fmt(c.sur/(c.pay*(1+ONCOST)/100),1)}%</b> raise`:""}.`));
+  // insurance
+  const fam = ins(g, "Teachers", "family"), cf = cheapest(g, "Teachers", "Family");
+  if (cf) out.push(link("insurance", `Family health coverage costs a teacher at least <b>${m$(cf.employee)} a month</b> (board pays ${fmt(bshare(cf),0)}%).`));
+  else if (fam != null) out.push(link("insurance", `The board pays <b>${fmt(fam,0)}%</b> of the family health premium for teachers.`));
+  // staffing
+  const rt = rc(g, "ret");
+  if (rt != null && MED.ret && rt < MED.ret - 2) out.push(link("staffing", `Teacher retention is <b>${fmt(rt,1)}%</b>, below the state median of ${fmt(MED.ret,1)}%.`));
+  // levy
+  const lv = levyRows(g), lows = lv.filter((x,i) => i && x.ty === lv[i-1].ty+1 && !x.dup && !lv[i-1].dup && capFor(x.ty) != null && (x.ext/lv[i-1].ext-1)*100 < capFor(x.ty) - 0.5);
+  if (AFR.d?.[g]?.ptell && lows.length) out.push(link("levy", `In ${lows.map(x=>x.ty).join(" and ")} the property tax levy grew <b>less than the tax cap allowed</b>.`));
+  const nw = (NEWS.d?.[g]||[]).length, gd = (NEWS.p?.[g]||[]).length;
+  if (nw || gd) out.push([gd ? link("goodnews", `${gd} news stor${gd>1?"ies":"y"} recognizing staff`) : "", nw ? link("news", `${nw} stor${nw>1?"ies":"y"} about spending problems`) : ""].filter(Boolean).join(" · ") + ".");
+  if (!out.length) return "";
+  return `<div class="glance"><h3>At a glance</h3><ul>${out.map(x => `<li>${x}</li>`).join("")}</ul></div>`;
+}
+
+// home page: open a panel from the shortcuts
+function openPanel(id) {
+  const el = document.getElementById(id); if (!el) return;
+  if (el.tagName === "DETAILS") el.open = true;
+  el.scrollIntoView({behavior:"smooth", block:"start"});
+}
+(() => { const b = document.createElement("button"); b.id = "toTop"; b.type = "button"; b.textContent = "↑ Top"; b.hidden = true;
+  b.onclick = () => window.scrollTo({top:0, behavior:"smooth"}); document.body.appendChild(b);
+  addEventListener("scroll", () => { b.hidden = scrollY < 900; }, {passive:true}); })();
 boot();
 </script>
 <dialog class="foia" id="foia" aria-labelledby="fTitle"><form method="dialog" class="in" onsubmit="return false">
