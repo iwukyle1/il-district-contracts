@@ -1,6 +1,8 @@
 {
  "afr_found": 84,
  "changes": [
+  "2026-12-10 News: searched 195 districts; kept 32 spending-problem and 27 good-news headlines; 86 districts have spending stories, 68 have good news about staff",
+  "2026-12-10 Annual Financial Reports: 84 districts post one; figures read from 50",
   "2026-12-09 News: searched 198 districts; kept 22 spending-problem and 24 good-news headlines; 78 districts have spending stories, 53 have good news about staff",
   "2026-12-09 Annual Financial Reports: 84 districts post one; figures read from 50",
   "2026-12-08 Health insurance terms: found in 144 districts' contracts",
@@ -78,9 +80,7 @@
   "2026-12-06 Administrator pay: read reports or contracts for 6 districts",
   "2026-12-06 Budget vs. actual: added actual (AFR) FY2019, actual (AFR) FY2022, actual (AFR) FY2025, budget FY2020, budget FY2023, budget FY2026",
   "2026-12-06 Unfilled positions updated to ISBE's 2026 data set (1071 districts)",
-  "2026-12-06 Inflation: Chicago-area CPI for 2026-09 is 2.94% over a year earlier",
-  "2026-12-06 Unfilled positions updated to ISBE's 2026 data set (573 districts)",
-  "2026-12-06 Inflation: Chicago-area CPI for 2026-10 is None% over a year earlier"
+  "2026-12-06 Inflation: Chicago-area CPI for 2026-09 is 2.94% over a year earlier"
  ],
  "clauses": "2026-12-07",
  "contracts_checked": "2026-12-08",
@@ -97,7 +97,7 @@
   "2025",
   "2026"
  ],
- "news_checked": 198,
+ "news_checked": 195,
  "rc_columns": {
   "adminp": "% General Admin (sheet: Finance)",
   "cls": "Avg Class Size - All Grades",
@@ -156,6 +156,6 @@
   "sheet": "PositionCode-EmployerWorkingLoc",
   "wide": {}
  },
- "updated": "2026-12-10T03:47:51Z",
+ "updated": "2026-12-10T11:46:02Z",
  "websites": 785
 }
