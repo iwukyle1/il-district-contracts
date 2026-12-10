@@ -298,7 +298,7 @@ def insurance_terms(text):
     return out
 
 # ------------------------------------------------------------------ health insurance plan details (for comparing districts)
-MONEY = r"\$\s?(\d{1,3}(?:,\d{3})+(?:\.\d{2})?|\d+(?:\.\d{2})?)"
+INS_MONEY = r"\$\s?(\d{1,3}(?:,\d{3})+(?:\.\d{2})?|\d+(?:\.\d{2})?)"
 PER = r"(?:\s*(?:per|a|each|/)\s*(month|monthly|mo\.?|year|annually|annual|yr|pay ?period|paycheck|payroll period|week))?"
 PLAN_RX = re.compile(r"\b(PPO|HMO|HDHP|EPO|POS|high[- ]deductible|health savings account|HSA|HRA|Blue ?Advantage|Blue ?Choice|BlueCare|Blue Precision|HMO Illinois|consumer[- ]driven|self[- ]insured|cooperative|co-?op)\b", re.I)
 PLAN_NAME = {"high-deductible": "HDHP", "high deductible": "HDHP", "health savings account": "HSA", "consumer-driven": "HDHP", "consumer driven": "HDHP",
@@ -323,7 +323,7 @@ ANCHOR = {"ded": r"(?<!high-)(?<!high )deductible", "hsa": r"\b(HSA|HRA|health s
 
 def _val(sent, how):
     if how == "money" or how == "life":
-        ms = [(m.group(1), (m.group(2) or "").lower()) for m in re.finditer(MONEY + PER, sent, re.I)]
+        ms = [(m.group(1), (m.group(2) or "").lower()) for m in re.finditer(INS_MONEY + PER, sent, re.I)]
         ms = [(a, p) for a, p in ms if 5 <= float(a.replace(",", "")) <= (2000000 if how == "life" else 60000)]
         if ms:
             a, p = ms[0]; p = {"monthly": "month", "mo": "month", "mo.": "month", "annually": "year", "annual": "year", "yr": "year",
@@ -341,7 +341,7 @@ def _val(sent, how):
         if m: v = pct_of(m); return f"{v:g}%"
         if re.search(r"\b(fully paid|full cost|full premium|entire (cost|premium)|at no cost|100%|pay(s)? the (full|total))\b", sent, re.I): return "100%"
         if how == "share" and re.search(r"\b(board|district)\b[^.;]{0,60}\b(pay|provide|contribut)", sent, re.I):
-            mm = re.search(MONEY + PER, sent, re.I)
+            mm = re.search(INS_MONEY + PER, sent, re.I)
             if mm: return f"${mm.group(1)}{' a ' + mm.group(2) if mm.group(2) else ''}"
             return "Board pays (see page)"
         if how == "share" and re.search(r"employee[^.;]{0,40}(pay|cost)", sent, re.I): return "Employee pays (see page)"
