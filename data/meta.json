@@ -87,9 +87,7 @@
  "contracts_found": 2080,
  "districts_with_contracts": 267,
  "ebf_fy": 2027,
- "errors": [
-  "salary: 'str' object has no attribute 'finditer'"
- ],
+ "errors": [],
  "finance_year": 2026,
  "history_years": [
   "2021",
@@ -158,6 +156,6 @@
   "sheet": "PositionCode-EmployerWorkingLoc",
   "wide": {}
  },
- "updated": "2026-12-09T11:50:00Z",
+ "updated": "2026-12-10T03:47:51Z",
  "websites": 785
 }
