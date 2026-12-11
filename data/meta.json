@@ -1,6 +1,10 @@
 {
  "afr_found": 84,
  "changes": [
+  "2026-12-11 Health insurance terms: found in 150 districts' contracts",
+  "2026-12-11 Salary schedules: read 5 new district(s); 77 in all",
+  "2026-12-11 Contracts: 41 new, 0 updated, 1 no longer posted",
+  "2026-12-11 Contracts: checked 10 districts; 274 have a contract on file (2129 documents)",
   "2026-12-11 Health insurance terms: found in 147 districts' contracts",
   "2026-12-11 Contracts: 24 new, 0 updated, 0 no longer posted",
   "2026-12-11 Contracts: checked 4 districts; 271 have a contract on file (2104 documents)",
@@ -76,16 +80,12 @@
   "2026-12-07 Administrator pay: read reports or contracts for 41 districts",
   "2026-12-07 Salary schedules: read 2 new district(s); 70 in all",
   "2026-12-07 Contracts: 761 new, 1 updated, 2 no longer posted",
-  "2026-12-07 Contracts: checked 865 districts; 263 have a contract on file (1496 documents)",
-  "2026-12-07 Websites: none found for 80 districts — add them to data/websites.csv: Bond County Community Unit School District 2; Hononegah Community High School District 207; Pecatonica Community Unit School District 321; River Trails School District 26; Rosemont Elementary School District 78; River Forest School District 90",
-  "2026-12-07 Websites: 785 of 865 districts on file",
-  "2026-12-06 Legal fees: read Annual Statements of Affairs for 1 districts",
-  "2026-12-06 Administrator pay: read reports or contracts for 4 districts"
+  "2026-12-07 Contracts: checked 865 districts; 263 have a contract on file (1496 documents)"
  ],
  "clauses": "2026-12-07",
  "contracts_checked": "2026-12-11",
- "contracts_found": 2104,
- "districts_with_contracts": 271,
+ "contracts_found": 2129,
+ "districts_with_contracts": 274,
  "ebf_fy": 2027,
  "errors": [],
  "finance_year": 2026,
@@ -156,6 +156,6 @@
   "sheet": "PositionCode-EmployerWorkingLoc",
   "wide": {}
  },
- "updated": "2026-12-11T16:44:44Z",
+ "updated": "2026-12-11T17:00:31Z",
  "websites": 785
 }
