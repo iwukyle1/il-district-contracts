@@ -1,6 +1,7 @@
 {
  "afr_found": 84,
  "changes": [
+  "2026-12-12 Annual Financial Reports: 84 districts post one; figures read from 50",
   "2026-12-11 Health insurance terms: found in 150 districts' contracts",
   "2026-12-11 Salary schedules: read 5 new district(s); 77 in all",
   "2026-12-11 Contracts: 41 new, 0 updated, 1 no longer posted",
@@ -79,8 +80,7 @@
   "2026-12-07 Legal fees: read Annual Statements of Affairs for 55 districts",
   "2026-12-07 Administrator pay: read reports or contracts for 41 districts",
   "2026-12-07 Salary schedules: read 2 new district(s); 70 in all",
-  "2026-12-07 Contracts: 761 new, 1 updated, 2 no longer posted",
-  "2026-12-07 Contracts: checked 865 districts; 263 have a contract on file (1496 documents)"
+  "2026-12-07 Contracts: 761 new, 1 updated, 2 no longer posted"
  ],
  "clauses": "2026-12-07",
  "contracts_checked": "2026-12-11",
@@ -97,7 +97,7 @@
   "2025",
   "2026"
  ],
- "news_checked": 79,
+ "news_checked": 0,
  "rc_columns": {
   "adminp": "% General Admin (sheet: Finance)",
   "cls": "Avg Class Size - All Grades",
@@ -156,6 +156,6 @@
   "sheet": "PositionCode-EmployerWorkingLoc",
   "wide": {}
  },
- "updated": "2026-12-11T17:00:31Z",
+ "updated": "2026-12-12T10:33:41Z",
  "websites": 785
 }
