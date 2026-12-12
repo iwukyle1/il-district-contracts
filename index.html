@@ -523,6 +523,7 @@ function card(g) {
     ${ebfHistHtml(g)}
     ${afrHtml(g)}
     ${budgetHtml(g)}
+    ${supHtml(g)}
     ${adminHtml(g)}
     ${legalHtml(g)}
     ${trendHtml(g)}
@@ -746,7 +747,7 @@ function foiaItems(g) {
       "Required to be posted on the district’s website (105 ILCS 5/10-20.44)" + (cur.length ? ` · ${cur.length} found online` : " · none found online")],
     ["sched", !SAL.d?.[g], "The salary schedules now in effect for all employee groups, and the number of employees on each step and lane of the teacher salary schedule", ""],
     ["eis", !adm?.y, "The Administrator and Teacher Salary and Benefits Report submitted to ISBE for the two most recent school years", "Required to be posted (105 ILCS 5/10-20.47)"],
-    ["supt", !(adm?.c||[]).some(x=>x.sup), "The current employment contract of the superintendent, including all amendments, and any performance goals and evaluations tied to compensation", ""],
+    ["supt", !SUPT[g] && !(adm?.c||[]).some(x=>x.sup), "The current employment contract of the superintendent, including all amendments, and any performance goals and evaluations tied to compensation", ""],
     ["asa", !LEG.d?.[g], `The Annual Statement of Affairs for fiscal year ${fy-1}`, "Lists payments to every vendor"],
     ["legal", false, "Invoices and payment records for legal services related to labor relations, collective bargaining, grievances and arbitration for the past three fiscal years", ""],
     ["ins", !INS.d?.[g], "Current health, dental and vision insurance premium rates by coverage tier, and the employer and employee share of each, for each employee group", ""],
@@ -1069,6 +1070,7 @@ const CMP = [
   ["Support staff, family coverage", g => insOther(g,"family"), v=>fmt(v,0)+"%", "high"],
   ["Budget, administration and legal costs"],
   ["Latest actual result of operations", g => { const y=Object.keys(BUD.a||{}).sort().pop(); const v=BUD.a?.[y]?.[g]; return v?v[4]:(y&&(BUD.deficit_only?.a||[]).includes(y)?"no deficit":null); }, v=>typeof v==="string"?v:$m(v), "txt"],
+  ["Superintendent contract salary", g => SUPT[g]?.salary || null, money, ""],
   ["Superintendent base salary", g => { const r=ADM.d?.[g]; const y=r&&Object.keys(r.y||{}).sort().pop(); return y?r.y[y].sup?.base:null; }, money, ""],
   ["Superintendent total with extras", g => { const r=ADM.d?.[g]; const y=r&&Object.keys(r.y||{}).sort().pop(); return y?r.y[y].sup?.tot:null; }, money, ""],
   ["Administrators (from salary report)", g => { const r=ADM.d?.[g]; const y=r&&Object.keys(r.y||{}).sort().pop(); return y?r.y[y].na:null; }, v=>fmt(v), ""],
@@ -1460,6 +1462,7 @@ function parseCSV(t) {
   if (f || row.length) { row.push(f); rows.push(row); }
   return rows.filter(r => r.length > 1 && !r[0].trim().startsWith("#"));
 }
+let SUPT = {};    // superintendent contracts, from FOIA responses (data/superintendents.csv)
 let STAFF = [];   // staff on each step and lane, from FOIA responses (data/staff_counts.csv)
 async function loadRates() {
   try { const t = await fetch("data/staff_counts.csv", {cache:"no-cache"}).then(r => r.ok ? r.text() : "");
@@ -1470,6 +1473,32 @@ async function loadRates() {
     const rs = parseCSV(t), h = rs.shift() || [];
     RATES = rs.map(r => Object.fromEntries(h.map((k,i) => [k.trim(), (r[i]||"").trim()]))).map(r => ({...r, year:+r.year, premium:+r.premium, employee:+r.employee}))
       .filter(r => r.district && r.premium); } catch (e) { RATES = []; }
+  try { const t = await fetch("data/superintendents.csv", {cache:"no-cache"}).then(r => r.ok ? r.text() : "");
+    const rs = parseCSV(t), h = rs.shift() || []; SUPT = {};
+    rs.map(r => Object.fromEntries(h.map((k,i) => [k.trim(), (r[i]||"").trim()]))).filter(r => r.district)
+      .forEach(r => { SUPT[r.district] = {...r, start:+r.start, end:+r.end, salary_year:+r.salary_year, salary:+r.salary||null, files:r.files?r.files.split(";").map(x=>x.trim()).filter(Boolean):[]}; });
+  } catch (e) { SUPT = {}; }
+}
+// The superintendent's contract: key terms and the document, from a FOIA response or the district's website
+function supHtml(g) {
+  const s = SUPT[g], docs = (CON.d?.[g]?.docs||[]).filter(d => d.k==="admin" && !d.gone);
+  const c = (ADM.d?.[g]?.c||[]).find(x=>x.sup);
+  const now = new Date(), fy = now.getMonth()>=6 ? now.getFullYear()+1 : now.getFullYear();
+  const rows = [];
+  if (s) {
+    const cur = s.end >= fy;
+    rows.push(`<div class="stats">${stat("Contract term", `${s.start}–${s.end}`, cur ? `runs through June 30, ${s.end}` : `<b>ended June 30, ${s.end}</b>`)}${s.salary?stat(`Salary, ${syLab(s.salary_year)}`, money(s.salary), s.raise?`raises: ${esc(s.raise)}`:""):""}</div>`);
+    if (s.extras) rows.push(`<p style="margin:8px 0 0"><b>Also in the contract:</b> ${esc(s.extras)}.</p>`);
+    if (s.note) rows.push(`<p class="note" style="margin-top:6px">${esc(s.note)}.</p>`);
+    if (s.files.length) rows.push(`<ul class="plain" style="margin-top:8px">${s.files.map(f => `<li><a href="data/foia/superintendent/${encodeURIComponent(f)}" target="_blank" rel="noopener">${esc(f.replace(/^\d+-/,"").replace(/\.pdf$/,"").replace(/-/g," ").replace(/\bfy/g,"FY").replace(/(\d{2,4}) (FY)?(\d{2,4})/g,"$1–$2$3").replace(/^./,x=>x.toUpperCase()))} ↗</a> <span class="tag">Obtained by FOIA</span></li>`).join("")}</ul>`);
+  } else if (c) {
+    rows.push(`<p style="margin:0">${[c.term&&`Term ${c.term[0]}–${c.term[1]}`, c.sal&&`salary ${money(c.sal)}`, c.raise&&`${fmt(c.raise,1)}% raises`].filter(Boolean).join(", ")}${c.perks?.length?`. Also: ${c.perks.join(", ")}`:""}.</p>`);
+  }
+  const posted = docs.filter(d => !s || !d.u.includes("/data/foia/"));
+  if (posted.length) rows.push(`<p style="margin:8px 0 0"><b>Posted by the district:</b> ${posted.map(d=>`<a href="${esc(d.u)}" target="_blank" rel="noopener">${esc(d.t||"Administrator contract")} ↗</a>`).join(" · ")}</p>`);
+  if (!rows.length) rows.push(`<p style="margin:0">We don’t have this district’s superintendent contract yet. It is a public record: <button type="button" class="lnk" onclick="foiaOpen('${g}')">request it with FOIA</button> and send it in so it can be added here.</p>`);
+  return `<div class="sec"><h3>Superintendent contract <small>${s?"from a FOIA response":docs.length?"posted by the district":"not on file"}</small></h3>${rows.join("")}
+    <p class="note">Compare the superintendent’s raises and extras with what the board offers staff at the table.</p></div>`;
 }
 const TIERS = ["Employee", "Employee & Spouse", "Employee & Children", "Family"];
 function ratesFor(g, unit, kind="medical") {
@@ -1610,6 +1639,7 @@ const SECS = [
   ["State funding over time", "ebf", "State funding", "New state money each year under Evidence-Based Funding (EBF), Illinois’ school funding formula.", 0],
   ["Annual Financial Report", "afr", "Audits", "The district’s audited books: revenue, spending and reserves, year by year.", 0],
   ["Budget vs. actual", "budget", "Budget vs. actual", "What the district planned in its budget compared with what actually happened.", 0],
+  ["Superintendent contract", "supt", "Superintendent", "The superintendent’s employment contract — how long it runs, salary, raises and extras.", 0],
   ["Administrator", "admin", "Administrator pay", "Superintendent and administrator pay and contracts.", 0],
   ["Trends", "trends", "Trends", "How enrollment, staff, pay and spending changed over recent years.", 0],
   ["In the news: spending", "news", "News", "", 0],
