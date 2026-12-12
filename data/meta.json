@@ -1,6 +1,10 @@
 {
  "afr_found": 84,
  "changes": [
+  "2026-12-12 Health insurance terms: found in 151 districts' contracts",
+  "2026-12-12 Salary schedules: read 1 new district(s); 78 in all",
+  "2026-12-12 Contracts: 8 new, 0 updated, 4 no longer posted",
+  "2026-12-12 Contracts: checked 1 districts; 275 have a contract on file (2137 documents)",
   "2026-12-12 Contracts: 4 new, 0 updated, 0 no longer posted",
   "2026-12-12 Contracts: checked 1 districts; 275 have a contract on file (2133 documents)",
   "2026-12-12 Annual Financial Reports: 84 districts post one; figures read from 50",
@@ -76,15 +80,11 @@
   "2026-12-07 Trends: added 2024 Report Card figures (866 districts)",
   "2026-12-07 Trends: added 2023 Report Card figures (867 districts)",
   "2026-12-07 Trends: added 2022 Report Card figures (865 districts)",
-  "2026-12-07 Trends: added 2021 Report Card figures (868 districts)",
-  "2026-12-07 Report Card: no column found for tabs, adfte (see data/rc_columns.txt for every column name in ISBE's file)",
-  "2026-12-07 Report Card figures updated to 2026 (864 districts)",
-  "2026-12-07 Legal fees: read Annual Statements of Affairs for 55 districts",
-  "2026-12-07 Administrator pay: read reports or contracts for 41 districts"
+  "2026-12-07 Trends: added 2021 Report Card figures (868 districts)"
  ],
  "clauses": "2026-12-07",
  "contracts_checked": "2026-12-12",
- "contracts_found": 2133,
+ "contracts_found": 2137,
  "districts_with_contracts": 275,
  "ebf_fy": 2027,
  "errors": [],
@@ -156,6 +156,6 @@
   "sheet": "PositionCode-EmployerWorkingLoc",
   "wide": {}
  },
- "updated": "2026-12-12T12:05:02Z",
+ "updated": "2026-12-12T12:08:48Z",
  "websites": 785
 }
