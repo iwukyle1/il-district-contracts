@@ -1,6 +1,7 @@
 {
  "afr_found": 84,
  "changes": [
+  "2026-12-13 Annual Financial Reports: 84 districts post one; figures read from 50",
   "2026-12-12 Health insurance terms: found in 152 districts' contracts",
   "2026-12-12 Contracts: 11 new, 0 updated, 4 no longer posted",
   "2026-12-12 Contracts: checked 2 districts; 276 have a contract on file (2140 documents)",
@@ -79,8 +80,7 @@
   "2026-12-07 Legal fees: read Annual Statements of Affairs for 58 districts",
   "2026-12-07 Legal fees: read Annual Statements of Affairs for 63 districts",
   "2026-12-07 Unfilled positions updated to ISBE's 2026 data set (1074 districts)",
-  "2026-12-07 Trends: added 2025 Report Card figures (864 districts)",
-  "2026-12-07 Trends: added 2024 Report Card figures (866 districts)"
+  "2026-12-07 Trends: added 2025 Report Card figures (864 districts)"
  ],
  "clauses": "2026-12-07",
  "contracts_checked": "2026-12-12",
@@ -156,6 +156,6 @@
   "sheet": "PositionCode-EmployerWorkingLoc",
   "wide": {}
  },
- "updated": "2026-12-12T12:14:09Z",
+ "updated": "2026-12-13T10:42:31Z",
  "websites": 785
 }
