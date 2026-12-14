@@ -1,6 +1,15 @@
 {
- "afr_found": 84,
+ "afr_found": 87,
  "changes": [
+  "2026-12-14 Contract language library: 301 contracts, 24 topics",
+  "2026-12-14 Annual Financial Reports: 87 districts post one; figures read from 51",
+  "2026-12-14 Legal fees: read Annual Statements of Affairs for 61 districts",
+  "2026-12-14 Administrator pay: read reports or contracts for 43 districts",
+  "2026-12-14 FOIA contacts: looked at 761 districts; found 6 email addresses and 31 online request forms",
+  "2026-12-14 Contracts: 45 new, 1 updated, 33 no longer posted",
+  "2026-12-14 Contracts: checked 865 districts; 276 have a contract on file (2191 documents)",
+  "2026-12-14 Websites: none found for 80 districts — add them to data/websites.csv: Bond County Community Unit School District 2; Hononegah Community High School District 207; Pecatonica Community Unit School District 321; River Trails School District 26; Rosemont Elementary School District 78; River Forest School District 90",
+  "2026-12-14 Websites: 785 of 865 districts on file",
   "2026-12-13 Annual Financial Reports: 84 districts post one; figures read from 50",
   "2026-12-12 Health insurance terms: found in 152 districts' contracts",
   "2026-12-12 Contracts: 11 new, 0 updated, 4 no longer posted",
@@ -71,20 +80,11 @@
   "2026-12-07 Legal fees: read Annual Statements of Affairs for 60 districts",
   "2026-12-07 Administrator pay: read reports or contracts for 42 districts",
   "2026-12-07 Salary schedules: read 1 new district(s); 71 in all",
-  "2026-12-07 Contracts: 439 new, 1 updated, 9 no longer posted",
-  "2026-12-07 Contracts: checked 865 districts; 265 have a contract on file (2059 documents)",
-  "2026-12-07 Contracts: 399 new, 0 updated, 2 no longer posted",
-  "2026-12-07 Contracts: checked 9 districts; 263 have a contract on file (1516 documents)",
-  "2026-12-07 Contracts: 398 new, 0 updated, 2 no longer posted",
-  "2026-12-07 Contracts: checked 1 districts; 263 have a contract on file (1496 documents)",
-  "2026-12-07 Legal fees: read Annual Statements of Affairs for 58 districts",
-  "2026-12-07 Legal fees: read Annual Statements of Affairs for 63 districts",
-  "2026-12-07 Unfilled positions updated to ISBE's 2026 data set (1074 districts)",
-  "2026-12-07 Trends: added 2025 Report Card figures (864 districts)"
+  "2026-12-07 Contracts: 439 new, 1 updated, 9 no longer posted"
  ],
- "clauses": "2026-12-07",
- "contracts_checked": "2026-12-12",
- "contracts_found": 2140,
+ "clauses": "2026-12-14",
+ "contracts_checked": "2026-12-14",
+ "contracts_found": 2191,
  "districts_with_contracts": 276,
  "ebf_fy": 2027,
  "errors": [],
@@ -156,6 +156,6 @@
   "sheet": "PositionCode-EmployerWorkingLoc",
   "wide": {}
  },
- "updated": "2026-12-13T10:42:31Z",
+ "updated": "2026-12-14T08:32:55Z",
  "websites": 785
 }
