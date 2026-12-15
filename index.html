@@ -189,6 +189,24 @@ details.panel > summary .sumd{display:block;color:var(--mute);font-size:14.5px;m
 details.panel[open] > summary{margin-bottom:12px}
 #toTop{position:fixed;right:16px;bottom:16px;z-index:20;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:10px 14px;font:600 14px "Public Sans",system-ui,sans-serif;box-shadow:0 2px 10px rgba(0,0,0,.12);cursor:pointer}
 @media print{.jump,#toTop,.start,.glance .lnk{display:none!important}.sec.col > :not(h3){display:revert!important}}
+.flags{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 12px}
+.flag{flex:1 1 240px;padding:9px 12px;border-radius:10px;border:2px solid;font-size:13px;line-height:1.4}
+.flag b{display:block;font-size:16px;line-height:1.2;margin-bottom:2px}
+.flag.tl{border-color:#c9473d;background:light-dark(#fdf1ef,#2a1714)}.flag.tl b{color:#c9473d}
+.flag.ah{border-color:#b7791f;background:light-dark(#fff7e8,#2a2112)}.flag.ah b{color:light-dark(#9a5b00,#f0b252)}
+.sgap{margin:10px 0 12px;padding:12px 14px;border-radius:12px;border:2px solid #c9473d;background:light-dark(#fdf1ef,#2a1714)}
+.sgap>b{display:block;font-size:17px;color:#c9473d;line-height:1.25}
+.sgap p{margin:6px 0;font-size:14px}
+.sgap ul{list-style:none;margin:8px 0 4px;padding:0}
+.sgap li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 10px;padding:6px 0;border-top:1px solid var(--line);font-size:14px}
+.sgap li>span:first-child{flex:1 1 55%}.sgap li>span:nth-child(2){flex:0 1 auto;text-align:right}
+.sgap li em{font-style:normal;font-weight:800;color:#c9473d}.sgap li small{display:block;color:var(--mute);font-size:12px}
+.sgap .src{font-size:12px;color:var(--mute)}
+.why{flex-basis:100%;margin:2px 0 0}.why summary{cursor:pointer;font-size:13px;font-weight:700;color:#c9473d;min-height:28px}.why p{margin:4px 0 2px;font-size:13px;line-height:1.45}
+.sgap.adm{border-color:#b7791f;background:light-dark(#fff7e8,#2a2112)}.sgap.adm>b{color:light-dark(#9a5b00,#f0b252)}
+.sgap.ok{border-color:#2e7d4f;background:light-dark(#eef8f1,#13251a)}.sgap.ok>b{color:#2e7d4f}
+.row.hl{border-radius:8px;padding:6px 8px;margin:0 -8px}.row.hl.tl{background:light-dark(#fdf1ef,#2a1714)}.row.hl.tl .val{color:#c9473d}.row.hl.ah{background:light-dark(#fff7e8,#2a2112)}.row.hl.ah .val{color:light-dark(#9a5b00,#f0b252)}
+.row .short{font-weight:700;color:#c9473d}.row.ah .short{color:light-dark(#9a5b00,#f0b252)}
 </style>
 </head>
 <body>
@@ -467,6 +485,66 @@ function contractsHtml(g) {
   const chk = c?.chk ? `checked ${dateFmt(c.chk)}` : "";
   return `<div class="sec"><h3>Union contracts <small>${chk}${docs.length?` · <a href="${issue}" target="_blank" rel="noopener">report a problem</a>`:""}</small></h3>${h}</div>`;
 }
+// ---------------------------------------------------------------- staffing gaps (same method as the school-funding map site)
+// Guidelines: counselors 1:250 (ASCA), psychologists 1:500 (NASP), social workers 1:250 (SSWAA), nurses 1:750 (common benchmark).
+// Teachers and administrators have no national guideline, so they are compared with the district of the typical Illinois
+// student in the same kind of district (enrollment-weighted median of elementary, high school or unit districts).
+const SGD = [["counselor","counselors","cofte",250,"American School Counselor Association"],["psychologist","psychologists","psfte",500,"National Association of School Psychologists"],
+  ["social worker","social workers","swfte",250,"School Social Work Association of America"],["nurse","nurses","nufte",750,"common benchmark"]];
+const SWHY = {teacher:"In Tennessee’s STAR experiment, students placed in smaller classes in kindergarten through 3rd grade scored higher and were later more likely to go to college; gains were largest for low-income students.",
+  counselor:"Adding one counselor to a school reduced misbehavior and raised test scores about as much as hiring stronger teachers or cutting class sizes; better counselors also raise graduation and college-going.",
+  psychologist:"School mental health clinicians increase the number of students who get care and reduce reported suicide attempts. School psychologists also run the evaluations students need for special education.",
+  "social worker":"On-site mental health staff were linked to more students getting care, fewer suspensions and better attendance.",
+  nurse:"Students seen by a school nurse were sent home 5% of the time, versus 18% when an unlicensed employee handled the visit; students with asthma missed fewer days in schools with a full-time nurse."};
+const kindOf = g => { const t = (D[g]?.t||""); return /^Elem/i.test(t) ? "E" : /^High/i.test(t) ? "S" : /^Unit/i.test(t) ? "U" : null; };
+const KINDN = {E:"elementary", S:"high school", U:"unit (K–12)"};
+let STTYPE = null;
+function stType(T) {
+  if (!T) return null;
+  if (!STTYPE) { STTYPE = {};
+    const m = a => { a.sort((x,y)=>x[0]-y[0]); const tot = a.reduce((s,x)=>s+x[1],0); let c = 0; for (const x of a) { c += x[1]; if (c >= tot/2) return x[0]; } return null; };
+    for (const K of ["E","S","U"]) { const tr=[], ad=[], rr={};
+      for (const g in RC.d) { if (kindOf(g)!==K) continue; const e = rc(g,"enr"); if (!(e>0)) continue;
+        const tf = rc(g,"tfte"); if (tf>0) tr.push([e/tf, e]);
+        const a = rc(g,"pad"); if (a>0) ad.push([a, e]);
+        for (const [, , fk] of SGD) { const f = rc(g,fk); if (f>0) (rr[fk] = rr[fk]||[]).push([e/f, e]); } }
+      STTYPE[K] = {tr:m(tr), ad:m(ad), r:Object.fromEntries(Object.entries(rr).map(([k,a])=>[k,m(a)]))}; } }
+  return STTYPE[T] || null;
+}
+function staffGap(g) { const e = rc(g,"enr"); if (!(e>0)) return null;
+  return SGD.map(([one,many,fk,std,org]) => { const raw = rc(g,fk), rep = raw!=null, fte = raw>0 ? raw : 0, need = e/std;
+    return {one, many, fk, std, org, fte, need, rep, short: rep ? Math.max(0, need-fte) : 0, per: fte>0 ? e/fte : null}; }); }
+function teachGap(g) { const K = kindOf(g), M = stType(K), e = rc(g,"enr"), f = rc(g,"tfte");
+  if (!M?.tr || !(e>0) || !(f>0)) return null; const per = e/f, need = e/M.tr, short = need - f;
+  return {per, med:M.tr, fte:f, need, short:(short>=0.5 && per>M.tr*1.03) ? short : 0, kind:KINDN[K]}; }
+function adminHeavy(g) { const K = kindOf(g), M = stType(K), a = rc(g,"pad"); return M?.ad && a>0 && a < M.ad*0.8 ? {a, med:M.ad, kind:KINDN[K]} : null; }
+function staffNeeds(g) {   // used by the summary box, the jump-to glance and the fact sheet
+  const G = staffGap(g) || [], T = teachGap(g), miss = G.filter(x => x.short >= 0.5), ts = T?.short ? Math.round(T.short) : 0;
+  return {G, T, miss, ts, tot: miss.reduce((a,x)=>a+Math.round(x.short),0) + ts, ah: adminHeavy(g)}; }
+function staffFlags(g) {
+  const {T, ah} = staffNeeds(g), f = [];
+  if (T?.short) f.push(`<div class="flag tl"><b>Teacher-light district</b>1 teacher for every ${T.per.toFixed(1)} students. The typical Illinois ${T.kind} district has 1 for every ${T.med.toFixed(1)}. It would need about ${fmt(Math.round(T.short))} more ${Math.round(T.short)===1?"teacher":"teachers"} to match.</div>`);
+  if (ah) f.push(`<div class="flag ah"><b>Administrator-heavy district</b>1 administrator for every ${fmt(Math.round(ah.a))} students. The typical Illinois ${ah.kind} district has 1 for every ${fmt(Math.round(ah.med))}.</div>`);
+  return f.length ? `<div class="flags">${f.join("")}</div>` : "";
+}
+function staffGapHTML(g) {
+  const {G, T, miss, ts, tot, ah} = staffNeeds(g), e = rc(g,"enr"); if (!G.length) return "";
+  const why = k => SWHY[k] ? `<details class="why"><summary>Why it matters for students</summary><p>${SWHY[k]}</p></details>` : "";
+  const sal = rc(g,"salt"), cost = ts && sal ? ts*sal : 0;
+  let h = "";
+  if (!miss.length && !ts) h = `<div class="sgap ok"><b>Educators meet recommended levels</b><p>This district has at least as many teachers per student as the typical Illinois ${T?.kind||""} district, and reports enough counselors, psychologists, social workers and nurses to meet national guidelines for ${fmt(Math.round(e))} students.</p></div>`;
+  else {
+    const rows = miss.map(x => { const r = x.per ? Math.round(x.per) : null, k = r ? r/x.std : null;
+      return `<li><span><b>${x.many[0].toUpperCase()+x.many.slice(1)}</b> ${x.fte%1?x.fte.toFixed(1):x.fte} on staff · ${Math.ceil(x.need)} recommended</span><span><em>${Math.round(x.short)} short</em><small>${r?`1 per ${fmt(r)} students${k>=1.5?` · ${k.toFixed(1)}× the recommended load`:""} (guideline 1 per ${x.std})`:`none on staff (guideline 1 per ${x.std})`}</small></span>${why(x.one)}</li>`; }).join("");
+    const trow = ts ? `<li><span><b>Teachers</b> ${fmt(Math.round(T.fte))} on staff · ${fmt(Math.round(T.need))} to match the typical ${T.kind} district</span><span><em>${fmt(ts)} short</em><small>1 per ${T.per.toFixed(1)} students (typical: 1 per ${T.med.toFixed(1)})${cost?` · about ${bigMoney(cost)} a year at the average teacher salary`:""}</small></span>${why("teacher")}</li>` : "";
+    const parts = [...(ts?[`${fmt(ts)} more ${ts===1?"teacher":"teachers"}`]:[]), ...miss.map(x => `${Math.round(x.short)} more ${Math.round(x.short)===1?x.one:x.many}`)];
+    const notRep = G.filter(x => !x.rep).map(x => x.many);
+    h = `<div class="sgap"><b>About ${fmt(tot)} ${tot===1?"educator":"educators"} short of recommended levels</b><p>To serve its ${fmt(Math.round(e))} students at ${ts?"the typical Illinois class load and ":""}national guidelines, this district would need about ${parts.join(", ").replace(/, ([^,]*)$/," and $1")}.</p><ul>${trow}${rows}</ul>
+      <p class="src">${ts?`Teachers: students enrolled ÷ teacher FTE, compared with the district of the typical Illinois ${T.kind} student. `:""}Guidelines: counselors 1 per 250 (ASCA), psychologists 1 per 500 (NASP), social workers 1 per 250 (SSWAA), nurses 1 per 750.${notRep.length?` Not reported to ISBE, so left out: ${notRep.join(", ")}.`:""} Districts in a special education cooperative may get some psychologists and social workers through the co-op; those are not counted here.</p></div>`;
+  }
+  if (ah) h += `<div class="sgap adm"><b>More administrators per student than the typical ${ah.kind} district</b><p>This district has 1 administrator for every ${fmt(Math.round(ah.a))} students. The typical Illinois ${ah.kind} district has 1 for every ${fmt(Math.round(ah.med))}${(()=>{ const n = Math.round(e/ah.a - e/ah.med); return n>=1 ? ` — about ${fmt(n)} more ${n===1?"administrator":"administrators"} than a typical district this size` : ""; })()}.${ts?` At the same time, it would need about ${fmt(ts)} more teachers to match the typical class load.`:""}</p><p class="src">Students per administrator, Illinois Report Card, compared with the district of the typical Illinois ${ah.kind} student.</p></div>`;
+  return h;
+}
 function meterRow(k, label, g) {
   const v = rc(g,k); if (v==null && ["pcs","pte","pth"].includes(k)) return "";
   const rec = RECO[k], med = MED[k];
@@ -475,9 +553,16 @@ function meterRow(k, label, g) {
   const pct = x => Math.min(100, x/max*100).toFixed(1)+"%";
   const cmp = [rec?.[1], med ? `IL median district 1 : ${fmt(med)}` : ""].filter(Boolean).join(" · ");
   const fte = {pco:"cofte",pnu:"nufte",pps:"psfte",psw:"swfte"}[k], f = fte ? rc(g,fte) : null;
-  return `<div class="row"><div class="top"><span class="lab">${label}</span><span class="val num">${v?ratio(v):"none reported"}</span></div>
+  // highlight: worse than the guideline (support staff), or than the typical district of this kind (teachers, administrators)
+  let hl = "", note = "";
+  const M = stType(kindOf(g)), gp = fte ? (staffGap(g)||[]).find(x=>x.fk===fte) : null;
+  if (gp && gp.short >= 0.5) { hl = "hl tl"; note = `${Math.round(gp.short)} short of the guideline`; }
+  else if (fte && M?.r?.[fte] && v > M.r[fte]*1.03) { hl = "hl tl"; note = `above the typical ${KINDN[kindOf(g)]} district (1 : ${fmt(Math.round(M.r[fte]))})`; }
+  if ((k==="pte"||k==="pth") && v) { const T = teachGap(g); if (T?.short) { hl = "hl tl"; note = `${fmt(Math.round(T.short))} teachers short of the typical ${T.kind} district (1 : ${T.med.toFixed(1)} enrolled)`; } }
+  if (k==="pad") { const ah = adminHeavy(g); if (ah) { hl = "hl ah"; note = `administrator-heavy: the typical ${ah.kind} district has 1 : ${fmt(Math.round(ah.med))}`; } else if (M?.ad && v) note = `typical ${KINDN[kindOf(g)]} district 1 : ${fmt(Math.round(M.ad))}`; }
+  return `<div class="row ${hl}"><div class="top"><span class="lab">${label}</span><span class="val num">${v?ratio(v):"none reported"}</span></div>
     ${v?`<div class="meter" aria-hidden="true"><i class="${cls}" style="width:${pct(v)}"></i>${rec?`<b style="left:${pct(rec[0])}" title="Recommended"></b>`:""}${med?`<b class="st" style="left:${pct(med)}" title="Illinois median"></b>`:""}</div>`:""}
-    <div class="cmp">${f!=null?`${fmt(f,1)} full-time staff · `:""}${cmp}${v&&rec?` · ${v<=rec[0]?"meets the recommendation":`${(v/rec[0]).toFixed(1)}× the recommended caseload`}`:""}</div></div>`;
+    <div class="cmp">${f!=null?`${fmt(f,1)} full-time staff · `:""}${cmp}${v&&rec?` · ${v<=rec[0]?"meets the recommendation":`${(v/rec[0]).toFixed(1)}× the recommended caseload`}`:""}${note?` · ${hl?`<span class="short">${note}</span>`:note}`:""}</div></div>`;
 }
 function stat(k, v, c) { return `<div class="stat"><div class="k">${k}</div><div class="v num">${v}</div>${c?`<div class="c">${c}</div>`:""}</div>`; }
 function card(g) {
@@ -510,8 +595,8 @@ function card(g) {
     </header>
     ${glanceHtml(g)}
     ${contractsHtml(g)}
-    <div class="sec"><h3>Students per staff member <small>${yr}</small></h3><div class="rows">${ratios}</div>
-      <p class="note">Shorter bars are better. Black tick = professional recommendation; grey tick = the median Illinois district.</p></div>
+    <div class="sec"><h3>Students per staff member <small>${yr}</small></h3>${staffFlags(g)}${staffGapHTML(g)}<div class="rows">${ratios}</div>
+      <p class="note">Shorter bars are better. Black tick = professional recommendation; grey tick = the median Illinois district. Shaded rows are short of the guideline or of the typical Illinois district of the same kind (enrollment-weighted median of elementary, high school or unit districts).</p></div>
     <div class="sec"><h3>Money and staff <small>${yr}${EBF.fy?` · EBF FY ${EBF.fy}`:""}</small></h3><div class="stats">${sp.join("")}</div></div>
     ${salaryHtml(g)}
     ${peerHtml(g)}
@@ -1090,6 +1175,9 @@ const CMP = [
   ["County", g => D[g].c, null, "txt"],
   ["Students per staff member"],
   ...RATIOS.map(([k,l]) => [l, g => rc(g,k) || null, ratio, "low"]),
+  ["Educators short of recommended levels", g => RC.d[g] ? staffNeeds(g).tot : null, v=>fmt(v), "low"],
+  ["Teachers short of the typical district", g => RC.d[g] ? staffNeeds(g).ts : null, v=>fmt(v), "low"],
+  ["Administrator-heavy?", g => RC.d[g] ? (adminHeavy(g) ? "yes" : "no") : null, null, "txt"],
   ["Money"],
   ["Total spending per pupil", g => rc(g,"oepp"), money, "high"],
   ["Instructional spending per pupil", g => rc(g,"iepp"), money, "high"],
@@ -1711,6 +1799,10 @@ function glanceHtml(g) {
   else if (fam != null) out.push(link("insurance", `The board pays <b>${fmt(fam,0)}%</b> of the family health premium for teachers.`));
   // staffing
   const rt = rc(g, "ret");
+  { const n = staffNeeds(g), parts = [];
+    if (n.tot) parts.push(`about <b>${fmt(n.tot)} ${n.tot===1?"educator":"educators"} short</b> of recommended levels (${[...(n.ts?[`${fmt(n.ts)} teachers`]:[]), ...n.miss.map(x=>`${Math.round(x.short)} ${Math.round(x.short)===1?x.one:x.many}`)].join(", ")})`);
+    if (n.ah) parts.push(`<b>administrator-heavy</b> (1 per ${fmt(Math.round(n.ah.a))} students vs. 1 per ${fmt(Math.round(n.ah.med))} in the typical ${n.ah.kind} district)`);
+    if (parts.length) out.push(link("ratios", `Staffing: ${parts.join("; and ")}.`)); }
   if (rt != null && MED.ret && rt < MED.ret - 2) out.push(link("staffing", `Teacher retention is <b>${fmt(rt,1)}%</b>, below the state median of ${fmt(MED.ret,1)}%.`));
   // levy
   const lv = levyRows(g), lows = lv.filter((x,i) => i && x.ty === lv[i-1].ty+1 && !x.dup && !lv[i-1].dup && capFor(x.ty) != null && (x.ext/lv[i-1].ext-1)*100 < capFor(x.ty) - 0.5);
