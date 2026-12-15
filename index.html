@@ -514,16 +514,17 @@ function stType(T) {
 function staffGap(g) { const e = rc(g,"enr"); if (!(e>0)) return null;
   return SGD.map(([one,many,fk,std,org]) => { const raw = rc(g,fk), rep = raw!=null, fte = raw>0 ? raw : 0, need = e/std;
     return {one, many, fk, std, org, fte, need, rep, short: rep ? Math.max(0, need-fte) : 0, per: fte>0 ? e/fte : null}; }); }
-function teachGap(g) { const K = kindOf(g), M = stType(K), e = rc(g,"enr"), f = rc(g,"tfte");
-  if (!M?.tr || !(e>0) || !(f>0)) return null; const per = e/f, need = e/M.tr, short = need - f;
-  return {per, med:M.tr, fte:f, need, short:(short>=0.5 && per>M.tr*1.03) ? short : 0, kind:KINDN[K]}; }
+function teachGap(g) {   // students per teacher (Report Card) vs. the Illinois median district; high school districts use the high school ratio
+  const e = rc(g,"enr"), k = D[g]?.t==="High School" ? (rc(g,"pth") ? "pth" : "pte") : (rc(g,"pte") ? "pte" : "pth"), per = rc(g,k), med = MED[k];
+  if (!(e>0) || !(per>0) || !(med>0)) return null; const fte = e/per, need = e/med, short = need - fte;
+  return {k, per, med, fte, need, short:(per>med && short>=0.5) ? short : 0, lvl: k==="pth" ? "high school" : "elementary"}; }
 function adminHeavy(g) { const K = kindOf(g), M = stType(K), a = rc(g,"pad"); return M?.ad && a>0 && a < M.ad ? {a, med:M.ad, kind:KINDN[K]} : null; }   // fewer students per administrator than the typical district = administrator-heavy
 function staffNeeds(g) {   // used by the summary box, the jump-to glance and the fact sheet
   const G = staffGap(g) || [], T = teachGap(g), miss = G.filter(x => x.short >= 0.5), ts = T?.short ? Math.round(T.short) : 0;
   return {G, T, miss, ts, tot: miss.reduce((a,x)=>a+Math.round(x.short),0) + ts, ah: adminHeavy(g)}; }
 function staffFlags(g) {
   const {T, ah} = staffNeeds(g), f = [];
-  if (T?.short) f.push(`<div class="flag tl"><b>Teacher-light district</b>1 teacher for every ${T.per.toFixed(1)} students. The typical Illinois ${T.kind} district has 1 for every ${T.med.toFixed(1)}. It would need about ${fmt(Math.round(T.short))} more ${Math.round(T.short)===1?"teacher":"teachers"} to match.</div>`);
+  if (T?.short) f.push(`<div class="flag tl"><b>Teacher-light district</b>1 teacher for every ${fmt(T.per,0)} students (${T.lvl} classes). The Illinois median district has 1 for every ${fmt(T.med,0)}. It would need about ${fmt(Math.round(T.short))} more ${Math.round(T.short)===1?"teacher":"teachers"} to reach the state median.</div>`);
   if (ah) f.push(`<div class="flag ah"><b>Administrator-heavy district</b>1 administrator for every ${fmt(Math.round(ah.a))} students. The typical Illinois ${ah.kind} district has 1 for every ${fmt(Math.round(ah.med))}.</div>`);
   return f.length ? `<div class="flags">${f.join("")}</div>` : "";
 }
@@ -532,17 +533,17 @@ function staffGapHTML(g) {
   const why = k => SWHY[k] ? `<details class="why"><summary>Why it matters for students</summary><p>${SWHY[k]}</p></details>` : "";
   const sal = rc(g,"salt"), cost = ts && sal ? ts*sal : 0;
   let h = "";
-  if (!miss.length && !ts) h = `<div class="sgap ok"><b>Educators meet recommended levels</b><p>This district has at least as many teachers per student as the typical Illinois ${T?.kind||""} district, and reports enough counselors, psychologists, social workers and nurses to meet national guidelines for ${fmt(Math.round(e))} students.</p></div>`;
+  if (!miss.length && !ts) h = `<div class="sgap ok"><b>Educators meet recommended levels</b><p>Its students per teacher is at or below the Illinois median, and it reports enough counselors, psychologists, social workers and nurses to meet national guidelines for ${fmt(Math.round(e))} students.</p></div>`;
   else {
     const rows = miss.map(x => { const r = x.per ? Math.round(x.per) : null, k = r ? r/x.std : null;
       return `<li><span><b>${x.many[0].toUpperCase()+x.many.slice(1)}</b> ${x.fte%1?x.fte.toFixed(1):x.fte} on staff · ${Math.ceil(x.need)} recommended</span><span><em>${Math.round(x.short)} short</em><small>${r?`1 per ${fmt(r)} students${k>=1.5?` · ${k.toFixed(1)}× the recommended load`:""} (guideline 1 per ${x.std})`:`none on staff (guideline 1 per ${x.std})`}</small></span>${why(x.one)}</li>`; }).join("");
-    const trow = ts ? `<li><span><b>Teachers</b> ${fmt(Math.round(T.fte))} on staff · ${fmt(Math.round(T.need))} to match the typical ${T.kind} district</span><span><em>${fmt(ts)} short</em><small>1 per ${T.per.toFixed(1)} students (typical: 1 per ${T.med.toFixed(1)})${cost?` · about ${bigMoney(cost)} a year at the average teacher salary`:""}</small></span>${why("teacher")}</li>` : "";
+    const trow = ts ? `<li><span><b>Teachers</b> 1 per ${fmt(T.per,0)} students (${T.lvl}) · state median 1 per ${fmt(T.med,0)}</span><span><em>${fmt(ts)} short</em><small>${cost?`about ${bigMoney(cost)} a year at the average teacher salary`:"to reach the state median"}</small></span>${why("teacher")}</li>` : "";
     const parts = [...(ts?[`${fmt(ts)} more ${ts===1?"teacher":"teachers"}`]:[]), ...miss.map(x => `${Math.round(x.short)} more ${Math.round(x.short)===1?x.one:x.many}`)];
     const notRep = G.filter(x => !x.rep).map(x => x.many);
-    h = `<div class="sgap"><b>About ${fmt(tot)} ${tot===1?"educator":"educators"} short of recommended levels</b><p>To serve its ${fmt(Math.round(e))} students at ${ts?"the typical Illinois class load and ":""}national guidelines, this district would need about ${parts.join(", ").replace(/, ([^,]*)$/," and $1")}.</p><ul>${trow}${rows}</ul>
-      <p class="src">${ts?`Teachers: students enrolled ÷ teacher FTE, compared with the district of the typical Illinois ${T.kind} student. `:""}Guidelines: counselors 1 per 250 (ASCA), psychologists 1 per 500 (NASP), social workers 1 per 250 (SSWAA), nurses 1 per 750.${notRep.length?` Not reported to ISBE, so left out: ${notRep.join(", ")}.`:""} Districts in a special education cooperative may get some psychologists and social workers through the co-op; those are not counted here.</p></div>`;
+    h = `<div class="sgap"><b>About ${fmt(tot)} ${tot===1?"educator":"educators"} short of recommended levels</b><p>To serve its ${fmt(Math.round(e))} students at ${ts?"the state-median students per teacher and ":""}national guidelines, this district would need about ${parts.join(", ").replace(/, ([^,]*)$/," and $1")}.</p><ul>${trow}${rows}</ul>
+      <p class="src">${ts?`Teachers: Illinois Report Card students per teacher (${T.lvl}) compared with the median Illinois district; teachers on staff = enrollment ÷ that ratio. `:""}Guidelines: counselors 1 per 250 (ASCA), psychologists 1 per 500 (NASP), social workers 1 per 250 (SSWAA), nurses 1 per 750.${notRep.length?` Not reported to ISBE, so left out: ${notRep.join(", ")}.`:""} Districts in a special education cooperative may get some psychologists and social workers through the co-op; those are not counted here.</p></div>`;
   }
-  if (ah) h += `<div class="sgap adm"><b>More administrators per student than the typical ${ah.kind} district</b><p>This district has 1 administrator for every ${fmt(Math.round(ah.a))} students. The typical Illinois ${ah.kind} district has 1 for every ${fmt(Math.round(ah.med))}${(()=>{ const n = Math.round(e/ah.a - e/ah.med); return n>=1 ? ` — about ${fmt(n)} more ${n===1?"administrator":"administrators"} than a typical district this size` : ""; })()}.${ts?` At the same time, it would need about ${fmt(ts)} more teachers to match the typical class load.`:""}</p><p class="src">Students per administrator, Illinois Report Card, compared with the district of the typical Illinois ${ah.kind} student.</p></div>`;
+  if (ah) h += `<div class="sgap adm"><b>More administrators per student than the typical ${ah.kind} district</b><p>This district has 1 administrator for every ${fmt(Math.round(ah.a))} students. The typical Illinois ${ah.kind} district has 1 for every ${fmt(Math.round(ah.med))}${(()=>{ const n = Math.round(e/ah.a - e/ah.med); return n>=1 ? ` — about ${fmt(n)} more ${n===1?"administrator":"administrators"} than a typical district this size` : ""; })()}.${ts?` At the same time, it would need about ${fmt(ts)} more teachers to reach the state-median students per teacher.`:""}</p><p class="src">Students per administrator, Illinois Report Card, compared with the district of the typical Illinois ${ah.kind} student.</p></div>`;
   return h;
 }
 function meterRow(k, label, g) {
@@ -558,7 +559,7 @@ function meterRow(k, label, g) {
   const M = stType(kindOf(g)), gp = fte ? (staffGap(g)||[]).find(x=>x.fk===fte) : null;
   if (gp && gp.short >= 0.5) { hl = "hl tl"; note = `${Math.round(gp.short)} short of the guideline`; }
   else if (fte && M?.r?.[fte] && v > M.r[fte]*1.03) { hl = "hl tl"; note = `above the typical ${KINDN[kindOf(g)]} district (1 : ${fmt(Math.round(M.r[fte]))})`; }
-  if ((k==="pte"||k==="pth") && v) { const T = teachGap(g); if (T?.short) { hl = "hl tl"; note = `${fmt(Math.round(T.short))} teachers short of the typical ${T.kind} district (1 : ${T.med.toFixed(1)} enrolled)`; } }
+  if ((k==="pte"||k==="pth") && v && med && v > med) { const T = teachGap(g); hl = "hl tl"; note = T?.k===k && T.short ? `${fmt(Math.round(T.short))} ${Math.round(T.short)===1?"teacher":"teachers"} short of the state median` : `above the state median`; }
   if (k==="pad") { const ah = adminHeavy(g); if (ah) { hl = "hl ah"; note = `administrator-heavy: the typical ${ah.kind} district has 1 : ${fmt(Math.round(ah.med))}`; } else if (M?.ad && v) note = `typical ${KINDN[kindOf(g)]} district 1 : ${fmt(Math.round(M.ad))}`; }
   return `<div class="row ${hl}"><div class="top"><span class="lab">${label}</span><span class="val num">${v?ratio(v):"none reported"}</span></div>
     ${v?`<div class="meter" aria-hidden="true"><i class="${cls}" style="width:${pct(v)}"></i>${rec?`<b style="left:${pct(rec[0])}" title="Recommended"></b>`:""}${med?`<b class="st" style="left:${pct(med)}" title="Illinois median"></b>`:""}</div>`:""}
@@ -1191,7 +1192,7 @@ const CMP = [
   ["Students per staff member"],
   ...RATIOS.map(([k,l]) => [l, g => rc(g,k) || null, ratio, "low"]),
   ["Educators short of recommended levels", g => RC.d[g] ? staffNeeds(g).tot : null, v=>fmt(v), "low"],
-  ["Teachers short of the typical district", g => RC.d[g] ? staffNeeds(g).ts : null, v=>fmt(v), "low"],
+  ["Teachers short of the state median", g => RC.d[g] ? staffNeeds(g).ts : null, v=>fmt(v), "low"],
   ["Administrator-heavy?", g => RC.d[g] ? (adminHeavy(g) ? "yes" : "no") : null, null, "txt"],
   ["Money"],
   ["Total spending per pupil", g => rc(g,"oepp"), money, "high"],
