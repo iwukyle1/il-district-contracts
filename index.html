@@ -166,6 +166,9 @@ footer p{margin:6px 0;max-width:90ch}
 .sec.col h3[role=button]::before{transform:rotate(-90deg)}
 .sec.col > :not(h3){display:none!important}
 .sec .lead{margin:0 0 10px;color:var(--mute);font-size:14.5px}
+.prop input{width:58px;height:34px;border:1px solid var(--line);border-radius:8px;padding:0 6px;font:inherit;background:var(--card);color:var(--ink)}
+.prop{font-size:13px}.prop th,.prop td{padding:4px 5px;white-space:nowrap;min-width:0!important}.prop td:first-child{white-space:nowrap}
+details.peered{margin:0 0 10px}details.peered summary{cursor:pointer;font-weight:600;color:var(--acc)}
 .glance{background:color-mix(in srgb,var(--acc) 7%,var(--card));border:1px solid color-mix(in srgb,var(--acc) 30%,var(--line));border-radius:12px;padding:14px 18px;margin:16px 0 6px}
 .glance h3{font-size:17px;margin:0 0 6px;text-transform:none;letter-spacing:0;color:var(--ink)}
 .glance ul{margin:0;padding-left:20px}.glance li{margin:5px 0;line-height:1.45}
@@ -287,7 +290,8 @@ details.panel[open] > summary{margin-bottom:12px}
     <ul class="cal" id="cal"></ul>
   </details>
   <details class="panel wide" id="pn-set"><summary><h2>Recent settlements: new contracts and their raises</h2><span class="sumd">Contracts that started this year, last year or next year, with the first-year raise where the salary schedule could be read.</span></summary>
-    <div class="filters"><select id="setCty" aria-label="County"></select><select id="setUnit" aria-label="Employee group"></select></div>
+    <div class="filters"><select id="setCty" aria-label="County"></select><select id="setUnit" aria-label="Employee group"></select><select id="setTyp" aria-label="District type"><option value="">All district types</option><option>Elementary</option><option>High School</option><option>Unit</option></select>
+      <button class="btn" type="button" onclick="setCsv()">Download spreadsheet (CSV)</button></div>
     <p class="note" id="setN" style="margin:0 0 8px"></p>
     <ul class="cal" id="setl"></ul>
     <p class="note">Contracts posted on district websites that start this school year, last year or next year. Raises are read from the teacher salary schedule (change in the BA starting salary); open the contract for the full settlement.</p>
@@ -657,7 +661,7 @@ function salaryHtml(g) {
       return `<tr><td>${syLab(x.yr)}</td><td class="num">${pct(x.ba)}</td><td class="num">${pct(x.ma)}</td><td class="num">${pct(x.top)}</td><td class="num">${pct(x.inf)}${x.est?` <span class="est">${x.est}</span>`:""}</td><td class="num ${real==null?"":real<=-0.05?"dn":real>=0.05?"up":""}">${pct(real)}</td></tr>`; }).join("")}</tbody></table>` : "";
   const old = s.yr && s.yr < syNow - 1 ? ` <b>This is the newest schedule in the posted contract, which may be out of date.</b>` : "";
   return `<div class="sec"><h3>Teacher salary schedule <small>${syLab(s.yr)} schedule${r.src==="manual"?" · entered by hand":""}</small></h3>
-    <div class="stats">${st.join("")}</div>${tbl}
+    <div class="stats">${st.join("")}</div>${tbl}${realHtml(g)}
     <p class="note">${r.src==="manual"?"Entered by hand.":"Read automatically from"} <a href="${esc(r.u)}" target="_blank" rel="noopener">${esc(r.t||"the posted contract")} ↗</a> — check the contract before quoting.${old}
     ${rs.length?" A schedule raise is the change in the same cell from one year’s schedule to the next; teachers moving a step get more. Inflation is the U.S. CPI-U used for that school year’s tax levy (December to December, the year before the levy year).":""}</p></div>`;
 }
@@ -964,7 +968,7 @@ function afrHtml(g) {
 }
 function payHtml(g) {
   const f = FIN.d?.[g], eav = rc(g,"eav"), tx = rc(g,"taxr"), lp = rc(g,"lptp"), eb = rc(g,"ebfp");
-  if (!f && eav==null && tx==null) return "";
+  if (!f && eav==null && tx==null && !AFR.d?.[g]) return "";
   let h = "";
   if (f) { const [lab, cls] = DESIG(f[5]);
     h += `<p style="margin:0"><span class="desig ${cls}">${lab}</span> <span class="num" style="font-weight:700">${f[5].toFixed(2)}</span> <span class="note">of 4.00 on ISBE’s Financial Profile</span></p>
@@ -977,7 +981,7 @@ function payHtml(g) {
   const pt = ptell(), sub = AFR.d?.[g]?.ptell;
   if (pt) st.push(stat(`Tax cap (PTELL), levy year ${pt.levy}`, fmt(pt.cap,1)+"%", `U.S. CPI-U, Dec. ${pt.y-1}–Dec. ${pt.y}${pt.v>5?" (capped at 5%)":""}${sub===true?" · this district is under the tax cap":sub===false?" · district not under the tax cap":""}`));
   if (st.length) h += `<div class="stats" style="margin-top:12px">${st.join("")}</div>`;
-  return `<div class="sec"><h3>Ability to pay <small>${FIN.y?`ISBE Financial Profile ${FIN.y} (FY ${FIN.fy} audit)`:""}</small></h3>${h}
+  return `<div class="sec"><h3>Ability to pay <small>${FIN.y?`ISBE Financial Profile ${FIN.y} (FY ${FIN.fy} audit)`:""}</small></h3>${affordHtml(g)}${h}
     ${f?`<p class="note">A district rated “Recognition” has healthy reserves and balanced books. <a href="https://www.isbe.net/pages/school-district-financial-profile.aspx" target="_blank" rel="noopener">How ISBE scores districts ↗</a></p>`:""}
     <p class="note">${emmaLink(g)} — search for the district’s name. When a district borrows, it tells bond investors about its finances, reserves and credit rating; compare that with what it says at the table.</p></div>`;
 }
@@ -1324,7 +1328,8 @@ function feed() {
 // Same type of district (elementary / high school / unit), closest in enrollment, property wealth, low-income share and
 // state funding tier, same county first. Illinois public-sector interest arbitration weighs pay in comparable
 // communities, ability to pay and the cost of living (5 ILCS 315/14(h)); fact-finders under the IELRA use the same factors.
-function peers(g, n=10) {
+function peers(g, n=10) { const m = (MYP[g]||[]).filter(x => D[x] && x !== g); return m.length ? (n < 10 ? m.slice(0, n) : m) : peersAuto(g, n); }
+function peersAuto(g, n=10) {
   const b = D[g]; if (!b) return [];
   const be = rc(g,"eav"), bl = rc(g,"li"), bt = EBF.d?.[g]?.[5];
   const pool = Object.entries(D).filter(([x,v]) => x!==g && v.t===b.t && v.e && b.e);
@@ -1366,10 +1371,11 @@ function peerHtml(g, sheet) {
     return `<tr><td>${x.lab}</td><td class="num"><b>${x.f(x.v)}</b></td><td class="num">${x.f(x.med)}</td><td class="num ${bad?"dn":good?"up":""}">${x.dir==="ctx"?(x.rank===1?"highest":x.rank===x.n?"lowest":ord(x.rank)+" highest"):ord(x.rank)} of ${x.n}${gap!=null&&Math.abs(gap)>=0.5?` <small>(${gap>0?"+":""}${fmt(gap,1)}% vs. median)</small>`:""}</td></tr>`; }).join("");
   const names = ps.map(x => sheet ? esc(D[x].n) : `<button type="button" class="lnk" onclick="add('${x}',true)">${esc(D[x].n)}</button>`).join(", ");
   const below = st.filter(x=>x.dir!=="ctx" && x.rank > Math.ceil(x.n*2/3)).map(x=>x.lab.toLowerCase());
-  return `<div class="sec"><h3>Comparable districts <small>${ps.length} most similar ${esc((D[g].t||"").toLowerCase())} districts</small></h3>
+  return `<div class="sec"><h3>Comparable districts <small>${MYP[g]?.length ? `your list of ${ps.length}` : `${ps.length} most similar ${esc((D[g].t||"").toLowerCase())} districts`}</small></h3>${sheet ? "" : peerEditor(g, ps)}
     ${below.length?`<p style="margin:0 0 8px">Among comparable districts, this district is in the <b>bottom third</b> for ${below.join(", ")}.</p>`:""}
     <table class="trend"><thead><tr><th>Measure</th><th>This district</th><th>Comparables’ median</th><th>Rank</th></tr></thead><tbody>${rows}</tbody></table>
-    <p class="note">Compared with: ${names}. Picked automatically as the same type of district closest in enrollment, property wealth, low-income share and state funding tier, nearby first — the kind of comparison group arbitrators and fact-finders use (pay in comparable communities, ability to pay and cost of living, 5 ILCS 315/14(h)). Rank 1 = best for staff (highest pay, lowest caseload); green = top third, red = bottom third. Only districts with each figure on file are ranked.${sheet?"":` <button type="button" class="lnk" onclick="peers('${g}',5).forEach(x=>add(x,true))">Add the 5 closest to the comparison</button>`}</p></div>`;
+    ${peerDealsHtml(g, ps, sheet)}
+    <p class="note">Compared with: ${names}.${MYP[g]?.length ? " <b>Your own list</b>, saved in this browser." : ""} ${MYP[g]?.length ? "The automatic list picks" : "Picked automatically as"} the same type of district closest in enrollment, property wealth, low-income share and state funding tier, nearby first — the kind of comparison group arbitrators and fact-finders use (pay in comparable communities, ability to pay and cost of living, 5 ILCS 315/14(h)). Rank 1 = best for staff (highest pay, lowest caseload); green = top third, red = bottom third. Only districts with each figure on file are ranked.${sheet?"":` <button type="button" class="lnk" onclick="peers('${g}',5).forEach(x=>add(x,true))">Add the 5 closest to the comparison</button>`}</p></div>`;
 }
 
 // ---------------------------------------------------------------- what a raise costs
@@ -1410,9 +1416,9 @@ function costOut(g, r) {
 function costRun(g) { const v = parseFloat($("#cr-"+g).value); $("#co-"+g).innerHTML = isNaN(v) ? "" : costOut(g, v); }
 function costHtml(g) {
   if (!costParts(g).pay) return "";
-  return `<div class="sec"><h3>What a raise costs <small>estimate</small></h3>
+  return `<div class="sec"><h3>What a raise costs <small>estimate</small></h3>${propHtml(g)}
     <div class="calc"><label>Raise, %<input id="cr-${g}" inputmode="decimal" value="3" oninput="costRun('${g}')"></label></div>
-    <div id="co-${g}">${costOut(g, 3)}</div>
+    <div id="co-${g}">${costOut(g, 3)}</div>${insCostHtml(g)}
     <p class="note">${staffPay(g) ? `Payroll = each staff member’s step and lane on the ${syLab(staffPay(g).y)} salary schedule, from <a href="${esc(staffPay(g).src)}" target="_blank" rel="noopener">district records ↗</a> (${esc(staffPay(g).note)})` : `Teacher payroll = average teacher salary × full-time teachers (${RC.y||""} Report Card)`}, plus about ${fmt(ONCOST*100,1)}% for Medicare and the district’s TRS contributions.${staffPay(g) ? "" : " Step movement and changes in staff aren’t included."} A raise is built into the base, so it costs this much every year after; surpluses, reserves and new state money are what the district has to pay for it.</p></div>`;
 }
 
@@ -1509,8 +1515,8 @@ function setInit() {
   $("#setCty").innerHTML = `<option value="">All counties</option>` + ctys.map(c=>`<option>${esc(c)}</option>`).join("");
   $("#setUnit").innerHTML = `<option value="">All employee groups</option>` + [...new Set(all.map(x=>x.d.unit))].sort((a,b)=>UNIT_ORDER.indexOf(a)-UNIT_ORDER.indexOf(b)).map(u=>`<option>${esc(u)}</option>`).join("");
   const run = () => {
-    const c = $("#setCty").value, u = $("#setUnit").value;
-    const r = all.filter(x => (!c || x.v.c===c) && (!u || x.d.unit===u));
+    const c = $("#setCty").value, u = $("#setUnit").value, t = $("#setTyp").value;
+    const r = all.filter(x => (!c || x.v.c===c) && (!u || x.d.unit===u) && (!t || (x.v.t||"").startsWith(t)));
     const fr = r.map(x=>x.first).filter(v=>v!=null).sort((a,b)=>a-b), av = r.map(x=>x.avg).filter(v=>v!=null).sort((a,b)=>a-b);
     const med = a => a.length ? a[Math.floor(a.length/2)] : null;
     $("#setN").innerHTML = `${r.length} contract${r.length===1?"":"s"} starting ${syLab(syNow-1)} through ${syLab(syNow+1)}.` +
@@ -1518,7 +1524,7 @@ function setInit() {
     el.innerHTML = r.slice(0,300).map(x=>`<li><button type="button" data-g="${x.g}">${esc(x.v.n)}</button> — ${esc(x.d.unit)}${x.d.aff?` (${esc(x.d.aff)})`:""} ${x.d.y[0]}–${x.d.y[1]}${x.first!=null?` · first-year raise <b>${pct(x.first)}</b>`:""}${x.avg!=null?` · average ${pct(x.avg)}/yr`:""} <small style="color:var(--mute)">${esc(x.v.c)} Co.</small></li>`).join("") || `<li style="color:var(--mute)">None found.</li>`;
     el.querySelectorAll("button").forEach(b=>b.onclick=()=>add(b.dataset.g,true));
   };
-  $("#setCty").onchange = $("#setUnit").onchange = run; run();
+  $("#setCty").onchange = $("#setUnit").onchange = $("#setTyp").onchange = run; run();
 }
 
 // ---------------------------------------------------------------- contract language library (every district)
@@ -1805,6 +1811,7 @@ function glanceHtml(g) {
   const rs = schedRaises(g).filter(x => x.ba != null && x.inf != null), lr = rs.filter(x => !x.est).pop() || rs.pop();
   if (lr) { const gap = lr.ba - lr.inf;
     out.push(link("salary", `Schedule raise for ${syLab(lr.yr)}: <b>${pct(lr.ba)}</b> vs. inflation of ${pct(lr.inf)}${lr.est?" (estimated)":""} — ${Math.abs(gap) < 0.25 ? "about even with prices" : gap > 0 ? "ahead of prices" : "<b>behind prices</b>"}.`)); }
+  { const w = realWage(g), b = w?.k.find(x => x.k==="ba1"); if (b && Math.abs(b.real) >= 0.5) out.push(link("salary", `Since ${syLab(w.y0)}, starting teacher pay has ${b.real < 0 ? `<b>lost ${fmt(-b.real,1)}%</b> of its buying power` : `gained ${fmt(b.real,1)}% in buying power`} after inflation.`)); }
   // ability to pay
   const c = costParts(g), f = FIN.d?.[g];
   if (c.sur != null) out.push(link("pay", c.sur > 0 ? `The district ran an average operating <b>surplus of ${$M(c.sur)}</b> a year${c.surN>1?` over ${c.surN} years`:""}${f?`; the state rates its finances “${DESIG(f[5])[0]}”`:""}.` : `The district averaged an operating deficit of ${$M(-c.sur)} a year.`));
@@ -1828,7 +1835,179 @@ function glanceHtml(g) {
   const nw = (NEWS.d?.[g]||[]).length, gd = (NEWS.p?.[g]||[]).length;
   if (nw || gd) out.push([gd ? link("goodnews", `${gd} news stor${gd>1?"ies":"y"} recognizing staff`) : "", nw ? link("news", `${nw} stor${nw>1?"ies":"y"} about spending problems`) : ""].filter(Boolean).join(" · ") + ".");
   if (!out.length) return "";
-  return `<div class="glance"><h3>At a glance</h3><ul>${out.map(x => `<li>${x}</li>`).join("")}</ul></div>`;
+  return `<div class="glance"><h3>At a glance</h3><ul>${out.map(x => `<li>${x}</li>`).join("")}</ul>
+    <div class="acts" style="margin-top:10px"><button class="btn" type="button" onclick="tpCopy('${g}',this)">Copy talking points</button><button class="btn" type="button" onclick="tpImg('${g}')">Share graphic (image)</button></div></div>`;
+}
+
+// ---------------------------------------------------------------- bargaining tools: proposals, ability to pay, own comparables, real wages, talking points
+// Your own comparable districts, saved in this browser only.
+let MYP = {}; try { MYP = JSON.parse(localStorage.getItem("myPeers") || "{}"); } catch(e) {}
+function peerSave(g, list) {
+  if (list && list.length) MYP[g] = list; else delete MYP[g];
+  try { localStorage.setItem("myPeers", JSON.stringify(MYP)); } catch(e) {}
+  render(); setTimeout(() => { const el = document.getElementById(`s-${g}-peers`); if (el) { secToggle(el, true); el.scrollIntoView({block:"start"}); const d = el.querySelector("details.peered"); if (d) d.open = true; } }, 60);
+}
+const peerLabel = x => `${D[x].n} (${D[x].c||"?"} Co.)`;
+function peerDL() {
+  if (document.getElementById("peerList")) return;
+  const dl = document.createElement("datalist"); dl.id = "peerList";
+  dl.innerHTML = Object.keys(D).sort((a,b)=>D[a].n.localeCompare(D[b].n)).map(x => `<option value="${esc(peerLabel(x))}">`).join("");
+  document.body.appendChild(dl);
+}
+function peerAdd(g) {
+  const v = $("#pa-"+g).value.trim(), x = Object.keys(D).find(k => peerLabel(k) === v) || Object.keys(D).find(k => D[k].n.toLowerCase() === v.toLowerCase());
+  if (!x) { $("#pa-"+g).setCustomValidity("Pick a district from the list"); $("#pa-"+g).reportValidity(); return; }
+  if (x === g) return; peerSave(g, [...new Set([...peers(g), x])]);
+}
+function peerDel(g, x) { peerSave(g, peers(g).filter(y => y !== x)); }
+function peerEditor(g, ps) {
+  peerDL(); const own = !!MYP[g]?.length;
+  return `<details class="peered"><summary>${own ? "Edit your comparables" : "Choose your own comparables"}</summary>
+    <p class="note" style="margin:6px 0">Use the districts your side argues are comparable. The list is saved in this browser and is used everywhere on this page and in the printed fact sheet.</p>
+    <ul class="plain">${ps.map(x => `<li>${esc(peerLabel(x))} <button type="button" class="lnk" onclick="peerDel('${g}','${x}')">remove</button></li>`).join("")}</ul>
+    <div class="calc" style="margin-top:6px"><input id="pa-${g}" list="peerList" placeholder="Type a district name to add" oninput="this.setCustomValidity('')" style="min-width:260px">
+      <button class="btn" type="button" onclick="peerAdd('${g}')">Add</button>${own ? `<button class="btn" type="button" onclick="peerSave('${g}',null)">Go back to the automatic list</button>` : ""}</div></details>`;
+}
+// Comparables' newest teachers' contracts and their raises
+function peerDeals(ps) {
+  return ps.map(x => { const d = (CON.d?.[x]?.docs||[]).filter(d => !d.gone && d.k==="cba" && d.y && d.unit==="Teachers").sort((a,b)=>b.y[1]-a.y[1])[0];
+    if (!d) return null; const rs = schedRaises(x).filter(r => r.yr >= d.y[0] && r.yr < d.y[1] && r.ba != null);
+    return {x, d, avg: rs.length ? rs.reduce((s,r)=>s+r.ba,0)/rs.length : null, first: rs[0]?.ba ?? null}; }).filter(Boolean).sort((a,b)=>b.d.y[0]-a.d.y[0]);
+}
+function peerDealsHtml(g, ps, sheet) {
+  const ds = peerDeals(ps); if (!ds.length) return "";
+  const av = ds.map(x=>x.avg).filter(v=>v!=null).sort((a,b)=>a-b), med = av.length ? av[Math.floor(av.length/2)] : null;
+  const mine = peerDeals([g])[0];
+  return `<h4 style="margin:14px 0 6px">Comparables’ teachers’ contracts</h4>
+    ${med!=null?`<p style="margin:0 0 6px">Median average yearly schedule raise among comparables: <b>${pct(med)}</b>${mine?.avg!=null?` · this district’s current contract: <b>${pct(mine.avg)}</b>`:""}.</p>`:""}
+    <table class="trend"><thead><tr><th>District</th><th>Years</th><th>First-year raise</th><th>Average yearly raise</th></tr></thead><tbody>${ds.map(x =>
+      `<tr><td>${sheet?esc(D[x.x].n):`<a href="${esc(x.d.u)}" target="_blank" rel="noopener">${esc(D[x.x].n)} ↗</a>`}</td><td>${x.d.y[0]}–${x.d.y[1]}${x.d.y[1] <= syNow+1 ? " <small>(expiring)</small>" : ""}</td><td class="num">${pct(x.first)}</td><td class="num">${pct(x.avg)}</td></tr>`).join("")}</tbody></table>
+    <p class="note">Raises are the change in the BA starting salary on each posted schedule (step movement is on top); “—” means the schedule couldn’t be read. Open the contract for the full settlement.</p>`;
+}
+// Proposal costing: union proposal vs. board offer over up to four years
+const PROPDEF = {u:[3,3,3,""], b:["","","",""]};
+function propRead(g, p) { return [0,1,2,3].map(i => { const el = document.getElementById(`cp-${p}${i}-${g}`), v = parseFloat(el ? el.value : PROPDEF[p][i]); return isNaN(v) ? null : v; }); }
+function propOut(g) {
+  const c = costParts(g); if (!c.pay) return "";
+  const U = propRead(g,"u"), B = propRead(g,"b"), hasB = B.some(v=>v!=null);
+  const n = Math.max(...U.map((v,i) => v!=null || B[i]!=null ? i+1 : 0)); if (!n) return `<p class="note">Enter a raise for at least one year.</p>`;
+  const el = document.getElementById("cp-st-"+g), stp = c.sp && (el ? el.checked : true) ? c.sp.step/c.sp.pay : 0;
+  const run = R => { let m = 1, sm = 1; return R.slice(0,n).map(r => { m *= (1+(r||0)/100)*(1+stp); sm *= 1+(r||0)/100; return {cost: c.pay*(m-1)*(1+ONCOST), sm}; }); };
+  const u = run(U), b = run(B), tu = u.reduce((s,x)=>s+x.cost,0), tb = b.reduce((s,x)=>s+x.cost,0), gap = tu - tb;
+  const rows = u.map((x,i) => `<tr><td>Yr ${i+1}</td><td class="num">${U[i]!=null?fmt(U[i],1)+"%":"0%"}</td><td class="num">${$M(x.cost)}</td>${hasB?`<td class="num">${B[i]!=null?fmt(B[i],1)+"%":"0%"}</td><td class="num">${$M(b[i].cost)}</td><td class="num">${$M(x.cost-b[i].cost)}</td>`:""}</tr>`).join("");
+  const tot = `<tr><td><b>Total</b></td><td></td><td class="num"><b>${$M(tu)}</b></td>${hasB?`<td></td><td class="num"><b>${$M(tb)}</b></td><td class="num"><b>${$M(gap)}</b></td>`:""}</tr>`;
+  const s = sal(g), li = [];
+  if (s?.ba1) { const fu = u[n-1].sm, fb = b[n-1].sm;
+    li.push(`On the schedule, BA start goes from ${money(s.ba1)} to <b>${money(s.ba1*fu)}</b> by year ${n} under the union proposal${hasB?` and <b>${money(s.ba1*fb)}</b> under the board’s offer`:""}${s.mamax?`; MA maximum from ${money(s.mamax)} to <b>${money(s.mamax*fu)}</b>${hasB?` vs. <b>${money(s.mamax*fb)}</b>`:""}`:""}.`); }
+  const ref = hasB ? gap : tu, what = hasB ? "The difference between the two" : "The union proposal";
+  if (hasB) li.push(`${what} is about <b>${$M(gap/n)}</b> a year on average — ${fmt(gap/n/(c.pay*(1+ONCOST))*100,1)}% of today’s payroll.`);
+  const cover = (v, what) => ref > 0 ? (v >= ref ? ` — enough to cover ${what} ${v/ref >= 2 ? fmt(v/ref,1)+" times over" : "in full"}` : ` — ${fmt(v/ref*100,0)}% of ${what}`) : "";
+  const wh = hasB ? "the difference" : "the proposal’s total cost";
+  if (c.sur != null && c.sur > 0) li.push(`At the district’s average yearly surplus (${$M(c.sur)}), ${n} year${n>1?"s":""} of surpluses come to <b>${$M(c.sur*n)}</b>${cover(c.sur*n, wh)}.`);
+  if (c.fb) li.push(`Operating reserves (fund balance): <b>${$M(c.fb)}</b>${cover(c.fb, wh)}.`);
+  return `<div class="tblwrap"><table class="trend prop"><thead><tr><th></th><th>Union</th><th>Cost</th>${hasB?`<th>Board</th><th>Cost</th><th>Gap</th>`:""}</tr></thead><tbody>${rows}${tot}</tbody></table></div>
+    ${li.length?`<ul class="plain">${li.map(x=>`<li>${x}</li>`).join("")}</ul>`:""}`;
+}
+function propRun(g) { const o = document.getElementById("cp-o-"+g); if (o) o.innerHTML = propOut(g); }
+function propHtml(g) {
+  const c = costParts(g); if (!c.pay) return "";
+  const inp = (p,i) => `<input id="cp-${p}${i}-${g}" inputmode="decimal" value="${PROPDEF[p][i]}" aria-label="${p==="u"?"Union proposal":"Board offer"}, year ${i+1}, percent" oninput="propRun('${g}')" style="width:64px">`;
+  return `<h4 style="margin:4px 0 6px">Cost a proposal</h4>
+    <div class="tblwrap"><table class="trend prop"><thead><tr><th>Raise, %</th><th>Yr 1</th><th>Yr 2</th><th>Yr 3</th><th>Yr 4</th></tr></thead><tbody>
+      <tr><td>Union proposal</td>${[0,1,2,3].map(i=>`<td>${inp("u",i)}</td>`).join("")}</tr>
+      <tr><td>Board offer</td>${[0,1,2,3].map(i=>`<td>${inp("b",i)}</td>`).join("")}</tr></tbody></table></div>
+    ${c.sp?`<label style="display:block;margin:6px 0"><input type="checkbox" id="cp-st-${g}" checked onchange="propRun('${g}')"> Include step movement each year (about ${fmt(c.sp.step/c.sp.pay*100,1)}% of payroll)</label>`:""}
+    <div id="cp-o-${g}">${propOut(g)}</div>
+    <p class="note">Added cost = each year’s payroll above today’s, compounding year to year, plus about ${fmt(ONCOST*100,1)}% for Medicare and TRS. ${c.sp?"Step movement uses this year’s step-and-lane placements and doesn’t count retirements, so the true cost is usually lower (retirees are replaced by staff lower on the schedule).":"Without step-and-lane placements on file, step movement isn’t included."} Leave a year blank for no raise.</p>
+    <h4 style="margin:14px 0 6px">One raise, in detail</h4>`;
+}
+function insCostHtml(g) {
+  const fr = ratesFor(g, "Teachers").filter(r => r.tier==="Family" && r.premium).sort((x,y) => PLANRANK(x.plan||"")-PLANRANK(y.plan||"") || x.premium-y.premium), cf = fr[0];   // PPO first, then high-deductible, then HMO
+  if (!cf) return "";
+  const own = ins(g, "Teachers", "family"), sh = own ?? bshare(cf), pt = cf.premium*12/100;
+  const ps = peers(g), ms = ps.map(x => ins(x, "Teachers", "family")).filter(v => v!=null).sort((a,b)=>a-b), med = ms.length >= 3 ? ms[Math.floor(ms.length/2)] : null;
+  return `<h4 style="margin:14px 0 6px">Health insurance</h4><p style="margin:0">The family premium on the ${esc(cf.plan||"lowest-cost")} plan is ${m$(cf.premium)} a month. Each percentage point of it the board picks up is worth <b>${m$(pt)} a year</b> to every teacher on family coverage.${med!=null && sh!=null && med > sh ? ` Matching the comparables’ median board share (${fmt(med,0)}% vs. ${fmt(sh,0)}% here) would save each of those teachers about <b>${m$(pt*(med-sh))} a year</b>.` : ""}</p>`;
+}
+// Ability to pay: a plain verdict
+function affordHtml(g) {
+  const a = AFR.d?.[g], f = FIN.d?.[g], c = costParts(g), sig = [];
+  if (a?.fb != null && a?.exp) { const mo = a.fb/a.exp*12;
+    sig.push([mo >= 2, `Reserves: <b>${$M(a.fb)}</b>, about <b>${fmt(mo,1)} months</b> of operating spending. The Government Finance Officers Association recommends at least two months.`]); }
+  else if (f) sig.push([f[0] >= 3, `Reserves: fund balance equal to <b>${IND[0][1][f[0]-1]}</b> of a year’s revenue (ISBE’s Financial Profile).`]);
+  if (a?.dcoh != null) sig.push([a.dcoh >= 180, `Cash on hand: <b>${fmt(Math.round(a.dcoh))} days</b> of spending (ISBE gives its top score at 180 days or more).`]);
+  else if (f) sig.push([f[2] >= 4, `Cash on hand: <b>${IND[2][1][f[2]-1]}</b> of spending (ISBE gives its top score at 180 days or more).`]);
+  const hs = Object.entries(a?.h||{}).filter(([,h]) => typeof h.net === "number").sort((x,y)=>x[0]-y[0]);
+  if (hs.length >= 2) { const k = hs.filter(([,h])=>h.net>0).length;
+    sig.push([k*2 >= hs.length, `Surpluses: revenue beat spending in <b>${k} of ${hs.length}</b> audited years (FY ${hs[0][0]}–${hs[hs.length-1][0]}), averaging ${c.sur>=0?"a surplus":"a deficit"} of ${$M(Math.abs(c.sur))} a year.`]); }
+  else if (c.sur != null) sig.push([c.sur > 0, `Average yearly operating ${c.sur>=0?"surplus":"deficit"}: <b>${$M(Math.abs(c.sur))}</b>.`]);
+  if (f) sig.push([f[5] >= 3.08, `State rating: <b>${DESIG(f[5])[0]}</b> (${f[5].toFixed(2)} of 4; 3.54 and up is ISBE’s top tier).`]);
+  if (!sig.length) return "";
+  const yes = sig.filter(x=>x[0]).length, one = c.pay ? c.pay*(1+ONCOST)/100 : null;
+  const head = yes === sig.length ? "Every sign points to room for raises" : yes*2 >= sig.length ? `${yes} of ${sig.length} signs point to room for raises` : `Finances look tight on ${sig.length-yes} of ${sig.length} measures`;
+  return `<div class="sgap ${yes*2>=sig.length?"ok":""}" style="margin:0 0 12px"><b>Can the district afford a raise? ${head}</b><ul class="plain" style="margin-top:6px">${sig.map(([ok,t])=>`<li>${ok?"✓":"!"} ${t}</li>`).join("")}</ul>
+    ${one?`<p style="margin:6px 0 0">For scale: each 1% raise for teachers costs about <b>${$M(one)}</b> a year.</p>`:""}
+    ${yes*2 < sig.length ? `<p class="note" style="margin-top:6px">Tight finances still leave questions to ask: whether the levy kept up with the tax cap, how spending on administration and outside contracts changed, and whether the budget understates revenue (see Budget vs. actual).</p>` : ""}</div>`;
+}
+// Real wages: buying power of the schedule since the first year on file
+function infChain(a, b) { let m = 1, est = false; for (let y = a+1; y <= b; y++) { const [v, e] = infYear(y); if (v == null) return null; m *= 1+v/100; if (e) est = true; } return {m, est}; }
+function realWage(g) {
+  const r = SAL.d?.[g]; if (!r) return null; const s = r.s.filter(x=>x.yr).sort((a,b)=>a.yr-b.yr), last = r.s[r.cur];
+  if (!last?.yr) return null; const first = s.find(x => x.yr < last.yr && x.ba1); if (!first) return null;
+  const ic = infChain(first.yr, last.yr); if (!ic) return null;
+  const k = ["ba1","mamax","top"].filter(k => first[k] && last[k]).map(k => ({k, lab:{ba1:"BA start",mamax:"MA maximum",top:"Top of schedule"}[k], a:first[k], b:last[k], keep:first[k]*ic.m, real:(last[k]/first[k]/ic.m-1)*100}));
+  return k.length ? {y0:first.yr, y1:last.yr, inf:(ic.m-1)*100, est:ic.est, k} : null;
+}
+function realHtml(g) {
+  const w = realWage(g); if (!w) return "";
+  return `<h4 style="margin:14px 0 6px">Buying power since ${syLab(w.y0)}</h4><p style="margin:0 0 6px">Prices rose <b>${pct(w.inf)}</b>${w.est?" (latest year estimated)":""} from ${syLab(w.y0)} to ${syLab(w.y1)}.</p>
+    <table class="trend"><thead><tr><th></th><th>${syLab(w.y0)}</th><th>${syLab(w.y1)}</th><th>Needed to keep up with prices</th><th>Change after inflation</th></tr></thead><tbody>${w.k.map(x =>
+      `<tr><td>${x.lab}</td><td class="num">${money(x.a)}</td><td class="num">${money(x.b)}</td><td class="num">${money(x.keep)}</td><td class="num ${x.real<-0.25?"dn":x.real>0.25?"up":""}">${pct(x.real)}</td></tr>`).join("")}</tbody></table>`;
+}
+// Talking points: copy the "At a glance" list, or make a shareable graphic
+function tpCopy(g, btn) {
+  const li = [...btn.closest(".glance").querySelectorAll("li")].map(x => "• " + x.innerText.trim());
+  const t = `${D[g].n} — bargaining talking points\n${li.join("\n")}\nSource: Illinois School District Contract Finder, ${location.origin+location.pathname}#d=${g}`;
+  const done = () => { const o = btn.textContent; btn.textContent = "Copied ✓"; setTimeout(()=>btn.textContent = o, 1800); };
+  (navigator.clipboard?.writeText(t) || Promise.reject()).then(done, () => { const ta = document.createElement("textarea"); ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); done(); } catch(e) {} ta.remove(); });
+}
+function tpFacts(g) {
+  const f = [], n = staffNeeds(g), w = realWage(g), c = costParts(g), a = AFR.d?.[g];
+  if (n.ts) f.push([fmt(n.ts), `more teachers needed to reach the state-median students per teacher`]);
+  else if (n.tot) f.push([fmt(n.tot), `more counselors, nurses, psychologists and social workers needed to meet national guidelines`]);
+  const wb = w?.k.find(x=>x.k==="ba1"); if (wb && wb.real < -0.5) f.push([pct(wb.real), `buying power of starting teacher pay since ${syLab(w.y0)}, after inflation`]);
+  if (c.sur > 0) f.push([$M(c.sur), `average yearly operating surplus`]);
+  if (a?.fb != null && a?.exp && a.fb/a.exp*12 >= 2) f.push([`${fmt(a.fb/a.exp*12,1)} months`, `of spending held in reserve (${$M(a.fb)})`]);
+  const fr = ratesFor(g, "Teachers").filter(r => r.tier==="Family" && r.premium).sort((x,y) => PLANRANK(x.plan||"")-PLANRANK(y.plan||"") || x.premium-y.premium)[0];
+  if (fr?.employee) f.push([`${m$(fr.employee)}/mo`, `what a teacher pays for family health coverage on the ${fr.plan||"main"} plan`]);
+  if (n.ah) f.push([`1 : ${fmt(Math.round(n.ah.a))}`, `administrators to students (typical ${n.ah.kind} district: 1 : ${fmt(Math.round(n.ah.med))})`]);
+  return f.slice(0, 4);
+}
+function tpImg(g) {
+  const f = tpFacts(g); if (!f.length) { alert("Not enough figures on file for this district to make a graphic yet."); return; }
+  const W = 1080, cv = document.createElement("canvas"); cv.width = cv.height = W; const x = cv.getContext("2d");
+  const font = (w, s) => `${w} ${s}px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`;
+  const wrap = (t, mw) => { const ws = t.split(" "), ls = []; let l = ""; for (const w of ws) { const tt = l ? l+" "+w : w; if (x.measureText(tt).width > mw && l) { ls.push(l); l = w; } else l = tt; } if (l) ls.push(l); return ls; };
+  x.fillStyle = "#16181c"; x.fillRect(0,0,W,W); x.fillStyle = "#a3341f"; x.fillRect(0,0,W,18);
+  x.fillStyle = "#ffffff"; x.font = font(800, 58); let y = 120; for (const l of wrap(D[g].n, W-140).slice(0,2)) { x.fillText(l, 70, y); y += 66; }
+  x.fillStyle = "#ff8a6e"; x.font = font(700, 30); x.fillText("THE NUMBERS AT THE TABLE", 70, y+10);
+  const top = y + 50, cw = (W-140-30)/2, ch = (W - top - 140 - 30)/2;
+  f.forEach(([big, small], i) => { const cx = 70 + (i%2)*(cw+30), cy = top + Math.floor(i/2)*(ch+30), ww = f.length%2 && i===f.length-1 ? cw*2+30 : cw;
+    x.fillStyle = "#23272e"; x.beginPath(); x.roundRect ? x.roundRect(cx, cy, ww, ch, 22) : x.rect(cx, cy, ww, ch); x.fill();
+    x.fillStyle = "#ffffff"; let s = 92; x.font = font(800, s); while (x.measureText(big).width > ww-60 && s > 40) { s -= 4; x.font = font(800, s); } x.fillText(big, cx+30, cy+30+s);
+    x.fillStyle = "#c9ced6"; x.font = font(500, 30); let yy = cy+30+s+48; for (const l of wrap(small, ww-60).slice(0,4)) { x.fillText(l, cx+30, yy); yy += 38; } });
+  x.fillStyle = "#9aa1ad"; x.font = font(500, 22); x.fillText("Sources: ISBE Report Card and Financial Profile, district audits and contracts, BLS CPI-U.", 70, W-78);
+  x.fillText("Illinois School District Contract Finder · " + location.host + location.pathname, 70, W-44);
+  cv.toBlob(async b => { const name = D[g].n.replace(/[^\w ]+/g,"").replace(/\s+/g,"-") + ".png", file = new File([b], name, {type:"image/png"});
+    if (navigator.canShare?.({files:[file]})) { try { await navigator.share({files:[file], title:D[g].n}); return; } catch(e) { if (e.name === "AbortError") return; } }
+    const a2 = document.createElement("a"); a2.href = URL.createObjectURL(b); a2.download = name; a2.click(); setTimeout(()=>URL.revokeObjectURL(a2.href), 4000); }, "image/png");
+}
+// Settlements: download what's shown as a spreadsheet
+function setCsv() {
+  const c = $("#setCty").value, u = $("#setUnit").value, t = $("#setTyp").value;
+  const r = settlements().filter(x => (!c || x.v.c===c) && (!u || x.d.unit===u) && (!t || (x.v.t||"").startsWith(t)));
+  const q = v => `"${String(v??"").replace(/"/g,'""')}"`;
+  const rows = [["District","County","Type","Employee group","Union","Start","End","First-year raise (BA start, %)","Average yearly raise (%)","Contract"], ...r.map(x => [x.v.n, x.v.c, x.v.t, x.d.unit, x.d.aff||"", x.d.y[0], x.d.y[1], x.first!=null?x.first.toFixed(1):"", x.avg!=null?x.avg.toFixed(1):"", x.d.u])];
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["﻿"+rows.map(r=>r.map(q).join(",")).join("\r\n")], {type:"text/csv"})); a.download = "illinois-recent-settlements.csv"; a.click();
 }
 
 // home page: open a panel from the shortcuts
