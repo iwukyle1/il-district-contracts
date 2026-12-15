@@ -687,19 +687,23 @@ function calcRun(id) {
 }
 
 // ---------------------------------------------------------------- health insurance and staffing
-function ins(g, unit, tier) { return INS.d?.[g]?.[unit]?.[tier]?.v ?? null; }
-// Many contracts pay a different share for each plan (e.g. 88% of the HMO but 76% of the PPO). When they do,
-// show every plan instead of only the best one, so nobody reads the HMO share as the share for all plans.
-function insPlans(g, unit) { const s = INS.d?.[g]?.[unit]?.x?.byplan?.v; if (!s) return null;
+// Board's share of the premium. Contracts often pay a different share for each plan (e.g. 88% of the HMO but
+// 76% of the PPO). The single number used for comparisons follows the PPO first, then the high-deductible plan,
+// then the HMO, and every plan is listed wherever there is room.
+const PLANRANK = n => /PPO/i.test(n) ? 0 : /HSA|HDHP|high.?deduct/i.test(n) ? 1 : /HMO/i.test(n) ? 2 : 3;
+function insByPlan(g, unit) { const s = INS.d?.[g]?.[unit]?.x?.byplan?.v; if (!s) return null;
   const m = [...String(s).matchAll(/([A-Za-z][\w+\/ -]*?)\s+(\d+(?:\.\d+)?)%/g)].map(x => [x[1].trim(), +x[2]]);
-  return m.length > 1 && new Set(m.map(x => x[1])).size > 1 ? m : null; }
+  return m.length ? m.sort((a,b) => PLANRANK(a[0]) - PLANRANK(b[0])) : null; }
+function ins(g, unit, tier) { const v = INS.d?.[g]?.[unit]?.[tier]?.v ?? null; if (v == null) return null;
+  const p = insByPlan(g, unit); return p && PLANRANK(p[0][0]) < 3 ? p[0][1] : v; }
+function insPlans(g, unit) { const p = insByPlan(g, unit); return p && p.length > 1 && new Set(p.map(x => x[1])).size > 1 ? p : null; }
 function insTxt(g, unit, tier) { const v = ins(g, unit, tier); if (v == null) return null; const p = insPlans(g, unit); if (!p) return v;
-  const nm = n => /^(HSA|HDHP)$/i.test(n) ? `${n} (high-deductible)` : n, by = {};
-  for (const [n, v] of p) (by[v] = by[v] || []).push(nm(n));
-  const vs = Object.keys(by).map(Number).sort((a,b) => b-a), and = a => a.length > 1 ? a.slice(0,-1).join(", ") + " and " + a.slice(-1) : a[0];
-  return `${fmt(vs[0],0)}% on the ${and(by[vs[0]])} only; ${vs.slice(1).map(v => `${fmt(v,0)}% on the ${and(by[v])}`).join("; ")}`; }
+  const nm = n => /^(HSA|HDHP)$/i.test(n) ? `${n} (high-deductible)` : n, order = [], by = {};
+  for (const [n, x] of p) { if (!(x in by)) { by[x] = []; order.push(x); } by[x].push(nm(n)); }
+  const and = a => a.length > 1 ? a.slice(0,-1).join(", ") + " and " + a.slice(-1) : a[0];
+  return order.map(x => `${fmt(x,0)}% on the ${and(by[x])}`).join("; "); }
 const insF = v => typeof v === "string" ? v : fmt(v,0) + "%";
-function insOther(g, tier) { const r = INS.d?.[g]; if (!r) return null; const u = UNIT_ORDER.find(u => u!=="Teachers" && r[u]?.[tier]); return u ? r[u][tier].v : null; }
+function insOther(g, tier) { const r = INS.d?.[g]; if (!r) return null; const u = UNIT_ORDER.find(u => u!=="Teachers" && r[u]?.[tier]); return u ? ins(g, u, tier) : null; }
 function staffHtml(g) {
   const u = UNF.d?.[g], st = [], m = k => MED[k]!=null ? `IL median ${fmt(MED[k],1)}%` : "";
   const rt = rc(g,"ret"), nv = rc(g,"nov"), of = rc(g,"oof"), pv = rc(g,"prov");
@@ -1335,8 +1339,8 @@ const PEERM = [
   ["Top of schedule", g => sal(g)?.top, money, "high"],
   ["Average teacher salary", g => rc(g,"salt"), money, "high"],
   ["Latest schedule raise (BA start)", g => schedRaises(g).filter(x=>x.ba!=null).pop()?.ba, pct, "high"],
-  ["Board’s share, family health premium (best plan)", g => ins(g,"Teachers","family"), v=>fmt(v,0)+"%", "high"],
-  ["Board’s share, single health premium (best plan)", g => ins(g,"Teachers","single"), v=>fmt(v,0)+"%", "high"],
+  ["Board’s share, family health premium (PPO, else high-deductible, else HMO)", g => ins(g,"Teachers","family"), v=>fmt(v,0)+"%", "high"],
+  ["Board’s share, single health premium (PPO, else high-deductible, else HMO)", g => ins(g,"Teachers","single"), v=>fmt(v,0)+"%", "high"],
   ["Teacher retention", g => rc(g,"ret"), v=>fmt(v,1)+"%", "high"],
   ["Students per teacher", g => rc(g, D[g].t==="High School" ? "pth" : "pte") || rc(g,"pth") || rc(g,"pte"), ratio, "low"],
   ["Total spending per pupil", g => rc(g,"oepp"), money, "high"],
@@ -1809,7 +1813,7 @@ function glanceHtml(g) {
   const fam = ins(g, "Teachers", "family"), cf = cheapest(g, "Teachers", "Family");
   if (cf) out.push(link("insurance", `Family health coverage costs a teacher at least <b>${m$(cf.employee)} a month</b> (board pays ${fmt(bshare(cf),0)}%).`));
   else if (fam != null) { const ft = insTxt(g, "Teachers", "family");
-    out.push(link("insurance", typeof ft === "string" ? `For teachers’ family health coverage, the board pays <b>${ft.replace("; ", "</b> — ")}.` : `The board pays <b>${fmt(fam,0)}%</b> of the family health premium for teachers.`)); }
+    out.push(link("insurance", typeof ft === "string" ? `For teachers’ family health coverage, the board pays <b>${ft.replace("; ", "</b>; ")}.` : `The board pays <b>${fmt(fam,0)}%</b> of the family health premium for teachers.`)); }
   // staffing
   const rt = rc(g, "ret");
   { const n = staffNeeds(g), parts = [];
