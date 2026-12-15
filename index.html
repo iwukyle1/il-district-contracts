@@ -688,6 +688,17 @@ function calcRun(id) {
 
 // ---------------------------------------------------------------- health insurance and staffing
 function ins(g, unit, tier) { return INS.d?.[g]?.[unit]?.[tier]?.v ?? null; }
+// Many contracts pay a different share for each plan (e.g. 88% of the HMO but 76% of the PPO). When they do,
+// show every plan instead of only the best one, so nobody reads the HMO share as the share for all plans.
+function insPlans(g, unit) { const s = INS.d?.[g]?.[unit]?.x?.byplan?.v; if (!s) return null;
+  const m = [...String(s).matchAll(/([A-Za-z][\w+\/ -]*?)\s+(\d+(?:\.\d+)?)%/g)].map(x => [x[1].trim(), +x[2]]);
+  return m.length > 1 && new Set(m.map(x => x[1])).size > 1 ? m : null; }
+function insTxt(g, unit, tier) { const v = ins(g, unit, tier); if (v == null) return null; const p = insPlans(g, unit); if (!p) return v;
+  const nm = n => /^(HSA|HDHP)$/i.test(n) ? `${n} (high-deductible)` : n, by = {};
+  for (const [n, v] of p) (by[v] = by[v] || []).push(nm(n));
+  const vs = Object.keys(by).map(Number).sort((a,b) => b-a), and = a => a.length > 1 ? a.slice(0,-1).join(", ") + " and " + a.slice(-1) : a[0];
+  return `${fmt(vs[0],0)}% on the ${and(by[vs[0]])} only; ${vs.slice(1).map(v => `${fmt(v,0)}% on the ${and(by[v])}`).join("; ")}`; }
+const insF = v => typeof v === "string" ? v : fmt(v,0) + "%";
 function insOther(g, tier) { const r = INS.d?.[g]; if (!r) return null; const u = UNIT_ORDER.find(u => u!=="Teachers" && r[u]?.[tier]); return u ? r[u][tier].v : null; }
 function staffHtml(g) {
   const u = UNF.d?.[g], st = [], m = k => MED[k]!=null ? `IL median ${fmt(MED[k],1)}%` : "";
@@ -1149,8 +1160,8 @@ const CMP = [
   ["Latest schedule raise (BA start)", g => schedRaises(g).filter(x=>x.ba!=null).pop()?.ba, pct, "high"],
   ["Inflation that year (CPI-U, tax levy basis)", g => { const x=schedRaises(g).filter(x=>x.ba!=null).pop(); return x?.inf; }, pct, ""],
   ["Health insurance: board’s share of the premium (read from the contract)"],
-  ["Teachers, single coverage", g => ins(g,"Teachers","single"), v=>fmt(v,0)+"%", "high"],
-  ["Teachers, family coverage", g => ins(g,"Teachers","family"), v=>fmt(v,0)+"%", "high"],
+  ["Teachers, single coverage", g => insTxt(g,"Teachers","single"), insF, "high"],
+  ["Teachers, family coverage", g => insTxt(g,"Teachers","family"), insF, "high"],
   ["Support staff, single coverage", g => insOther(g,"single"), v=>fmt(v,0)+"%", "high"],
   ["Support staff, family coverage", g => insOther(g,"family"), v=>fmt(v,0)+"%", "high"],
   ["Budget, administration and legal costs"],
@@ -1324,8 +1335,8 @@ const PEERM = [
   ["Top of schedule", g => sal(g)?.top, money, "high"],
   ["Average teacher salary", g => rc(g,"salt"), money, "high"],
   ["Latest schedule raise (BA start)", g => schedRaises(g).filter(x=>x.ba!=null).pop()?.ba, pct, "high"],
-  ["Board’s share, family health premium", g => ins(g,"Teachers","family"), v=>fmt(v,0)+"%", "high"],
-  ["Board’s share, single health premium", g => ins(g,"Teachers","single"), v=>fmt(v,0)+"%", "high"],
+  ["Board’s share, family health premium (best plan)", g => ins(g,"Teachers","family"), v=>fmt(v,0)+"%", "high"],
+  ["Board’s share, single health premium (best plan)", g => ins(g,"Teachers","single"), v=>fmt(v,0)+"%", "high"],
   ["Teacher retention", g => rc(g,"ret"), v=>fmt(v,1)+"%", "high"],
   ["Students per teacher", g => rc(g, D[g].t==="High School" ? "pth" : "pte") || rc(g,"pth") || rc(g,"pte"), ratio, "low"],
   ["Total spending per pupil", g => rc(g,"oepp"), money, "high"],
@@ -1636,7 +1647,7 @@ function insHtml(g) {
   if (r) {
     const units = Object.keys(r).filter(u => r[u].single || r[u].family).sort((a,b)=>UNIT_ORDER.indexOf(a)-UNIT_ORDER.indexOf(b));
     const rows = units.map(u => { const x = r[u], link = p => `${esc(x.u)}#page=${p}`;
-      const cell = t => x[t] ? `<td class="num"><b>${fmt(x[t].v,0)}%</b> <a href="${link(x[t].p)}" target="_blank" rel="noopener" title="${esc(x[t].q)}">p.${x[t].p} ↗</a></td>` : `<td class="num">—</td>`;
+      const cell = t => x[t] ? `<td class="num"><b>${insF(insTxt(g,u,t))}</b> <a href="${link(x[t].p)}" target="_blank" rel="noopener" title="${esc(x[t].q)}">p.${x[t].p} ↗</a></td>` : `<td class="num">—</td>`;
       return `<tr><td>${esc(u)}</td>${cell("single")}${cell("family")}</tr>`; }).join("");
     if (rows) top = `<table class="trend"><thead><tr><th>Contract</th><th>Board’s share, single</th><th>Board’s share, family</th></tr></thead><tbody>${rows}</tbody></table>`;
   }
@@ -1655,8 +1666,8 @@ function insCompare() {
   const unit = us.value;
   const rowsDef = [
     ["Contract", g => { const x = INS.d?.[g]?.[unit]; return x ? `<a href="${esc(x.u)}" target="_blank" rel="noopener">${esc(x.t||"contract")} ↗</a>` : null; }],
-    ["Board’s share, single (contract)", g => ins(g,unit,"single"), v=>fmt(v,0)+"%", "high"],
-    ["Board’s share, family (contract)", g => ins(g,unit,"family"), v=>fmt(v,0)+"%", "high"],
+    ["Board’s share, single (contract)", g => insTxt(g,unit,"single"), insF, "high"],
+    ["Board’s share, family (contract)", g => insTxt(g,unit,"family"), insF, "high"],
     ...TIERS.map(t => [`Lowest employee cost a month, ${t.toLowerCase()}`, g => cheapest(g,unit,t)?.employee, m$, "low", g => { const c = cheapest(g,unit,t); return c ? `${esc(c.plan)} · board pays ${fmt(bshare(c),0)}% of ${m$(c.premium)}` : ""; }]),
     ["Highest-premium plan, family", g => { const rs = ratesFor(g,unit).filter(r=>r.tier==="Family"); if (!rs.length) return null; const r = rs.reduce((a,b)=>b.premium>a.premium?b:a); return `${esc(r.plan)}: ${m$(r.premium)}, employee pays ${m$(r.employee)}`; }],
     ...INSX.map(([k, lab]) => [lab, g => insX(g, unit, k)?.html || null]),
@@ -1690,8 +1701,8 @@ function insAll(pre) {
   const unit = $("#"+pre+"IU").value, c = $("#"+pre+"IC").value, ty = $("#"+pre+"IT").value;
   const cols = [
     ["n", "District", g => D[g].n],
-    ["single", "Board share, single", g => ins(g,unit,"single"), v=>fmt(v,0)+"%"],
-    ["family", "Board share, family", g => ins(g,unit,"family"), v=>fmt(v,0)+"%"],
+    ["single", "Board share, single", g => insTxt(g,unit,"single"), insF],
+    ["family", "Board share, family", g => insTxt(g,unit,"family"), insF],
     ["es", "Employee pays/mo, single", g => cheapest(g,unit,"Employee")?.employee, m$],
     ["ef", "Employee pays/mo, family", g => cheapest(g,unit,"Family")?.employee, m$],
     ["plans", "Plans", g => insX(g,unit,"plans")?.v || null],
@@ -1703,7 +1714,8 @@ function insAll(pre) {
     .map(g => [g, cols.map(col => col[2](g))]);
   const si = Math.max(0, cols.findIndex(x => x[0]===INSSORT[0])), dir = INSSORT[1];
   rows.sort((a,b) => { const x = a[1][si], y = b[1][si]; if (x==null) return 1; if (y==null) return -1;
-    return typeof x === "number" ? (x-y)*dir : String(x).localeCompare(String(y))*dir; });
+    const nx = typeof x === "number" ? x : parseFloat(x), ny = typeof y === "number" ? y : parseFloat(y);
+    return !isNaN(nx) && !isNaN(ny) ? (nx-ny)*dir : String(x).localeCompare(String(y))*dir; });
   $("#"+pre+"IN").textContent = `${rows.length} district${rows.length===1?"":"s"} with ${unit.toLowerCase()} insurance terms on file. Click a column to sort; click a district to add it to the side-by-side comparison.`;
   $("#"+pre+"ITb").innerHTML = `<thead><tr>${cols.map(x=>`<th><button type="button" class="lnk" data-k="${x[0]}">${x[1]}${x[0]===INSSORT[0]?(dir<0?" ↓":" ↑"):""}</button></th>`).join("")}</tr></thead><tbody>` +
     rows.map(([g, v]) => `<tr><td><button type="button" class="lnk" onclick="add('${g}',true)">${esc(D[g].n)}</button><br><small style="color:var(--mute)">${esc(D[g].c||"")} Co.</small></td>` +
@@ -1796,7 +1808,8 @@ function glanceHtml(g) {
   // insurance
   const fam = ins(g, "Teachers", "family"), cf = cheapest(g, "Teachers", "Family");
   if (cf) out.push(link("insurance", `Family health coverage costs a teacher at least <b>${m$(cf.employee)} a month</b> (board pays ${fmt(bshare(cf),0)}%).`));
-  else if (fam != null) out.push(link("insurance", `The board pays <b>${fmt(fam,0)}%</b> of the family health premium for teachers.`));
+  else if (fam != null) { const ft = insTxt(g, "Teachers", "family");
+    out.push(link("insurance", typeof ft === "string" ? `For teachers’ family health coverage, the board pays <b>${ft.replace("; ", "</b> — ")}.` : `The board pays <b>${fmt(fam,0)}%</b> of the family health premium for teachers.`)); }
   // staffing
   const rt = rc(g, "ret");
   { const n = staffNeeds(g), parts = [];
