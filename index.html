@@ -517,7 +517,7 @@ function staffGap(g) { const e = rc(g,"enr"); if (!(e>0)) return null;
 function teachGap(g) { const K = kindOf(g), M = stType(K), e = rc(g,"enr"), f = rc(g,"tfte");
   if (!M?.tr || !(e>0) || !(f>0)) return null; const per = e/f, need = e/M.tr, short = need - f;
   return {per, med:M.tr, fte:f, need, short:(short>=0.5 && per>M.tr*1.03) ? short : 0, kind:KINDN[K]}; }
-function adminHeavy(g) { const K = kindOf(g), M = stType(K), a = rc(g,"pad"); return M?.ad && a>0 && a < M.ad*0.8 ? {a, med:M.ad, kind:KINDN[K]} : null; }
+function adminHeavy(g) { const K = kindOf(g), M = stType(K), a = rc(g,"pad"); return M?.ad && a>0 && a < M.ad ? {a, med:M.ad, kind:KINDN[K]} : null; }   // fewer students per administrator than the typical district = administrator-heavy
 function staffNeeds(g) {   // used by the summary box, the jump-to glance and the fact sheet
   const G = staffGap(g) || [], T = teachGap(g), miss = G.filter(x => x.short >= 0.5), ts = T?.short ? Math.round(T.short) : 0;
   return {G, T, miss, ts, tot: miss.reduce((a,x)=>a+Math.round(x.short),0) + ts, ah: adminHeavy(g)}; }
@@ -596,7 +596,7 @@ function card(g) {
     ${glanceHtml(g)}
     ${contractsHtml(g)}
     <div class="sec"><h3>Students per staff member <small>${yr}</small></h3>${staffFlags(g)}${staffGapHTML(g)}<div class="rows">${ratios}</div>
-      <p class="note">Shorter bars are better. Black tick = professional recommendation; grey tick = the median Illinois district. Shaded rows are short of the guideline or of the typical Illinois district of the same kind (enrollment-weighted median of elementary, high school or unit districts).</p></div>
+      <p class="note">Shorter bars are better. Black tick = professional recommendation; grey tick = the median Illinois district. Shaded rows are short of the guideline or of the typical Illinois district of the same kind; administrators are flagged when there are fewer students per administrator than in the typical district (enrollment-weighted median of elementary, high school or unit districts).</p></div>
     <div class="sec"><h3>Money and staff <small>${yr}${EBF.fy?` · EBF FY ${EBF.fy}`:""}</small></h3><div class="stats">${sp.join("")}</div></div>
     ${salaryHtml(g)}
     ${peerHtml(g)}
