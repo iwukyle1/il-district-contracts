@@ -468,6 +468,8 @@ function status(y) {
   if (b === syEnd) return `<span class="tag due">Expires June ${b} · bargaining year</span>`;
   return `<span class="tag cur">Current through ${b}</span>`;
 }
+// model language: contracts the site picks as examples for other unions, by contract URL -> [[idea title, page], ...]
+function modelsBy(url) { const out = []; (IDEA.ideas||[]).forEach(it => (it.m||[]).forEach(m => { if (m[6] === url) out.push([it.t, m[4], it.id]); })); return out; }
 function docLi(d) {
   const recent = d.chg && (now - new Date(d.chg+"T12:00:00"))/864e5 < 90 && !d.gone;
   const isNew = recent && d.chg === d.first;
@@ -475,7 +477,7 @@ function docLi(d) {
   return `<li class="doc${d.gone?" gone":""}">
     <span class="tag">${esc(d.unit||"Contract")}</span>${d.aff?`<span class="tag aff aff-${esc(d.aff)}" title="${d.affq?"Likely affiliation, from the union’s name":"Affiliation named in the contract"}">${esc(d.aff)}${d.affq?"?":""}</span>`:""}${d.gone?'<span class="tag">No longer linked</span>':status(d.y)}${recent?`<span class="tag new">${isNew?"New":"Updated"} ${dateFmt(d.chg)}</span>`:""}
     <a class="t" href="${esc(d.u)}" target="_blank" rel="noopener">${esc(d.t || "Contract document")}${yrs && !(d.t||"").includes(String(d.y[0]))?` (${yrs})`:""} ↗</a>
-    ${d.un?`<div class="u">${esc(d.un)}</div>`:""}${CNOTE[d.u]?`<div class="u" style="font-style:italic">Note: ${esc(CNOTE[d.u])}</div>`:""}
+    ${d.un?`<div class="u">${esc(d.un)}</div>`:""}${CNOTE[d.u]?`<div class="u" style="font-style:italic">Note: ${esc(CNOTE[d.u])}</div>`:""}${(()=>{ const ms = modelsBy(d.u); return ms.length ? `<div class="u" style="margin-top:3px"><span class="tag" style="background:var(--goodbg);color:var(--good)">★ Model language</span> Used as a model for other unions: ${ms.map(([t,p])=>`<a href="${esc(d.u)}${/#/.test(d.u)?"":"#page="+p}" target="_blank" rel="noopener">${esc(t)}, p. ${p}</a>`).join(" · ")}</div>` : ""; })()}
     <div class="f">${d.pg?`<span>${d.pg} pages</span>`:""}${d.txt?"<span>Searchable</span>":d.h?"<span>Scanned image — not searchable</span>":""}${d.on?`<a href="${esc(d.on)}" target="_blank" rel="noopener">Where it’s posted</a>`:""}${d.gone?`<span>Not on the district site since ${dateFmt(d.gone)}</span>`:""}${d.src==="manual"?"<span>Added by hand</span>":""}</div></li>`;
 }
 function contractsHtml(g) {
@@ -1825,6 +1827,7 @@ function glanceHtml(g) {
   if (lr) { const gap = lr.ba - lr.inf;
     out.push(link("salary", `Schedule raise for ${syLab(lr.yr)}: <b>${pct(lr.ba)}</b> vs. inflation of ${pct(lr.inf)}${lr.est?" (estimated)":""} — ${Math.abs(gap) < 0.25 ? "about even with prices" : gap > 0 ? "ahead of prices" : "<b>behind prices</b>"}.`)); }
   { const t = turnCost(g); if (t && t.cost >= 100000) out.push(link("evid", `Teacher turnover costs the district about <b>${$M(t.cost)} a year</b> to replace roughly ${fmt(Math.round(t.leave))} teachers who leave.`)); }
+  { const st = (IDEA.ideas||[]).filter(it => (it.m||[]).some(m => m[0] === g)); if (st.length) out.push(link("ideas", `★ This district’s contract is <b>model language</b> for other unions on ${st.map(i=>esc(i.t).toLowerCase()).join(", ")}.`)); }
   { const r = IDEA.d?.[g]||[], ids = new Set(r.flatMap(x=>x[4])), it = (IDEA.ideas||[]).filter(i=>ids.has(i.id)); if (it.length) out.push(link("ideas", `<b>${it.length} protections</b> other Illinois unions have won are not in this district’s contract, including ${it.slice(0,2).map(i=>esc(i.t).toLowerCase()).join(" and ")}.`)); }
   { const f = famShare(g); if (f && f.pct > EVID.kff.fam + 5) out.push(link("evid", `Teachers pay <b>${fmt(f.pct,0)}%</b> of the family health premium, versus about ${fmt(EVID.kff.fam,0)}% for the typical U.S. worker.`)); }
   { const w = realWage(g), b = w?.k.find(x => x.k==="ba1"); if (b && Math.abs(b.real) >= 0.5) out.push(link("salary", `Since ${syLab(w.y0)}, starting teacher pay has ${b.real < 0 ? `<b>lost ${fmt(-b.real,1)}%</b> of its buying power` : `gained ${fmt(b.real,1)}% in buying power`} after inflation.`)); }
@@ -1896,11 +1899,13 @@ function ideasHtml(g) {
       ${ms.length ? `<p class="note" style="margin:4px 0">Model language from Illinois contracts (strongest current examples, picked automatically):</p>${ms.map(model).join("")}` : ""}
       ${xs.length ? `<p class="note" style="margin:6px 0 2px">More model language:</p><ul class="plain">${xs.map(([t,u,n])=>`<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)} ↗</a>${n?` — ${esc(n)}`:""}</li>`).join("")}</ul>` : ""}</details>`; };
   const gaps = I.filter(it => miss[it.id]), got = I.filter(it => have[it.id]);
+  const star = I.filter(it => (it.m||[]).some(m => m[0] === g));
+  const starH = star.length ? `<div style="margin:0 0 10px;padding:8px 10px;border-radius:4px;background:var(--goodbg)"><b>★ This district’s contract is model language.</b> Other unions can borrow it for: ${star.map(it => { const m = it.m.find(x => x[0] === g); return `<a href="${pg(m[6],m[4])}" target="_blank" rel="noopener">${esc(it.t)}</a> (${esc(m[1])}, p. ${m[4]})`; }).join("; ")}.</div>` : "";
   let h;
   if (!rows.length) h = `<p class="note">We can’t check this district’s contracts yet: the site needs a posted contract it can read as text. Here is what other Illinois unions have won.</p>${I.map(it=>card(it,false)).join("")}`;
   else h = (gaps.length ? `<p>Not found in this district’s posted contracts or side agreements — <b>${gaps.length} idea${gaps.length===1?"":"s"}</b> other Illinois locals have won:</p>${gaps.map((it,i)=>card(it,i<2)).join("")}` : `<p>This district’s contracts already cover every idea on our list.</p>`)
-    + (got.length ? `<p style="margin-top:12px"><b>Already in this district’s contract:</b></p><ul class="plain">${got.map(it=>`<li>${esc(it.t)}: ${have[it.id].join(", ")}</li>`).join("")}</ul>` : "");
-  return `<div class="sec"><h3>Ideas to bargain for <small>${IDEA.made?`checked ${dateFmt(IDEA.made)}`:""}</small></h3>${h}
+    + (got.length ? `<p style="margin-top:12px"><b>Already in this district’s contract:</b></p><ul class="plain">${got.map(it=>`<li>${star.includes(it)?"★ ":""}${esc(it.t)}: ${have[it.id].join(", ")}${star.includes(it)?` <small class="note">— picked as model language</small>`:""}</li>`).join("")}</ul>` : "");
+  return `<div class="sec"><h3>Ideas to bargain for <small>${IDEA.made?`checked ${dateFmt(IDEA.made)}`:""}</small></h3>${starH}${h}
     <p class="note">Found by searching the text of each group’s newest posted contract (and older agreements and side letters for the same group). A clause worded in an unusual way can be missed, so check the contract before proposing. The list and the model language are rebuilt from the posted contracts every time this site updates. Add a model contract or a law by adding a row to <a href="https://github.com/${REPO}/blob/main/data/ideas_models.csv" target="_blank" rel="noopener">data/ideas_models.csv</a> or <a href="https://github.com/${REPO}/blob/main/data/ideas_law.csv" target="_blank" rel="noopener">data/ideas_law.csv</a>.</p></div>`;
 }
 function evidHtml(g) {
