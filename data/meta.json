@@ -1,6 +1,8 @@
 {
  "afr_found": 87,
  "changes": [
+  "2026-12-17 Contracts: 88 new, 0 updated, 13 no longer posted",
+  "2026-12-17 Contracts: checked 4 districts; 295 have a contract on file (2279 documents)",
   "2026-12-17 Contracts: 75 new, 0 updated, 0 no longer posted",
   "2026-12-17 Contracts: checked 10 districts; 295 have a contract on file (2266 documents)",
   "2026-12-17 Contracts: 50 new, 0 updated, 0 no longer posted",
@@ -78,13 +80,11 @@
   "2026-12-07 Salary schedules: read 1 new district(s); 72 in all",
   "2026-12-07 Contracts: 402 new, 1 updated, 9 no longer posted",
   "2026-12-07 Contracts: checked 2 districts; 266 have a contract on file (2074 documents)",
-  "2026-12-07 News: searched 201 districts; kept 95 spending-problem and 23 good-news headlines; 112 districts have spending stories, 12 have good news about staff",
-  "2026-12-07 News: searched 865 districts, kept 331 headlines; 116 districts have stories",
-  "2026-12-07 Contracts: 393 new, 1 updated, 9 no longer posted"
+  "2026-12-07 News: searched 201 districts; kept 95 spending-problem and 23 good-news headlines; 112 districts have spending stories, 12 have good news about staff"
  ],
  "clauses": "2026-12-14",
  "contracts_checked": "2026-12-17",
- "contracts_found": 2266,
+ "contracts_found": 2279,
  "districts_with_contracts": 295,
  "ebf_fy": 2027,
  "errors": [],
@@ -157,6 +157,6 @@
   "sheet": "PositionCode-EmployerWorkingLoc",
   "wide": {}
  },
- "updated": "2026-12-17T07:40:26Z",
+ "updated": "2026-12-17T07:45:00Z",
  "websites": 785
 }
