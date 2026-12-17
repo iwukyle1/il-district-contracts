@@ -5,7 +5,7 @@ Runs with every refresh, so it always follows the contracts currently posted:
      which of the IDEAS below it already covers.
   2. For each idea, finds the strongest current passages statewide (newer contracts and IFT/AFT locals first)
      to use as model language, with the page number and a link.
-  3. Adds the hand-picked outside models in data/ideas_models.csv (for example the EIU-UPI AI agreement).
+  3. Adds the laws in data/ideas_law.csv (what Illinois law already requires) and the hand-picked outside models in data/ideas_models.csv (for example the EIU-UPI AI agreement).
      Add a row there to add a model; no code change needed.
 Writes data/ideas.json:
   {"made", "ideas": [{"id","t","why","who","m": [[district, unit, start, end, page, passage, url, aff]],
@@ -173,13 +173,15 @@ def update_ideas(meta, dry=False):
                     miss.append(iid)
             rows.append([u, y[0], y[1], d["u"], miss, found])
         if rows: out[g] = rows
-    extra = {}
-    p = DATA / "ideas_models.csv"
-    if p.exists():
-        with p.open(encoding="utf-8") as f:
-            for r in csv.DictReader(f):
-                if r.get("id") and r.get("url"):
-                    extra.setdefault(r["id"].strip(), []).append([r.get("title", "").strip(), r["url"].strip(), r.get("note", "").strip()])
+    def _rows(name):
+        got, p = {}, DATA / name
+        if p.exists():
+            with p.open(encoding="utf-8") as f:
+                for r in csv.DictReader(f):
+                    if r.get("id") and r.get("url"):
+                        got.setdefault(r["id"].strip(), []).append([r.get("title", "").strip(), r["url"].strip(), r.get("note", "").strip()])
+        return got
+    extra, law = _rows("ideas_models.csv"), _rows("ideas_law.csv")
     ideas = []
     for iid, title, why, w, *_ in IDEAS:
         picks, seen = [], set()
@@ -188,7 +190,7 @@ def update_ideas(meta, dry=False):
             seen.add(s[2]); picks.append([s[2], s[3], s[4], s[5], s[6], s[7], s[8], s[9]])
             if len(picks) >= CAP: break
         has = sum(1 for rows in out.values() if any(iid in [f[0] for f in r[5]] for r in rows))
-        ideas.append({"id": iid, "t": title, "why": why, "who": w, "n": has, "m": picks, "x": extra.get(iid, [])})
+        ideas.append({"id": iid, "t": title, "why": why, "who": w, "n": has, "m": picks, "x": extra.get(iid, []), "law": law.get(iid, [])})
     made = dt.date.today().isoformat()
     if not dry:
         save("ideas.json", {"made": made, "ideas": ideas, "d": out})
