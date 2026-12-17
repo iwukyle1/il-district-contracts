@@ -309,7 +309,7 @@ abbr.gl{text-decoration:underline dotted;text-underline-offset:2px;cursor:help}
     <h2 style="font-size:20px">What do you want to do?</h2>
     <div class="start" id="start">
       <button type="button" onclick="openPanel('pn-help')" style="border-color:var(--acc)"><b>What should I do?</b><span>Type your situation — a meeting, discipline, a change at work — and get the steps and who to call</span></button>
-      <button type="button" onclick="openPanel('pn-wstu')" style="border-color:#7a1f1f"><b>WSTU Local 571 councils</b><span>Contracts for every West Suburban Teachers Union affiliated council</span></button>
+      <button type="button" onclick="openPanel('pn-wstu')" style="border-color:#7a1f1f"><b>WSTU Local 571 dashboard</b><span>Every affiliated council: contracts, what’s coming up for bargaining, pay and insurance</span></button>
       <button type="button" onclick="openPanel('pn-lead')" style="border-color:var(--acc)"><b>New union leaders</b><span>Bargaining subjects, grievances, investigatory meetings, protected activity, first-year tips</span></button>
       <button type="button" onclick="openPanel('pn-rights')"><b>Know your rights</b><span>Weingarten, information requests, unfair labor practices, strikes</span></button>
       <button type="button" onclick="openPanel('pn-org')"><b>Organizing leads</b><span>Employee groups with no posted union contract</span></button>
@@ -347,7 +347,7 @@ abbr.gl{text-decoration:underline dotted;text-underline-offset:2px;cursor:help}
       <select id="fdTyp" aria-label="District type" onchange="findCty()"><option value="">All district types</option><option>Elementary</option><option>High School</option><option>Unit</option></select></div>
     <ul class="plain" id="fdList" style="columns:2 260px;margin-top:8px"></ul>
   </details>
-  <details class="panel wide" id="pn-wstu"><summary><h2>WSTU Local 571 Affiliated Councils</h2><span class="sumd">The councils of the West Suburban Teachers Union, Local 571, IFT-AFT — tap one for its district’s contracts, pay and insurance.</span></summary>
+  <details class="panel wide" id="pn-wstu"><summary><h2>WSTU Local 571 Affiliated Councils — dashboard</h2><span class="sumd">The councils of the West Suburban Teachers Union, Local 571, IFT-AFT — tap one for its district’s contracts, pay and insurance.</span></summary>
     <div id="wstuAll"></div>
   </details>
   <details class="panel wide" id="pn-help"><summary><h2>What should I do?</h2><span class="sumd">Describe what’s happening and find the advice on this site — and who to contact.</span></summary>
@@ -471,7 +471,7 @@ async function boot() {
   try { sessionStorage.setItem("sawHome", "1"); } catch (e) {}
   document.getElementById("rightsAll").innerHTML = rightsCards();
   document.getElementById("leadAll").innerHTML = leadersHtml();
-  document.getElementById("wstuAll").innerHTML = wstuHtml();
+  document.getElementById("pn-wstu")?.addEventListener("toggle", e => { if (e.target.open) document.getElementById("wstuAll").innerHTML = wstuHtml(); });
   helpRun();
   document.getElementById("pn-org")?.addEventListener("toggle", e => { if (e.target.open) orgAll(); });
   document.getElementById("pn-ideas")?.addEventListener("toggle", e => { if (e.target.open) ideasAll(); });
@@ -2922,9 +2922,27 @@ function wstuDoc(g, d) { const w = WSTU[g]; if (!w || !d) return false; const un
   if (/571/.test(un)) return true; if (WSTU_NOT.test(un)) return false; return w[1].includes(d.unit); }
 function wstuHtml() {
   const byName = {}; Object.entries(WSTU).forEach(([g, [names]]) => names.forEach(n => byName[n] = g));
-  return `<ul class="plain" style="columns:2 280px">${WSTU_ALL.map(n => { const g = byName[n];
-    return `<li>${g && D[g] ? `<a href="#d=${g}" onclick="sel=['${g}'];PGPUSH=false;history.pushState(null,'','#d=${g}');showPage();sync();scrollTo(0,0);return false">${esc(n)}</a> <span class="note">· ${esc(D[g].n)}</span>` : esc(n)}</li>`; }).join("")}</ul>
-  <p class="note">West Suburban Teachers Union, Local 571, IFT-AFT · Kyle Stern, President. Search “WSTU” or “571” to find these districts.</p>`;
+  const latest = g => { const by = {}; for (const d of (CON.d?.[g]?.docs||[]).filter(d => !d.gone && d.k === "cba" && wstuDoc(g, d)))
+    if (!by[d.unit] || (d.y?.[1]||0) > (by[d.unit].y?.[1]||0)) by[d.unit] = d; return Object.values(by).sort((a,b)=>UNIT_ORDER.indexOf(a.unit)-UNIT_ORDER.indexOf(b.unit)); };
+  const go = g => `sel=['${g}'];PGPUSH=false;history.pushState(null,'','#d=${g}');showPage();sync();scrollTo(0,0);return false`;
+  const soon = [], rows = [];
+  for (const g of Object.keys(WSTU).sort((a,b)=>D[a]?.n.localeCompare(D[b]?.n))) { if (!D[g]) continue;
+    const t = TSS.d?.[g] || {}, cs = latest(g), fam = (()=>{ try { return ins(g,"Teachers","family"); } catch(e) { return null; } })() ?? (t.hFp || t.cFp || null), rt = rc(g,"ret");
+    cs.forEach(d => { if (d.y && d.y[1] <= syEnd + 1) soon.push([d.y[1], g, d]); });
+    rows.push(`<tr><td><a href="#d=${g}" onclick="${go(g)}">${esc(D[g].n)}</a><div class="note">${esc(WSTU[g][0].join(" · "))}</div></td>
+      <td>${cs.length ? cs.map(d => `${esc(d.unit)}: ${d.y ? status(d.y) : "years not read"}`).join("<br>") : `<span class="note">No contract posted</span>`}</td>
+      <td class="num">${t.ba1 ? money(t.ba1) : "—"}</td><td class="num">${t.mam ? money(t.mam) : "—"}</td>
+      <td class="num">${fam != null ? fmt(fam,0) + "%" : "—"}</td><td class="num">${rt != null ? fmt(rt,1) + "%" : "—"}</td></tr>`); }
+  soon.sort((a,b) => a[0]-b[0]);
+  const soonHtml = soon.length ? `<h3 style="margin:16px 0 6px">Coming up for bargaining</h3><ul class="plain">${soon.map(([y,g,d]) => `<li><b>${esc(D[g].n)}</b> — ${esc(d.unit)} contract ends June ${y}. ${y <= syEnd ? "<b>Bargaining year now.</b> " : ""}Outside Chicago, mediation starts 90 days before the first day of school (about mid-May ${y}) if there’s no agreement; start surveys and information requests 6–12 months ahead.</li>`).join("")}</ul>` : "";
+  const M = TSS.med || {};
+  return `<p class="note" style="margin:0 0 8px">West Suburban Teachers Union, Local 571, IFT-AFT · Kyle Stern, President. Search “WSTU” or “571” to find these districts.</p>
+    <div class="tblwrap"><table class="trend ldt"><thead><tr><th>District and councils</th><th>Local 571 contracts</th><th class="num">BA start (ISBE)</th><th class="num">MA top (ISBE)</th><th class="num">Board share, family health</th><th class="num">Teacher retention</th></tr></thead>
+    <tbody>${rows.join("")}</tbody><tfoot><tr><td colspan="2" class="note">Illinois median</td><td class="num note">${M.ba1?money(M.ba1):""}</td><td class="num note">${M.mam?money(M.mam):""}</td><td></td><td class="num note">${MED.ret?fmt(MED.ret,1)+"%":""}</td></tr></tfoot></table></div>
+    ${soonHtml}
+    <h3 style="margin:16px 0 6px">All councils</h3><ul class="plain" style="columns:2 280px">${WSTU_ALL.map(n => { const g = byName[n];
+    return `<li>${g && D[g] ? `<a href="#d=${g}" onclick="${go(g)}">${esc(n)}</a>` : esc(n)}</li>`; }).join("")}</ul>
+    <p class="note">Salaries from ISBE’s 2026 Teacher Salary Study; health share from posted contracts and FOIA rate sheets; retention from the Illinois Report Card. Contracts are labeled Local 571 when the contract names Local 571 or covers a group a council represents.</p>`;
 }
 
 // ISBE Teacher Salary Study (statewide, every district that reports)
@@ -2957,6 +2975,7 @@ function showPage() {
   const m = location.hash.match(/^#p=([\w-]+)/), id = m && document.getElementById(m[1]) && document.getElementById(m[1]).closest("#intro") ? m[1] : "";
   document.body.classList.toggle("pageview", !!id);
   [...document.body.classList].filter(c => c.startsWith("pg-")).forEach(c => document.body.classList.remove(c)); if (id) document.body.classList.add("pg-" + id);
+  if (id === "pn-wstu") document.getElementById("wstuAll").innerHTML = wstuHtml();
   if (id === "pn-find") { findInit(); setTimeout(() => document.getElementById("q")?.focus(), 50); }
   document.querySelectorAll("#intro > *").forEach(x => x.classList.toggle("pgon", x.id === id));
   let back = document.getElementById("pgback");
