@@ -2707,6 +2707,22 @@ function rightsCards() { return RIGHTS.map(([t, b, ls]) => `<details style="marg
 function rightsHtml(g) { return `<div class="sec"><h3>Know your rights <small>Illinois labor law in plain language</small></h3>${rightsCards()}<p class="note">New to union leadership? See the <a href="#" onclick="sel=[];sync();setTimeout(()=>openPanel('pn-lead'),300);return false">guide for new union leaders</a>.</p></div>`; }
 // ---------------------------------------------------------------- ideas to bargain for: gaps in this district's contracts, with model language from others (data/ideas.json, rebuilt on every update)
 // one idea, opened: why it matters, the law, model language from other contracts (g = district to leave out of the models)
+
+// Recommendations shown on an idea card, with sample language to copy
+const IDEA_REC = {
+  ai: {t: "Recommended: put the law’s language into your contract",
+    d: "Public Act 104-0565 (effective Jan. 1, 2027) limits AI in teacher evaluations. A law protects you, but only contract language can be enforced through the grievance procedure and arbitration — and the law can be changed. Write its protections into the CBA word for word, then go further than the law: cover support staff, discipline, layoffs and transfers, and require bargaining before new AI tools are adopted.",
+    s: `Artificial Intelligence
+A. Evaluations. Consistent with 105 ILCS 5/24A-5 as amended by Public Act 104-0565, no evaluator shall use an artificial intelligence (AI) tool to assign a numerical score or rating to any component of an employee’s evaluation, or for any evaluation task that requires professional judgment. AI tools may be used only for administrative tasks. Any party that uses an AI tool in connection with an evaluation shall disclose the name and purpose of the tool to the other party. The use of AI tools in the evaluation plan shall be decided by the joint committee.
+B. Employment decisions. The District shall not use AI as the sole or determining factor in any decision concerning discipline, dismissal, non-renewal, reduction in force, assignment or transfer. A qualified human administrator shall make every such decision.
+C. All bargaining unit members. Sections A and B apply to every member of the bargaining unit, including educational support personnel.
+D. Notice and bargaining. Before adopting or implementing any AI tool that affects the wages, hours or terms and conditions of employment of bargaining unit members, the District shall notify the Union in writing and, upon request, bargain over the decision and its impact.
+E. Likeness and work product. The District shall not use AI to replicate an employee’s voice, image or likeness without the employee’s written consent, and AI shall not be used to replace bargaining unit positions or work.
+F. Grievance. A violation of this Article is subject to the grievance procedure.`}};
+function ideaRec(id) { const r = IDEA_REC[id]; if (!r) return "";
+  return `<div style="margin:8px 0;padding:10px 12px;border:2px solid #9a5b13;border-radius:10px;background:var(--soft)"><b>⭐ ${esc(r.t)}</b><p style="margin:6px 0">${esc(r.d)}</p>
+    <details><summary style="cursor:pointer"><b>Sample contract language</b> (drafted from the law — adapt it with your field service director)</summary><pre id="rec-${id}" style="white-space:pre-wrap;font:inherit;font-size:.9rem;margin:6px 0">${esc(r.s)}</pre>
+    <button class="btn" type="button" onclick="navigator.clipboard.writeText(document.getElementById('rec-${id}').textContent).then(()=>this.textContent='Copied ✓')">Copy</button></details></div>`; }
 function ideaCard(it, g, open, withWho) {
   const yrs = (a,b) => a&&b ? `${a}–${String(b).slice(-2)}` : a||b||"";
   const pg = (u,p) => esc(u) + (p && !/#/.test(u) ? `#page=${p}` : "");
@@ -2720,6 +2736,7 @@ function ideaCard(it, g, open, withWho) {
     if (ds.length) who = `<details style="margin:6px 0"><summary class="note" style="cursor:pointer">Districts whose contracts have this (${ds.length})</summary><p style="font-size:.85rem;line-height:1.6">${ds.map(d => `<a href="#d=${d}">${esc(D[d].n)}</a>`).join(" · ")}</p></details>`; }
   return `<details style="margin:8px 0"${open?" open":""}><summary style="cursor:pointer"><b>${esc(it.t)}</b>${withWho&&it.n?` <small class="note">· in ${it.n} district${it.n===1?"":"s"}</small>`:""}</summary>
     <p style="margin:6px 0">${esc(it.why)}${!withWho&&it.n?` <span class="note">Found in ${it.n} Illinois district${it.n===1?"":"s"}’ contracts.</span>`:""}</p>
+    ${ideaRec(it.id)}
     ${(it.law||[]).length ? `<div style="margin:8px 0;padding:8px 10px;border:1px solid var(--line);border-radius:4px"><b style="font-size:.9rem">What Illinois law already says</b>${it.law.map(([t,u,n])=>`<p style="margin:6px 0;font-size:.88rem"><a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)} ↗</a>${n?`<br>${esc(n)}`:""}</p>`).join("")}</div>` : ""}
     ${ms.length ? `<p class="note" style="margin:4px 0">Model language from ${g?"other ":""}Illinois contracts (strongest current examples, picked automatically):</p>${ms.map(model).join("")}` : ""}
     ${(it.r||[]).length ? `<p class="note" style="margin:6px 0 2px">📚 Research:</p><ul class="plain">${it.r.map(([t,u,n])=>`<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)} ↗</a>${n?` — ${esc(n)}`:""}</li>`).join("")}</ul>` : ""}
