@@ -716,7 +716,7 @@ function card(g) {
       <a class="btn" href="https://www.illinoisreportcard.com/District.aspx?source=environment&source2=perstudentspending&Districtid=${encodeURIComponent(rcdt)}" target="_blank" rel="noopener">Spending page ↗</a>
       ${w?`<a class="btn" href="${esc(w)}" target="_blank" rel="noopener">District website ↗</a>`:""}
       <button class="btn" type="button" onclick="foiaOpen('${g}')">Request missing records (FOIA)</button>
-      <button class="btn" type="button" onclick="factSheet('${g}')">Bargaining summary (print or PDF)</button>${myBtn(g)}</div>
+      <button class="btn" type="button" onclick="factSheet('${g}')">Bargaining packet (print or save as PDF)</button>${myBtn(g)}</div>
     </header>
     ${glanceHtml(g)}
     ${contractsHtml(g)}
@@ -1610,7 +1610,7 @@ function factSheet(g) {
   if (rt!=null) top.push(stat("Teacher retention", fmt(rt,1)+"%", u?`${fmt(u.t,1)} unfilled teacher positions`:MED.ret?`IL median ${fmt(MED.ret,1)}%`:""));
   const news = (NEWS.d?.[g]||[]).slice(0,3), good = (NEWS.p?.[g]||[]).slice(0,3);
   const nl = (r, h) => r.length ? `<div class="sec"><h3>${h}</h3><ul class="plain">${r.map(x=>`<li>${esc(x[0]||"")} · ${esc(x[1])}${x[2]?` · <i>${esc(x[2])}</i>`:""}</li>`).join("")}</ul></div>` : "";
-  const body = `<header><p class="kick">Bargaining summary · ${new Date().toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"})}</p>
+  const body = `<header><p class="kick">Bargaining packet · ${new Date().toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"})}</p>
       <h1 style="font-size:24px;margin:0">${esc(v.n)}</h1>
       <p class="meta">${esc([v.t, v.g?`Grades ${v.g}`:"", v.c?`${v.c} County`:"", v.e?`${fmt(v.e)} students`:""].filter(Boolean).join(" · "))}</p></header>
     ${cons?`<div class="sec"><h3>Union contracts</h3><ul class="plain">${cons}</ul></div>`:""}
@@ -1619,6 +1619,12 @@ function factSheet(g) {
     ${glanceHtml(g)}
     ${affordHtml(g)}
     ${peerHtml(g, true)}
+    ${tssHtml(g)}
+    ${(()=>{ try { return salaryHtml(g); } catch(e) { return ""; } })()}
+    ${(()=>{ try { return insHtml(g); } catch(e) { return ""; } })()}
+    ${(()=>{ try { return staffHtml(g); } catch(e) { return ""; } })()}
+    ${(()=>{ try { return adminRaiseHtml(g); } catch(e) { return ""; } })()}
+    ${(()=>{ try { return answersHtml(g); } catch(e) { return ""; } })()}
     ${costParts(g).pay?`<div class="sec"><h3>What a raise costs <small>estimate, 3% shown</small></h3>${costOut(g,3)}</div>`:""}
     ${evidHtml(g)}
     ${(()=>{ const rows = IDEA.d?.[g]||[], BY = Object.fromEntries((IDEA.ideas||[]).map(i=>[i.id,i]));
@@ -1627,9 +1633,9 @@ function factSheet(g) {
       return li ? `<div class="sec"><h3>Ideas to bargain for <small>protections other Illinois unions have won</small></h3><ul class="plain">${li}</ul></div>` : ""; })()}
     ${nl(good, "In the news: staff recognized")}${nl(news, "In the news: spending problems")}
     <p class="note">Sources: ISBE Illinois Report Card ${RC.y||""}, Evidence-Based Funding FY ${EBF.fy||""}, School District Financial Profile ${FIN.y||""}, the district’s audited Annual Financial Reports and posted contracts, U.S. Bureau of Labor Statistics CPI-U. Figures read automatically — check the source documents before quoting. Illinois School District Contract Finder · ${esc(location.origin+location.pathname)}#d=${g}</p>`;
-  w.document.write(`<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Bargaining summary — ${esc(v.n)}</title>${css}
+  w.document.write(`<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Bargaining packet — ${esc(v.n)}</title>${css}
     <style>body{background:#fff;font-size:12.5px}.wrap{max-width:860px;padding:18px}.sec{break-inside:avoid;margin-top:14px}.sec h3{font-size:14px}
-    .stats{grid-template-columns:repeat(3,1fr)}.stat .v{font-size:17px}.btn,.calc,.lnk,.rep,details.why,.peered{display:none!important}.glance a{color:inherit;text-decoration:none}@page{margin:.5in}</style></head>
+    .stats{grid-template-columns:repeat(3,1fr)}.stat .v{font-size:17px}.btn,.calc,.lnk,.rep,details.why,.peered,input,select,textarea,button,.gtabs,.tblwrap .hint{display:none!important}.sec{display:block!important}.col > :not(h3){display:block!important}.glance a{color:inherit;text-decoration:none}@page{margin:.5in}</style></head>
     <body><div class="wrap">${body}</div><script>setTimeout(function(){window.print()},500)<\/script></body></html>`);
   w.document.close();
 }
