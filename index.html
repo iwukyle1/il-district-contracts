@@ -469,6 +469,7 @@ function status(y) {
   return `<span class="tag cur">Current through ${b}</span>`;
 }
 // model language: contracts the site picks as examples for other unions, by contract URL -> [[idea title, page], ...]
+const DOCG = {};   // contract link -> district, filled when contracts load
 function modelsBy(url) { const out = []; (IDEA.ideas||[]).forEach(it => (it.m||[]).forEach(m => { if (m[6] === url) out.push([it.t, m[4], it.id]); })); return out; }
 function docLi(d) {
   const recent = d.chg && (now - new Date(d.chg+"T12:00:00"))/864e5 < 90 && !d.gone;
@@ -477,12 +478,13 @@ function docLi(d) {
   return `<li class="doc${d.gone?" gone":""}">
     <span class="tag">${esc(d.unit||"Contract")}</span>${d.aff?`<span class="tag aff aff-${esc(d.aff)}" title="${d.affq?"Likely affiliation, from the union’s name":"Affiliation named in the contract"}">${esc(d.aff)}${d.affq?"?":""}</span>`:""}${d.gone?'<span class="tag">No longer linked</span>':status(d.y)}${recent?`<span class="tag new">${isNew?"New":"Updated"} ${dateFmt(d.chg)}</span>`:""}
     <a class="t" href="${esc(d.u)}" target="_blank" rel="noopener">${esc(d.t || "Contract document")}${yrs && !(d.t||"").includes(String(d.y[0]))?` (${yrs})`:""} ↗</a>
-    ${d.un?`<div class="u">${esc(d.un)}</div>`:""}${CNOTE[d.u]?`<div class="u" style="font-style:italic">Note: ${esc(CNOTE[d.u])}</div>`:""}${(()=>{ const ms = modelsBy(d.u); return ms.length ? `<div class="u" style="margin-top:3px"><span class="tag" style="background:var(--goodbg);color:var(--good)">★ Model language</span> Used as a model for other unions: ${ms.map(([t,p])=>`<a href="${esc(d.u)}${/#/.test(d.u)?"":"#page="+p}" target="_blank" rel="noopener">${esc(t)}, p. ${p}</a>`).join(" · ")}</div>` : ""; })()}
+    ${d.un?`<div class="u">${esc(d.un)}</div>`:""}${CNOTE[d.u]?`<div class="u" style="font-style:italic">Note: ${esc(CNOTE[d.u])}</div>`:""}${(()=>{ const g = DOCG[d.u]; if (!g) return ""; const i = ideaIdx(g, d.u, d.unit); return i >= 0 && !d.gone ? `<div class="u" style="margin-top:3px"><a href="#s-${g}-ideas" onclick="ideaTab('${g}',${i},1);return false">Model language &amp; ideas to bargain for →</a></div>` : ""; })()}${(()=>{ const ms = modelsBy(d.u); return ms.length ? `<div class="u" style="margin-top:3px"><span class="tag" style="background:var(--goodbg);color:var(--good)">★ Model language</span> Used as a model for other unions: ${ms.map(([t,p])=>`<a href="${esc(d.u)}${/#/.test(d.u)?"":"#page="+p}" target="_blank" rel="noopener">${esc(t)}, p. ${p}</a>`).join(" · ")}</div>` : ""; })()}
     <div class="f">${d.pg?`<span>${d.pg} pages</span>`:""}${d.txt?"<span>Searchable</span>":d.h?"<span>Scanned image — not searchable</span>":""}${d.on?`<a href="${esc(d.on)}" target="_blank" rel="noopener">Where it’s posted</a>`:""}${d.gone?`<span>Not on the district site since ${dateFmt(d.gone)}</span>`:""}${d.src==="manual"?"<span>Added by hand</span>":""}</div></li>`;
 }
 function contractsHtml(g) {
   const c = CON.d?.[g], docs = (c?.docs||[]).filter(d=>d.k!=="admin" && d.k!=="pay" && d.k!=="asa" && d.k!=="afr");
   const adm = (c?.docs||[]).filter(d=>(d.k==="admin"||d.k==="pay"||d.k==="asa") && !d.gone);
+  docs.forEach(d => DOCG[d.u] = g);
   docs.sort((a,b)=>(!!a.gone-!!b.gone) || UNIT_ORDER.indexOf(a.unit)-UNIT_ORDER.indexOf(b.unit) || (b.y?.[1]||0)-(a.y?.[1]||0));
   const issue = `https://github.com/${REPO}/issues/new?template=contract.yml&title=${encodeURIComponent("Contract: "+D[g].n)}`;
   let h = docs.length ? `<ul class="docs">${docs.map(docLi).join("")}</ul>`
@@ -602,6 +604,7 @@ function card(g) {
     </header>
     ${glanceHtml(g)}
     ${contractsHtml(g)}
+    ${ideasHtml(g)}
     <div class="sec"><h3>Students per staff member <small>${yr}</small></h3>${staffFlags(g)}${staffGapHTML(g)}<div class="rows">${ratios}</div>
       <p class="note">Shorter bars are better. Black tick = professional recommendation; grey tick = the median Illinois district. Shaded rows are short of the guideline or of the typical Illinois district of the same kind; administrators are flagged when there are fewer students per administrator than in the typical district (enrollment-weighted median of elementary, high school or unit districts).</p></div>
     <div class="sec"><h3>Money and staff <small>${yr}${EBF.fy?` · EBF FY ${EBF.fy}`:""}</small></h3><div class="stats">${sp.join("")}</div></div>
@@ -612,7 +615,6 @@ function card(g) {
     ${payHtml(g)}
     ${costHtml(g)}
     ${evidHtml(g)}
-    ${ideasHtml(g)}
     ${levyHtml(g)}
     ${ebfHistHtml(g)}
     ${afrHtml(g)}
@@ -1750,6 +1752,7 @@ function insAll(pre) {
 // whether it starts open. Sections not listed keep their heading and start open.
 const SECS = [
   ["Union contracts", "contracts", "Contracts", "The contracts this district posts online for each employee group, and when they expire.", 1],
+  ["Model language and ideas", "ideas", "Model language & ideas", "Each union contract: its model language, and protections other Illinois unions have won that it doesn’t have yet.", 1],
   ["Students per staff", "ratios", "Staffing ratios", "How many students each teacher, counselor, nurse and other staff member serves. Fewer is better.", 0],
   ["Money and staff", "money", "Money", "Spending per student, average pay, and how close state funding gets the district to what Illinois says it needs.", 0],
   ["Teacher salary schedule", "salary", "Salaries", "What teachers earn by step (years) and lane (education), and whether raises kept up with inflation.", 1],
@@ -1758,7 +1761,6 @@ const SECS = [
   ["Staffing and vacancies", "staffing", "Vacancies", "Teacher turnover, unfilled positions and teachers working outside their field.", 0],
   ["Ability to pay", "pay", "Ability to pay", "Whether the district can afford raises: its reserves, surpluses and the state’s rating of its finances.", 1],
   ["Evidence for raises", "evid", "Evidence", "Research benchmarks applied to this district: turnover costs, insurance, the teacher pay penalty and vacancies.", 1],
-  ["Ideas to bargain for", "ideas", "Bargaining ideas", "Protections other Illinois unions have won that this district’s contract doesn’t have yet, with model language to borrow.", 1],
   ["What a raise costs", "cost", "Raise cost", "What a raise would cost each year, next to the money the district has to pay for it.", 1],
   ["Levy check", "levy", "Property taxes", "Whether the board asked for all the property tax the state’s tax cap allows. EAV is the taxable value of property in the district.", 0],
   ["State funding over time", "ebf", "State funding", "New state money each year under Evidence-Based Funding (EBF), Illinois’ school funding formula.", 0],
@@ -1883,31 +1885,45 @@ function famShare(g) {   // what a teacher pays toward family coverage: PPO firs
 function ideasHtml(g) {
   const I = IDEA.ideas || [], rows = IDEA.d?.[g] || [];
   if (!I.length) return "";
+  const BY = Object.fromEntries(I.map(it => [it.id, it]));
   const yrs = (a,b) => a&&b ? `${a}–${String(b).slice(-2)}` : a||b||"";
   const pg = (u,p) => esc(u) + (p && !/#/.test(u) ? `#page=${p}` : "");
-  const miss = {}, have = {};
-  rows.forEach(([u,a,b,url,m,f]) => { m.forEach(id => (miss[id] ||= []).push(`${esc(u)} ${yrs(a,b)}`));
-    f.forEach(([id,p]) => (have[id] ||= []).push(`<a href="${pg(url,p)}" target="_blank" rel="noopener">${esc(u)}, p. ${p}</a>`)); });
   const model = (x) => { const [d,u,a,b,p,txt,url,aff] = x;
     return `<div style="margin:8px 0;padding:8px 10px;border-left:3px solid var(--acc);background:var(--soft);border-radius:4px">
       <div style="font-size:.85rem;margin-bottom:4px"><b>${esc(D[d]?.n||d)}</b> · ${esc(u)} contract ${yrs(a,b)}${aff?` · ${esc(aff)}`:""} · <a href="${pg(url,p)}" target="_blank" rel="noopener">read it, page ${p} ↗</a> · <a href="#d=${d}">district page</a></div>
       <div style="font-size:.85rem;line-height:1.45">${esc(txt)}</div></div>`; };
   const card = (it, open) => { const ms = (it.m||[]).filter(x => x[0] !== g), xs = it.x||[];
-    return `<details style="margin:8px 0"${open?" open":""}><summary style="cursor:pointer"><b>${esc(it.t)}</b>${miss[it.id]?` <small class="note">— not found in: ${miss[it.id].join("; ")}</small>`:""}</summary>
+    return `<details style="margin:8px 0"${open?" open":""}><summary style="cursor:pointer"><b>${esc(it.t)}</b></summary>
       <p style="margin:6px 0">${esc(it.why)}${it.n?` <span class="note">Found in ${it.n} Illinois district${it.n===1?"":"s"}’ contracts.</span>`:""}</p>
       ${(it.law||[]).length ? `<div style="margin:8px 0;padding:8px 10px;border:1px solid var(--line);border-radius:4px"><b style="font-size:.9rem">What Illinois law already says</b>${it.law.map(([t,u,n])=>`<p style="margin:6px 0;font-size:.88rem"><a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)} ↗</a>${n?`<br>${esc(n)}`:""}</p>`).join("")}</div>` : ""}
-      ${ms.length ? `<p class="note" style="margin:4px 0">Model language from Illinois contracts (strongest current examples, picked automatically):</p>${ms.map(model).join("")}` : ""}
+      ${ms.length ? `<p class="note" style="margin:4px 0">Model language from other Illinois contracts (strongest current examples, picked automatically):</p>${ms.map(model).join("")}` : ""}
       ${xs.length ? `<p class="note" style="margin:6px 0 2px">More model language:</p><ul class="plain">${xs.map(([t,u,n])=>`<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)} ↗</a>${n?` — ${esc(n)}`:""}</li>`).join("")}</ul>` : ""}</details>`; };
-  const gaps = I.filter(it => miss[it.id]), got = I.filter(it => have[it.id]);
-  const star = I.filter(it => (it.m||[]).some(m => m[0] === g));
-  const starH = star.length ? `<div style="margin:0 0 10px;padding:8px 10px;border-radius:4px;background:var(--goodbg)"><b>★ This district’s contract is model language.</b> Other unions can borrow it for: ${star.map(it => { const m = it.m.find(x => x[0] === g); return `<a href="${pg(m[6],m[4])}" target="_blank" rel="noopener">${esc(it.t)}</a> (${esc(m[1])}, p. ${m[4]})`; }).join("; ")}.</div>` : "";
-  let h;
-  if (!rows.length) h = `<p class="note">We can’t check this district’s contracts yet: the site needs a posted contract it can read as text. Here is what other Illinois unions have won.</p>${I.map(it=>card(it,false)).join("")}`;
-  else h = (gaps.length ? `<p>Not found in this district’s posted contracts or side agreements — <b>${gaps.length} idea${gaps.length===1?"":"s"}</b> other Illinois locals have won:</p>${gaps.map((it,i)=>card(it,i<2)).join("")}` : `<p>This district’s contracts already cover every idea on our list.</p>`)
-    + (got.length ? `<p style="margin-top:12px"><b>Already in this district’s contract:</b></p><ul class="plain">${got.map(it=>`<li>${star.includes(it)?"★ ":""}${esc(it.t)}: ${have[it.id].join(", ")}${star.includes(it)?` <small class="note">— picked as model language</small>`:""}</li>`).join("")}</ul>` : "");
-  return `<div class="sec"><h3>Ideas to bargain for <small>${IDEA.made?`checked ${dateFmt(IDEA.made)}`:""}</small></h3>${starH}${h}
-    <p class="note">Found by searching the text of each group’s newest posted contract (and older agreements and side letters for the same group). A clause worded in an unusual way can be missed, so check the contract before proposing. The list and the model language are rebuilt from the posted contracts every time this site updates. Add a model contract or a law by adding a row to <a href="https://github.com/${REPO}/blob/main/data/ideas_models.csv" target="_blank" rel="noopener">data/ideas_models.csv</a> or <a href="https://github.com/${REPO}/blob/main/data/ideas_law.csv" target="_blank" rel="noopener">data/ideas_law.csv</a>.</p></div>`;
+  const foot = `<p class="note">Found by searching the text of each group’s newest posted contract (and older agreements and side letters for the same group). A clause worded in an unusual way can be missed, so check the contract before proposing. Rebuilt from the posted contracts every time this site updates. Add a model contract or a law by adding a row to <a href="https://github.com/${REPO}/blob/main/data/ideas_models.csv" target="_blank" rel="noopener">data/ideas_models.csv</a> or <a href="https://github.com/${REPO}/blob/main/data/ideas_law.csv" target="_blank" rel="noopener">data/ideas_law.csv</a>.</p>`;
+  const head = `<h3>Model language and ideas <small>${IDEA.made?`checked ${dateFmt(IDEA.made)}`:""}</small></h3>`;
+  if (!rows.length) return `<div class="sec">${head}<p class="note">We can’t check this district’s contracts yet: the site needs a posted contract it can read as text. Here is what other Illinois unions have won.</p>${I.map(it=>card(it,false)).join("")}${foot}</div>`;
+  const order = rows.map((r,i) => i).sort((a,b) => (UNIT_ORDER.indexOf(rows[a][0])+99)%99 - (UNIT_ORDER.indexOf(rows[b][0])+99)%99);
+  const tabs = order.map((i,k) => { const [u,a,b,url,m] = rows[i], st = I.filter(it => (it.m||[]).some(x => x[6] === url)).length;
+    return `<button type="button" class="itab" data-g="${g}" data-i="${i}" onclick="ideaTab('${g}',${i})" aria-pressed="${k===0}" style="margin:0 6px 6px 0;padding:6px 10px;border-radius:16px;border:1px solid var(--line);cursor:pointer;font:inherit;font-size:.88rem;${k===0?"background:var(--ink);color:var(--bg)":"background:var(--card);color:var(--ink)"}">${esc(u)} ${yrs(a,b)}${st?" ★":""} <small>· ${m.length} idea${m.length===1?"":"s"}</small></button>`; }).join("");
+  const panel = (i, show) => { const [u,a,b,url,m,f] = rows[i];
+    const stars = I.filter(it => (it.m||[]).some(x => x[6] === url));
+    const has = f.map(([id,p]) => [BY[id], p]).filter(x => x[0]);
+    return `<div class="ipanel" id="ip-${g}-${i}" style="${show?"":"display:none"}">
+      <p style="margin:4px 0 8px"><b>${esc(u)} contract ${yrs(a,b)}</b> · <a href="${esc(url)}" target="_blank" rel="noopener">open the contract ↗</a></p>
+      ${stars.length ? `<div style="margin:0 0 10px;padding:8px 10px;border-radius:4px;background:var(--goodbg)"><b>★ Model language in this contract.</b> Picked as an example for other unions: ${stars.map(it => { const x = it.m.find(y => y[6] === url); return `<a href="${pg(url,x[4])}" target="_blank" rel="noopener">${esc(it.t)}, p. ${x[4]}</a>`; }).join(" · ")}</div>` : ""}
+      <p style="margin:10px 0 4px"><b>Ideas to bargain for</b> — ${m.length ? `${m.length} protection${m.length===1?"":"s"} other Illinois unions have won that this contract doesn’t have:` : "this contract already covers every idea on our list."}</p>
+      ${m.map((id,k) => BY[id] && card(BY[id], k<1)).join("")}
+      ${has.length ? `<p style="margin:12px 0 4px"><b>Already in this contract</b></p><ul class="plain">${has.map(([it,p]) => `<li>${stars.includes(it)?"★ ":""}<a href="${pg(url,p)}" target="_blank" rel="noopener">${esc(it.t)}, p. ${p}</a>${stars.includes(it)?` <small class="note">— model language</small>`:""}</li>`).join("")}</ul>` : ""}</div>`; };
+  return `<div class="sec">${head}<p class="note" style="margin:0 0 8px">Pick a contract to see its model language and what to bargain for. ★ = this contract is a model for other unions.</p>
+    <div role="group" aria-label="Union contracts">${tabs}</div>${order.map((i,k) => panel(i, k===0)).join("")}${foot}</div>`;
 }
+function ideaTab(g, i, go) {
+  document.querySelectorAll(`.itab[data-g="${g}"]`).forEach(b => { const on = +b.dataset.i === i; b.setAttribute("aria-pressed", on);
+    b.style.background = on ? "var(--ink)" : "var(--card)"; b.style.color = on ? "var(--bg)" : "var(--ink)"; });
+  document.querySelectorAll(`[id^="ip-${g}-"]`).forEach(p => p.style.display = p.id === `ip-${g}-${i}` ? "" : "none");
+  if (go) openSec(`s-${g}-ideas`);
+}
+// which ideas tab shows a given contract (by its link)
+function ideaIdx(g, url, unit) { const r = IDEA.d?.[g] || []; const i = r.findIndex(x => x[3] === url); return i >= 0 ? i : r.findIndex(x => x[0] === unit); }
 function evidHtml(g) {
   const li = [], c = costParts(g), one = c.pay ? c.pay*(1+ONCOST)/100 : null;
   const t = turnCost(g);
