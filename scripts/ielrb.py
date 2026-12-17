@@ -97,17 +97,17 @@ TOPICS = [
     ("bargain", "Duty to bargain / unilateral change", r"refus\w* to bargain|unilateral(ly)? (change|implement)|duty to bargain|5/14\(a\)\(5\)|\(a\)\(5\)|status quo"),
     ("impact", "Impact (effects) bargaining", r"impact bargaining|effects bargaining|bargain (over|about) the (impact|effects)"),
     ("retal", "Retaliation for union activity", r"retaliat|anti-?union animus|protected (concerted )?activity|5/14\(a\)\(3\)|\(a\)\(3\)"),
-    ("discipline", "Discipline and dismissal", r"disciplin|dismiss|terminat|suspen|remediation|reprimand"),
+    ("discipline", "Discipline and dismissal", r"disciplin|dismissal|discharg|suspended without pay|remediation|reprimand|non-?renew"),
     ("weingarten", "Union representation in meetings (Weingarten)", r"weingarten|union representative (at|during|in) (the |an )?(investigatory )?meeting|right to (union )?representation"),
     ("info", "Requests for information", r"request(s|ed)? for information|information request|refus\w* to (provide|furnish) (the )?information"),
     ("dfr", "Duty of fair representation", r"fair representation|5/14\(b\)\(1\)|\(b\)\(1\)"),
     ("arb", "Arbitration awards and refusing to comply", r"arbitrat|refus\w* to comply with (an|the) (arbitration )?award|5/14\(a\)\(8\)"),
     ("unit", "Bargaining units, petitions and card check", r"representation petition|majority interest|unit clarification|decertif|bargaining unit (should|includes|excludes)|accretion"),
-    ("strike", "Strikes, impasse and final offers", r"\bstrike|impasse|final offer|most recent offer|mediat"),
+    ("strike", "Strikes, impasse and final offers", r"\bstrike\b|impasse|final offer|most recent offer"),
     ("subcontract", "Subcontracting and layoffs", r"subcontract|outsourc|layoff|reduction in force|\brif\b|honorabl[ey] dismiss"),
     ("dues", "Dues, fair share and membership", r"\bdues\b|fair share|janus|membership card|revoke"),
-    ("speech", "Union access, email and speech", r"e-?mail|bulletin board|union access|access to (the )?(employees|members|facilities)|free speech"),
-    ("pay", "Pay, insurance and benefits", r"salar|wage|insurance|stipend|step (increase|movement)|compensation"),
+    ("speech", "Union access, email and speech", r"bulletin board|union access|access to (the )?(employees|members|facilities|building)|free speech|first amendment|union (e-?mail|literature|buttons?|meetings? on)"),
+    ("pay", "Pay, insurance and benefits", r"salary schedule|wage increase|health insurance|stipend|step (increase|movement)|longevity"),
     ("workload", "Workload, schedules and class size", r"class size|workload|caseload|schedul|school day|work ?day|prep(aration)? (time|period)"),
 ]
 def _topics(text):
@@ -115,14 +115,21 @@ def _topics(text):
     return [k for k, _, rx in TOPICS if re.search(rx, t)]
 
 def _caption(text):
-    t = re.sub(r"\s+", " ", text)
-    m = re.search(r"([A-Z][^.]{10,240}?),?\s+(Complainant|Petitioner|Charging Party|Employer)\b", t)
-    return (m.group(1)[:200] if m else t[:160]).strip()
+    t = re.sub(r"\s+", " ", text.replace(")", " ").replace("(", " "))
+    t = re.sub(r"STATE OF ILLINOIS|ILLINOIS EDUCATIONAL LABOR RELATIONS BOARD|EDUCATIONAL LABOR RELATIONS BOARD|BEFORE THE", " ", t, flags=re.I)
+    t = re.sub(r"Case Nos?\.?\s*(\d{4}\s*[-–]\s*[A-Z]{2}\s*[-–]\s*\d{1,4}\s*[-–]\s*[A-Z]\s*)+", " ", t)
+    t = re.sub(r"\s+", " ", t).strip(" ,.")
+    a = re.search(r"^(.{3,160}?),?\s+(Complainant|Charging Party|Petitioner)\b", t)
+    b = re.search(r"\band\s+(.{3,160}?),?\s+(Respondents?|Intervenor)\b", t)
+    if a and b: return f"{a.group(1).strip(' ,')} v. {b.group(1).strip(' ,')}"[:220]
+    return (a.group(1) if a else t[:140]).strip(" ,")
 
 def _snippet(text):
     t = re.sub(r"\s+", " ", text)
-    m = re.search(r"(The (charge|complaint|petition|union|association|employer|district|board|charging party)[^.]{20,300}\.)", t)
-    return m.group(1)[:300] if m else ""
+    for rx in (r"(?:charge|complaint|petition)[^.]{0,80}?alleg\w* that ([^.]{20,320}\.)", r"alleg\w* that ([^.]{20,320}\.)", r"(The (?:issue|question) (?:is|presented)[^.]{10,300}\.)"):
+        m = re.search(rx, t, re.I)
+        if m: return m.group(1)[:320]
+    return ""
 
 def update_ielrb(meta, dry=False, college=False, max_new=400):
     D = load("districts.json", {})
@@ -131,6 +138,7 @@ def update_ielrb(meta, dry=False, college=False, max_new=400):
     if S.get("v") != 2: S = {"seen": {}, "d": {}, "v": 2}      # first version matched citations, not parties
     seen = S.setdefault("seen", {})
     new = 0
+    if S.get("xv") != 2: S["x"] = {}; S["xv"] = 2      # topic rules changed: read decisions again
     X = S.setdefault("x", {})       # every decision: [date, what, case, caption, topics, district, summary]
     for page in PAGES:
         try:
