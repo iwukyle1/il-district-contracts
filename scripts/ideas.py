@@ -5,7 +5,7 @@ Runs with every refresh, so it always follows the contracts currently posted:
      which of the IDEAS below it already covers.
   2. For each idea, finds the strongest current passages statewide (newer contracts and IFT/AFT locals first)
      to use as model language, with the page number and a link.
-  3. Adds the laws in data/ideas_law.csv (what Illinois law already requires) and the hand-picked outside models in data/ideas_models.csv (for example the EIU-UPI AI agreement).
+  3. Adds research links from data/ideas_research.csv (ids _bb and _cg are for the two sections), and the laws in data/ideas_law.csv (what Illinois law already requires) and the hand-picked outside models in data/ideas_models.csv (for example the EIU-UPI AI agreement).
      Add a row there to add a model; no code change needed.
 Writes data/ideas.json:
   {"made", "ideas": [{"id","t","why","who","m": [[district, unit, start, end, page, passage, url, aff]],
@@ -111,7 +111,49 @@ IDEAS = [
      "Rules and pay for e-learning days, remote instruction and work from home.",
      "a", r"e-?learning|remote (learning|instruction|work)|work(ing)? from home|virtual instruction",
      r"day|paid|hours|plan"),
+    # ---- Bargaining for the common good: demands that improve schools and communities, not only pay and benefits ----
+    ("community", "Community schools",
+     "Community schools partner with families and local groups to bring health care, food, tutoring, adult classes and other services into the school, with a coordinator in each building and a say for parents and staff.",
+     "a", r"community schools?\b[^.]{0,120}(model|initiative|coordinator|partner|services|strateg)|sustainable community school|full[- ]service community school",
+     r"coordinator|partner|services|family|families|health"),
+    ("support", "Counselors, nurses, social workers and psychologists for students",
+     "Contract language that sets ratios or minimum numbers of counselors, nurses, social workers and psychologists, so students get help when they need it.",
+     "a", r"(counselor|nurse|social worker|psychologist)s?[^.]{0,60}(ratio|for every \d|per \d+ students|in (each|every) (building|school))|full[- ]time (school )?(counselor|nurse|social worker|psychologist)s? (in|at|assigned to) (each|every)",
+     r"ratio|every|each|per|\d"),
+    ("immig", "Protecting immigrant students and families",
+     "Rules for how the school responds if immigration agents come to a school, protection of student and family information, and support for students whose families are affected.",
+     "a", r"immigration (agent|enforcement|officer|authorit)|undocumented (student|famil|immigrant)|sanctuary|immigrant (students|families|communit)",
+     r"agent|enforcement|warrant|student|famil|protect"),
+    ("restore", "Restorative practices and fair student discipline",
+     "Training and staff time for restorative practices, so student discipline keeps kids in school and builds relationships instead of relying on suspensions.",
+     "a", r"restorative (justice|practices?|approach|circles?)|social[- ]emotional learning",
+     r"training|staff|time|student"),
+    ("healthy", "Healthy school buildings",
+     "Testing and repair for lead in water, mold, asbestos and poor air quality, with results shared with staff and families.",
+     "a", r"\blead\b[^.]{0,40}(water|paint|pipe)|\bmold\b|asbestos|air quality|ventilation",
+     r"test|inspect|remed|repair|notif|report"),
+    ("library", "School librarians and libraries",
+     "A certified librarian and an open library in every school.",
+     "a", r"(certified|licensed|full[- ]time) (school )?librarians?|librarians? (in|at|for|assigned to) (each|every)|library (shall|will) (be|remain) (open|staffed)",
+     r"each|every|staff|open"),
+    ("bilingual", "Bilingual education and English learner support",
+     "Enough bilingual and English learner teachers and aides, and time and pay for the extra work of serving English learners and their families.",
+     "a", r"bilingual (stipend|endorsement|pay|differential)|(bilingual|ESL|ELL|EL|english learner) (teacher )?(caseload|class size|stipend)|(translat|interpret)\w*[^.]{0,60}(stipend|\$\s?\d|per hour|additional (pay|compensation))|dual language",
+     r"stipend|teacher|staff|aide|ratio|famil"),
+    ("testing", "Less standardized testing, more teaching time",
+     "Limits on the time spent on standardized and local testing, and a voice for teachers in choosing assessments.",
+     "t", r"(standardized|local|district|benchmark|state) (test|assessment)s?[^.]{0,150}(limit|reduc|shall not exceed|committee|input|not (be )?used)|(test|assessment) (committee|calendar)",
+     r"limit|reduc|minutes|committee|input"),
+    ("climate", "Green schools and extreme heat",
+     "Plans for climate-safe buildings — energy efficiency, solar, shade and cooling — and for extreme weather days.",
+     "a", r"climate change|climate[- ]resilien|solar (panel|energy|array)|energy efficien|green schools?\b",
+     r"plan|committee|building|energy"),
+    ("families", "Support for students’ basic needs",
+     "Help for students facing homelessness, hunger or other hardship — food pantries, clothing, transportation and staff time to connect families with services.",
+     "a", r"food pantr|food insecur|basic needs|clothing closet|wrap[- ]?around services|students? (experiencing|facing) homelessness",
+     r"student|famil|staff|services"),
 ]
+COMMON_GOOD = {"class", "caseload", "heat", "community", "support", "immig", "restore", "healthy", "library", "bilingual", "testing", "climate", "families"}
 CAP = 4                               # model passages kept per idea
 TEACH = re.compile(r"teach|certif|licensed|faculty", re.I)
 SUPPORT = {"Substitutes", "Support staff", "Custodial & maintenance", "Secretarial & clerical", "Paraprofessionals",
@@ -199,7 +241,7 @@ def update_ideas(meta, dry=False):
                     if r.get("id") and r.get("url"):
                         got.setdefault(r["id"].strip(), []).append([r.get("title", "").strip(), r["url"].strip(), r.get("note", "").strip()])
         return got
-    extra, law = _rows("ideas_models.csv"), _rows("ideas_law.csv")
+    extra, law, res = _rows("ideas_models.csv"), _rows("ideas_law.csv"), _rows("ideas_research.csv")
     ideas = []
     for iid, title, why, w, *_ in IDEAS:
         picks, seen = [], set()
@@ -208,10 +250,10 @@ def update_ideas(meta, dry=False):
             seen.add(s[2]); picks.append([s[2], s[3], s[4], s[5], s[6], s[7], s[8], s[9]])
             if len(picks) >= CAP: break
         has = sum(1 for rows in out.values() if any(iid in [f[0] for f in r[5]] for r in rows))
-        ideas.append({"id": iid, "t": title, "why": why, "who": w, "n": has, "m": picks, "x": extra.get(iid, []), "law": law.get(iid, [])})
+        ideas.append({"id": iid, "t": title, "why": why, "who": w, "n": has, "m": picks, "x": extra.get(iid, []), "law": law.get(iid, []), "r": res.get(iid, []), "cat": "cg" if iid in COMMON_GOOD else "bb"})
     made = dt.date.today().isoformat()
     if not dry:
-        save("ideas.json", {"made": made, "ideas": ideas, "d": out})
+        save("ideas.json", {"made": made, "ideas": ideas, "d": out, "sec": {"bb": res.get("_bb", []), "cg": res.get("_cg", [])}})
     meta["ideas"] = made
     gaps = sum(len(r[4]) for rows in out.values() for r in rows)
     return [f"Ideas to bargain for: {len(out)} districts, {gaps} gaps found, {len(IDEAS)} ideas"]

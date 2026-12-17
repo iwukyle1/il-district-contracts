@@ -321,7 +321,7 @@ abbr.gl{text-decoration:underline dotted;text-underline-offset:2px;cursor:help}
       <button type="button" onclick="openPanel('pn-lead')" style="border-color:var(--acc)"><b>New union leaders</b><span>Bargaining subjects, grievances, investigatory meetings, protected activity, first-year tips</span></button>
       <button type="button" onclick="openPanel('pn-rights')"><b>Know your rights</b><span>Weingarten, information requests, unfair labor practices, strikes</span></button>
       <button type="button" onclick="openPanel('pn-org')"><b>Organizing leads</b><span>Employee groups with no posted union contract</span></button>
-      <button type="button" onclick="openPanel('pn-ideas')"><b>Model language to bargain for</b><span>AI, Tier 2, paid parental leave, class size… the best contract language in Illinois</span></button>
+      <button type="button" onclick="openPanel('pn-ideas')"><b>Model language to bargain for</b><span>Bread-and-butter and common-good ideas, with research and the best contract language in Illinois</span></button>
       <button type="button" onclick="openPanel('pn-find')"><b>Look up a district</b><span>Contracts, pay, insurance and finances for one district</span></button>
       <button type="button" onclick="openPanel('pn-follow')"><b>Alerts: follow contracts <span id="flwN"></span></b><span>Get new contracts and settlements for your county, union or districts — by feed or email</span></button>
       <button type="button" onclick="openPanel('pn-cal')"><b>See who’s bargaining</b><span>Contracts that expire soon, by county and union</span></button>
@@ -527,7 +527,7 @@ abbr.gl{text-decoration:underline dotted;text-underline-offset:2px;cursor:help}
   <details class="panel wide" id="pn-org"><summary><h2>Organizing leads</h2><span class="sumd">Districts where an employee group has no posted union contract — by county, largest first.</span></summary>
     <div id="orgAll"><p class="note">Loading…</p></div>
   </details>
-  <details class="panel wide" id="pn-ideas"><summary><h2>Model language to bargain for</h2><span class="sumd">Protections Illinois unions have won, what the law already says, and the best contract language to borrow — rebuilt from the posted contracts every update.</span></summary>
+  <details class="panel wide" id="pn-ideas"><summary><h2>Model language to bargain for</h2><span class="sumd">Bread-and-butter protections and bargaining-for-the-common-good ideas: what Illinois unions have won, what the law says, the research behind them, and the best contract language to borrow.</span></summary>
     <div id="ideasAll"><p class="note">Loading…</p></div>
   </details>
   <details class="panel wide" id="pn-lib"><summary><h2>Contract language library</h2><span class="sumd">See how every district’s contract handles class size, prep time, sick leave, insurance, layoffs, evaluation and more — useful when writing proposals.</span></summary>
@@ -2716,12 +2716,21 @@ function ideaCard(it, g, open, withWho) {
     <p style="margin:6px 0">${esc(it.why)}${!withWho&&it.n?` <span class="note">Found in ${it.n} Illinois district${it.n===1?"":"s"}’ contracts.</span>`:""}</p>
     ${(it.law||[]).length ? `<div style="margin:8px 0;padding:8px 10px;border:1px solid var(--line);border-radius:4px"><b style="font-size:.9rem">What Illinois law already says</b>${it.law.map(([t,u,n])=>`<p style="margin:6px 0;font-size:.88rem"><a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)} ↗</a>${n?`<br>${esc(n)}`:""}</p>`).join("")}</div>` : ""}
     ${ms.length ? `<p class="note" style="margin:4px 0">Model language from ${g?"other ":""}Illinois contracts (strongest current examples, picked automatically):</p>${ms.map(model).join("")}` : ""}
+    ${(it.r||[]).length ? `<p class="note" style="margin:6px 0 2px">📚 Research:</p><ul class="plain">${it.r.map(([t,u,n])=>`<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)} ↗</a>${n?` — ${esc(n)}`:""}</li>`).join("")}</ul>` : ""}
     ${xs.length ? `<p class="note" style="margin:6px 0 2px">More model language:</p><ul class="plain">${xs.map(([t,u,n])=>`<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)} ↗</a>${n?` — ${esc(n)}`:""}</li>`).join("")}</ul>` : ""}${who}</details>`;
 }
+const IDEA_SEC = {
+  bb: ["Bread and butter", "Pay, benefits, leave, retirement and job protections for the people you represent — the core of every contract."],
+  cg: ["Bargaining for the common good", "Demands that improve schools and communities, not only pay and benefits: class sizes, student supports, healthy buildings, community schools and more. Unions win these by bargaining alongside parents, students and community groups, which builds public support for the whole contract. Some are permissive subjects the board doesn’t have to bargain over — they can still be proposed, won in side letters, or pressed through public campaigns."]};
+function ideaSecHead(k, n) { const [t, d] = IDEA_SEC[k], r = IDEA.sec?.[k] || [];
+  return `<h3 style="margin:16px 0 4px">${t} <small class="note">${n} idea${n===1?"":"s"}</small></h3><p style="margin:0 0 6px">${d}</p>${r.length ? `<p class="note" style="margin:4px 0">📚 ${r.map(([tt,u,nn])=>`<a href="${esc(u)}" target="_blank" rel="noopener" title="${esc(nn)}">${esc(tt)} ↗</a>`).join(" · ")}</p>` : ""}`; }
 function ideasAll() {
   const el = document.getElementById("ideasAll"); if (!el) return;
   const I = IDEA.ideas || []; if (!I.length) { el.innerHTML = `<p class="note">Not available yet.</p>`; return; }
-  el.innerHTML = `<p class="note" style="margin:0 0 8px">${I.length} protections, checked against ${fmt(Object.keys(IDEA.d||{}).length)} districts’ posted contracts${IDEA.made?` on ${dateFmt(IDEA.made)}`:""}. Open one to see the law and the best language to borrow. To see what one district’s contract is missing, look the district up and open <b>Model language and ideas</b>.</p>${I.map(it => ideaCard(it, "", false, true)).join("")}`;
+  const part = k => I.filter(it => (it.cat || "bb") === k);
+  el.innerHTML = `<p class="note" style="margin:0 0 8px">${I.length} protections in two groups, checked against ${fmt(Object.keys(IDEA.d||{}).length)} districts’ posted contracts${IDEA.made?` on ${dateFmt(IDEA.made)}`:""}. Open one to see the law, research and the best language to borrow. To see what one district’s contract is missing, use <a href="#" onclick="openPanel('pn-eval');return false">Evaluate my contract</a>.</p>
+    <div class="gtabs" style="margin:6px 0"><button type="button" onclick="document.getElementById('ideaSec-bb').scrollIntoView({behavior:'smooth'})">Bread and butter</button><button type="button" onclick="document.getElementById('ideaSec-cg').scrollIntoView({behavior:'smooth'})">Bargaining for the common good</button></div>
+    ${["bb","cg"].map(k => `<div id="ideaSec-${k}">${ideaSecHead(k, part(k).length)}${part(k).map(it => ideaCard(it, "", false, true)).join("")}</div>`).join("")}`;
 }
 function ideasHtml(g) {
   const I = IDEA.ideas || [], rows = IDEA.d?.[g] || [];
@@ -3219,7 +3228,7 @@ function evShow(g, i) {
     ${strengths.length ? `<ul class="plain">${strengths.join("")}</ul>` : `<p class="note">None of the protections we check for were found — that makes the list below your opportunity list.</p>`}
     ${weak.length ? `<h3 style="margin:14px 0 4px">What to strengthen</h3><ul class="plain">${weak.join("")}</ul>` : ""}
     <h3 style="margin:14px 0 4px">What to add — with model language <small>${adds.length} protection${adds.length===1?"":"s"} other Illinois unions have won</small></h3>
-    ${adds.length ? adds.map(it => ideaCard(it, g, false, false)).join("") : `<p class="note">This contract already has every protection we check for.</p>`}
+    ${adds.length ? ["bb","cg"].map(k => { const xs = adds.filter(it => (it.cat||"bb") === k); return xs.length ? `<h4 style="margin:10px 0 2px">${IDEA_SEC[k][0]}</h4>${xs.map(it => ideaCard(it, g, false, false)).join("")}` : ""; }).join("") : `<p class="note">This contract already has every protection we check for.</p>`}
     <p style="margin:12px 0"><a class="btn" href="#d=${g}" onclick="sel=['${g}'];PGPUSH=false;history.pushState(null,'','#d=${g}');showPage();sync();scrollTo(0,0);return false">Open the full district page</a> <button class="btn" type="button" onclick="factSheet('${g}')">Bargaining packet (print or PDF)</button></p>
     <p class="note">Read automatically from the posted contract and checked against ${(IDEA.ideas||[]).length} protections found in other Illinois contracts. A protection can be missed if the contract words it differently — check the contract before relying on this. Pay from ISBE’s 2026 Teacher Salary Study.</p>`;
 }
