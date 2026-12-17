@@ -45,11 +45,13 @@ def read(xlsx):
             or next((c for h, c in hdr.items() if re.search(r"vacancy rate", h, re.I)), None)
         filled = next((c for h, c in hdr.items() if re.search(r"(?<!un)filled.*fte", h, re.I)), None)
         posc = next((c for h, c in hdr.items() if re.search(r"position ?code ?desc|position ?desc|position ?title", h, re.I)), None)
+        locc = [c for h, c in hdr.items() if re.search(r"working ?loc", h, re.I)]   # "All Schools and Entities" rows are district subtotals
         wide = {k: c for h, c in hdr.items() if re.search(r"unfilled|vacan", h, re.I) and not re.search(r"rate", h, re.I)
                 for k in [cat_of(h)] if k}
         d = defaultdict(lambda: {"t": 0.0, "p": 0.0, "a": 0.0, "s": 0.0})
         n = 0
         for vals in it:
+            if any(re.match(r"\s*all schools", str(vals.get(c) or ""), re.I) for c in locc): continue   # skip subtotals (counted twice otherwise)
             rc = re.sub(r"[^0-9A-Z]", "", str(vals.get(idc) or "").upper())
             if rc.isdigit() and len(rc) == 14: rc = "0" + rc     # stored as a number: the leading zero was lost
             if len(rc) < 11: continue
@@ -86,7 +88,7 @@ def update_unfilled(meta, dry=False):
     y0 = dt.date.today().year + 1
     for y in range(y0, y0 - 4, -1):
         if y < old.get("y", 0): break
-        if y == old.get("y") and old.get("d") and old.get("v") == 4: return []   # v4 adds special education ("sp")
+        if y == old.get("y") and old.get("d") and old.get("v") == 5: return []   # v4 added special education ("sp"); v5 drops the double-counted subtotal rows
         b = None
         for u in (URL, URL2):
             try: b = download_xlsx(u.format(y=y), tries=2, wait=20); break
@@ -101,7 +103,7 @@ def update_unfilled(meta, dry=False):
         if len(d) < 300: raise RuntimeError(f"Unfilled Positions {y}: only {len(d)} districts read; keeping the old data")
         meta["unfilled_columns"] = cols
         meta["unfilled_columns"]["filled"] = bool(any("r" in v for v in rows.values()))
-        if not dry: save("unfilled.json", {"v": 4, "y": y, "sy": f"{y-1}-{str(y)[2:]}", "src": URL.format(y=y), "d": d})
+        if not dry: save("unfilled.json", {"v": 5, "y": y, "sy": f"{y-1}-{str(y)[2:]}", "src": URL.format(y=y), "d": d})
         return [f"Unfilled positions updated to ISBE's {y} data set ({len(d)} districts)"]
     log("  Unfilled Positions: no data set could be downloaded yet (ISBE busy?); will retry tomorrow")
     return []
