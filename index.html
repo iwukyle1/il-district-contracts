@@ -309,6 +309,7 @@ abbr.gl{text-decoration:underline dotted;text-underline-offset:2px;cursor:help}
     <h2 style="font-size:20px">What do you want to do?</h2>
     <div class="start" id="start">
       <button type="button" onclick="openPanel('pn-help')" style="border-color:var(--acc)"><b>What should I do?</b><span>Type your situation — a meeting, discipline, a change at work — and get the steps and who to call</span></button>
+      <button type="button" onclick="openPanel('pn-why')" style="border-color:var(--acc)"><b>Why belong to the union?</b><span>What your union does for you, and why it matters that you join</span></button>
       <button type="button" onclick="openPanel('pn-eval')" style="border-color:var(--acc)"><b>Evaluate my contract</b><span>Find your district: see your contract’s strengths and what to strengthen or add, with model language</span></button>
       <button type="button" onclick="openPanel('pn-wstu')" style="border-color:#7a1f1f"><b>WSTU Local 571 dashboard</b><span>Every affiliated council: contracts, what’s coming up for bargaining, pay and insurance</span></button>
       <button type="button" onclick="openPanel('pn-lead')" style="border-color:var(--acc)"><b>New union leaders</b><span>Bargaining subjects, grievances, investigatory meetings, protected activity, first-year tips</span></button>
@@ -357,6 +358,36 @@ abbr.gl{text-decoration:underline dotted;text-underline-offset:2px;cursor:help}
       <select id="flAff" aria-label="Union"><option value="">Add a union…</option><option value="IFT">IFT (AFT)</option><option value="IEA">IEA (NEA)</option><option value="SEIU">SEIU</option><option value="AFSCME">AFSCME</option><option value="wstu">WSTU Local 571 councils</option></select>
       <button class="btn" type="button" onclick="flwAddMine()">Add my district</button></div>
     <div id="flwOut"></div>
+  </details>
+  <details class="panel wide" id="pn-why"><summary><h2>Why belong to the union?</h2><span class="sumd">What your union does for you — and why it matters that you join.</span></summary>
+   <div style="line-height:1.6;max-width:820px">
+    <p style="font-size:1.08rem"><b>Everything in your contract — your salary schedule, your raises, your health insurance, your sick days, your planning time, your right to a fair hearing — exists because employees stood together and bargained for it.</b> None of it is a gift from the board, and none of it is permanent. Every contract has to be won again, and the union is how that happens.</p>
+    <h3>What your union does for you</h3>
+    <ul class="plain">
+     <li>💵 <b>Bargains your pay and benefits.</b> The union negotiates the salary schedule, steps and lanes, raises, stipends, health insurance and what you pay for it. Without a union, the board decides these alone. Compare your contract to others with <a href="#" onclick="openPanel('pn-eval');return false">Evaluate my contract</a>.</li>
+     <li>🛡️ <b>Protects your job.</b> The contract limits discipline and dismissal to fair reasons and fair procedures. If you’re called into a meeting that could lead to discipline, you have the right to a union representative at your side (your <a href="https://www.nlrb.gov/about-nlrb/rights-we-protect/your-rights/weingarten-rights" target="_blank" rel="noopener">Weingarten rights</a>).</li>
+     <li>⚖️ <b>Enforces the contract.</b> When the district breaks the contract, the union files the grievance — and only the union can take it to binding arbitration, with union lawyers.</li>
+     <li>🧑‍⚖️ <b>Backs you with legal help.</b> IFT field service directors and union attorneys defend members in discipline and dismissal cases. AFT members also have insurance that helps if they’re sued or charged over something connected to their job (<a href="data/leaders/legal-assistance-and-your-union.pdf" target="_blank" rel="noopener">details</a>).</li>
+     <li>🏫 <b>Wins better working and learning conditions.</b> Class size and caseload limits, planning time, safety protections, paid leave, limits on extra duties — the things that make the job doable and help students.</li>
+     <li>🏛️ <b>Fights for you in Springfield and Washington.</b> Your pension, school funding, licensure rules and your right to bargain are all set by lawmakers. The IFT and AFT lobby for them every session — see the <a href="https://iwukyle1.github.io/il-education-bills/" target="_blank" rel="noopener">education bill tracker ↗</a>.</li>
+     <li>🤝 <b>Gives you a voice and a vote.</b> Members decide what to bargain for, vote to approve the contract, and elect their own leaders.</li>
+    </ul>
+    <h3>Why joining matters</h3>
+    <ul class="plain">
+     <li><b>Strength is in numbers.</b> At the bargaining table, the board looks at how many employees stand behind the union. A unit where nearly everyone belongs wins more than one where many sit out.</li>
+     <li><b>Members decide.</b> Everyone in the unit is covered by the contract, but only members vote on it, help set the union’s goals and elect its leaders.</li>
+     <li><b>Members get the full benefits of membership</b> — including AFT and IFT member insurance and services that aren’t available to non-members.</li>
+     <li><b>The contract is only as strong as the people who stand behind it.</b> Rights that no one defends get lost. Every member makes it easier to enforce the contract and harder for the district to take things back.</li>
+     <li><b>Illinois protects your right to organize.</b> The state constitution guarantees employees the right to organize and bargain collectively (Ill. Const. art. I, § 25), and the Illinois Educational Labor Relations Act makes it illegal for a district to punish you for joining or supporting the union.</li>
+    </ul>
+    <h3>How to join or get involved</h3>
+    <ul class="plain">
+     <li>Talk to your building representative or your local or council president — they can give you a membership card.</li>
+     <li>Not sure who that is? Look up your district on this site to find your union, or visit the <a href="https://www.ift-aft.org" target="_blank" rel="noopener">Illinois Federation of Teachers ↗</a>.</li>
+     <li>Already a member? Ask a coworker to join. Go to a meeting, answer the bargaining survey, or become a building rep — see the <a href="#" onclick="openPanel('pn-lead');return false">guide for new union leaders</a>.</li>
+    </ul>
+    <p style="margin-top:14px;padding:10px 12px;border:1px solid var(--acc);border-radius:10px"><b>You are the union.</b> It isn’t an office somewhere — it’s you and your coworkers deciding together to stand up for each other, your students and your schools.</p>
+   </div>
   </details>
   <details class="panel wide" id="pn-eval"><summary><h2>Evaluate my contract</h2><span class="sumd">Type your district or union local. See what your contract already does well, and what to strengthen or add — with model language from other Illinois contracts.</span></summary>
     <input id="evQ" type="search" placeholder="District, town, county or union local — e.g. “Argo 217”, “Local 571”" autocomplete="off" oninput="evSearch()" style="width:100%;margin:4px 0">
