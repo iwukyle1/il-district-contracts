@@ -3326,7 +3326,7 @@ function lawRun() {
   const q = (document.getElementById("lwQ").value || "").trim().toLowerCase();
   const rows = Object.entries(X).filter(([u, r]) => (!LWT || (r[4] || []).includes(LWT)) && (!q || [r[2], r[3], r[6], r[1], D[r[5]]?.n].join(" ").toLowerCase().includes(q))).sort((a, b) => String(b[1][0]).localeCompare(String(a[1][0])));
   out.innerHTML = `<p>${rows.length} decision${rows.length === 1 ? "" : "s"}</p>` + rows.slice(0, 150).map(([u, r]) => `<div style="margin:8px 0;padding:8px 10px;border:1px solid var(--line);border-radius:10px">
-      <b>${esc(r[3] || r[2] || "Decision")}</b><br><span class="note">${esc([r[0], r[1], r[2]].filter(Boolean).join(" · "))}${r[5] && D[r[5]] ? ` · <a href="#d=${r[5]}">${esc(D[r[5]].n)}</a>` : ""}</span>
+      <b>${esc((/ v\. /.test(r[3]||"") ? r[3] : "") || (r[5] && D[r[5]] ? D[r[5]].n + " — " : "") + (r[2] || "Decision"))}</b><br><span class="note">${esc([r[0], r[1], r[2]].filter(Boolean).join(" · "))}${r[5] && D[r[5]] ? ` · <a href="#d=${r[5]}">${esc(D[r[5]].n)}</a>` : ""}</span>
       ${r[6] ? `<p style="margin:4px 0">${esc(r[6])}</p>` : ""}
       <p style="margin:4px 0">${(r[4] || []).map(k => `<span class="tag">${esc((T.find(t => t[0] === k) || [k, k])[1])}</span>`).join(" ")} <a href="${esc(u)}" target="_blank" rel="noopener">Read the decision (PDF) ↗</a></p></div>`).join("") +
     `<p class="note">From the Illinois Educational Labor Relations Board’s posted decisions and arbitration awards. Topics are tagged automatically from each decision’s opening pages, so read the decision before relying on it — and talk to your IFT field service director before filing a charge. <a href="https://elrb.illinois.gov/decisions.html" target="_blank" rel="noopener">All IELRB decisions ↗</a></p>`;
