@@ -422,7 +422,7 @@ const RECO = {pco:[250,"ASCA recommends 1 : 250"], pnu:[750,"NASN recommends 1 :
 const RATIOS = [["pte","Teachers (elementary)"],["pth","Teachers (high school)"],["pad","Administrators"],
   ["pco","School counselors"],["pnu","School nurses"],["pps","School psychologists"],["psw","School social workers"],["pcs","All licensed staff"]];
 const UNIT_ORDER = ["Teachers","Paraprofessionals","Support staff","Custodial & maintenance","Secretarial & clerical","Transportation","Food service","Substitutes","Other / not sure","Administrator"];
-let D, RC, EBF, K, CON, CHG, META, FIN, HIST, SAL, CPI, INS, UNF, BUD, ADM, LEG, AFR, EBH, IEL, NEWS, MED = {}, sel = [];
+let TSS = {d:{},med:{}}, D, RC, EBF, K, CON, CHG, META, FIN, HIST, SAL, CPI, INS, UNF, BUD, ADM, LEG, AFR, EBH, IEL, NEWS, MED = {}, sel = [];
 const now = new Date(), syEnd = now.getMonth() >= 6 ? now.getFullYear()+1 : now.getFullYear();
 
 async function j(u, d) { try { const r = await fetch(u, {cache:"no-cache"}); if(!r.ok) throw 0; return await r.json(); } catch { return d; } }
@@ -434,7 +434,7 @@ async function boot() {
     j("data/ebf.json",{d:{}}), j("data/contracts.json",{d:{}}), j("data/changes.json",[]), j("data/meta.json",{}),
     j("data/finance.json",{d:{}}), j("data/salary.json",{d:{}}), j("data/cpi.json",{}),
     j("data/insurance.json",{d:{}}), j("data/unfilled.json",{d:{}}), j("data/budget.json",{b:{},a:{}}),
-    j("data/afr.json",{d:{}}), loadRates()]);
+    j("data/afr.json",{d:{}}), loadRates(), j("data/tss.json",{d:{},med:{}}).then(x => TSS = x)]);
   for (const k of ["ba1","ma1","bamax","mamax","top","steps"]) {   // median of the schedules read so far
     const vs = Object.values(SAL.d||{}).map(r=>r.s[r.cur]?.[k]).filter(v=>v>0).sort((a,b)=>a-b);
     MED["s_"+k] = vs.length>=10 ? vs[Math.floor(vs.length/2)] : null; MED.sN = vs.length;
@@ -731,6 +731,7 @@ function card(g) {
       <p class="note">Shorter bars are better. Black tick = professional recommendation; grey tick = the median Illinois district. Shaded rows are short of the guideline or of the typical Illinois district of the same kind; administrators are flagged when there are fewer students per administrator than in the typical district (enrollment-weighted median of elementary, high school or unit districts).</p></div>
     <div class="sec"><h3>Money and staff <small>${yr}${EBF.fy?` · EBF FY ${EBF.fy}`:""}</small></h3><div class="stats">${sp.join("")}</div></div>
     ${salaryHtml(g)}
+    ${tssHtml(g)}
     ${peerHtml(g)}
     ${insHtml(g)}
     ${adminRaiseHtml(g)}
@@ -1334,6 +1335,9 @@ const CMP = [
   ["Total spending per pupil", g => rc(g,"oepp"), money, "high"],
   ["Instructional spending per pupil", g => rc(g,"iepp"), money, "high"],
   ["Average teacher salary", g => rc(g,"salt"), money, "high"],
+  ["BA start (ISBE 2026 salary study)", g => TSS.d?.[g]?.ba1, money, "high"],
+  ["MA, 10th year (ISBE 2026 salary study)", g => TSS.d?.[g]?.ma10, money, "high"],
+  ["MA maximum (ISBE 2026 salary study)", g => TSS.d?.[g]?.mam, money, "high"],
   ["Average administrator salary", g => rc(g,"sala"), money, ""],
   ["EBF % of adequacy", g => EBF.d?.[g]?.[3], v=>Math.round(v*100)+"%", ""],
   ["EBF tier (1 = furthest from adequacy)", g => EBF.d?.[g]?.[5], v=>v, ""],
@@ -1895,6 +1899,7 @@ const SECS = [
   ["Students per staff", "ratios", "Staffing ratios", "How many students each teacher, counselor, nurse and other staff member serves. Fewer is better.", 0],
   ["Money and staff", "money", "Money", "Spending per student, average pay, and how close state funding gets the district to what Illinois says it needs.", 0],
   ["Teacher salary schedule", "salary", "Salaries", "What teachers earn by step (years) and lane (education), and whether raises kept up with inflation.", 1],
+  ["ISBE salary study", "tss", "State salary study", "What ISBE’s 2026 Teacher Salary Study reports for this district — starting and top pay, insurance and leave — ranked against every Illinois district.", 1],
   ["Comparable districts", "peers", "Comparables", "How this district stacks up against the most similar districts — the comparison arbitrators and fact-finders use.", 1],
   ["Health insurance", "insurance", "Insurance", "How much of the health premium the board pays, the plans offered, and what they cost employees.", 1],
   ["Staffing and vacancies", "staffing", "Vacancies", "Teacher turnover, unfilled positions and teachers working outside their field.", 0],
@@ -1914,7 +1919,7 @@ const SECS = [
   ["Notes and sources", "notes", "Notes & sources", "Where each figure on this page came from, and anything to know before quoting it.", 0],
 ];
 // The five groups the district page is split into (tabs at the top of each district)
-const GROUPS = [["contracts","Contracts",["contracts","ideas","supt","admin"]], ["tools","Union tools",["survey","inforeq","impasse","griev","organize","rights","ielrb"]], ["paybn","Pay & benefits",["salary","peers","insurance","adminraise","cost"]],
+const GROUPS = [["contracts","Contracts",["contracts","ideas","supt","admin"]], ["tools","Union tools",["survey","inforeq","impasse","griev","organize","rights","ielrb"]], ["paybn","Pay & benefits",["salary","tss","peers","insurance","adminraise","cost"]],
   ["staff","Staffing",["ratios","staffing"]], ["money","District money",["money","pay","levy","ebf","afr","budget","trends"]], ["evid","Evidence & answers",["answers","evid","news","goodnews","notes"]]];
 const grpOf = key => (GROUPS.find(x => x[2].includes(key)) || GROUPS[4])[0];
 const GSEL = {}, OPENST = {};
@@ -2914,6 +2919,25 @@ function wstuHtml() {
   return `<ul class="plain" style="columns:2 280px">${WSTU_ALL.map(n => { const g = byName[n];
     return `<li>${g && D[g] ? `<a href="#d=${g}" onclick="sel=['${g}'];PGPUSH=false;history.pushState(null,'','#d=${g}');showPage();sync();scrollTo(0,0);return false">${esc(n)}</a> <span class="note">· ${esc(D[g].n)}</span>` : esc(n)}</li>`; }).join("")}</ul>
   <p class="note">West Suburban Teachers Union, Local 571, IFT-AFT · Kyle Stern, President. Search “WSTU” or “571” to find these districts.</p>`;
+}
+
+// ISBE Teacher Salary Study (statewide, every district that reports)
+function tssRank(k, x) { const vs = Object.values(TSS.d).map(r => r[k]).filter(v => v > 0); if (!vs.length || !x) return null;
+  return Math.round(100 * vs.filter(v => v < x).length / vs.length); }
+function tssHtml(g) {
+  const r = TSS.d?.[g]; if (!r) return "";
+  const M = TSS.med || {}, rows = [["Bachelor’s starting salary","ba1"],["Bachelor’s top salary","bam"],["Master’s starting salary","ma1"],["Master’s, 10th year","ma10"],["Master’s top salary","mam"],["Master’s +30 top salary","m30m"],["Highest salary on the schedule","top"]];
+  const tr = rows.filter(([,k]) => r[k]).map(([l,k]) => { const pr = tssRank(k, r[k]), d = M[k] ? r[k]-M[k] : null;
+    return `<tr><td>${l}</td><td class="num">${money(r[k])}</td><td class="num">${M[k]?money(M[k]):""}</td><td class="num" style="color:${d<0?"var(--bad)":"var(--good)"}">${d==null?"":(d<0?"−":"+")+money(Math.abs(d))}</td><td class="num">${pr==null?"":pr+"th"}</td></tr>`; }).join("");
+  const yrs = [r.bay?`${r.bay} years to the BA top`:"", r.may?`${r.may} years to the MA top`:"", r.topy?`${r.topy} years to the highest salary`:""].filter(Boolean).join(" · ");
+  const ins = [r.hEp!=null&&r.hE?`Single health: board pays ${r.hEp}% of ${money(r.hE)} a year`:"", r.hFp!=null&&r.hF?`Family health: board pays ${r.hFp}% of ${money(r.hF)} a year`:"", r.cE?`Cafeteria plan (single): ${money(r.cE)} a year, board pays ${r.cEp||0}%`:"", r.cF?`Cafeteria plan (family): ${money(r.cF)} a year, board pays ${r.cFp||0}%`:""].filter(Boolean);
+  const other = [r.aff?`Union: ${r.aff}`:"", r.exp?`Contract expires ${r.exp}`:"", r.btrs?`Board pays ${r.btrs}% of the teacher’s TRS`:"", r.trsin?`TRS ${r.trsin==="Yes"?"included":"not included"} in the schedule`:"", r.pd?`${r.pd} personal/business days`:"", r.sk?`Sick leave accumulates to ${r.sk==="U"?"no limit":r.sk+" days"}`:"", r.slb==="Yes"?"Has a sick leave bank":"", r.er==="Yes"?"Has an early retirement program":""].filter(Boolean);
+  return `<div class="sec"><h3>ISBE salary study <small>${TSS.y||2026} Teacher Salary Study · every Illinois district</small></h3>
+    <div class="tblwrap"><table class="trend"><thead><tr><th>Teachers</th><th class="num">This district</th><th class="num">IL median</th><th class="num">Difference</th><th class="num">Rank (percentile)</th></tr></thead><tbody>${tr}</tbody></table></div>
+    ${yrs?`<p class="note">${esc(yrs)}</p>`:""}
+    ${ins.length?`<p><b>Insurance reported to ISBE:</b> ${esc(ins.join(" · "))}</p>`:""}
+    ${other.length?`<p class="note">${esc(other.join(" · "))}</p>`:""}
+    <p class="note">Percentile: share of Illinois districts paying less (50th = middle). Source: <a href="https://www.isbe.net/Pages/Teacher-Salary-Study.aspx" target="_blank" rel="noopener">ISBE Teacher Salary Study ↗</a>, as reported by each district (<a href="data/isbe/TSS-2026.xlsx">download the spreadsheet</a>). It can differ from the posted contract if the district reported before a new contract took effect.</p></div>`;
 }
 // home page: open a panel from the shortcuts
 // Each home-page button opens its own page (#p=<panel id>); the phone's back button returns home
