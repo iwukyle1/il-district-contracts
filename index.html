@@ -307,6 +307,7 @@ abbr.gl{text-decoration:underline dotted;text-underline-offset:2px;cursor:help}
   <div class="panel wide" style="background:none;border:0;padding:0">
     <h2 style="font-size:20px">What do you want to do?</h2>
     <div class="start" id="start">
+      <button type="button" onclick="openPanel('pn-help')" style="border-color:var(--acc)"><b>What should I do?</b><span>Type your situation — a meeting, discipline, a change at work — and get the steps and who to call</span></button>
       <button type="button" onclick="openPanel('pn-lead')" style="border-color:var(--acc)"><b>New union leaders</b><span>Bargaining subjects, grievances, investigatory meetings, protected activity, first-year tips</span></button>
       <button type="button" onclick="openPanel('pn-rights')"><b>Know your rights</b><span>Weingarten, information requests, unfair labor practices, strikes</span></button>
       <button type="button" onclick="openPanel('pn-org')"><b>Organizing leads</b><span>Employee groups with no posted union contract</span></button>
@@ -335,6 +336,14 @@ abbr.gl{text-decoration:underline dotted;text-underline-offset:2px;cursor:help}
   <details class="panel wide" id="pn-ins"><summary><h2>Health insurance across districts</h2><span class="sumd">How much of the premium each board pays, plans, deductibles and monthly costs — sortable.</span></summary>
     <p class="note" style="margin:0 0 8px">The board’s share of the premium, plans, deductibles, HSA money and opt-out pay read from each district’s contracts, plus actual monthly costs where district records are on file. Sort by any column; pick districts to see them side by side on the Health insurance tab.</p>
     <div id="introInsAll"></div>
+  </details>
+  <details class="panel wide" id="pn-help"><summary><h2>What should I do?</h2><span class="sumd">Describe what’s happening and find the advice on this site — and who to contact.</span></summary>
+    <label for="helpQ"><b>What’s happening?</b></label>
+    <input id="helpQ" type="search" placeholder="e.g. my principal wants to meet with me tomorrow · they changed our schedule · I got a reprimand" autocomplete="off" oninput="helpRun()" style="width:100%;margin:6px 0 4px">
+    <div class="start" id="helpChips" style="margin:6px 0 10px"></div>
+    <div id="helpOut"></div>
+    <div style="margin-top:14px;padding:10px 12px;border:1px solid var(--acc);border-radius:10px"><b>Not sure? Ask for help early.</b> Contact your local or council president, or your IFT field service director (IEA locals: your UniServ director). They handle these situations every week, and calling before a meeting or deadline is always better than after. Don’t know who that is? Call the <a href="https://www.ift-aft.org/" target="_blank" rel="noopener">Illinois Federation of Teachers ↗</a> or your union’s office and ask who serves your district.</div>
+    <p class="note">Plain-language guidance from this site, not legal advice.</p>
   </details>
   <details class="panel wide" id="pn-lead"><summary><h2>New union leaders</h2><span class="sumd">Mandatory vs. permissive bargaining subjects, handling grievances and investigatory meetings, protected activity, and tips for your first year.</span></summary>
     <div id="leadAll"></div>
@@ -449,6 +458,7 @@ async function boot() {
   try { sessionStorage.setItem("sawHome", "1"); } catch (e) {}
   document.getElementById("rightsAll").innerHTML = rightsCards();
   document.getElementById("leadAll").innerHTML = leadersHtml();
+  helpRun();
   document.getElementById("pn-org")?.addEventListener("toggle", e => { if (e.target.open) orgAll(); });
   document.getElementById("pn-ideas")?.addEventListener("toggle", e => { if (e.target.open) ideasAll(); });
   myStart(); render(); showPage(); lateLoad();
@@ -2166,13 +2176,40 @@ const LEAD = [
   <p class="note"><a href="https://ilga.gov/legislation/ilcs/documents/011500050K3.htm" target="_blank" rel="noopener">115 ILCS 5/3 ↗</a> · <a href="https://ilga.gov/legislation/ilcs/documents/011500050K14.htm" target="_blank" rel="noopener">115 ILCS 5/14 ↗</a></p>`],
  ["tips", "Tips for new leaders", `
   <h4>Your first 30 days</h4>
-  <ul class="plain"><li><b>Read the whole contract</b>, side letters and memoranda of understanding. Know where the grievance article, deadlines and expiration date are.</li><li><b>Meet your IFT field service director</b> — your first call on anything legal or new.</li><li><b>Learn the local’s bylaws, finances and officer duties.</b> Union money takes two signatures, receipts and regular reports to members.</li><li><b>Make a deadlines calendar:</b> grievance timelines, contract expiration, the date 90 days before school starts (the impasse clock), officer elections, dues and reporting dates.</li><li><b>Get the member list</b> the district must provide, and keep personal information private.</li></ul>
+  <ul class="plain"><li><b>Read the whole contract</b>, side letters and memoranda of understanding. Know where the grievance article, deadlines and expiration date are.</li><li><b>Meet your IFT field service director</b> — your first call on anything legal or new.</li><li><b>Learn the local’s bylaws, finances and officer duties.</b> Union money takes two signatures, receipts and regular reports to members.</li><li><b>Make a deadlines calendar:</b> grievance timelines, contract expiration, the date 90 days before school starts (the impasse clock), officer elections, dues and reporting dates.</li><li><b>Get the bargaining-unit list the district must provide, and keep personal information private.</b> Under the Illinois Educational Labor Relations Act (<a href="https://ilga.gov/legislation/ilcs/documents/011500050K3.htm" target="_blank" rel="noopener">115 ILCS 5/3(c) ↗</a>), unless you agree otherwise, the district must send the union, <b>within 10 calendar days after each school term begins and every 30 calendar days after that during the term</b>, an Excel (or other editable) file listing every employee in the unit: name, job title, worksite, home address, work phone, ID number if available, home and personal cell numbers on file, date of hire, work email and any personal email on file. For <b>new hires</b>, it must send the same information within 10 calendar days of hire. Ask in writing once and ask for it to come automatically on that schedule; if it stops coming, follow up in writing — refusing can be an unfair labor practice. The district may not give employees’ home addresses, birth dates, personal phone numbers or personal emails to anyone else (Section 3(d)). Store the list securely, share it only with officers who need it, and use it only for union business. <a href="#" onclick="const d=document.getElementById('ulLetter');d.open=true;d.scrollIntoView({behavior:'smooth'});return false">Sample letter ↓</a></li><li><b>Never use school email, devices or accounts for union business.</b> District email, Google/Microsoft accounts, laptops and phones belong to the district: it can read them, search them, and may have to release messages under FOIA or in a lawsuit — and administrators may see them. Use a personal email (or a union account) on a personal phone or computer for anything between union members and officers: grievances, bargaining strategy, member issues, organizing and elections. Collect members’ personal emails and phone numbers (the unit list helps), and don’t forward union messages to a work account. Using district resources for union business can also break board policy or the contract, unless the contract allows it.</li></ul>
   <h4>Build the union</h4>
   <ul class="plain"><li>Have one-on-one conversations with members. Ask what they care about, and listen more than you talk.</li><li>Recruit a building representative for every site and shift.</li><li>Meet every new hire early — the law gives the union access to new employees.</li><li>Win small, visible fixes. They build trust for the big fights.</li><li>Tell members what the union is doing, often and briefly.</li></ul>
   <h4>Working with administration</h4>
   <ul class="plain"><li>Be professional and firm. Separate the issue from the person.</li><li>Put agreements, requests and demands to bargain in writing, and follow up meetings with an email summary.</li><li>Don’t go to a disciplinary or important meeting alone, and don’t make deals on the spot — “I’ll get back to you.”</li><li>Don’t sign anything you haven’t read with someone else.</li><li>An agreement with one principal can change the contract for everyone. Check with your officers first.</li></ul>
   <h4>Getting ready to bargain</h4>
   <ul class="plain"><li>Start 6–12 months before the contract expires: survey members, set priorities, request information, study comparable districts.</li><li>Use the district pages here: comparables, ability to pay, answers to the board, model language, the information request letter and the impasse timeline.</li><li>Plan member actions that grow over time, so the board sees support behind the team.</li></ul>
+  <details id="ulLetter" style="margin:12px 0;padding:10px 12px;border:1px solid var(--line);border-radius:10px"><summary style="cursor:pointer"><b>Sample letter: request for the bargaining-unit list</b></summary>
+  <pre id="ulText" style="white-space:pre-wrap;font:inherit;margin:8px 0">[Date]
+
+[Superintendent's name]
+Superintendent, [District name and number]
+[Address or email]
+
+Re: Bargaining-unit employee information under 115 ILCS 5/3(c)
+
+Dear [Superintendent's name]:
+
+As the exclusive representative of the [employee group] employed by the District, [Union name and local number] requests the employee information the District is required to provide under Section 3(c) of the Illinois Educational Labor Relations Act (115 ILCS 5/3(c)).
+
+Please send, in an Excel file or another editable digital format we agree to, a list of every employee in the bargaining unit with each employee's name, job title, worksite location, home address, work telephone number, identification number if available, any home and personal cellular telephone numbers on file, date of hire, work email address, and any personal email address on file.
+
+Unless we agree otherwise in writing, please provide this list within 10 calendar days from the beginning of every school term and every 30 calendar days thereafter during the school term, and provide the same information for each newly hired employee in the unit within 10 calendar days of hire.
+
+Please send the files to [name] at [email address]. The Union will keep this information confidential and use it only for representation purposes. If the District believes any part of this request does not apply, please tell me in writing which part and why.
+
+Thank you.
+
+Sincerely,
+[Name]
+[Title], [Union name and local number]
+cc: [IFT field service director]</pre>
+  <button type="button" class="btn" onclick="navigator.clipboard.writeText(document.getElementById('ulText').textContent).then(()=>this.textContent='Copied ✓')">Copy letter</button>
+  </details>
   <h4>Take care of yourself</h4><p>You can’t do it alone. Share the work, train your replacement, and lean on your field service director, other local presidents and IFT training.</p>
   <p class="note">Plain-language guidance, not legal advice. For a specific situation, contact your IFT field service director.</p>`],
 ];
@@ -2454,7 +2491,7 @@ const RIGHTS = [
   ["The right to a union", "The Illinois Constitution makes organizing and bargaining collectively a fundamental right (Article I, Section 25, approved by voters in 2022). Under the Illinois Educational Labor Relations Act, the union chosen by a majority is the exclusive representative of everyone in the unit on wages, hours and working conditions.", [["Illinois Constitution, Art. I §25", "https://codes.findlaw.com/il/constitution-of-the-state-of-illinois/il-const-art-1-sect-25/"], ["115 ILCS 5/3", "https://ilga.gov/legislation/ilcs/documents/011500050K3.htm"]]],
   ["A union representative in investigatory meetings (Weingarten)", "If you’re called to a meeting you reasonably believe could lead to discipline, you can ask for a union representative — and you have to ask; the district doesn’t have to offer. You can ask at the start or at any time during the meeting. The IELRB has held this doesn’t cover a post-observation evaluation conference. Don’t sign disciplinary papers before your representative reviews them.", [["IEA: the right to union representation (PDF)", "https://ieanea.org/wp-content/uploads/2014/03/I-Right-to-Union-Rep.pdf"]]],
   ["The union’s right to information", "The board’s duty to bargain in good faith includes giving the union relevant information it asks for in good faith — for bargaining, grievances and enforcing the contract. The IELRB uses a broad test of what is relevant. Use the information request letter on any district page.", [["115 ILCS 5/14", "https://ilga.gov/legislation/ilcs/documents/011500050K14.htm"]]],
-  ["Union access and new-hire information", "The district has to give the union reasonable access to the employees it represents and, within 10 calendar days of hire, each new employee’s name, job, worksite and contact information. It may not hand employees’ home addresses and personal contact details to others, except as the law allows; a violation can be charged as an unfair labor practice.", [["115 ILCS 5/3", "https://ilga.gov/legislation/ilcs/documents/011500050K3.htm"], ["Public Act 104-0293", "https://www.ilga.gov/legislation/PublicActs/View/104-0293"]]],
+  ["Union access and new-hire information", "The district has to give the union reasonable access to the employees it represents and, within 10 calendar days of hire, each new employee’s name, job, worksite and contact information — and a full list of everyone in the unit within 10 calendar days after each school term begins and every 30 calendar days after that (the guide for new union leaders has a sample request letter). It may not hand employees’ home addresses and personal contact details to others, except as the law allows; a violation can be charged as an unfair labor practice.", [["115 ILCS 5/3", "https://ilga.gov/legislation/ilcs/documents/011500050K3.htm"], ["Public Act 104-0293", "https://www.ilga.gov/legislation/PublicActs/View/104-0293"]]],
   ["Unfair labor practices", "The board may not interfere with union rights, punish employees for union activity or for filing charges, refuse to bargain in good faith (including refusing to discuss grievances), refuse to sign an agreed contract, or ignore a binding arbitration award. File a charge with the IELRB promptly: it can’t order a remedy for conduct more than 6 months before the charge.", [["115 ILCS 5/14", "https://ilga.gov/legislation/ilcs/documents/011500050K14.htm"], ["115 ILCS 5/15", "https://ilga.gov/legislation/ilcs/documents/011500050K15.htm"], ["IELRB", "https://elrb.illinois.gov/"]]],
   ["Mediation, final offers and strikes", "Outside Chicago, mediation can start 90 days before school begins and must start by 45 days before. Fifteen days into mediation either side can have the final offers posted publicly. A strike is legal only after mediation, 14 days after the offers are posted, 10 days after written notice, once the contract has expired. Each district page has a timeline calculator.", [["115 ILCS 5/12", "https://ilga.gov/legislation/ilcs/documents/011500050K12.htm"], ["115 ILCS 5/13", "https://lig.ilga.gov/legislation/ilcs/documents/011500050K13.htm"]]],
   ["Evaluations, PERA and AI", "Teacher evaluation plans are written with the union in a PERA joint committee. Starting Jan. 1, 2027, evaluators may not use AI to score or rate any part of a teacher’s evaluation (Public Act 104-0565), and the joint committee decides how AI tools may be used.", [["Public Act 104-0565", "https://ilga.gov/Legislation/PublicActs/View/104-0565"]]],
@@ -2739,6 +2776,83 @@ function setCsv() {
   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["﻿"+rows.map(r=>r.map(q).join(",")).join("\r\n")], {type:"text/csv"})); a.download = "illinois-recent-settlements.csv"; a.click();
 }
 
+
+// "What should I do?": common situations, plus a search of the leaders guide and rights cards
+const LD = (k) => `openPanel('pn-lead');setTimeout(()=>leadTab('${k}'),250)`;
+const HELP = [
+ ["Called into a meeting that could lead to discipline", "meeting principal administrator called office talk investigation investigatory question questioned interview discipline weingarten hr tomorrow",
+  ["Say: “Could this lead to discipline? If so, I’d like a union representative present before I answer questions.”","Call your building rep or local president right away, and your IFT field service director if it’s serious.","Don’t sign anything except to show you received it; don’t resign or agree to anything in the meeting."],
+  [["Investigatory meetings", LD("meet")],["Know your rights", "openPanel('pn-rights')"]]],
+ ["Got a reprimand, suspension or other discipline", "reprimand discipline disciplined written warning letter suspension suspended docked pay personnel file just cause notice",
+  ["Find the grievance deadline today — check whether the contract counts calendar, working or school days.","Get a copy of everything placed in your file; write down your own account now.","Contact your local president or field service director before responding in writing."],
+  [["Grievances", LD("griev")],["Investigatory meetings", LD("meet")]]],
+ ["The district changed something without bargaining", "changed change schedule duties duty new policy without bargaining added work workload prep time taken lunch extra assignment start time calendar technology unilateral",
+  ["Send a written demand to bargain the decision or its impact right away — waiting can waive the right.","If the change also breaks the contract, file a grievance too.","An unfair labor practice charge must reach the IELRB within 6 months."],
+  [["Demand to bargain", LD("griev")],["Bargaining subjects", LD("subjects")],["Impact bargaining", LD("subjects")]]],
+ ["The contract isn’t being followed", "contract violation violated not following pay wrong paycheck stipend prep class size planning time coverage overtime leave denied seniority posting transfer",
+  ["Name the article and section that was broken.","Mark the grievance deadline and file on time, even while you try to settle it informally.","Keep copies of every email and answer."],
+  [["Grievances", LD("griev")]]],
+ ["Punished or threatened for union activity", "retaliation retaliate punished threatened union activity organizing speaking board meeting petition anti-union transferred for union",
+  ["Write down what happened, when, and who was there; keep emails.","Contact your IFT field service director — this can be an unfair labor practice.","The charge must reach the IELRB within 6 months."],
+  [["Protected activity", LD("protect")],["Know your rights", "openPanel('pn-rights')"]]],
+ ["Nonrenewal, layoff (RIF) or dismissal", "nonrenewal nonrenewed non-renewed fired dismissal dismissed layoff laid off rif reduction in force honorable dismissal tenure remediation contract not renewed",
+  ["Contact your IFT field service director immediately — deadlines are short and legal help may be needed.","Check the contract’s layoff, recall and evaluation articles and the School Code timelines.","Ask for written reasons and all evaluation records."],
+  [["Grievances", LD("griev")],["Know your rights", "openPanel('pn-rights')"]]],
+ ["An unfair or wrong evaluation", "evaluation evaluated observation rating unsatisfactory needs improvement remediation pera evaluator ai evaluation",
+  ["Check the evaluation article and the PERA plan for timelines and required steps.","Respond in writing within the time allowed.","Since Jan. 1, 2027 evaluators may not use AI to score a teacher’s evaluation."],
+  [["Know your rights", "openPanel('pn-rights')"],["Model language (AI)", "openPanel('pn-ideas')"]]],
+ ["We need information from the district", "information request data budget records salary data foia documents insurance costs need numbers",
+  ["The union has a right to relevant information for bargaining and grievances (IELRA 14(a)(5)).","Each district page has an information request letter and a FOIA letter builder.","Put the request in writing with a deadline."],
+  [["Know your rights", "openPanel('pn-rights')"]]],
+ ["Getting ready to bargain", "bargaining negotiations negotiate contract expires proposals survey raise salary comparables get ready prepare team",
+  ["Start 6–12 months before the contract expires: survey members, set priorities, request information.","Open your district page: comparables, ability to pay, answers to the board, model language.","Check who’s bargaining nearby and recent settlements."],
+  [["Tips for new leaders", LD("tips")],["Model language", "openPanel('pn-ideas')"],["Recent settlements", "openPanel('pn-set')"],["Who’s bargaining", "openPanel('pn-cal')"]]],
+ ["Bargaining is stuck (mediation, impasse, strike)", "impasse mediation mediator stuck stalled strike final offer fact finding no agreement expired",
+  ["Mediation must start at least 45 days before school begins (outside Chicago).","Each district page has an impasse timeline tool.","A strike is lawful only if every legal condition in Section 13 is met — plan with your field service director."],
+  [["Know your rights", "openPanel('pn-rights')"]]],
+ ["Emailing members about union business", "email school email work email district email teams google chat text members message communicate union business privacy",
+  ["Never use school email, devices or accounts for union business — the district can read them and they can be released under FOIA.","Use personal email or a union account on a personal device.","Collect members’ personal contact information (the unit list helps)."],
+  [["Tips for new leaders", LD("tips")]]],
+ ["We need the list of employees in our unit", "member list unit list employee list roster contact information new hires addresses emails phone numbers list of members who is in the unit",
+  ["The district must send the full unit list within 10 calendar days after each term begins and every 30 calendar days after that, plus new hires within 10 days of hire (115 ILCS 5/3(c)).","Ask in writing — the guide has a sample letter.","Keep the list private and use it only for union business."],
+  [["Sample letter", LD("tips")+";setTimeout(()=>{const d=document.getElementById('ulLetter');if(d){d.open=true;d.scrollIntoView()}},500)"],["Know your rights", "openPanel('pn-rights')"]]],
+ ["Health insurance costs are going up", "insurance health premium premiums deductible hsa dental vision cost going up board share",
+  ["Compare your board’s share and monthly costs with other districts.","Ask for claims and renewal data as part of an information request.","Check the insurance committee language in the contract."],
+  [["Compare health insurance", "openPanel('pn-ins')"]]],
+ ["Organizing a group without a union", "organize organizing no union support staff paraprofessionals subs substitutes custodians card check new unit",
+  ["Find groups in your area with no posted contract.","Talk with your field service director about card check and the steps to certify a unit."],
+  [["Organizing leads", "openPanel('pn-org')"]]],
+ ["AI or new technology at work", "ai artificial intelligence chatgpt technology software monitoring cameras surveillance new program",
+  ["New technology that affects workload or evaluation is at least an impact-bargaining issue.","See the AI model language and the 2027 law on AI in evaluations."],
+  [["Model language", "openPanel('pn-ideas')"],["Bargaining subjects", LD("subjects")]]],
+ ["Injured, unsafe or harassed at work", "injured injury hurt unsafe safety harassment harassed bullied assault threatened student violence workers comp hostile",
+  ["Get medical care and report the injury in writing right away (workers’ compensation).","Write down what happened and who saw it.","Tell your building rep and field service director; check the contract’s safety and assault-leave language."],
+  [["Find contract language", "openPanel('pn-lib')"]]],
+ ["A question about leave", "leave maternity paternity parental fmla sick days personal days bereavement sick bank medical leave",
+  ["Check the contract’s leave article, and federal and state leave laws.","See how other contracts word paid parental leave and sick banks."],
+  [["Find contract language", "openPanel('pn-lib')"],["Model language", "openPanel('pn-ideas')"]]],
+];
+let HELPIDX = null;
+function helpIndex() {
+  if (HELPIDX) return HELPIDX;
+  const out = [], strip = h => h.replace(/<[^>]+>/g, " ").replace(/&[a-z#0-9]+;/g, " ").replace(/\s+/g, " ").trim();
+  LEAD.forEach(([k, t, h]) => h.split(/<h4>|<li>|<p>/).map(strip).filter(x => x.length > 40).forEach(x => out.push({t, x, go: LD(k)})));
+  RIGHTS.forEach(([t, b]) => out.push({t: "Know your rights: " + t, x: b, go: "openPanel('pn-rights')"}));
+  return HELPIDX = out;
+}
+const HSTOP = new Set("i my me we our the a an to of and or in on at for is are was be it this that with what do should can they them their have has had about from not my".split(" "));
+function helpRun() {
+  const q = (document.getElementById("helpQ")?.value || "").toLowerCase(), words = q.split(/[^a-z0-9’']+/).filter(w => w.length > 2 && !HSTOP.has(w));
+  const out = document.getElementById("helpOut"); if (!out) return;
+  const stem = w => w.replace(/(ing|ed|es|s)$/, "");
+  const score = txt => { const t = txt.toLowerCase(); return words.reduce((n, w) => n + (t.includes(stem(w)) ? 1 : 0), 0); };
+  const card = (h) => `<div style="margin:8px 0;padding:10px 12px;border:1px solid var(--line);border-radius:10px"><b>${esc(h[0])}</b><ol style="margin:6px 0 6px 1.2rem;padding:0">${h[2].map(x=>`<li>${esc(x)}</li>`).join("")}</ol><div>${h[3].map(([l,a])=>`<button type="button" class="btn" style="margin:2px 4px 2px 0" onclick="${a}">${esc(l)} →</button>`).join("")}</div></div>`;
+  if (!words.length) { out.innerHTML = `<p class="note">Or pick one:</p>` + HELP.map(card).join(""); return; }
+  const sit = HELP.map(h => [score(h[0] + " " + h[1]), h]).filter(x => x[0] > 0).sort((a, b) => b[0] - a[0]).slice(0, 3).map(x => x[1]);
+  const more = helpIndex().map(r => [score(r.t + " " + r.x), r]).filter(x => x[0] > 0).sort((a, b) => b[0] - a[0]).slice(0, 5).map(x => x[1]);
+  out.innerHTML = (sit.length ? sit.map(card).join("") : `<p>No ready-made answer for that. Contact your local or council president or your IFT field service director.</p>`)
+    + (more.length ? `<h4 style="margin:14px 0 4px">More on this site</h4><ul class="plain">${more.map(r => `<li><a href="#" onclick="${r.go};return false"><b>${esc(r.t)}</b></a> — ${esc(r.x.length > 220 ? r.x.slice(0, 220) + "…" : r.x)}</li>`).join("")}</ul>` : "");
+}
 // home page: open a panel from the shortcuts
 // Each home-page button opens its own page (#p=<panel id>); the phone's back button returns home
 function openPanel(id) {
