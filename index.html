@@ -309,6 +309,7 @@ abbr.gl{text-decoration:underline dotted;text-underline-offset:2px;cursor:help}
     <h2 style="font-size:20px">What do you want to do?</h2>
     <div class="start" id="start">
       <button type="button" onclick="openPanel('pn-help')" style="border-color:var(--acc)"><b>What should I do?</b><span>Type your situation — a meeting, discipline, a change at work — and get the steps and who to call</span></button>
+      <button type="button" onclick="openPanel('pn-eval')" style="border-color:var(--acc)"><b>Evaluate my contract</b><span>Find your district: see your contract’s strengths and what to strengthen or add, with model language</span></button>
       <button type="button" onclick="openPanel('pn-wstu')" style="border-color:#7a1f1f"><b>WSTU Local 571 dashboard</b><span>Every affiliated council: contracts, what’s coming up for bargaining, pay and insurance</span></button>
       <button type="button" onclick="openPanel('pn-lead')" style="border-color:var(--acc)"><b>New union leaders</b><span>Bargaining subjects, grievances, investigatory meetings, protected activity, first-year tips</span></button>
       <button type="button" onclick="openPanel('pn-rights')"><b>Know your rights</b><span>Weingarten, information requests, unfair labor practices, strikes</span></button>
@@ -356,6 +357,11 @@ abbr.gl{text-decoration:underline dotted;text-underline-offset:2px;cursor:help}
       <select id="flAff" aria-label="Union"><option value="">Add a union…</option><option value="IFT">IFT (AFT)</option><option value="IEA">IEA (NEA)</option><option value="SEIU">SEIU</option><option value="AFSCME">AFSCME</option><option value="wstu">WSTU Local 571 councils</option></select>
       <button class="btn" type="button" onclick="flwAddMine()">Add my district</button></div>
     <div id="flwOut"></div>
+  </details>
+  <details class="panel wide" id="pn-eval"><summary><h2>Evaluate my contract</h2><span class="sumd">Type your district or union local. See what your contract already does well, and what to strengthen or add — with model language from other Illinois contracts.</span></summary>
+    <input id="evQ" type="search" placeholder="District, town, county or union local — e.g. “Argo 217”, “Local 571”" autocomplete="off" oninput="evSearch()" style="width:100%;margin:4px 0">
+    <ul class="plain" id="evSug"></ul>
+    <div id="evOut"></div>
   </details>
   <details class="panel wide" id="pn-help"><summary><h2>What should I do?</h2><span class="sumd">Describe what’s happening and find the advice on this site — and who to contact.</span></summary>
     <label for="helpQ"><b>What’s happening?</b></label>
@@ -3026,6 +3032,41 @@ async function knowLoad(g) {
       `<tr><td>${esc(k.names[t[0]] || t[0])}</td><td><b>${esc(t[1] ? t[1].charAt(0).toUpperCase() + t[1].slice(1) : "")}</b></td><td style="font-size:13px">${t[3] ? "“" + esc(t[3]) + "”" : ""}</td><td><a href="${esc(c[3])}${/#/.test(c[3]) ? "" : "#page=" + t[2]}" target="_blank" rel="noopener">p. ${t[2]}</a></td></tr>`).join("")}</tbody></table></div>
     <p class="note">Read automatically from the posted contract: each line shows the passage it came from, so check the page before relying on it, and read the whole article — exceptions and conditions are often in the next paragraph. Questions? Ask your building rep or council president.</p>`;
 }
+
+// Evaluate my contract: strengths found in the contract, and what to strengthen or add (with model language)
+function evSearch() {
+  const q = document.getElementById("evQ").value, el = document.getElementById("evSug");
+  const hits = q.trim().length < 2 ? [] : search(q).filter(g => (CON.d?.[g]?.docs||[]).length).slice(0, 8);
+  el.innerHTML = hits.map(g => `<li><a href="#" onclick="evShow('${g}');return false"><b>${esc(D[g].n)}</b></a> <span class="note">${esc(D[g].c||"")} County</span></li>`).join("") || (q.trim().length >= 2 ? `<li class="note">No district with a posted contract matches. Try the district number or town.</li>` : "");
+}
+function evShow(g, i) {
+  document.getElementById("evSug").innerHTML = ""; document.getElementById("evQ").value = D[g].n;
+  const rows = IDEA.d?.[g] || [], BY = Object.fromEntries((IDEA.ideas||[]).map(x => [x.id, x])), out = document.getElementById("evOut");
+  if (!rows.length) { out.innerHTML = `<p>We couldn’t read the text of ${esc(D[g].n)}’s contracts yet (they may be scanned images). <a href="#d=${g}">Open the district page</a> for the contracts themselves.</p>`; return; }
+  i = i || 0; const [unit, a, b, url, missing, found] = rows[i];
+  const pg = p => esc(url) + (p && !/#/.test(url) ? `#page=${p}` : "");
+  const tabs = rows.length > 1 ? `<div class="gtabs" style="margin:8px 0">${rows.map((r, k) => `<button type="button" aria-selected="${k===i}" onclick="evShow('${g}',${k})">${esc(r[0])}${r[1]&&r[2]?` ${r[1]}–${r[2]}`:""}</button>`).join("")}</div>` : "";
+  const ms = modelsBy(url);
+  const t = TSS.d?.[g], M = TSS.med || {};
+  const pay = t ? [["Bachelor’s starting salary","ba1"],["Master’s, 10th year","ma10"],["Master’s top salary","mam"]].filter(([,k]) => t[k] && M[k]).map(([l,k]) => [l, t[k], M[k]]) : [];
+  const fam = (()=>{ try { return ins(g, unit === "Teachers" ? "Teachers" : unit, "family"); } catch(e) { return null; } })();
+  const strengths = [
+    ...found.map(([id, p]) => BY[id] ? `<li>✅ <b>${esc(BY[id].t)}</b> — <a href="${pg(p)}" target="_blank" rel="noopener">page ${p}</a>${BY[id].n ? ` <span class="note">(${BY[id].n} Illinois districts have this)</span>` : ""}</li>` : "").filter(Boolean),
+    ...ms.map(([t2, p]) => `<li>⭐ <b>Model language for other unions:</b> ${esc(t2)} — <a href="${pg(p)}" target="_blank" rel="noopener">page ${p}</a></li>`),
+    ...(unit === "Teachers" ? pay.filter(([,v,m]) => v >= m).map(([l,v,m]) => `<li>✅ <b>${l}</b> of ${money(v)} is above the Illinois median (${money(m)})</li>`) : [])];
+  const weak = unit === "Teachers" ? pay.filter(([,v,m]) => v < m).map(([l,v,m]) => `<li>⚠️ <b>${l}</b> of ${money(v)} is ${money(m-v)} below the Illinois median (${money(m)}). See <a href="#d=${g}">comparable districts</a> for the target.</li>`) : [];
+  if (fam != null && fam < 80) weak.push(`<li>⚠️ <b>The board pays ${fmt(fam,0)}% of family health coverage.</b> Compare boards near you on the <a href="#" onclick="openPanel('pn-ins');return false">health insurance page</a>.</li>`);
+  const adds = missing.map(id => BY[id]).filter(Boolean);
+  out.innerHTML = `<h3 style="margin:10px 0 2px">${esc(D[g].n)}</h3>${tabs}
+    <p style="margin:4px 0"><b>${esc(unit)} contract${a&&b?` ${a}–${b}`:""}</b> · <a href="${esc(url)}" target="_blank" rel="noopener">open it ↗</a>${b && b <= syEnd ? ` · <span class="tag due">Bargaining year</span>` : ""}</p>
+    <h3 style="margin:14px 0 4px">What your contract does well</h3>
+    ${strengths.length ? `<ul class="plain">${strengths.join("")}</ul>` : `<p class="note">None of the protections we check for were found — that makes the list below your opportunity list.</p>`}
+    ${weak.length ? `<h3 style="margin:14px 0 4px">What to strengthen</h3><ul class="plain">${weak.join("")}</ul>` : ""}
+    <h3 style="margin:14px 0 4px">What to add — with model language <small>${adds.length} protection${adds.length===1?"":"s"} other Illinois unions have won</small></h3>
+    ${adds.length ? adds.map(it => ideaCard(it, g, false, false)).join("") : `<p class="note">This contract already has every protection we check for.</p>`}
+    <p style="margin:12px 0"><a class="btn" href="#d=${g}" onclick="sel=['${g}'];PGPUSH=false;history.pushState(null,'','#d=${g}');showPage();sync();scrollTo(0,0);return false">Open the full district page</a> <button class="btn" type="button" onclick="factSheet('${g}')">Bargaining packet (print or PDF)</button></p>
+    <p class="note">Read automatically from the posted contract and checked against ${(IDEA.ideas||[]).length} protections found in other Illinois contracts. A protection can be missed if the contract words it differently — check the contract before relying on this. Pay from ISBE’s 2026 Teacher Salary Study.</p>`;
+}
 // home page: open a panel from the shortcuts
 // Each home-page button opens its own page (#p=<panel id>); the phone's back button returns home
 function openPanel(id) {
@@ -3039,6 +3080,7 @@ function showPage() {
   document.body.classList.toggle("pageview", !!id);
   [...document.body.classList].filter(c => c.startsWith("pg-")).forEach(c => document.body.classList.remove(c)); if (id) document.body.classList.add("pg-" + id);
   if (id === "pn-follow") flwRun();
+  if (id === "pn-eval") setTimeout(() => document.getElementById("evQ")?.focus(), 50);
   if (id === "pn-wstu") document.getElementById("wstuAll").innerHTML = wstuHtml();
   if (id === "pn-find") { findInit(); setTimeout(() => document.getElementById("q")?.focus(), 50); }
   document.querySelectorAll("#intro > *").forEach(x => x.classList.toggle("pgon", x.id === id));
