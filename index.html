@@ -579,6 +579,7 @@ function render() {
   if (!sel.length) return;
   $("#cards").innerHTML = sel.map(card).join("");
   enhanceCards();
+  sel.forEach(g => knowLoad(g));
   compare();
   if (!$("#p-lang").hidden) langChips();
   if (!$("#p-terms").hidden) keyTerms();
@@ -729,6 +730,7 @@ function card(g) {
     ${glanceHtml(g)}
     ${contractsHtml(g)}
     ${ideasHtml(g)}
+    <div class="sec"><h3>Know your contract <small>the main rules in plain terms</small></h3><div id="know-${g}"><p class="note">Loading…</p></div></div>
     ${surveyHtml(g)}
     ${infoReqHtml(g)}
     ${impasseHtml(g)}
@@ -1901,6 +1903,7 @@ function insAll(pre) {
 // whether it starts open. Sections not listed keep their heading and start open.
 const SECS = [
   ["Union contracts", "contracts", "Contracts", "The contracts this district posts online for each employee group, and when they expire.", 1],
+  ["Know your contract", "know", "Know your contract", "The rules members ask about most — sick and personal days, prep time, grievance deadlines and more — with the page in the contract.", 1],
   ["Model language and ideas", "ideas", "Model language & ideas", "Each union contract: its model language, and protections other Illinois unions have won that it doesn’t have yet.", 1],
   ["Member survey", "survey", "Member survey", "Survey members, then turn the results into a ranked list of bargaining priorities.", 0],
   ["Information request", "inforeq", "Information request", "A letter asking the board for the information the union needs to bargain. The board has to answer.", 0],
@@ -1933,7 +1936,7 @@ const SECS = [
   ["Notes and sources", "notes", "Notes & sources", "Where each figure on this page came from, and anything to know before quoting it.", 0],
 ];
 // The five groups the district page is split into (tabs at the top of each district)
-const GROUPS = [["contracts","Contracts",["contracts","ideas","supt","admin"]], ["tools","Union tools",["survey","inforeq","impasse","griev","organize","rights","ielrb"]], ["paybn","Pay & benefits",["salary","tss","peers","insurance","adminraise","cost"]],
+const GROUPS = [["contracts","Contracts",["contracts","know","ideas","supt","admin"]], ["tools","Union tools",["survey","inforeq","impasse","griev","organize","rights","ielrb"]], ["paybn","Pay & benefits",["salary","tss","peers","insurance","adminraise","cost"]],
   ["staff","Staffing",["ratios","staffing"]], ["money","District money",["money","pay","levy","ebf","afr","budget","trends"]], ["evid","Evidence & answers",["answers","evid","news","goodnews","notes"]]];
 const grpOf = key => (GROUPS.find(x => x[2].includes(key)) || GROUPS[4])[0];
 const GSEL = {}, OPENST = {};
@@ -3005,6 +3008,23 @@ function flwRun() {
       <li>Everything statewide: <code style="user-select:all">${esc(FEEDBASE + "feed.xml")}</code></li></ul>
     <p class="note"><b>By email:</b> paste a feed address into a free feed-to-email service (for example Blogtrottr or Feedrabbit) and it will email you when something new posts. <b>In a feed reader</b> (Feedly, Inoreader, the Reeder app): add the address as a new feed. Feeds update with the site, usually daily.${f.d.length ? " Districts you follow individually show here; for email, follow their county." : ""}</p>`;
   flwBadge();
+}
+
+// Know your contract: plain-language rules per contract, from data/know/<district>.json (rebuilt with the clause library)
+const KNOW = {};
+const KNOW_ORDER = ["sick","personal","bereave","parental","bank","prep","day","class","coverage","grievance","discipline","eval","rif","seniority","transfer","insurance","raises","longevity","stipend","tuition","overtime","retire","safety","union"];
+async function knowLoad(g) {
+  const el = document.getElementById("know-" + g); if (!el) return;
+  if (!(g in KNOW)) KNOW[g] = await j(`data/know/${g}.json`, null);
+  const k = KNOW[g], h = "";
+  if (!k || !k.c?.length) { el.innerHTML = h + `<p class="note">No contract text could be read for this district yet.</p>`; return; }
+  const cur = el.dataset.i ? +el.dataset.i : 0, c = k.c[cur] || k.c[0];
+  const tabs = k.c.length > 1 ? `<div class="gtabs" style="margin:0 0 8px">${k.c.map((r, i) => `<button type="button" aria-selected="${i===cur}" onclick="const e=document.getElementById('know-${g}');e.dataset.i=${i};knowLoad('${g}')">${esc(r[0])}${r[1]&&r[2]?` ${r[1]}–${r[2]}`:""}</button>`).join("")}</div>` : "";
+  const rows = [...c[4]].filter(t => t[1] || t[3]).sort((a, b) => (KNOW_ORDER.indexOf(a[0]) + (a[1] ? 0 : 100)) - (KNOW_ORDER.indexOf(b[0]) + (b[1] ? 0 : 100)));
+  el.innerHTML = h + tabs + `<p style="margin:0 0 6px"><b>${esc(c[0])} contract${c[1]&&c[2]?` ${c[1]}–${c[2]}`:""}</b> · <a href="${esc(c[3])}" target="_blank" rel="noopener">open the contract ↗</a></p>
+    <div class="tblwrap"><table class="trend ldt"><thead><tr><th>Topic</th><th>In plain terms</th><th>What the contract says</th><th>Page</th></tr></thead><tbody>${rows.map(t =>
+      `<tr><td>${esc(k.names[t[0]] || t[0])}</td><td><b>${esc(t[1] ? t[1].charAt(0).toUpperCase() + t[1].slice(1) : "")}</b></td><td style="font-size:13px">${t[3] ? "“" + esc(t[3]) + "”" : ""}</td><td><a href="${esc(c[3])}${/#/.test(c[3]) ? "" : "#page=" + t[2]}" target="_blank" rel="noopener">p. ${t[2]}</a></td></tr>`).join("")}</tbody></table></div>
+    <p class="note">Read automatically from the posted contract: each line shows the passage it came from, so check the page before relying on it, and read the whole article — exceptions and conditions are often in the next paragraph. Questions? Ask your building rep or council president.</p>`;
 }
 // home page: open a panel from the shortcuts
 // Each home-page button opens its own page (#p=<panel id>); the phone's back button returns home

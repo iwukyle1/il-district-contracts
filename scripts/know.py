@@ -1,0 +1,82 @@
+"""Plain-language contract summaries ("Know your contract"): for every posted contract, one short fact per topic
+(sick days, personal days, prep time, grievance deadlines ...) with the page it comes from.
+Built from the clause library in data/clauses/*.json; writes data/know/<district>.json. Rebuilt with the clauses job."""
+import json, re
+from pathlib import Path
+DATA = Path(__file__).resolve().parent.parent / "data"
+W = {"one":1,"two":2,"three":3,"four":4,"five":5,"six":6,"seven":7,"eight":8,"nine":9,"ten":10,"eleven":11,"twelve":12,
+     "thirteen":13,"fourteen":14,"fifteen":15,"sixteen":16,"seventeen":17,"eighteen":18,"nineteen":19,"twenty":20,"thirty":30,
+     "forty":40,"forty-five":45,"fifty":50,"sixty":60,"ninety":90}
+NUM = r"(\d{1,3}|" + "|".join(sorted(W, key=len, reverse=True)) + r")(?:\s*\(\d{1,3}\))?"
+def n(x):
+    x = x.lower(); return int(x) if x.isdigit() else W.get(x)
+def clean(t): return re.sub(r"\s+", " ", t or "").strip(" …")
+def sentence(t, kw):
+    ss = re.split(r"(?<=[.;])\s+", clean(t))
+    c = [s for s in ss if re.search(kw, s, re.I) and 40 < len(s) < 260 and re.search(r"shall|will|\d|entitled|may", s, re.I) and not re.search(r"iVisions|portal|software", s, re.I)]
+    return min(c, key=len) if c else ""
+RULES = {
+ "sick": (r"sick", [(NUM + r"\s*(?:\w+\s){0,2}days?\s*(?:of\s*)?(?:paid\s*)?sick", lambda m: f"{n(m.group(1))} sick days a year"),
+          (r"accumulat\w*\s*(?:up\s*)?to\s*" + NUM + r"\s*days", lambda m: f"sick leave builds up to {n(m.group(1))} days"),
+          (r"unlimited accumulation", lambda m: "sick leave builds up without limit")]),
+ "personal": (r"personal", [(NUM + r"\s*(?:\w+\s){0,2}personal\s*(?:business\s*|leave\s*)?days?", lambda m: f"{n(m.group(1))} personal days a year"),
+          (r"personal\s*(?:business\s*|leave\s*)?days?.{0,40}?" + NUM + r"\s*days", lambda m: f"{n(m.group(1))} personal days a year")]),
+ "bereave": (r"bereave|death|funeral", [(NUM + r"\s*(?:\w+\s){0,3}days?.{0,60}(?:bereave|death|funeral)", lambda m: f"up to {n(m.group(1))} days of bereavement leave"),
+          (r"(?:bereave\w*|funeral)\s*leave.{0,80}?" + NUM + r"\s*(?:\w+\s){0,2}days", lambda m: f"up to {n(m.group(1))} days of bereavement leave")]),
+ "prep": (r"plan|prep", [(r"(\d{2,3})\s*(?:\(\d+\)\s*)?minutes?.{0,80}?(?:plan|prep)", lambda m: f"{m.group(1)} minutes of planning time"),
+          (r"(?:plan\w*|prep\w*)\s*(?:time|period)s?.{0,80}?(\d{2,3})\s*minutes", lambda m: f"{m.group(1)} minutes of planning time")]),
+ "day": (r"work\s*day|workday|day\s*shall", [(r"(?:work\s*day|workday|day)\s*(?:\w+\s){0,4}(?:of|be|is)\s*(?:\w+\s){0,2}([4-9]|four|five|six|seven|eight)\s*(?:\(\d\)\s*)?hours?(?:\s*and\s*(\d{1,2})\s*(?:\(\d+\)\s*)?minutes)?", lambda m: f"{n(m.group(1))} hours{' ' + m.group(2) + ' minutes' if m.group(2) else ''} workday")]),
+ "class": (r"class|caseload|students", [(r"(?:not\s*exceed|maximum\s*of|no\s*more\s*than|cap\s*of)\s*(\d{2})\s*students", lambda m: f"class size limit of {m.group(1)} students")]),
+ "grievance": (r"grievance", [(r"(?:fil\w*|submit\w*|present\w*|initiat\w*|rais\w*|reduc\w*\s*to\s*writing)[^.]{0,80}?within\s*" + NUM + r"\s*(calendar|working|school|business|work)?\s*days", lambda m: f"file within {n(m.group(1))} {(m.group(2)+' ') if m.group(2) else ''}days")]),
+ "parental": (r"parent|matern|patern|child", [(NUM + r"\s*(?:\w+\s){0,2}weeks?.{0,60}(?:paid|leave)", lambda m: f"{n(m.group(1))} weeks of parental leave"),
+          (NUM + r"\s*(?:\w+\s){0,2}days?.{0,40}(?:paternity|parental|adoption)", lambda m: f"{n(m.group(1))} days of parental leave")]),
+ "insurance": (r"insur|premium", [(r"(?:board|district)\s*(?:shall\s*|will\s*)?(?:pay|contribute)s?\s*(?:up\s*to\s*)?(\d{2,3})\s*(?:%|percent)\s*(?:\(\d+%\)\s*)?of\s*(?:the\s*)?(?:cost\s*of\s*|premium\s*for\s*)?(?:single|individual|employee[- ]only)", lambda m: f"board pays {m.group(1)}% of single coverage"),
+          (r"(?:board|district)\s*(?:shall\s*|will\s*)?(?:pay|contribute)s?\s*(?:up\s*to\s*)?(\d{2,3})\s*(?:%|percent)\s*(?:\(\d+%\)\s*)?of\s*(?:the\s*)?(?:cost\s*of\s*|premium\s*for\s*)?(?:family|dependent)", lambda m: f"board pays {m.group(1)}% of family coverage")]),
+ "tuition": (r"tuition|credit\s*hour|reimburs", [(r"\$\s?([\d,]{2,6})(?:\.\d\d)?\s*(?:per|a)\s*(credit\s*hour|semester\s*hour|hour|course|year)", lambda m: f"tuition reimbursement of ${m.group(1)} per {m.group(2)}")]),
+ "coverage": (r"cover|sub", [(r"\$\s?([\d.]{2,6})\s*(?:per|an|a)\s*(period|class|hour|day)", lambda m: f"${m.group(1)} per {m.group(2)} for covering a class")]),
+ "longevity": (r"longevity", [(r"\$\s?([\d,]{3,6})", lambda m: f"longevity pay of ${m.group(1)}")]),
+ "bank": (r"bank", [(r"(?:donate|contribute)\s*" + NUM + r"\s*(?:sick\s*)?days?", lambda m: f"sick bank: members give {n(m.group(1))} days to join")]),
+ "rif": (r"reduction|layoff|honorable|recall", []),
+ "eval": (r"evaluat", []), "discipline": (r"disciplin|just cause", []), "seniority": (r"seniority", []), "transfer": (r"transfer|vacanc", []),
+ "union": (r"dues|union|association", []), "raises": (r"increase|raise|%", []), "stipend": (r"stipend|extra\s*duty", []), "retire": (r"retire", []),
+ "overtime": (r"overtime", []), "safety": (r"safety|assault", []),
+}
+TOPIC_NAMES = {}
+def fact(topic, text):
+    kw, pats = RULES.get(topic, (r".", []))
+    t = clean(text)
+    for rx, f in pats:
+        m = re.search(rx, t, re.I)
+        if m:
+            try:
+                out = f(m)
+                if out and "None" not in out:
+                    a = max(t.rfind(". ", 0, m.start()), t.rfind("; ", 0, m.start())); b = t.find(". ", m.end())
+                    return out, t[a+2 if a >= 0 else 0: b+1 if b >= 0 else len(t)][:240]
+            except Exception: pass
+    return "", ""
+def build():
+    idx = json.loads((DATA / "clauses" / "index.json").read_text())
+    topics = [t[0] for t in idx["topics"]]
+    for t in idx["topics"]: TOPIC_NAMES[t[0]] = t[1]
+    per = {}
+    for t in topics:
+        try: c = json.loads((DATA / "clauses" / f"{t}.json").read_text())
+        except Exception: continue
+        for g, items in c.get("d", {}).items():
+            for unit, a, b, pg, txt, url in items:
+                key = (unit, a, b, url)
+                rec = per.setdefault(g, {}).setdefault(key, {})
+                if t in rec and rec[t][0]: continue
+                f, fq = fact(t, txt); q = fq or sentence(txt, RULES.get(t, (t,))[0])
+                if t not in rec or (f and not rec[t][0]): rec[t] = [f, pg, q[:240]]
+    out_dir = DATA / "know"; out_dir.mkdir(exist_ok=True)
+    for p in out_dir.glob("*.json"): p.unlink()
+    for g, cons in per.items():
+        rows = [[u, a, b, url, [[t, *v] for t, v in sorted(rec.items(), key=lambda x: topics.index(x[0]) if x[0] in topics else 99)]]
+                for (u, a, b, url), rec in cons.items()]
+        rows.sort(key=lambda r: -(r[2] or 0))
+        (out_dir / f"{g}.json").write_text(json.dumps({"names": TOPIC_NAMES, "c": rows}, ensure_ascii=False, separators=(",", ":")))
+    return [f"Know your contract: summaries for {len(per)} districts"]
+def update_know(): return build()
+if __name__ == "__main__": print(build())
