@@ -122,6 +122,7 @@ body.pageview .find,body.pageview .sub,body.pageview #chips,body.pageview .hint{
 body.pageview #intro{display:block;margin-top:12px}body.pageview #intro > .pgon{display:block}
 body.pageview #intro > details.pgon > summary{pointer-events:none;list-style:none}
 #pgback{margin:12px 0 0}
+.ldt{width:100%;border-collapse:collapse;table-layout:fixed;font-size:14px;margin:6px 0}.ldt th,.ldt td{text-align:left;vertical-align:top;padding:6px 8px;border-bottom:1px solid var(--line);white-space:normal;width:50%}.ldt th{font-size:13px}
 .intro{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px;margin-top:30px}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
 .panel h2{font-size:18px;margin:0 0 10px}
@@ -2098,10 +2099,32 @@ const LEAD = [
  ["subjects", "Bargaining subjects", `
   <p><b>Every proposal falls into one of three groups.</b> Knowing which one tells you whether the board has to bargain over it.</p>
   <h4>Mandatory subjects — the board must bargain</h4>
-  <p>Wages, hours and other terms and conditions of employment. The board can’t change these on its own while a contract is in force or while bargaining is going on, and refusing to bargain over them is an unfair labor practice (115 ILCS 5/10 and 5/14(a)(5)). Examples: salary schedules and raises, stipends, health insurance and its cost, leave, the length of the workday and work year, workload, grievance and transfer procedures, and discipline procedures.</p>
+  <p>Wages, hours and other terms and conditions of employment. The board can’t change these on its own while a contract is in force or while bargaining is going on, and refusing to bargain over them is an unfair labor practice (115 ILCS 5/10 and 5/14(a)(5)). </p>
+  <table class="ldt"><thead><tr><th>Mandatory — examples</th><th>Permissive — examples</th></tr></thead><tbody>
+   <tr><td>Salary schedule, raises, steps and lanes</td><td>The size of the overall budget</td></tr>
+   <tr><td>Stipends and extra-duty pay</td><td>Which courses, programs and textbooks to offer</td></tr>
+   <tr><td>Health, dental and life insurance — plans and what employees pay</td><td>How many positions to have (staffing levels)</td></tr>
+   <tr><td>Length of the workday and work year, start and end times</td><td>Whom to hire, and the qualifications for a job</td></tr>
+   <tr><td>Planning time, duty-free lunch, workload</td><td>Opening, closing or consolidating schools; attendance boundaries</td></tr>
+   <tr><td>Sick, personal and family leave</td><td>Organizational structure (adding administrators or departments)</td></tr>
+   <tr><td>Seniority, transfers, layoff recall procedures</td><td>Student discipline and grading policies</td></tr>
+   <tr><td>Discipline and just cause; evaluation procedures</td><td>Buying technology or equipment</td></tr>
+   <tr><td>Grievance procedure and arbitration</td><td>Who sits on the other side’s bargaining team</td></tr>
+   <tr><td>Safety and working conditions; dues deduction</td><td>Agreeing to binding interest arbitration</td></tr>
+  </tbody></table>
+  <p class="note">Examples only: how an item is treated can depend on the facts. The test below decides close cases, and many “permissive” items are still worth proposing — a board can agree to them.</p>
   <h4>Permissive subjects — the board may bargain, but doesn’t have to</h4>
   <p>Section 4 of the Act says the board doesn’t have to bargain over “inherent managerial policy”: the functions of the employer, standards of service, the overall budget, organizational structure, selection of new employees and direction of employees. You can propose these, and many contracts include them — but the board can say no. As a general rule of labor law, neither side should insist on a permissive subject to the point of impasse.</p>
-  <p><b>Impact bargaining is the key exception.</b> Even when a decision is the board’s to make (closing a building, a reduction in force, a new program), the board must bargain over its <i>impact</i> on employees — pay, hours, workload, transfers, notice — when the union asks. Ask in writing, right away.</p>
+  <h4>Impact (effects) bargaining</h4>
+  <p>Even when a decision belongs to the board, the board must bargain over its <b>impact</b> on employees when the union asks (115 ILCS 5/4). The board can usually go ahead with the decision itself; what it must bargain is how the change affects pay, hours, workload and job security.</p>
+  <table class="ldt"><thead><tr><th>Board decision (permissive)</th><th>Impact to bargain (mandatory, on request)</th></tr></thead><tbody>
+   <tr><td>Closing or merging a school</td><td>Who transfers and how, seniority, moving time and pay, notice</td></tr>
+   <tr><td>Cutting positions (reduction in force)</td><td>Notice, recall rights, insurance continuation, severance, the extra workload on those who stay</td></tr>
+   <tr><td>A new schedule (block, longer periods, new start times)</td><td>Planning time, workload, pay for extra time, child-care notice</td></tr>
+   <tr><td>New technology, software or AI tools</td><td>Paid training time, workload, privacy and monitoring, use in evaluations</td></tr>
+   <tr><td>A new program or curriculum</td><td>Training, preparation time, class size, pay for extra duties</td></tr>
+  </tbody></table>
+  <p><b>How to do it:</b> as soon as you hear about the decision, send a written demand to bargain its impact. Ask for the information you need, make proposals, and keep notes of every meeting. Waiting can waive the right, so don’t sit on it. If the board refuses, that can be an unfair labor practice.</p>
   <h4>When it’s not clear</h4>
   <p>The Illinois Supreme Court’s test (<i>Central City Education Ass’n v. IELRB</i>, 1992): (1) does it involve wages, hours or terms and conditions of employment? If yes, (2) is it also a matter of inherent managerial authority? If not, it’s mandatory. If it is, (3) do the benefits of bargaining outweigh the burden on the employer’s authority? If they do, it’s mandatory.</p>
   <h4>Prohibited — can’t be agreed to</h4>
@@ -2110,6 +2133,10 @@ const LEAD = [
   <ul class="plain"><li>If the board makes a change without bargaining, send a written demand to bargain at once — and file an unfair labor practice charge within 6 months if needed.</li><li>Don’t let “that’s a management right” end the discussion: ask about the impact.</li><li>Get past practices into the contract. Something that has happened for years can be changed far more easily if it isn’t written down.</li></ul>
   <p class="note"><a href="https://ilga.gov/legislation/ilcs/documents/011500050K4.htm" target="_blank" rel="noopener">115 ILCS 5/4 ↗</a> · <a href="https://law.justia.com/cases/illinois/supreme-court/1992/70425-7.html" target="_blank" rel="noopener">Central City (1992) ↗</a> · <a href="https://ilga.gov/legislation/ilcs/documents/011500050K14.htm" target="_blank" rel="noopener">115 ILCS 5/14 ↗</a></p>`],
  ["griev", "Grievances", `
+  <div style="margin:0 0 12px;padding:10px 12px;border:1px solid var(--line);border-radius:10px">
+   <label for="grvQ"><b>Look up your grievance procedure</b></label>
+   <input id="grvQ" type="search" placeholder="District name, number or union local" autocomplete="off" oninput="grvLook()" style="width:100%;margin-top:6px">
+   <div id="grvOut" style="margin-top:8px"></div></div>
   <p><b>A grievance is a formal claim that the district broke the contract</b> — or, if the contract defines it more broadly, a past practice, board policy or law. The contract’s grievance article says what counts, the steps, and the deadlines. Read it first, every time.</p>
   <h4>Grievance, complaint or unfair labor practice?</h4>
   <ul class="plain"><li><b>Grievance:</b> the district broke the contract. Goes through the contract’s steps, often ending in binding arbitration.</li><li><b>Unfair labor practice:</b> the district broke labor law — refused to bargain, made a change without bargaining, punished someone for union activity. Filed with the IELRB; it can’t remedy conduct more than 6 months before the charge.</li><li><b>Complaint:</b> something unfair that the contract and the law don’t cover. Raise it informally, or make it a bargaining issue.</li></ul>
@@ -2151,6 +2178,19 @@ const LEAD = [
 function leadersHtml() {
   return `<div class="gtabs" role="tablist" aria-label="New union leaders" style="margin:0 0 10px">${LEAD.map(([k,t],i) => `<button type="button" role="tab" data-ld="${k}" aria-selected="${i===0}" onclick="leadTab('${k}')">${esc(t)}</button>`).join("")}</div>
     ${LEAD.map(([k,,h],i) => `<div class="ldp" id="ld-${k}" style="${i?"display:none":""};line-height:1.55">${h}</div>`).join("")}`;
+}
+function grvLook() {
+  const q = document.getElementById("grvQ").value.trim(), out = document.getElementById("grvOut"); if (!out) return;
+  if (q.length < 2) { out.innerHTML = ""; return; }
+  const hits = search(q).slice(0, 6);
+  if (!hits.length) { out.innerHTML = `<p class="note">No district found.</p>`; return; }
+  out.innerHTML = hits.map(g => {
+    const rows = (GRV?.d?.[g] || []).slice(0, 3);
+    const docs = (CON.d?.[g]?.docs||[]).filter(d => d.k==="cba" && !d.gone);
+    return `<div style="margin:8px 0"><b>${esc(D[g].n)}</b> · <a href="#d=${g}" onclick="setTimeout(()=>{setGroup('${g}','tools');openSec('s-${g}-griev')},900)">open its grievance tools</a>
+      ${rows.length ? rows.map(([u,a,b,p,txt,url]) => `<div style="margin:6px 0;padding:8px 10px;border-left:3px solid var(--acc);background:var(--soft);border-radius:4px;font-size:.88rem"><b>${esc(u)} contract${a&&b?` ${a}–${b}`:""}</b> · <a href="${esc(url)}#page=${p}" target="_blank" rel="noopener">read the procedure, page ${p} ↗</a><br>${esc(txt)}</div>`).join("")
+        : docs.length ? `<p class="note" style="margin:4px 0">The site couldn’t find the grievance article automatically. Open the contract and look for “Grievance”: ${docs.slice(0,4).map(d => `<a href="${esc(d.u)}" target="_blank" rel="noopener">${esc(d.unit||"Contract")} ↗</a>`).join(" · ")}</p>`
+        : `<p class="note" style="margin:4px 0">No union contract is posted for this district. Ask your local president for a copy, or <a href="#d=${g}">request it</a>.</p>`}</div>`; }).join("");
 }
 function leadTab(k) { document.querySelectorAll("[data-ld]").forEach(b => b.setAttribute("aria-selected", b.dataset.ld === k)); document.querySelectorAll(".ldp").forEach(p => p.style.display = p.id === "ld-"+k ? "" : "none"); }
 // ================================================================ union tools
