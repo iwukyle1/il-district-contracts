@@ -243,6 +243,12 @@ abbr.gl{text-decoration:underline dotted;text-underline-offset:2px;cursor:help}
 .printhead{display:none}
 @media print{body:not(.printall) .sec.gh{display:none!important}body.printall .sec.gh{display:block!important}.printhead{display:block;font-size:12px;color:#555;margin:0 0 8px;border-bottom:1px solid #ccc;padding-bottom:4px}
   body.printone #cards article.card:not(.printme){display:none!important}body.printone .find,body.printone #chips,body.printone #acts,body.printone .tabs,body.printone h1,body.printone .sub,body.printone .kick{display:none!important}.gtabs,.gsecs,.where,.rep,.mybar{display:none!important}}
+.isec{margin:18px 0 10px;padding:12px 14px;border-radius:12px;color:#fff}
+.isec h3,.isec h4{margin:0;color:#fff;font-size:1.25rem;display:flex;align-items:center;gap:8px}
+.isec p{margin:6px 0 0;color:#fff;opacity:.95}.isec a{color:#fff;text-decoration:underline}.isec .cnt{font-size:.85rem;font-weight:600;background:rgba(255,255,255,.22);border-radius:999px;padding:1px 9px}
+.isec.bb{background:#9a5b13}.isec.cg{background:#1f6b45}
+.iwrap{border-left:5px solid;padding-left:10px;margin-bottom:14px}.iwrap.bb{border-color:#9a5b13}.iwrap.cg{border-color:#1f6b45}
+.ijump button.bb{border-color:#9a5b13;color:#9a5b13;font-weight:700}.ijump button.cg{border-color:#1f6b45;color:#1f6b45;font-weight:700}
 </style>
 </head>
 <body>
@@ -2722,15 +2728,16 @@ function ideaCard(it, g, open, withWho) {
 const IDEA_SEC = {
   bb: ["Bread and butter", "Pay, benefits, leave, retirement and job protections for the people you represent — the core of every contract."],
   cg: ["Bargaining for the common good", "Demands that improve schools and communities, not only pay and benefits: class sizes, student supports, healthy buildings, community schools and more. Unions win these by bargaining alongside parents, students and community groups, which builds public support for the whole contract. Some are permissive subjects the board doesn’t have to bargain over — they can still be proposed, won in side letters, or pressed through public campaigns."]};
+const IDEA_ICON = {bb: "🍞", cg: "🤝"};
 function ideaSecHead(k, n) { const [t, d] = IDEA_SEC[k], r = IDEA.sec?.[k] || [];
-  return `<h3 style="margin:16px 0 4px">${t} <small class="note">${n} idea${n===1?"":"s"}</small></h3><p style="margin:0 0 6px">${d}</p>${r.length ? `<p class="note" style="margin:4px 0">📚 ${r.map(([tt,u,nn])=>`<a href="${esc(u)}" target="_blank" rel="noopener" title="${esc(nn)}">${esc(tt)} ↗</a>`).join(" · ")}</p>` : ""}`; }
+  return `<div class="isec ${k}"><h3>${IDEA_ICON[k]} ${t} <span class="cnt">${n} idea${n===1?"":"s"}</span></h3><p>${d}</p>${r.length ? `<p style="font-size:.9rem">📚 ${r.map(([tt,u,nn])=>`<a href="${esc(u)}" target="_blank" rel="noopener" title="${esc(nn)}">${esc(tt)} ↗</a>`).join(" · ")}</p>` : ""}</div>`; }
 function ideasAll() {
   const el = document.getElementById("ideasAll"); if (!el) return;
   const I = IDEA.ideas || []; if (!I.length) { el.innerHTML = `<p class="note">Not available yet.</p>`; return; }
   const part = k => I.filter(it => (it.cat || "bb") === k);
   el.innerHTML = `<p class="note" style="margin:0 0 8px">${I.length} protections in two groups, checked against ${fmt(Object.keys(IDEA.d||{}).length)} districts’ posted contracts${IDEA.made?` on ${dateFmt(IDEA.made)}`:""}. Open one to see the law, research and the best language to borrow. To see what one district’s contract is missing, use <a href="#" onclick="openPanel('pn-eval');return false">Evaluate my contract</a>.</p>
-    <div class="gtabs" style="margin:6px 0"><button type="button" onclick="document.getElementById('ideaSec-bb').scrollIntoView({behavior:'smooth'})">Bread and butter</button><button type="button" onclick="document.getElementById('ideaSec-cg').scrollIntoView({behavior:'smooth'})">Bargaining for the common good</button></div>
-    ${["bb","cg"].map(k => `<div id="ideaSec-${k}">${ideaSecHead(k, part(k).length)}${part(k).map(it => ideaCard(it, "", false, true)).join("")}</div>`).join("")}`;
+    <div class="gtabs ijump" style="margin:6px 0"><button type="button" class="bb" onclick="document.getElementById('ideaSec-bb').scrollIntoView({behavior:'smooth'})">🍞 Bread and butter</button><button type="button" class="cg" onclick="document.getElementById('ideaSec-cg').scrollIntoView({behavior:'smooth'})">🤝 Bargaining for the common good</button></div>
+    ${["bb","cg"].map(k => `<div id="ideaSec-${k}">${ideaSecHead(k, part(k).length)}<div class="iwrap ${k}">${part(k).map(it => ideaCard(it, "", false, true)).join("")}</div></div>`).join("")}`;
 }
 function ideasHtml(g) {
   const I = IDEA.ideas || [], rows = IDEA.d?.[g] || [];
@@ -3229,7 +3236,7 @@ function evShow(g, i) {
     ${weak.length ? `<h3 style="margin:14px 0 4px">What to strengthen</h3><ul class="plain">${weak.join("")}</ul>` : ""}
     ${(()=>{ try { return staffCase(g); } catch(e) { return ""; } })()}
     <h3 style="margin:14px 0 4px">What to add — with model language <small>${adds.length} protection${adds.length===1?"":"s"} other Illinois unions have won</small></h3>
-    ${adds.length ? ["bb","cg"].map(k => { const xs = adds.filter(it => (it.cat||"bb") === k); return xs.length ? `<h4 style="margin:10px 0 2px">${IDEA_SEC[k][0]}</h4>${xs.map(it => ideaCard(it, g, false, false)).join("")}` : ""; }).join("") : `<p class="note">This contract already has every protection we check for.</p>`}
+    ${adds.length ? ["bb","cg"].map(k => { const xs = adds.filter(it => (it.cat||"bb") === k); return xs.length ? `<div class="isec ${k}"><h4>${IDEA_ICON[k]} ${IDEA_SEC[k][0]} <span class="cnt">${xs.length} to add</span></h4><p>${k==="bb" ? "Pay, benefits, leave and job protections for your members." : "Demands that improve schools and communities — win them alongside parents, students and community groups."}</p></div><div class="iwrap ${k}">${xs.map(it => ideaCard(it, g, false, false)).join("")}</div>` : ""; }).join("") : `<p class="note">This contract already has every protection we check for.</p>`}
     <p style="margin:12px 0"><a class="btn" href="#d=${g}" onclick="sel=['${g}'];PGPUSH=false;history.pushState(null,'','#d=${g}');showPage();sync();scrollTo(0,0);return false">Open the full district page</a> <button class="btn" type="button" onclick="factSheet('${g}')">Bargaining packet (print or PDF)</button></p>
     <p class="note">Read automatically from the posted contract and checked against ${(IDEA.ideas||[]).length} protections found in other Illinois contracts. A protection can be missed if the contract words it differently — check the contract before relying on this. Pay from ISBE’s 2026 Teacher Salary Study.</p>`;
 }
