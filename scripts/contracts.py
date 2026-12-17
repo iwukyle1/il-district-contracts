@@ -138,12 +138,15 @@ UNIT_KINDS = [
                  r"social workers?|psychologists?|counselors?"),
 ]
 
+SUBS_RE = re.compile(r"\bsubstitute (teachers?|employees|staff|agreement|collective|contract|cba|unit)|\bsubstitutes\b", re.I)
+
 def recognition_clause(text):
     m = re.search(r"recogni[sz]\w*.{0,900}", text, re.I | re.S)
     return m.group(0) if m else ""
 
 def unit_of(title, text):
     """Which employees a contract covers. The title wins; then the 'recognition' clause; then page one."""
+    if title and SUBS_RE.search(title): return "Substitutes"           # a contract just for substitute teachers
     for src in (title, recognition_clause(text), text[:2500]):
         if not src: continue
         hits = [k for k, p in UNIT_KINDS if re.search(p, src, re.I)]

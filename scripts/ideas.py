@@ -48,6 +48,15 @@ IDEAS = [
      "Leave for miscarriage, stillbirth, failed adoption or fertility treatment, separate from sick days.",
      "a", r"pregnancy loss|miscarriage|stillbirth|fertility|reproductive (loss|health leave)|failed adoption",
      r"bereavement|paid|\d+\)? days|days? of"),
+    ("subs", "Coverage for permanent substitutes",
+     "Permanent, long-term and building substitutes do the same work as regular staff, often without the same pay, benefits or protections. "
+     "Some Illinois unions have brought them into the bargaining unit, or have a separate contract for substitutes.",
+     "a", r"(permanent|long[- ]term|regular|building|preferred|full[- ]time|daily|day[- ]to[- ]day)\s+(building\s+)?substitutes?[\s\S]{0,250}?"
+          r"(bargaining unit|included|inclusive|recogni|member of the unit|covered by this agreement|represent)|"
+          r"(bargaining unit|recogni\w+|shall include|includes?|inclusive of|consist\w* of)[\s\S]{0,500}?(permanent|long[- ]term|regular|building|preferred|full[- ]time)\s+(building\s+)?substitutes?|"
+          r"substitute teachers? (employed|working) by the (board|district)[\s\S]{0,150}?(bargaining unit|recogni|represent)",
+     r"unit|recogni|include|represent|pay|rate|benefit",
+     r"exclud|not includ|shall not|except|other than"),
     ("bank", "Sick leave bank",
      "A shared bank lets members donate days to a colleague facing a long illness after their own days run out.",
      "a", r"sick (leave )?bank|catastrophic (sick |illness )?(leave|bank)|leave (bank|donation)|donat\w* (of )?sick",
@@ -105,7 +114,7 @@ IDEAS = [
 ]
 CAP = 4                               # model passages kept per idea
 TEACH = re.compile(r"teach|certif|licensed|faculty", re.I)
-SUPPORT = {"Support staff", "Custodial & maintenance", "Secretarial & clerical", "Paraprofessionals",
+SUPPORT = {"Substitutes", "Support staff", "Custodial & maintenance", "Secretarial & clerical", "Paraprofessionals",
            "Transportation", "Food service", "Safety and security"}
 MIN = 5                               # weakest passage still shown as a model
 
@@ -120,7 +129,11 @@ def _toc(ctx):
     return bool(re.search(r"\.{4,}|(\s\d+\s+){4,}|_{6,}", ctx)) or len(re.findall(r"\b\d+\.\d+\s+[A-Z]", ctx)) >= 3 \
         or len(re.findall(r"\b(SECTION|ARTICLE|Section|Article)\s+[\dIVX]+[-.\d]*\.?\s", ctx)) >= 3
 
-def _find(t, rx, pref):
+ZONED = {"subs"}                      # ideas judged only inside the contract's recognition (who is covered) article
+def _zones(t):
+    return [(max(0, m.start() - 600), m.start() + 2500) for m in re.finditer(r"recognition\b", t, re.I)]
+
+def _find(t, rx, pref, neg=None, zones=None):
     """Best real (not table-of-contents) mention: (score, page, passage) or None."""
     best = None
     for n, m in enumerate(rx.finditer(t)):
@@ -130,6 +143,11 @@ def _find(t, rx, pref):
         b = min(len(t), i + 520)
         ctx = t[a:b]
         if _toc(ctx): continue
+        if zones is not None and not any(z0 <= i < z1 for z0, z1 in zones): continue
+        if neg is not None:                         # "excluded from the unit: ... substitutes" doesn't count; "includes ... substitutes" does
+            s0 = max(0, i - 80)
+            sw = re.search(r"substitut", t[i:m.end()], re.I); sp = i + (sw.start() if sw else 0)
+            if neg.search(t[s0:sp]): continue
         near = t[max(0, i - 150):i] + " " + t[m.end():m.end() + 400]
         s = min(4, len(pref.findall(near))) * 2 + (1 if re.search(r"\b(shall|will)\b", near, re.I) else 0)
         if best is None or s > best[0]:
@@ -140,7 +158,7 @@ def _find(t, rx, pref):
 def update_ideas(meta, dry=False):
     con = load("contracts.json", {"d": {}}).get("d", {})
     year = dt.date.today().year
-    rxs = [(i[0], re.compile(i[4], re.I), re.compile(i[5], re.I)) for i in IDEAS]
+    rxs = [(i[0], re.compile(i[4], re.I), re.compile(i[5], re.I), re.compile(i[6], re.I) if len(i) > 6 else None) for i in IDEAS]
     who = {i[0]: i[3] for i in IDEAS}
     cand = {i[0]: [] for i in IDEAS}
     out = {}
@@ -161,15 +179,15 @@ def update_ideas(meta, dry=False):
             others = [texts[x["h"]] for x in docs if x.get("unit") == d.get("unit") and x["h"] != d["h"] and texts.get(x["h"])]
             y = d.get("y") or [None, None]
             miss, found = [], []
-            for iid, rx, pref in rxs:
+            for iid, rx, pref, neg in rxs:
                 if who[iid] == "t" and not teach: continue
-                hit = _find(t, rx, pref)
+                hit = _find(t, rx, pref, neg, _zones(t) if iid in ZONED else None)
                 if hit:
                     found.append([iid, hit[1]])
                     end = y[1] or 0
                     score = hit[0] + (3 if end >= year else 0) + (2 if d.get("aff") == "IFT" else 0)
-                    if hit[0] >= MIN: cand[iid].append((score, end, g, u, y[0], y[1], hit[1], hit[2][:700], d["u"], d.get("aff") or ""))
-                elif not any(rx.search(o) for o in others):   # covered in an MOU or older agreement still counts
+                    if hit[0] >= MIN or iid in ZONED: cand[iid].append((score, end, g, u, y[0], y[1], hit[1], hit[2][:700], d["u"], d.get("aff") or ""))
+                elif not any(_find(o, rx, pref, neg, _zones(o) if iid in ZONED else None) for o in others):   # covered in an MOU or older agreement still counts
                     miss.append(iid)
             rows.append([u, y[0], y[1], d["u"], miss, found])
         if rows: out[g] = rows
