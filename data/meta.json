@@ -1,6 +1,7 @@
 {
  "afr_found": 87,
  "changes": [
+  "2026-12-17 Unfilled positions updated to ISBE's 2026 data set (1074 districts)",
   "2026-12-17 Health insurance terms: found in 161 districts' contracts",
   "2026-12-17 Salary schedules: read 2 new district(s); 86 in all",
   "2026-12-17 Contracts: 42 new, 0 updated, 0 no longer posted",
@@ -79,8 +80,7 @@
   "2026-12-07 EBF history: FY 2020 added (851 districts)",
   "2026-12-07 EBF history: FY 2019 added (851 districts)",
   "2026-12-07 EBF history: FY 2018 added (851 districts)",
-  "2026-12-07 IELRB: read 168 new documents; 91 matched to 47 districts",
-  "2026-12-07 EBF history: FY 2027 added (850 districts)"
+  "2026-12-07 IELRB: read 168 new documents; 91 matched to 47 districts"
  ],
  "clauses": "2026-12-14",
  "contracts_checked": "2026-12-17",
@@ -152,10 +152,11 @@
    "ApproximateVacancyRate"
   ],
   "id": "C",
+  "position": "H",
   "rate": null,
   "sheet": "PositionCode-EmployerWorkingLoc",
   "wide": {}
  },
- "updated": "2026-12-17T01:11:21Z",
+ "updated": "2026-12-17T02:36:44Z",
  "websites": 785
 }
