@@ -91,6 +91,39 @@ def _case(s):
     y = int(m.group(1)); y = y + (2000 if y < 70 else 1900) if y < 100 else y
     return f"{m.group(1)}-{m.group(2)}-{m.group(3)}" + (f"-{m.group(4)}" if m.group(4) else ""), m.group(2), y
 
+
+# Topics a union leader would search for. A decision is tagged when its opening pages match.
+TOPICS = [
+    ("bargain", "Duty to bargain / unilateral change", r"refus\w* to bargain|unilateral(ly)? (change|implement)|duty to bargain|5/14\(a\)\(5\)|\(a\)\(5\)|status quo"),
+    ("impact", "Impact (effects) bargaining", r"impact bargaining|effects bargaining|bargain (over|about) the (impact|effects)"),
+    ("retal", "Retaliation for union activity", r"retaliat|anti-?union animus|protected (concerted )?activity|5/14\(a\)\(3\)|\(a\)\(3\)"),
+    ("discipline", "Discipline and dismissal", r"disciplin|dismiss|terminat|suspen|remediation|reprimand"),
+    ("weingarten", "Union representation in meetings (Weingarten)", r"weingarten|union representative (at|during|in) (the |an )?(investigatory )?meeting|right to (union )?representation"),
+    ("info", "Requests for information", r"request(s|ed)? for information|information request|refus\w* to (provide|furnish) (the )?information"),
+    ("dfr", "Duty of fair representation", r"fair representation|5/14\(b\)\(1\)|\(b\)\(1\)"),
+    ("arb", "Arbitration awards and refusing to comply", r"arbitrat|refus\w* to comply with (an|the) (arbitration )?award|5/14\(a\)\(8\)"),
+    ("unit", "Bargaining units, petitions and card check", r"representation petition|majority interest|unit clarification|decertif|bargaining unit (should|includes|excludes)|accretion"),
+    ("strike", "Strikes, impasse and final offers", r"\bstrike|impasse|final offer|most recent offer|mediat"),
+    ("subcontract", "Subcontracting and layoffs", r"subcontract|outsourc|layoff|reduction in force|\brif\b|honorabl[ey] dismiss"),
+    ("dues", "Dues, fair share and membership", r"\bdues\b|fair share|janus|membership card|revoke"),
+    ("speech", "Union access, email and speech", r"e-?mail|bulletin board|union access|access to (the )?(employees|members|facilities)|free speech"),
+    ("pay", "Pay, insurance and benefits", r"salar|wage|insurance|stipend|step (increase|movement)|compensation"),
+    ("workload", "Workload, schedules and class size", r"class size|workload|caseload|schedul|school day|work ?day|prep(aration)? (time|period)"),
+]
+def _topics(text):
+    t = text.lower()
+    return [k for k, _, rx in TOPICS if re.search(rx, t)]
+
+def _caption(text):
+    t = re.sub(r"\s+", " ", text)
+    m = re.search(r"([A-Z][^.]{10,240}?),?\s+(Complainant|Petitioner|Charging Party|Employer)\b", t)
+    return (m.group(1)[:200] if m else t[:160]).strip()
+
+def _snippet(text):
+    t = re.sub(r"\s+", " ", text)
+    m = re.search(r"(The (charge|complaint|petition|union|association|employer|district|board|charging party)[^.]{20,300}\.)", t)
+    return m.group(1)[:300] if m else ""
+
 def update_ielrb(meta, dry=False, college=False, max_new=400):
     D = load("districts.json", {})
     idx = build_index(D, college)
@@ -98,6 +131,7 @@ def update_ielrb(meta, dry=False, college=False, max_new=400):
     if S.get("v") != 2: S = {"seen": {}, "d": {}, "v": 2}      # first version matched citations, not parties
     seen = S.setdefault("seen", {})
     new = 0
+    X = S.setdefault("x", {})       # every decision: [date, what, case, caption, topics, district, summary]
     for page in PAGES:
         try:
             r = requests.get(page, headers=UA, timeout=60)
@@ -139,12 +173,28 @@ def update_ielrb(meta, dry=False, college=False, max_new=400):
             if kind_page == "posting" and re.search(r"union", label, re.I): what += " (union offer)"
             if kind_page == "posting" and re.search(r"employer|board|district", label, re.I): what += " (employer offer)"
             seen[href] = g or 0
+            if not head and kind_page != "posting":
+                head = _pdf_head(href, 3); time.sleep(0.5)
+            if kind_page != "posting":
+                X[href] = [date or (str(cy) if cy else ""), what, case or "", _caption(head[:3000]) if head else label[:160], _topics(head[:12000]), g or "", _snippet(head[:12000])]
             new += 1
             if g:
                 S["d"].setdefault(g, []).append([date or (str(cy) if cy else (fy.group(1) if fy else "")), what, case or "", href])
+    back = 0                                   # tag decisions read before topics were kept
+    for href, g in list(seen.items()):
+        if href in X or back >= max_new or "public-posting" in href: continue
+        head = _pdf_head(href, 3); time.sleep(0.5); back += 1
+        if not head: X[href] = ["", "", "", href.rsplit("/", 1)[-1], [], g or "", ""]; continue
+        case, code, cy = _case(href.rsplit("/", 1)[-1]); case = case or _case(head[:1500])[0]
+        MON = ["January","February","March","April","May","June","July","August","September","October","November","December"]
+        ds = [f"{y}-{MON.index(mo) + 1:02d}-{int(dd):02d}" for mo, dd, y in re.findall(r"(%s) (\d{1,2}), (\d{4})" % "|".join(MON), head) if int(y) <= time.localtime().tm_year]
+        what = "Arbitration award" if "arbitration" in href else KIND.get(code or "", "Board decision")
+        X[href] = [max(ds) if ds else (str(cy) if cy else ""), what, case or "", _caption(head[:3000]), _topics(head[:12000]), g or "", _snippet(head[:12000])]
+    new += back
     for g in S["d"]:
         S["d"][g] = sorted({tuple(x) for x in S["d"][g]}, key=lambda x: x[0], reverse=True)
         S["d"][g] = [list(x) for x in S["d"][g]]
+    S["topics"] = [[k, lab] for k, lab, _ in TOPICS]
     if not dry and new:
         save("ielrb.json", S)
     n = sum(len(v) for v in S["d"].values())

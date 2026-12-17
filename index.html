@@ -311,6 +311,12 @@ abbr.gl{text-decoration:underline dotted;text-underline-offset:2px;cursor:help}
       <button type="button" onclick="openPanel('pn-help')" style="border-color:var(--acc)"><b>What should I do?</b><span>Type your situation — a meeting, discipline, a change at work — and get the steps and who to call</span></button>
       <button type="button" onclick="openPanel('pn-why')" style="border-color:var(--acc)"><b>Why belong to the union?</b><span>What your union does for you, and why it matters that you join</span></button>
       <button type="button" onclick="openPanel('pn-eval')" style="border-color:var(--acc)"><b>Evaluate my contract</b><span>Find your district: see your contract’s strengths and what to strengthen or add, with model language</span></button>
+      <button type="button" onclick="openPanel('pn-career')"><b>Career pay and pension calculator</b><span>Lifetime earnings in your district vs. nearby districts, plus your TRS pension estimate</span></button>
+      <button type="button" onclick="openPanel('pn-esp')"><b>Support staff pay</b><span>Hourly rates for paras, secretaries, custodians, drivers and food service</span></button>
+      <button type="button" onclick="openPanel('pn-law')"><b>Labor board decisions</b><span>Search IELRB decisions by topic: bargaining, retaliation, discipline, information requests…</span></button>
+      <button type="button" onclick="openPanel('pn-board')"><b>School board watch</b><span>Your board’s agendas, what to look for, and how to speak at a meeting</span></button>
+      <button type="button" onclick="openPanel('pn-send')"><b>Send us a contract</b><span>Missing or out of date? Send your contract, salary schedule or MOU</span></button>
+      <button type="button" onclick="whyLang('es');openPanel('pn-why')"><b>En español</b><span>Por qué pertenecer al sindicato y tus derechos en el trabajo</span></button>
       <button type="button" onclick="openPanel('pn-wstu')" style="border-color:#7a1f1f"><b>WSTU Local 571 dashboard</b><span>Every affiliated council: contracts, what’s coming up for bargaining, pay and insurance</span></button>
       <button type="button" onclick="openPanel('pn-lead')" style="border-color:var(--acc)"><b>New union leaders</b><span>Bargaining subjects, grievances, investigatory meetings, protected activity, first-year tips</span></button>
       <button type="button" onclick="openPanel('pn-rights')"><b>Know your rights</b><span>Weingarten, information requests, unfair labor practices, strikes</span></button>
@@ -360,7 +366,8 @@ abbr.gl{text-decoration:underline dotted;text-underline-offset:2px;cursor:help}
     <div id="flwOut"></div>
   </details>
   <details class="panel wide" id="pn-why"><summary><h2>Why belong to the union?</h2><span class="sumd">What your union does for you — and why it matters that you join.</span></summary>
-   <div style="line-height:1.6;max-width:820px">
+   <p style="margin:4px 0 10px"><button type="button" class="btn" id="whyBtn" onclick="whyLang(document.getElementById('whyEs').style.display==='none'?'es':'en')">Leer en español</button></p>
+   <div id="whyEn" style="line-height:1.6;max-width:820px">
     <p style="font-size:1.08rem"><b>Everything in your contract — your salary schedule, your raises, your health insurance, your sick days, your planning time, your right to a fair hearing — exists because employees stood together and bargained for it.</b> None of it is a gift from the board, and none of it is permanent. Every contract has to be won again, and the union is how that happens.</p>
     <h3>What your union does for you</h3>
     <ul class="plain">
@@ -388,11 +395,119 @@ abbr.gl{text-decoration:underline dotted;text-underline-offset:2px;cursor:help}
     </ul>
     <p style="margin-top:14px;padding:10px 12px;border:1px solid var(--acc);border-radius:10px"><b>You are the union.</b> It isn’t an office somewhere — it’s you and your coworkers deciding together to stand up for each other, your students and your schools.</p>
    </div>
+   <div id="whyEs" lang="es" style="display:none;line-height:1.6;max-width:820px">
+    <p style="font-size:1.08rem"><b>Todo lo que está en tu contrato — tu escala salarial, tus aumentos, tu seguro médico, tus días de enfermedad, tu tiempo de planificación, tu derecho a una audiencia justa — existe porque los empleados se unieron y lo negociaron.</b> Nada de eso es un regalo de la junta escolar, y nada es permanente. Cada contrato hay que ganarlo de nuevo, y el sindicato es la forma de hacerlo.</p>
+    <h3>Lo que tu sindicato hace por ti</h3>
+    <ul class="plain">
+     <li>💵 <b>Negocia tu salario y tus beneficios.</b> El sindicato negocia la escala salarial, los aumentos, los pagos adicionales, el seguro médico y cuánto pagas por él. Sin sindicato, la junta decide todo sola.</li>
+     <li>🛡️ <b>Protege tu empleo.</b> El contrato limita la disciplina y el despido a razones justas y procedimientos justos. Si te llaman a una reunión que podría llevar a disciplina, tienes derecho a tener un representante sindical a tu lado (tus derechos Weingarten).</li>
+     <li>⚖️ <b>Hace cumplir el contrato.</b> Cuando el distrito viola el contrato, el sindicato presenta la queja formal (grievance) — y solo el sindicato puede llevarla a arbitraje, con abogados del sindicato.</li>
+     <li>🧑‍⚖️ <b>Te respalda con ayuda legal.</b> Los directores de servicio de campo de la IFT y los abogados del sindicato defienden a los miembros en casos de disciplina y despido. Los miembros de la AFT también tienen un seguro que ayuda si los demandan o los acusan por algo relacionado con su trabajo.</li>
+     <li>🏫 <b>Gana mejores condiciones de trabajo y de aprendizaje.</b> Límites al tamaño de las clases, tiempo de planificación, protecciones de seguridad, licencias pagadas — lo que hace posible el trabajo y ayuda a los estudiantes.</li>
+     <li>🏛️ <b>Lucha por ti en Springfield y en Washington.</b> Tu pensión, el financiamiento escolar y tu derecho a negociar los deciden los legisladores. La IFT y la AFT abogan por ti en cada sesión.</li>
+     <li>🤝 <b>Te da voz y voto.</b> Los miembros deciden qué negociar, votan para aprobar el contrato y eligen a sus propios líderes.</li>
+    </ul>
+    <h3>Por qué es importante afiliarte</h3>
+    <ul class="plain">
+     <li><b>La fuerza está en los números.</b> En la mesa de negociación, la junta mira cuántos empleados respaldan al sindicato.</li>
+     <li><b>Los miembros deciden.</b> Todos en la unidad están cubiertos por el contrato, pero solo los miembros votan, ayudan a fijar las metas del sindicato y eligen a sus líderes.</li>
+     <li><b>Los miembros reciben todos los beneficios de la afiliación</b>, incluidos seguros y servicios de la AFT y la IFT que no están disponibles para quienes no son miembros.</li>
+     <li><b>Illinois protege tu derecho a organizarte.</b> La constitución del estado garantiza el derecho de los empleados a organizarse y negociar colectivamente (art. I, § 25), y la ley laboral educativa de Illinois prohíbe que un distrito te castigue por afiliarte o apoyar al sindicato.</li>
+    </ul>
+    <h3>Tus derechos en el trabajo</h3>
+    <ul class="plain">
+     <li><b>Si te llaman a una reunión y no sabes por qué,</b> pregunta: <i>“¿Esto podría llevar a disciplina?”</i> Si la respuesta es sí, di: <i>“Quiero un representante sindical antes de contestar preguntas.”</i> Luego espera a que llegue.</li>
+     <li><b>No firmes nada</b> que no hayas leído con tu representante sindical.</li>
+     <li><b>Apunta todo:</b> qué pasó, cuándo, quién estaba presente. Guarda los correos electrónicos.</li>
+     <li><b>Los plazos para una queja formal son cortos</b> — muchas veces de 10 a 30 días. Avisa a tu representante enseguida.</li>
+     <li><b>Usa tu correo personal, no el de la escuela,</b> para asuntos del sindicato.</li>
+     <li>Hablar con tus compañeros sobre el salario y las condiciones de trabajo es una actividad protegida.</li>
+    </ul>
+    <h3>Cómo afiliarte o participar</h3>
+    <ul class="plain">
+     <li>Habla con tu representante sindical del edificio o con el presidente de tu consejo o local — te pueden dar una tarjeta de afiliación.</li>
+     <li>¿No sabes quién es? Busca tu distrito en este sitio para encontrar tu sindicato, o visita la <a href="https://www.ift-aft.org" target="_blank" rel="noopener">Federación de Maestros de Illinois (IFT) ↗</a>.</li>
+     <li>¿Ya eres miembro? Invita a un compañero a afiliarse y ve a una reunión.</li>
+    </ul>
+    <p style="margin-top:14px;padding:10px 12px;border:1px solid var(--acc);border-radius:10px"><b>Tú eres el sindicato.</b> No es una oficina en algún lugar — eres tú y tus compañeros decidiendo juntos defenderse unos a otros, a sus estudiantes y a sus escuelas.</p>
+    <p class="note">Información general, no asesoría legal. Para una situación específica, habla con tu representante sindical o tu director de servicio de campo de la IFT.</p>
+   </div>
   </details>
   <details class="panel wide" id="pn-eval"><summary><h2>Evaluate my contract</h2><span class="sumd">Type your district or union local. See what your contract already does well, and what to strengthen or add — with model language from other Illinois contracts.</span></summary>
     <input id="evQ" type="search" placeholder="District, town, county or union local — e.g. “Argo 217”, “Local 571”" autocomplete="off" oninput="evSearch()" style="width:100%;margin:4px 0">
     <ul class="plain" id="evSug"></ul>
     <div id="evOut"></div>
+  </details>
+  <details class="panel wide" id="pn-send"><summary><h2>Send us a contract</h2><span class="sumd">Have a contract, salary schedule or MOU that’s missing or out of date here? Send it and it will be added.</span></summary>
+   <div style="max-width:760px;line-height:1.55">
+    <p>Contracts here come from district websites and public records requests. If yours is missing, old or incomplete, send it in — it helps every union in Illinois compare.</p>
+    <label>District<br><input id="sdD" type="search" placeholder="District name or number" style="width:100%" autocomplete="off"></label>
+    <label style="display:block;margin-top:8px">What are you sending?<br><select id="sdK" style="width:100%"><option>Union contract (CBA)</option><option>Salary schedule</option><option>Memorandum of understanding / side letter</option><option>Health insurance rates</option><option>Tentative agreement</option><option>Something else</option></select></label>
+    <label style="display:block;margin-top:8px">Employee group<br><select id="sdU" style="width:100%"><option>Teachers</option><option>Paraprofessionals / support staff</option><option>Secretarial & clerical</option><option>Custodial & maintenance</option><option>Transportation</option><option>Food service</option><option>Other</option></select></label>
+    <label style="display:block;margin-top:8px">Years it covers<br><input id="sdY" placeholder="e.g. 2025–2029" style="width:100%"></label>
+    <label style="display:block;margin-top:8px">Link, if it’s online (optional)<br><input id="sdL" type="url" placeholder="https://…" style="width:100%"></label>
+    <p style="margin:12px 0"><button class="btn pri" type="button" onclick="sendDoc()">Open an email to send it</button></p>
+    <p class="note">This opens an email from your own account to the site (kylestern571@gmail.com) with the details filled in. <b>Attach the file before you send.</b> Send only the contract and salary schedules — never a list of members or anyone’s personal information. Use your personal email, not your school email.</p>
+   </div>
+  </details>
+  <details class="panel wide" id="pn-career"><summary><h2>Career pay and pension calculator</h2><span class="sumd">What a teaching career pays in your district over a lifetime, how that compares with nearby districts, and an estimate of your TRS pension.</span></summary>
+   <div style="max-width:900px;line-height:1.55">
+    <input id="crQ" type="search" placeholder="Your district — name, number or town" autocomplete="off" oninput="crSearch()" style="width:100%">
+    <ul class="plain" id="crSug"></ul>
+    <div id="crForm" style="display:none;margin:8px 0">
+     <p id="crName" style="font-weight:700;margin:4px 0"></p>
+     <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:end">
+      <label>Lane<br><select id="crLane" onchange="crRun()"><option value="ma">Master’s</option><option value="ba">Bachelor’s</option></select></label>
+      <label>Age when you started<br><input id="crAge" type="number" value="24" min="18" max="65" style="width:6em" oninput="crRun()"></label>
+      <label>Years you’ll teach<br><input id="crYrs" type="number" value="30" min="1" max="45" style="width:6em" oninput="crRun()"></label>
+      <label>Raise each year beyond steps (%)<br><input id="crR" type="number" value="0" min="0" max="10" step="0.5" style="width:6em" oninput="crRun()"></label>
+      <label>TRS tier<br><select id="crTier" onchange="crRun()"><option value="2">Tier 2 (joined TRS 2011 or later)</option><option value="1">Tier 1 (joined before 2011)</option></select></label>
+     </div>
+    </div>
+    <div id="crOut"></div>
+   </div>
+  </details>
+  <details class="panel wide" id="pn-esp"><summary><h2>Support staff pay</h2><span class="sumd">Hourly pay for paraprofessionals, secretaries, custodians, drivers and food service, read from posted support staff contracts.</span></summary>
+   <div style="line-height:1.5">
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin:6px 0">
+     <input id="esQ" type="search" placeholder="District, county or union" oninput="espRun()" style="flex:1;min-width:200px">
+     <select id="esU" onchange="espRun()"><option value="">All employee groups</option></select>
+     <select id="esS" onchange="espRun()"><option value="lo">Sort: starting rate, high to low</option><option value="hi">Sort: top rate, high to low</option><option value="n">Sort: district name</option></select>
+    </div>
+    <div id="esOut"><p class="note">Loading…</p></div>
+   </div>
+  </details>
+  <details class="panel wide" id="pn-law"><summary><h2>Labor board decisions</h2><span class="sumd">Search Illinois Educational Labor Relations Board decisions and arbitration awards by topic — bargaining, retaliation, discipline, information requests and more.</span></summary>
+   <div style="line-height:1.5">
+    <input id="lwQ" type="search" placeholder="Search a word, district, union or case number" oninput="lawRun()" style="width:100%">
+    <div id="lwT" class="gtabs" style="margin:8px 0;flex-wrap:wrap"></div>
+    <div id="lwOut"><p class="note">Loading…</p></div>
+   </div>
+  </details>
+  <details class="panel wide" id="pn-board"><summary><h2>School board watch</h2><span class="sumd">Where to find your board’s agendas, what to look for in them, and how to speak at a board meeting.</span></summary>
+   <div style="max-width:900px;line-height:1.55">
+    <input id="bwQ" type="search" placeholder="Your district" autocomplete="off" oninput="bwSearch()" style="width:100%">
+    <ul class="plain" id="bwSug"></ul>
+    <div id="bwOut"></div>
+    <h3 style="margin-top:14px">What to look for on every agenda</h3>
+    <ul class="plain">
+     <li>🔎 <b>Personnel report:</b> layoffs (“reduction in force,” “honorable dismissal”), non-renewals, new and eliminated positions, retirements.</li>
+     <li>🔎 <b>Contracts and bids:</b> outsourcing work your members do — custodial, food service, transportation, aides, nurses, therapists, substitutes or staffing agencies.</li>
+     <li>🔎 <b>School calendar and schedules:</b> start and end times, institute days, the length of the school day or year.</li>
+     <li>🔎 <b>Policies:</b> new or changed board policies on evaluation, discipline, cameras, technology, leave, dress, email or social media.</li>
+     <li>🔎 <b>Money:</b> the tentative budget (each summer), budget amendments, the tax levy (each December), insurance renewals, fund transfers and reserves.</li>
+     <li>🔎 <b>Closed session:</b> “collective negotiating matters” or “salary schedules” (5 ILCS 120/2(c)(2)) usually means bargaining is being discussed.</li>
+     <li>🔎 <b>Administrator raises and contracts:</b> compare them with what the board offers staff.</li>
+    </ul>
+    <p><b>If the board plans to change wages, hours or working conditions, send a written demand to bargain before it votes.</b> See the <a href="#" onclick="openPanel('pn-lead');return false">guide for new union leaders</a> (Grievances tab) for a sample.</p>
+    <h3 style="margin-top:14px">Speaking at a board meeting</h3>
+    <ul class="plain">
+     <li>Every Illinois school board must let the public speak at its open meetings, under rules the board sets (Open Meetings Act, 5 ILCS 120/2.06(g)). Check the board’s public comment policy — usually Policy 2:230 — for sign-up and time limits.</li>
+     <li>Bring members. A full room says more than any one speaker.</li>
+     <li>Keep it to two or three minutes: who you are, one issue, one ask. Stick to facts from this site — comparisons, the budget, what the district can afford.</li>
+     <li>Don’t discuss individual students or employees, or anything in active bargaining that your team hasn’t agreed to make public.</li>
+    </ul>
+   </div>
   </details>
   <details class="panel wide" id="pn-help"><summary><h2>What should I do?</h2><span class="sumd">Describe what’s happening and find the advice on this site — and who to contact.</span></summary>
     <label for="helpQ"><b>What’s happening?</b></label>
@@ -762,7 +877,9 @@ function card(g) {
       <a class="btn" href="https://www.illinoisreportcard.com/District.aspx?source=environment&source2=perstudentspending&Districtid=${encodeURIComponent(rcdt)}" target="_blank" rel="noopener">Spending page ↗</a>
       ${w?`<a class="btn" href="${esc(w)}" target="_blank" rel="noopener">District website ↗</a>`:""}
       <button class="btn" type="button" onclick="foiaOpen('${g}')">Request missing records (FOIA)</button>
-      <button class="btn" type="button" onclick="factSheet('${g}')">Bargaining packet (print or save as PDF)</button>${myBtn(g)}</div>
+      <button class="btn" type="button" onclick="factSheet('${g}')">Bargaining packet (print or save as PDF)</button>
+      <button class="btn" type="button" onclick="flyer('${g}','en')">Break-room flyer</button> <button class="btn" type="button" onclick="flyer('${g}','es')">Volante en español</button>
+      <a class="btn" href="${esc(boardUrl(g))}" target="_blank" rel="noopener">School board agendas ↗</a>${myBtn(g)}</div>
     </header>
     ${glanceHtml(g)}
     ${contractsHtml(g)}
@@ -3105,6 +3222,168 @@ function evShow(g, i) {
     <p style="margin:12px 0"><a class="btn" href="#d=${g}" onclick="sel=['${g}'];PGPUSH=false;history.pushState(null,'','#d=${g}');showPage();sync();scrollTo(0,0);return false">Open the full district page</a> <button class="btn" type="button" onclick="factSheet('${g}')">Bargaining packet (print or PDF)</button></p>
     <p class="note">Read automatically from the posted contract and checked against ${(IDEA.ideas||[]).length} protections found in other Illinois contracts. A protection can be missed if the contract words it differently — check the contract before relying on this. Pay from ISBE’s 2026 Teacher Salary Study.</p>`;
 }
+
+// ---- Send us a contract ----
+function sendDoc() {
+  const v = id => (document.getElementById(id)?.value || "").trim();
+  const d = v("sdD"); if (!d) { alert("Please type the district first."); return; }
+  const subj = `Contract for the site: ${d} — ${v("sdK")}`;
+  const body = `District: ${d}\nWhat: ${v("sdK")}\nEmployee group: ${v("sdU")}\nYears: ${v("sdY")}\nLink: ${v("sdL")}\n\n(Attach the file before sending.)\n`;
+  location.href = `mailto:kylestern571@gmail.com?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}`;
+}
+
+// ---- Career pay and pension calculator (ISBE Teacher Salary Study points; TRS rules from the May 2026 member guides) ----
+const TIER2_CAP = 127283;           // TRS Tier 2 pensionable salary cap, fiscal 2026
+let CRG = null;
+function crSearch() {
+  const q = document.getElementById("crQ").value, el = document.getElementById("crSug");
+  const hits = q.trim().length < 2 ? [] : search(q).filter(g => TSS.d?.[g]?.ba1).slice(0, 8);
+  el.innerHTML = hits.map(g => `<li><a href="#" onclick="crPick('${g}');return false"><b>${esc(D[g].n)}</b></a> <span class="note">${esc(D[g].c||"")} County</span></li>`).join("") || (q.trim().length >= 2 ? `<li class="note">No district with state salary study data matches.</li>` : "");
+}
+function crPick(g) { CRG = g; document.getElementById("crSug").innerHTML = ""; document.getElementById("crQ").value = D[g].n; document.getElementById("crForm").style.display = ""; document.getElementById("crName").textContent = D[g].n; crRun(); }
+function crPath(t, lane) {          // salary by year of experience (1-based), straight lines between the published points
+  const pts = lane === "ba" ? [[1, t.ba1], [Math.max(2, t.bay || 15), t.bam]] : [[1, t.ma1], [10, t.ma10], [Math.max(11, t.may || 20), t.mam]];
+  const p = pts.filter(([, v]) => v > 0); if (!p.length) return null;
+  return y => { if (y <= p[0][0]) return p[0][1]; for (let i = 1; i < p.length; i++) if (y <= p[i][0]) { const [x0, v0] = p[i-1], [x1, v1] = p[i]; return v0 + (v1 - v0) * (y - x0) / (x1 - x0); } return p[p.length-1][1]; };
+}
+function crCalc(g, lane, yrs, r) {
+  const t = TSS.d?.[g]; if (!t) return null; const f = crPath(t, lane); if (!f) return null;
+  const pay = []; for (let y = 1; y <= yrs; y++) pay.push(f(y) * Math.pow(1 + r, y - 1));
+  return { pay, total: pay.reduce((a, b) => a + b, 0) };
+}
+function crPension(pay, tier, age0, r) {
+  const yrs = pay.length, age = age0 + yrs, n = tier === 1 ? 4 : 8;
+  const last = pay.slice(-n).map((v, i) => tier === 1 ? v : Math.min(v, TIER2_CAP * Math.pow(1 + r / 2, yrs - n + i)));
+  const fas = last.reduce((a, b) => a + b, 0) / last.length;
+  const pct = Math.min(75, 2.2 * yrs);
+  let red = 0, startAge = age, note = "";
+  if (tier === 2) {
+    if (yrs < 10) { note = "Tier 2 needs at least 10 years of service for a pension."; return { fas, pct, ann: 0, startAge, note }; }
+    if (age < 62) { startAge = 67; note = "Too young to start at retirement: the full pension can begin at 67 (or a reduced one at 62)."; }
+    else if (age < 67) { red = 6 * (67 - age); note = `Starting at ${age} cuts the pension ${red}% (6% for each year under 67).`; }
+  } else {
+    const full = (age >= 60 && yrs >= 10) || (age >= 62 && yrs >= 5) || (age >= 55 && yrs >= 35);
+    if (!full) {
+      if (age >= 55 && yrs >= 20) { red = 6 * (60 - age); note = `Starting at ${age} cuts the pension ${red}% (6% for each year under 60).`; }
+      else if (yrs >= 10) { startAge = Math.max(60, age); note = "The full pension can begin at 60."; }
+      else { startAge = Math.max(62, age); note = "The full pension can begin at 62."; }
+    }
+  }
+  return { fas, pct, ann: fas * pct / 100 * (1 - red / 100), startAge, note };
+}
+function crRun() {
+  const g = CRG, out = document.getElementById("crOut"); if (!g) return;
+  const lane = document.getElementById("crLane").value, age0 = +document.getElementById("crAge").value || 24;
+  const yrs = Math.max(1, Math.min(45, +document.getElementById("crYrs").value || 30)), r = (+document.getElementById("crR").value || 0) / 100;
+  const tier = +document.getElementById("crTier").value;
+  const me = crCalc(g, lane, yrs, r); if (!me) { out.innerHTML = `<p class="note">No ${lane === "ba" ? "bachelor’s" : "master’s"} lane in the state salary study for this district.</p>`; return; }
+  const p = crPension(me.pay, tier, age0, r), M = TSS.med || {};
+  const ring = [g, ...peers(g, 10)].filter(x => TSS.d?.[x]);
+  const rows = ring.map(x => [x, crCalc(x, lane, yrs, r)]).filter(([, c]) => c).sort((a, b) => b[1].total - a[1].total);
+  const rank = rows.findIndex(([x]) => x === g) + 1;
+  const best = rows[0];
+  out.innerHTML = `<div class="stats" style="margin:10px 0">
+      ${stat("Career earnings", money(me.total), `${yrs} years, ${lane === "ba" ? "bachelor’s" : "master’s"} lane`)}
+      ${stat("Final year’s salary", money(me.pay[me.pay.length - 1]), "")}
+      ${stat("Estimated TRS pension", p.ann ? money(p.ann) + " a year" : "—", p.ann ? `${fmt(p.pct, 1)}% of a ${money(p.fas)} final average salary${p.startAge !== age0 + yrs ? `, from age ${p.startAge}` : ""}` : "")}
+    </div>
+    ${p.note ? `<p class="note">${esc(p.note)}</p>` : ""}
+    ${rows.length > 1 ? `<h3 style="margin:12px 0 4px">Compared with comparable districts</h3>
+    <p>${rank === 1 ? `<b>${esc(D[g].n)} pays the most over a career</b> of these ${rows.length} districts.` : `${esc(D[g].n)} ranks <b>${rank} of ${rows.length}</b>. A teacher in ${esc(D[best[0]].n)} would earn <b>${money(best[1].total - me.total)} more</b> over the same career.`}</p>
+    <div class="tblwrap"><table><thead><tr><th>District</th><th>Career earnings</th><th>Difference</th><th>Final salary</th></tr></thead><tbody>
+    ${rows.map(([x, c]) => `<tr${x === g ? ' style="font-weight:700;background:var(--soft)"' : ""}><td><a href="#d=${x}">${esc(D[x].n)}</a></td><td>${money(c.total)}</td><td>${x === g ? "" : (c.total >= me.total ? "+" : "−") + money(Math.abs(c.total - me.total))}</td><td>${money(c.pay[c.pay.length - 1])}</td></tr>`).join("")}
+    </tbody></table></div>` : ""}
+    <p class="note" style="margin-top:10px">Salaries come from ISBE’s 2026 Teacher Salary Study: the starting salary, the 10th year and the top of each lane, with straight lines in between — your real schedule may differ step by step. ${r ? `Every year adds a ${fmt(r * 100, 1)}% raise on top of steps.` : "With 0% raises, everything is in today’s dollars."} Pension: 2.2% of final average salary for each year of service, up to 75%. Final average salary is the highest 4 years (Tier 1) or 8 years (Tier 2) of the last 10; Tier 2 counts pay only up to ${money(TIER2_CAP)} (fiscal 2026), growing here at half the raise rate. Estimates only, not TRS figures — get your own from your TRS account at trsil.org. The <a href="data/leaders/trs-tier-1-member-guide-2026.pdf" target="_blank" rel="noopener">Tier 1</a> and <a href="data/leaders/trs-tier-2-member-guide-2026.pdf" target="_blank" rel="noopener">Tier 2</a> member guides explain the rules.</p>`;
+}
+
+// ---- Support staff pay ----
+let ESPD = null;
+async function espRun() {
+  const out = document.getElementById("esOut"); if (!out) return;
+  if (!ESPD) { try { ESPD = await (await fetch("data/esp.json", {cache: "no-cache"})).json(); } catch (e) { out.innerHTML = `<p class="note">Couldn’t load support staff pay.</p>`; return; }
+    const us = [...new Set(Object.values(ESPD.d).flat().map(r => r[0]))].sort();
+    document.getElementById("esU").innerHTML = `<option value="">All employee groups</option>` + us.map(u => `<option>${esc(u)}</option>`).join(""); }
+  const q = (document.getElementById("esQ").value || "").trim(), u = document.getElementById("esU").value, s = document.getElementById("esS").value;
+  const hit = q.length >= 2 ? new Set(search(q)) : null;
+  let rows = Object.entries(ESPD.d).flatMap(([g, rs]) => D[g] ? rs.map(r => [g, ...r]) : []).filter(r => (!u || r[1] === u) && (!hit || hit.has(r[0])));
+  rows.sort(s === "n" ? (a, b) => D[a[0]].n.localeCompare(D[b[0]].n) : s === "hi" ? (a, b) => b[5] - a[5] : (a, b) => b[4] - a[4]);
+  const lows = rows.map(r => r[4]).sort((a, b) => a - b), med = lows.length ? lows[Math.floor(lows.length / 2)] : null;
+  out.innerHTML = `<p>${rows.length} contract${rows.length === 1 ? "" : "s"}${med ? ` · middle starting rate <b>$${med.toFixed(2)}</b> an hour` : ""}</p>
+   <div class="tblwrap"><table><thead><tr><th>District</th><th>Employee group</th><th>Contract</th><th>Lowest rate</th><th>Highest rate</th><th>Wage table</th></tr></thead><tbody>
+   ${rows.map(([g, unit, a, b, lo, hi, pg, url]) => `<tr><td><a href="#d=${g}">${esc(D[g].n)}</a>${WSTU[g] ? " " + WSTU_TAG : ""}<br><span class="note">${esc(D[g].c || "")} County</span></td><td>${esc(unit)}</td><td>${a && b ? `${a}–${b}` : ""}</td><td>$${lo.toFixed(2)}</td><td>$${hi.toFixed(2)}</td><td><a href="${esc(url)}${pg && !/#/.test(url) ? "#page=" + pg : ""}" target="_blank" rel="noopener">${pg ? "page " + pg : "open"} ↗</a></td></tr>`).join("")}
+   </tbody></table></div>
+   <p class="note">Read automatically from the wage table in each posted support staff contract: the lowest and highest hourly rate on that page, across every job and every year it lists (a table often runs from an entry-level aide to a skilled trade or nurse). Open the page to see the rate for a specific job. Some contracts pay by salary or by the day and aren’t shown. Missing yours? <a href="#" onclick="openPanel('pn-send');return false">Send it in</a>.</p>`;
+}
+
+// ---- Labor board decisions ----
+let LWT = "";
+function lawRun() {
+  const out = document.getElementById("lwOut"), tabs = document.getElementById("lwT"); if (!out) return;
+  const X = IEL?.x || {}, T = IEL?.topics || [];
+  if (!Object.keys(X).length) { out.innerHTML = `<p class="note">The decision index is being built from the IELRB website and will appear here after the next update. Meanwhile, see the <a href="https://elrb.illinois.gov/decisions.html" target="_blank" rel="noopener">IELRB decisions page ↗</a>.</p>`; tabs.innerHTML = ""; return; }
+  const cnt = k => Object.values(X).filter(r => (r[4] || []).includes(k)).length;
+  tabs.innerHTML = [["", "All topics"], ...T].map(([k, l]) => `<button type="button" aria-selected="${k === LWT}" onclick="LWT='${k}';lawRun()">${esc(l)}${k ? ` <span class="note">${cnt(k)}</span>` : ""}</button>`).join("");
+  const q = (document.getElementById("lwQ").value || "").trim().toLowerCase();
+  const rows = Object.entries(X).filter(([u, r]) => (!LWT || (r[4] || []).includes(LWT)) && (!q || [r[2], r[3], r[6], r[1], D[r[5]]?.n].join(" ").toLowerCase().includes(q))).sort((a, b) => String(b[1][0]).localeCompare(String(a[1][0])));
+  out.innerHTML = `<p>${rows.length} decision${rows.length === 1 ? "" : "s"}</p>` + rows.slice(0, 150).map(([u, r]) => `<div style="margin:8px 0;padding:8px 10px;border:1px solid var(--line);border-radius:10px">
+      <b>${esc(r[3] || r[2] || "Decision")}</b><br><span class="note">${esc([r[0], r[1], r[2]].filter(Boolean).join(" · "))}${r[5] && D[r[5]] ? ` · <a href="#d=${r[5]}">${esc(D[r[5]].n)}</a>` : ""}</span>
+      ${r[6] ? `<p style="margin:4px 0">${esc(r[6])}</p>` : ""}
+      <p style="margin:4px 0">${(r[4] || []).map(k => `<span class="tag">${esc((T.find(t => t[0] === k) || [k, k])[1])}</span>`).join(" ")} <a href="${esc(u)}" target="_blank" rel="noopener">Read the decision (PDF) ↗</a></p></div>`).join("") +
+    `<p class="note">From the Illinois Educational Labor Relations Board’s posted decisions and arbitration awards. Topics are tagged automatically from each decision’s opening pages, so read the decision before relying on it — and talk to your IFT field service director before filing a charge. <a href="https://elrb.illinois.gov/decisions.html" target="_blank" rel="noopener">All IELRB decisions ↗</a></p>`;
+}
+
+// ---- School board watch ----
+const BOARD = {
+  "1704020": "https://www.argohs.net/about/school-board",
+  "1704050": "https://meetings.boardbook.org/Public/Organization/1792",
+  "1710200": "https://meetings.boardbook.org/Public/Organization/1488",
+  "1713940": "https://www.dupage88.net/site/page/2936",
+  "1726880": "https://meetings.boardbook.org/Public/Organization/1387",
+};
+function boardUrl(g) { return BOARD[g] || `https://www.google.com/search?q=${encodeURIComponent(D[g].n + " board of education meeting agenda")}`; }
+function bwSearch() {
+  const q = document.getElementById("bwQ").value, el = document.getElementById("bwSug");
+  const hits = q.trim().length < 2 ? [] : search(q).slice(0, 8);
+  el.innerHTML = hits.map(g => `<li><a href="#" onclick="bwShow('${g}');return false"><b>${esc(D[g].n)}</b></a></li>`).join("");
+}
+function bwShow(g) {
+  document.getElementById("bwSug").innerHTML = ""; document.getElementById("bwQ").value = D[g].n;
+  const adm = ADM?.d?.[g], b = BUD?.d?.[g];
+  document.getElementById("bwOut").innerHTML = `<div style="margin:8px 0;padding:10px 12px;border:1px solid var(--acc);border-radius:10px">
+    <b>${esc(D[g].n)}</b><br>
+    <a class="btn pri" href="${esc(boardUrl(g))}" target="_blank" rel="noopener">${BOARD[g] ? "Board agendas and minutes ↗" : "Find the board’s agendas ↗"}</a>
+    <a class="btn" href="#d=${g}">District page: budget, pay, contracts</a>
+    <p class="note" style="margin:6px 0 0">${BOARD[g] ? "" : "Most boards post agendas on BoardDocs, BoardBook or the district website. "}Agendas must be posted at least 48 hours before each meeting (5 ILCS 120/2.02). Many systems let you subscribe to get each agenda by email when it’s posted.</p></div>`;
+}
+
+// ---- Break-room flyer with a QR code ----
+async function flyer(g, lang) {
+  const es = lang === "es", url = `${location.origin}${location.pathname}#d=${g}`;
+  if (!(g in KNOW)) KNOW[g] = await j(`data/know/${g}.json`, null);
+  const k = KNOW[g], c = k?.c?.find(x => x[0] === "Teachers") || k?.c?.[0];
+  const ES = {sick: "Días de enfermedad", personal: "Días personales", bereave: "Licencia por duelo", parental: "Licencia parental", bank: "Banco de días de enfermedad", prep: "Tiempo de planificación", day: "Jornada de trabajo", class: "Tamaño de las clases", grievance: "Plazo para una queja formal", coverage: "Pago por cubrir clases"};
+  const facts = (c?.[4] || []).filter(t => t[1] && t[0] in ES).sort((a, b) => KNOW_ORDER.indexOf(a[0]) - KNOW_ORDER.indexOf(b[0])).slice(0, 7)
+    .map(t => `<li><b>${esc(es ? ES[t[0]] : (k.names?.[t[0]] || t[0]))}:</b> ${esc(t[1])}</li>`).join("");
+  const council = WSTU[g] ? `<p style="margin:0;color:#7a1f1f;font-weight:700">${esc(WSTU[g][0].join(" · "))} — WSTU Local 571, IFT-AFT</p>` : "";
+  const T = es ? {h: "Tu sindicato. Tu contrato. Tus derechos.", k: "Lo que dice tu contrato", w: "Si te llaman a una reunión que podría llevar a disciplina", wt: "Tienes derecho a un representante sindical. Di: <i>“Quiero un representante sindical antes de contestar preguntas.”</i> Luego espera.", j: "¿Por qué pertenecer al sindicato?", jt: "Tu salario, tu seguro médico, tus días de enfermedad y tu derecho a un trato justo existen porque los empleados se unieron y negociaron. Mientras más miembros, más fuerza en la mesa de negociación. Solo los miembros votan el contrato y eligen a sus líderes.", q: "Escanea para ver tu contrato, comparar tu salario y saber qué hacer en el trabajo:", n: "Habla con tu representante sindical del edificio o con el presidente de tu consejo."}
+    : {h: "Your union. Your contract. Your rights.", k: "What your contract says", w: "Called to a meeting that could lead to discipline?", wt: "You have the right to a union representative. Say: <i>“I’d like a union representative before I answer any questions.”</i> Then wait.", j: "Why belong?", jt: "Your pay, your health insurance, your sick days and your right to fair treatment exist because employees stood together and bargained for them. More members means more strength at the table — and only members vote on the contract and elect their leaders.", q: "Scan to see your contract, compare your pay and find out what to do at work:", n: "Talk to your building representative or council president."};
+  const w = window.open("", "_blank"); if (!w) { alert("Please allow pop-ups to print the flyer."); return; }
+  w.document.write(`<!doctype html><html lang="${es ? "es" : "en"}"><head><meta charset="utf-8"><title>${esc(D[g].n)} — ${es ? "volante" : "flyer"}</title>
+   <style>body{font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:7.5in;margin:.3in auto;color:#111}h1{font-size:30px;margin:0 0 4px}h2{font-size:19px;margin:16px 0 4px;border-bottom:2px solid #111}ul{margin:4px 0;padding-left:1.2em}li{margin:3px 0}.box{border:3px solid #7a1f1f;border-radius:10px;padding:10px 14px;margin:12px 0}.q{display:flex;gap:16px;align-items:center;margin-top:14px}#qr img,#qr canvas{width:150px;height:150px}.u{font-size:12px;word-break:break-all;color:#444}@page{margin:.4in}@media print{.np{display:none}}</style></head><body>
+   <p class="np"><button onclick="print()">Print</button></p>
+   <h1>${T.h}</h1><p style="margin:0;font-size:18px"><b>${esc(D[g].n)}</b></p>${council}
+   ${facts ? `<h2>${T.k}${c ? ` <small>(${esc(c[0])}${c[1] && c[2] ? ` ${c[1]}–${c[2]}` : ""})</small>` : ""}</h2><ul>${facts}</ul>` : ""}
+   <div class="box"><b>${T.w}</b><br>${T.wt}</div>
+   <h2>${T.j}</h2><p>${T.jt}</p><p><b>${T.n}</b></p>
+   <div class="q"><div id="qr"></div><div><b>${T.q}</b><div class="u">${esc(url)}</div></div></div>
+   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"><\/script>
+   <script>try{var q=qrcode(0,'M');q.addData(${JSON.stringify(url)});q.make();document.getElementById('qr').innerHTML=q.createImgTag(5,0);}catch(e){}<\/script>
+   </body></html>`);
+  w.document.close();
+}
+
+function whyLang(l) { const es = l === "es", a = document.getElementById("whyEs"), b = document.getElementById("whyEn"), t = document.getElementById("whyBtn"); if (!a) return;
+  a.style.display = es ? "" : "none"; b.style.display = es ? "none" : ""; t.textContent = es ? "Read in English" : "Leer en español"; }
 // home page: open a panel from the shortcuts
 // Each home-page button opens its own page (#p=<panel id>); the phone's back button returns home
 function openPanel(id) {
@@ -3119,6 +3398,8 @@ function showPage() {
   [...document.body.classList].filter(c => c.startsWith("pg-")).forEach(c => document.body.classList.remove(c)); if (id) document.body.classList.add("pg-" + id);
   if (id === "pn-follow") flwRun();
   if (id === "pn-eval") setTimeout(() => document.getElementById("evQ")?.focus(), 50);
+  if (id === "pn-esp") espRun();
+  if (id === "pn-law") lawRun();
   if (id === "pn-wstu") document.getElementById("wstuAll").innerHTML = wstuHtml();
   if (id === "pn-find") { findInit(); setTimeout(() => document.getElementById("q")?.focus(), 50); }
   document.querySelectorAll("#intro > *").forEach(x => x.classList.toggle("pgon", x.id === id));
