@@ -86,7 +86,7 @@ def update_unfilled(meta, dry=False):
     y0 = dt.date.today().year + 1
     for y in range(y0, y0 - 4, -1):
         if y < old.get("y", 0): break
-        if y == old.get("y") and old.get("d") and old.get("v") == 3: return []
+        if y == old.get("y") and old.get("d") and old.get("v") == 4: return []   # v4 adds special education ("sp")
         b = None
         for u in (URL, URL2):
             try: b = download_xlsx(u.format(y=y), tries=2, wait=20); break
@@ -101,7 +101,7 @@ def update_unfilled(meta, dry=False):
         if len(d) < 300: raise RuntimeError(f"Unfilled Positions {y}: only {len(d)} districts read; keeping the old data")
         meta["unfilled_columns"] = cols
         meta["unfilled_columns"]["filled"] = bool(any("r" in v for v in rows.values()))
-        if not dry: save("unfilled.json", {"v": 3, "y": y, "sy": f"{y-1}-{str(y)[2:]}", "src": URL.format(y=y), "d": d})
+        if not dry: save("unfilled.json", {"v": 4, "y": y, "sy": f"{y-1}-{str(y)[2:]}", "src": URL.format(y=y), "d": d})
         return [f"Unfilled positions updated to ISBE's {y} data set ({len(d)} districts)"]
     log("  Unfilled Positions: no data set could be downloaded yet (ISBE busy?); will retry tomorrow")
     return []
