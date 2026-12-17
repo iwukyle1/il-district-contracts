@@ -210,6 +210,30 @@ details.panel[open] > summary{margin-bottom:12px}
 .sgap.ok{border-color:#2e7d4f;background:light-dark(#eef8f1,#13251a)}.sgap.ok>b{color:#2e7d4f}
 .row.hl{border-radius:8px;padding:6px 8px;margin:0 -8px}.row.hl.tl{background:light-dark(#fdf1ef,#2a1714)}.row.hl.tl .val{color:#c9473d}.row.hl.ah{background:light-dark(#fff7e8,#2a2112)}.row.hl.ah .val{color:light-dark(#9a5b00,#f0b252)}
 .row .short{font-weight:700;color:#c9473d}.row.ah .short{color:light-dark(#9a5b00,#f0b252)}
+/* section groups, glossary, phone layout */
+.gtabs{display:flex;gap:6px;flex-wrap:wrap;width:100%}
+.gtabs button{font:700 13.5px "Public Sans",system-ui,sans-serif;padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.gtabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.gsecs{display:flex;gap:6px;flex-wrap:wrap;align-items:center;width:100%;margin-top:6px}
+.where{width:100%;font-size:12px;color:var(--mute);margin-top:4px;min-height:14px}
+.sec.gh{display:none}
+.rep{margin:10px 0 0;font-size:12px}.rep a{color:var(--mute)}
+abbr.gl{text-decoration:underline dotted;text-underline-offset:2px;cursor:help}
+#glpop{position:absolute;z-index:40;max-width:300px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13.5px;line-height:1.45;box-shadow:0 4px 18px rgba(0,0,0,.18)}
+#glpop b{display:block;margin-bottom:2px}
+.mybar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 0}
+@media (max-width:640px){
+  .jump{padding:8px 0}
+  .gtabs{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:2px}
+  .gtabs button,.gsecs a,.gsecs button{flex:0 0 auto;white-space:nowrap}
+  .gtabs button{padding:9px 13px;font-size:14px}
+  .gsecs{flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}
+  .jump a,.jump button,.btn{min-height:40px}
+  .tblwrap td:first-child,.tblwrap th:first-child{position:sticky;left:0;background:var(--card);z-index:1}
+  .sec{padding-left:2px;padding-right:2px}
+  #toTop{bottom:12px;right:12px}
+}
+@media print{.sec.gh{display:block!important}.gtabs,.gsecs,.where,.rep,.mybar{display:none!important}}
 </style>
 </head>
 <body>
@@ -220,7 +244,7 @@ details.panel[open] > summary{margin-bottom:12px}
 
 <div class="find">
   <label for="q">Search for a school district</label>
-  <input id="q" type="search" autocomplete="off" placeholder="Name, district number, or county — e.g. “Argo 217”, “Cook”" role="combobox" aria-expanded="false" aria-controls="sug" aria-autocomplete="list">
+  <input id="q" type="search" autocomplete="off" placeholder="District, town, county or union local — e.g. “Argo 217”, “Cook”, “Local 571”" role="combobox" aria-expanded="false" aria-controls="sug" aria-autocomplete="list">
   <ul id="sug" class="sug" role="listbox" hidden></ul>
   <p class="hint">Pick as many districts as you like. Your list is saved in the page address, so you can bookmark it or send it to a colleague.</p>
 </div>
@@ -274,7 +298,8 @@ details.panel[open] > summary{margin-bottom:12px}
 <div class="intro" id="intro">
   <div class="panel wide" style="background:none;border:0;padding:0">
     <h2 style="font-size:20px">What do you want to do?</h2>
-    <div class="start">
+    <div class="start" id="start">
+      <button type="button" onclick="openPanel('pn-ideas')"><b>Model language to bargain for</b><span>AI, Tier 2, paid parental leave, class size… the best contract language in Illinois</span></button>
       <button type="button" onclick="document.getElementById('q').focus();window.scrollTo({top:0,behavior:'smooth'})"><b>Look up a district</b><span>Contracts, pay, insurance and finances for one district</span></button>
       <button type="button" onclick="openPanel('pn-cal')"><b>See who’s bargaining</b><span>Contracts that expire soon, by county and union</span></button>
       <button type="button" onclick="openPanel('pn-set')"><b>Recent settlements</b><span>New contracts and the raises they gave</span></button>
@@ -299,6 +324,9 @@ details.panel[open] > summary{margin-bottom:12px}
   <details class="panel wide" id="pn-ins"><summary><h2>Health insurance across districts</h2><span class="sumd">How much of the premium each board pays, plans, deductibles and monthly costs — sortable.</span></summary>
     <p class="note" style="margin:0 0 8px">The board’s share of the premium, plans, deductibles, HSA money and opt-out pay read from each district’s contracts, plus actual monthly costs where district records are on file. Sort by any column; pick districts to see them side by side on the Health insurance tab.</p>
     <div id="introInsAll"></div>
+  </details>
+  <details class="panel wide" id="pn-ideas"><summary><h2>Model language to bargain for</h2><span class="sumd">Protections Illinois unions have won, what the law already says, and the best contract language to borrow — rebuilt from the posted contracts every update.</span></summary>
+    <div id="ideasAll"><p class="note">Loading…</p></div>
   </details>
   <details class="panel wide" id="pn-lib"><summary><h2>Contract language library</h2><span class="sumd">See how every district’s contract handles class size, prep time, sick leave, insurance, layoffs, evaluation and more — useful when writing proposals.</span></summary>
     <div id="introLib"></div>
@@ -358,12 +386,13 @@ const now = new Date(), syEnd = now.getMonth() >= 6 ? now.getFullYear()+1 : now.
 async function j(u, d) { try { const r = await fetch(u, {cache:"no-cache"}); if(!r.ok) throw 0; return await r.json(); } catch { return d; } }
 
 async function boot() {
-  [D, RC, EBF, CON, CHG, META, FIN, HIST, SAL, CPI, INS, UNF, BUD, ADM, LEG, AFR, EBH, IEL, NEWS] = await Promise.all([j("data/districts.json",{}), j("data/reportcard.json",{k:[],d:{}}),
+  // first load: what the top of a district page and the home page need; the rest loads after the first draw (see lateLoad)
+  HIST = {k:[],y:{}}; ADM = {d:{}}; LEG = {d:{}}; EBH = {y:{}}; IEL = {d:{}}; NEWS = {d:{}};
+  [D, RC, EBF, CON, CHG, META, FIN, SAL, CPI, INS, UNF, BUD, AFR] = await Promise.all([j("data/districts.json",{}), j("data/reportcard.json",{k:[],d:{}}),
     j("data/ebf.json",{d:{}}), j("data/contracts.json",{d:{}}), j("data/changes.json",[]), j("data/meta.json",{}),
-    j("data/finance.json",{d:{}}), j("data/rc_history.json",{k:[],y:{}}), j("data/salary.json",{d:{}}), j("data/cpi.json",{}),
+    j("data/finance.json",{d:{}}), j("data/salary.json",{d:{}}), j("data/cpi.json",{}),
     j("data/insurance.json",{d:{}}), j("data/unfilled.json",{d:{}}), j("data/budget.json",{b:{},a:{}}),
-    j("data/admin.json",{d:{}}), j("data/legal.json",{d:{}}), j("data/afr.json",{d:{}}),
-    j("data/ebf_hist.json",{y:{}}), j("data/ielrb.json",{d:{}}), j("data/news.json",{d:{}}), loadRates()]);
+    j("data/afr.json",{d:{}}), loadRates()]);
   for (const k of ["ba1","ma1","bamax","mamax","top","steps"]) {   // median of the schedules read so far
     const vs = Object.values(SAL.d||{}).map(r=>r.s[r.cur]?.[k]).filter(v=>v>0).sort((a,b)=>a-b);
     MED["s_"+k] = vs.length>=10 ? vs[Math.floor(vs.length/2)] : null; MED.sN = vs.length;
@@ -375,7 +404,9 @@ async function boot() {
   }
   for (const k of ["t","r"]) { const vs = Object.values(UNF.d||{}).map(r=>r[k]).filter(v=>v!=null).sort((a,b)=>a-b); MED["u_"+k] = vs.length ? vs[Math.floor(vs.length/2)] : null; }
   const ep = Object.values(EBF.d||{}).map(r=>r[3]).filter(v=>v>0).sort((a,b)=>a-b); MED.ebf = ep[Math.floor(ep.length/2)];
-  for (const [g,v] of Object.entries(D)) v.key = norm(`${v.n} ${v.c} county ${v.rc} ${g} ${(v.n.match(/\d+[-\w]*/g)||[]).join(" ")}`);
+  const uni = {};   // union names and local numbers from the posted contracts, so "Local 571" or "IFT" finds the district
+  for (const [g,c] of Object.entries(CON.d||{})) uni[g] = [...new Set((c.docs||[]).filter(d=>!d.gone && d.k==="cba").flatMap(d=>[d.un||"", d.aff||""]))].join(" ");
+  for (const [g,v] of Object.entries(D)) v.key = norm(`${v.n} ${v.c} county ${v.rc} ${g} ${(v.n.match(/\d+[-\w]*/g)||[]).join(" ")} ${uni[g]||""} ${v.town||""}`);
   $("#report").href = `https://github.com/${REPO}/issues/new?template=contract.yml`;
   const bits = [];
   if (CON.checked) bits.push(`Contracts last checked ${dateFmt(CON.checked)}`);
@@ -388,8 +419,29 @@ async function boot() {
   $("#asof").textContent = bits.join(" · ") + ".";
   calcInit("calcA"); calcInit("calcB");
   feed(); calendar(); setInit(); libInit("intro"); insAll("intro");
-  fromHash(); render();
+  fromHash();
+  const my = myGet();   // open the saved "my district" on a fresh visit to the home page
+  if (!sel.length && my && D[my] && !sessionStorage.getItem("sawHome")) { sel = [my]; history.replaceState(null,"","#d="+my); }
+  try { sessionStorage.setItem("sawHome", "1"); } catch (e) {}
+  document.getElementById("pn-ideas")?.addEventListener("toggle", e => { if (e.target.open) ideasAll(); });
+  myStart(); render(); lateLoad();
 }
+async function lateLoad() {
+  [HIST, ADM, LEG, EBH, IEL, NEWS] = await Promise.all([j("data/rc_history.json",{k:[],y:{}}), j("data/admin.json",{d:{}}), j("data/legal.json",{d:{}}),
+    j("data/ebf_hist.json",{y:{}}), j("data/ielrb.json",{d:{}}), j("data/news.json",{d:{}})]);
+  LATE = true;
+  if (sel.length) { const y = scrollY; render(); scrollTo(0, y); }
+}
+let LATE = false;
+// ---------------------------------------------------------------- my district: saved on this device
+function myGet() { try { return localStorage.getItem("myDistrict") || ""; } catch (e) { return ""; } }
+function mySet(g) { try { g ? localStorage.setItem("myDistrict", g) : localStorage.removeItem("myDistrict"); } catch (e) {} myStart();
+  document.querySelectorAll("[data-my]").forEach(b => b.outerHTML = myBtn(b.dataset.my)); }
+function myBtn(g) { const on = myGet() === g;
+  return `<button class="btn" type="button" data-my="${g}" onclick="mySet(${on?"''":`'${g}'`})" title="${on?"Stop opening this district first":"Open this district first every time you visit, on this device"}">${on?"★ My district":"☆ Make this my district"}</button>`; }
+function myStart() { const st = document.getElementById("start"); if (!st) return; st.querySelector(".mine")?.remove();
+  const g = myGet(); if (!g || !D?.[g]) return;
+  st.insertAdjacentHTML("afterbegin", `<button type="button" class="mine" onclick="sel=['${g}'];sync();scrollTo(0,0)" style="border-color:var(--ink)"><b>★ ${esc(D[g].n)}</b><span>Open my district</span></button>`); }
 const norm = s => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9]+/g," ").trim();
 
 // ---------------------------------------------------------------- search box
@@ -600,7 +652,7 @@ function card(g) {
       <a class="btn" href="https://www.illinoisreportcard.com/District.aspx?source=environment&source2=perstudentspending&Districtid=${encodeURIComponent(rcdt)}" target="_blank" rel="noopener">Spending page ↗</a>
       ${w?`<a class="btn" href="${esc(w)}" target="_blank" rel="noopener">District website ↗</a>`:""}
       <button class="btn" type="button" onclick="foiaOpen('${g}')">Request missing records (FOIA)</button>
-      <button class="btn" type="button" onclick="factSheet('${g}')">Bargaining fact sheet (print)</button></div>
+      <button class="btn" type="button" onclick="factSheet('${g}')">Bargaining summary (print or PDF)</button>${myBtn(g)}</div>
     </header>
     ${glanceHtml(g)}
     ${contractsHtml(g)}
@@ -1482,19 +1534,26 @@ function factSheet(g) {
   if (rt!=null) top.push(stat("Teacher retention", fmt(rt,1)+"%", u?`${fmt(u.t,1)} unfilled teacher positions`:MED.ret?`IL median ${fmt(MED.ret,1)}%`:""));
   const news = (NEWS.d?.[g]||[]).slice(0,3), good = (NEWS.p?.[g]||[]).slice(0,3);
   const nl = (r, h) => r.length ? `<div class="sec"><h3>${h}</h3><ul class="plain">${r.map(x=>`<li>${esc(x[0]||"")} · ${esc(x[1])}${x[2]?` · <i>${esc(x[2])}</i>`:""}</li>`).join("")}</ul></div>` : "";
-  const body = `<header><p class="kick">Bargaining fact sheet · ${new Date().toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"})}</p>
+  const body = `<header><p class="kick">Bargaining summary · ${new Date().toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"})}</p>
       <h1 style="font-size:24px;margin:0">${esc(v.n)}</h1>
       <p class="meta">${esc([v.t, v.g?`Grades ${v.g}`:"", v.c?`${v.c} County`:"", v.e?`${fmt(v.e)} students`:""].filter(Boolean).join(" · "))}</p></header>
     ${cons?`<div class="sec"><h3>Union contracts</h3><ul class="plain">${cons}</ul></div>`:""}
     <div class="sec"><h3>At a glance</h3><div class="stats">${top.join("")}</div></div>
-    ${salaryHtml(g)}${peerHtml(g, true)}
+    ${(()=>{ const f = tpFacts(g); return f.length ? `<div class="sec"><h3>Talking points</h3><div class="stats">${f.map(([v,t])=>stat(t.charAt(0).toUpperCase()+t.slice(1), v, "")).join("")}</div></div>` : ""; })()}
+    ${glanceHtml(g)}
+    ${affordHtml(g)}
+    ${peerHtml(g, true)}
     ${costParts(g).pay?`<div class="sec"><h3>What a raise costs <small>estimate, 3% shown</small></h3>${costOut(g,3)}</div>`:""}
-    ${budgetHtml(g)}${levyHtml(g)}${insHtml(g)}${adminHtml(g)}
+    ${evidHtml(g)}
+    ${(()=>{ const rows = IDEA.d?.[g]||[], BY = Object.fromEntries((IDEA.ideas||[]).map(i=>[i.id,i]));
+      const li = rows.map(([u,a,b,url,m]) => m.length ? `<li><b>${esc(u)} contract${a&&b?` ${a}–${b}`:""}:</b> ${m.slice(0,5).map(id => { const it = BY[id]; if (!it) return ""; const x = (it.m||[]).find(y=>y[0]!==g);
+        return `${esc(it.t)}${x?` (model: ${esc(D[x[0]]?.n||x[0])}, <a href="${esc(x[6])}#page=${x[4]}">p. ${x[4]}</a>)`:""}`; }).filter(Boolean).join("; ")}</li>` : "").join("");
+      return li ? `<div class="sec"><h3>Ideas to bargain for <small>protections other Illinois unions have won</small></h3><ul class="plain">${li}</ul></div>` : ""; })()}
     ${nl(good, "In the news: staff recognized")}${nl(news, "In the news: spending problems")}
     <p class="note">Sources: ISBE Illinois Report Card ${RC.y||""}, Evidence-Based Funding FY ${EBF.fy||""}, School District Financial Profile ${FIN.y||""}, the district’s audited Annual Financial Reports and posted contracts, U.S. Bureau of Labor Statistics CPI-U. Figures read automatically — check the source documents before quoting. Illinois School District Contract Finder · ${esc(location.origin+location.pathname)}#d=${g}</p>`;
-  w.document.write(`<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Bargaining fact sheet — ${esc(v.n)}</title>${css}
+  w.document.write(`<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Bargaining summary — ${esc(v.n)}</title>${css}
     <style>body{background:#fff;font-size:12.5px}.wrap{max-width:860px;padding:18px}.sec{break-inside:avoid;margin-top:14px}.sec h3{font-size:14px}
-    .stats{grid-template-columns:repeat(3,1fr)}.stat .v{font-size:17px}.btn,.calc,.lnk{display:none!important}@page{margin:.5in}</style></head>
+    .stats{grid-template-columns:repeat(3,1fr)}.stat .v{font-size:17px}.btn,.calc,.lnk,.rep,details.why,.peered{display:none!important}.glance a{color:inherit;text-decoration:none}@page{margin:.5in}</style></head>
     <body><div class="wrap">${body}</div><script>setTimeout(function(){window.print()},500)<\/script></body></html>`);
   w.document.close();
 }
@@ -1774,32 +1833,114 @@ const SECS = [
   ["Labor board", "ielrb", "Labor board", "Cases before the Illinois Educational Labor Relations Board that name this district.", 0],
   ["Notes and sources", "notes", "Notes & sources", "Where each figure on this page came from, and anything to know before quoting it.", 0],
 ];
+// The five groups the district page is split into (tabs at the top of each district)
+const GROUPS = [["contracts","Contracts",["contracts","ideas","supt","admin","ielrb"]], ["paybn","Pay & benefits",["salary","peers","insurance","cost"]],
+  ["staff","Staffing",["ratios","staffing"]], ["money","District money",["money","pay","levy","ebf","afr","budget","trends"]], ["evid","Evidence & news",["evid","news","goodnews","notes"]]];
+const grpOf = key => (GROUPS.find(x => x[2].includes(key)) || GROUPS[4])[0];
+const GSEL = {}, OPENST = {};
 const secFor = title => SECS.find(x => title.toLowerCase().startsWith(x[0].toLowerCase()));
-function secToggle(el, open) { el.classList.toggle("col", !open); const h = el.querySelector(":scope > h3"); if (h) h.setAttribute("aria-expanded", open); }
-function openSec(id) { const el = document.getElementById(id); if (!el) return; secToggle(el, true); el.scrollIntoView({behavior:"smooth", block:"start"}); }
+function secToggle(el, open) { if (el.id) OPENST[el.id] = open; el.classList.toggle("col", !open); const h = el.querySelector(":scope > h3"); if (h) h.setAttribute("aria-expanded", open); }
+function openSec(id) { const el = document.getElementById(id); if (!el) return;
+  const card = el.closest("article.card"); if (el.classList.contains("gh") && card) setGroup(card.dataset.g, el.dataset.grp);
+  secToggle(el, true); el.scrollIntoView({behavior:"smooth", block:"start"}); }
+function setGroup(g, grp) {
+  const card = document.querySelector(`article.card[data-g="${g}"]`); if (!card) return; GSEL[g] = grp;
+  card.querySelectorAll(":scope > .sec").forEach(s => s.classList.toggle("gh", grp !== "all" && s.dataset.grp !== grp));
+  card.querySelectorAll(".gtabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.grp === grp));
+  card.querySelectorAll(".gsecs a").forEach(a => a.hidden = grp !== "all" && a.dataset.grp !== grp);
+  whereNow();
+}
+function whereNow() {
+  document.querySelectorAll("#cards article.card").forEach(card => { const w = card.querySelector(".where"); if (!w) return;
+    const r = card.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return;
+    let cur = ""; card.querySelectorAll(":scope > .sec:not(.gh)").forEach(s => { if (s.getBoundingClientRect().top < 140) cur = s.dataset.lab || ""; });
+    w.textContent = cur ? `You’re in: ${cur}` : ""; });
+}
+let whereT = 0; addEventListener("scroll", () => { if (!whereT) whereT = requestAnimationFrame(() => { whereT = 0; whereNow(); }); }, {passive:true});
 function enhanceCards() {
   document.querySelectorAll("#cards article.card").forEach(card => {
     const g = (card.querySelector("[onclick*=foiaOpen]")?.getAttribute("onclick").match(/'(\d+)'/)||[])[1] || "";
+    card.dataset.g = g;
     const menu = [];
     card.querySelectorAll(":scope > .sec").forEach(sec => {
       const h = sec.querySelector(":scope > h3"); if (!h) return;
       const title = (h.childNodes[0]?.textContent || h.textContent).trim(), m = secFor(title);
       const key = m ? m[1] : title.toLowerCase().replace(/[^a-z]+/g, "-").slice(0, 24);
-      sec.id = `s-${g}-${key}`; sec.style.scrollMarginTop = "64px";
+      sec.id = `s-${g}-${key}`; sec.style.scrollMarginTop = "150px";
+      sec.dataset.grp = grpOf(key); sec.dataset.lab = m ? m[2] : title;
       h.setAttribute("role", "button"); h.tabIndex = 0;
-      h.onclick = e => { if (e.target.closest("a,button")) return; secToggle(sec, sec.classList.contains("col")); };
+      h.onclick = e => { if (e.target.closest("a,button,abbr")) return; secToggle(sec, sec.classList.contains("col")); };
       h.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); h.onclick(e); } };
       if (m && m[3] && !sec.querySelector(":scope > .lead")) h.insertAdjacentHTML("afterend", `<p class="lead">${m[3]}</p>`);
-      secToggle(sec, m ? !!m[4] : true);
-      menu.push([sec.id, m ? m[2] : title]);
+      secToggle(sec, OPENST[sec.id] ?? (m ? !!m[4] : true));
+      sec.querySelectorAll("table").forEach(t => { if (!t.closest(".tblwrap")) { const w = document.createElement("div"); w.className = "tblwrap"; w.style.border = "0"; t.before(w); w.append(t); } });
+      if (!sec.querySelector(":scope > .rep")) sec.insertAdjacentHTML("beforeend", `<p class="rep"><a href="https://github.com/${REPO}/issues/new?title=${encodeURIComponent(`Problem: ${D[g]?.n||g} — ${m?m[2]:title}`)}&body=${encodeURIComponent(`District: ${D[g]?.n||g} (${g})\nSection: ${m?m[2]:title}\nPage: ${location.origin+location.pathname}#d=${g}\n\nWhat looks wrong, and where the right figure can be found:\n`)}" target="_blank" rel="noopener">Something wrong here? Report it ↗</a></p>`);
+      menu.push([sec.id, m ? m[2] : title, sec.dataset.grp]);
     });
     if (menu.length > 3 && !card.querySelector(".jump")) {
-      const nav = `<nav class="jump" aria-label="Sections"><span class="lbl">Jump to:</span>${menu.map(([id, l]) => `<a href="#${id}" data-sec="${id}">${esc(l)}</a>`).join("")}
-        <button type="button" data-all="1">Open all</button><button type="button" data-all="0">Close all</button></nav>`;
+      const used = new Set(menu.map(x => x[2]));
+      const nav = `<nav class="jump" aria-label="Sections"><div class="gtabs" role="tablist" aria-label="Parts of this page">${GROUPS.filter(x => used.has(x[0])).map(([k,l]) => `<button type="button" role="tab" data-grp="${k}" onclick="setGroup('${g}','${k}')">${esc(l)}</button>`).join("")}<button type="button" role="tab" data-grp="all" onclick="setGroup('${g}','all')">Everything</button></div>
+        <div class="gsecs">${menu.map(([id, l, gr]) => `<a href="#${id}" data-sec="${id}" data-grp="${gr}">${esc(l)}</a>`).join("")}
+        <button type="button" data-all="1">Open all</button><button type="button" data-all="0">Close all</button></div><div class="where" aria-live="off"></div></nav>`;
       (card.querySelector(".glance") || card.querySelector("header")).insertAdjacentHTML("afterend", nav);
+    }
+    setGroup(g, GSEL[g] || "contracts");
+    glossify(card);
+  });
+}
+// ---------------------------------------------------------------- glossary: tap a dotted-underlined term for a plain-language meaning
+const GLOSS = {
+  "EAV": "Equalized assessed value: the taxable value of all property in the district, the base for property taxes.",
+  "EBF": "Evidence-Based Funding: Illinois’ school funding formula. It sets an adequacy target for each district and sends new state money to the furthest-behind first.",
+  "FTE": "Full-time equivalent: two half-time staff count as 1.0 FTE.",
+  "PTELL": "Property Tax Extension Limitation Law, the tax cap: most districts’ levy can grow only by inflation (CPI) or 5%, whichever is less, plus new construction.",
+  "CPI-U": "Consumer Price Index for All Urban Consumers: the government’s main measure of inflation.",
+  "CPI": "Consumer Price Index: the government’s main measure of inflation.",
+  "HMO": "Health maintenance organization: a health plan that requires in-network doctors and referrals, usually with lower premiums.",
+  "PPO": "Preferred provider organization: a health plan that lets you see out-of-network doctors, usually with higher premiums.",
+  "HSA": "Health savings account: pre-tax money for medical costs, paired with a high-deductible plan. Board deposits count as compensation.",
+  "HDHP": "High-deductible health plan: lower premium, but you pay more before insurance starts paying.",
+  "HRA": "Health reimbursement arrangement: money the employer sets aside to pay part of your medical costs.",
+  "TRS": "Teachers’ Retirement System: the pension system for Illinois teachers outside Chicago.",
+  "IMRF": "Illinois Municipal Retirement Fund: the pension system for most school support staff.",
+  "TRIP": "Teachers’ Retirement Insurance Program: health insurance for retired teachers.",
+  "PSRP": "Paraprofessional and school-related personnel: support staff such as aides, secretaries, custodians, bus drivers and food service workers.",
+  "CBA": "Collective bargaining agreement: the union contract.",
+  "MOU": "Memorandum of understanding: a side agreement that changes or adds to the contract.",
+  "FOIA": "Freedom of Information Act: the law that lets anyone request public records. Districts must answer within 5 business days.",
+  "IELRB": "Illinois Educational Labor Relations Board: the state board that handles unfair labor practice charges and union elections for schools.",
+  "PERA": "Performance Evaluation Reform Act: the law requiring teacher evaluation plans, written with the union in a joint committee.",
+  "GFOA": "Government Finance Officers Association: recommends that governments keep at least two months of spending in reserve.",
+  "AFR": "Annual Financial Report: each district’s audited books, filed with ISBE every year.",
+  "ISBE": "Illinois State Board of Education.",
+  "IEP": "Individualized Education Program: the plan for a student receiving special education.",
+  "KFF": "KFF (Kaiser Family Foundation): publishes the yearly national survey of employer health benefits.",
+  "Tier 2": "Staff who first joined TRS or IMRF on or after Jan. 1, 2011. Full pension at 67, a cap on pensionable pay and a smaller cost-of-living raise.",
+  "fund balance": "Money the district has left over from past years: its reserves.",
+  "levy": "The property tax the school board asks for each year.",
+  "lanes": "Columns of a salary schedule, by education (BA, MA, MA+30…). Moving across a lane is a raise for more education.",
+  "steps": "Rows of a salary schedule, by years of service. A step increase is the raise for another year of experience.",
+};
+const GLRX = new RegExp(`(?<![\\w-])(${Object.keys(GLOSS).sort((a,b)=>b.length-a.length).map(k=>k.replace(/[-]/g,"\\-")).join("|")})(?![\\w-])`);
+function glossify(root) {
+  root.querySelectorAll(":scope > .sec, .glance").forEach(sec => {
+    const seen = new Set(), walk = document.createTreeWalker(sec, NodeFilter.SHOW_TEXT, { acceptNode: n =>
+      n.parentElement.closest("a,button,abbr,input,textarea,select,option,script,style,h3,summary,.lead,.rep,svg,canvas,.tblwrap") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
+    const nodes = []; while (walk.nextNode()) nodes.push(walk.currentNode);
+    for (const n of nodes) {
+      const m = n.nodeValue.match(GLRX); if (!m || seen.has(m[1])) continue; seen.add(m[1]);
+      const a = document.createElement("abbr"); a.className = "gl"; a.tabIndex = 0; a.dataset.gl = m[1]; a.textContent = m[1];
+      const after = n.splitText(m.index); after.nodeValue = after.nodeValue.slice(m[1].length); n.after(a);
     }
   });
 }
+function glShow(el) { glHide(); const t = GLOSS[el.dataset.gl]; if (!t) return;
+  const d = document.createElement("div"); d.id = "glpop"; d.setAttribute("role", "tooltip"); d.innerHTML = `<b>${esc(el.dataset.gl)}</b>${esc(t)}`; document.body.append(d); glY = scrollY;
+  const r = el.getBoundingClientRect(), w = d.offsetWidth; d.style.top = (scrollY + r.bottom + 6) + "px"; d.style.left = Math.max(8, Math.min(scrollX + r.left, scrollX + innerWidth - w - 8)) + "px"; }
+function glHide() { document.getElementById("glpop")?.remove(); }
+document.addEventListener("click", e => { const a = e.target.closest("abbr.gl"); if (a) { e.stopPropagation(); glShow(a); } else glHide(); }, true);
+document.addEventListener("keydown", e => { if (e.key === "Escape") glHide(); if ((e.key === "Enter" || e.key === " ") && e.target.matches?.("abbr.gl")) { e.preventDefault(); glShow(e.target); } });
+let glY = 0; addEventListener("scroll", () => { if (Math.abs(scrollY - glY) > 80) glHide(); }, {passive:true});
 document.addEventListener("click", e => {
   const a = e.target.closest("[data-sec]"); if (a) { e.preventDefault(); openSec(a.dataset.sec); return; }
   const b = e.target.closest(".jump [data-all]");
@@ -1882,22 +2023,36 @@ function famShare(g) {   // what a teacher pays toward family coverage: PPO firs
   const b = ins(g, "Teachers", "family"); return b != null ? {pct: 100-b} : null;
 }
 // ---------------------------------------------------------------- ideas to bargain for: gaps in this district's contracts, with model language from others (data/ideas.json, rebuilt on every update)
-function ideasHtml(g) {
-  const I = IDEA.ideas || [], rows = IDEA.d?.[g] || [];
-  if (!I.length) return "";
-  const BY = Object.fromEntries(I.map(it => [it.id, it]));
+// one idea, opened: why it matters, the law, model language from other contracts (g = district to leave out of the models)
+function ideaCard(it, g, open, withWho) {
   const yrs = (a,b) => a&&b ? `${a}–${String(b).slice(-2)}` : a||b||"";
   const pg = (u,p) => esc(u) + (p && !/#/.test(u) ? `#page=${p}` : "");
   const model = (x) => { const [d,u,a,b,p,txt,url,aff] = x;
     return `<div style="margin:8px 0;padding:8px 10px;border-left:3px solid var(--acc);background:var(--soft);border-radius:4px">
       <div style="font-size:.85rem;margin-bottom:4px"><b>${esc(D[d]?.n||d)}</b> · ${esc(u)} contract ${yrs(a,b)}${aff?` · ${esc(aff)}`:""} · <a href="${pg(url,p)}" target="_blank" rel="noopener">read it, page ${p} ↗</a> · <a href="#d=${d}">district page</a></div>
       <div style="font-size:.85rem;line-height:1.45">${esc(txt)}</div></div>`; };
-  const card = (it, open) => { const ms = (it.m||[]).filter(x => x[0] !== g), xs = it.x||[];
-    return `<details style="margin:8px 0"${open?" open":""}><summary style="cursor:pointer"><b>${esc(it.t)}</b></summary>
-      <p style="margin:6px 0">${esc(it.why)}${it.n?` <span class="note">Found in ${it.n} Illinois district${it.n===1?"":"s"}’ contracts.</span>`:""}</p>
-      ${(it.law||[]).length ? `<div style="margin:8px 0;padding:8px 10px;border:1px solid var(--line);border-radius:4px"><b style="font-size:.9rem">What Illinois law already says</b>${it.law.map(([t,u,n])=>`<p style="margin:6px 0;font-size:.88rem"><a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)} ↗</a>${n?`<br>${esc(n)}`:""}</p>`).join("")}</div>` : ""}
-      ${ms.length ? `<p class="note" style="margin:4px 0">Model language from other Illinois contracts (strongest current examples, picked automatically):</p>${ms.map(model).join("")}` : ""}
-      ${xs.length ? `<p class="note" style="margin:6px 0 2px">More model language:</p><ul class="plain">${xs.map(([t,u,n])=>`<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)} ↗</a>${n?` — ${esc(n)}`:""}</li>`).join("")}</ul>` : ""}</details>`; };
+  const ms = (it.m||[]).filter(x => x[0] !== g), xs = it.x||[];
+  let who = "";
+  if (withWho) { const ds = Object.entries(IDEA.d||{}).filter(([d,rows]) => rows.some(r => r[5].some(f => f[0] === it.id))).map(([d]) => d).filter(d => D[d]).sort((a,b) => D[a].n.localeCompare(D[b].n));
+    if (ds.length) who = `<details style="margin:6px 0"><summary class="note" style="cursor:pointer">Districts whose contracts have this (${ds.length})</summary><p style="font-size:.85rem;line-height:1.6">${ds.map(d => `<a href="#d=${d}">${esc(D[d].n)}</a>`).join(" · ")}</p></details>`; }
+  return `<details style="margin:8px 0"${open?" open":""}><summary style="cursor:pointer"><b>${esc(it.t)}</b>${withWho&&it.n?` <small class="note">· in ${it.n} district${it.n===1?"":"s"}</small>`:""}</summary>
+    <p style="margin:6px 0">${esc(it.why)}${!withWho&&it.n?` <span class="note">Found in ${it.n} Illinois district${it.n===1?"":"s"}’ contracts.</span>`:""}</p>
+    ${(it.law||[]).length ? `<div style="margin:8px 0;padding:8px 10px;border:1px solid var(--line);border-radius:4px"><b style="font-size:.9rem">What Illinois law already says</b>${it.law.map(([t,u,n])=>`<p style="margin:6px 0;font-size:.88rem"><a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)} ↗</a>${n?`<br>${esc(n)}`:""}</p>`).join("")}</div>` : ""}
+    ${ms.length ? `<p class="note" style="margin:4px 0">Model language from ${g?"other ":""}Illinois contracts (strongest current examples, picked automatically):</p>${ms.map(model).join("")}` : ""}
+    ${xs.length ? `<p class="note" style="margin:6px 0 2px">More model language:</p><ul class="plain">${xs.map(([t,u,n])=>`<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)} ↗</a>${n?` — ${esc(n)}`:""}</li>`).join("")}</ul>` : ""}${who}</details>`;
+}
+function ideasAll() {
+  const el = document.getElementById("ideasAll"); if (!el) return;
+  const I = IDEA.ideas || []; if (!I.length) { el.innerHTML = `<p class="note">Not available yet.</p>`; return; }
+  el.innerHTML = `<p class="note" style="margin:0 0 8px">${I.length} protections, checked against ${fmt(Object.keys(IDEA.d||{}).length)} districts’ posted contracts${IDEA.made?` on ${dateFmt(IDEA.made)}`:""}. Open one to see the law and the best language to borrow. To see what one district’s contract is missing, look the district up and open <b>Model language and ideas</b>.</p>${I.map(it => ideaCard(it, "", false, true)).join("")}`;
+}
+function ideasHtml(g) {
+  const I = IDEA.ideas || [], rows = IDEA.d?.[g] || [];
+  if (!I.length) return "";
+  const BY = Object.fromEntries(I.map(it => [it.id, it]));
+  const yrs = (a,b) => a&&b ? `${a}–${String(b).slice(-2)}` : a||b||"";
+  const pg = (u,p) => esc(u) + (p && !/#/.test(u) ? `#page=${p}` : "");
+  const card = (it, open) => ideaCard(it, g, open);
   const foot = `<p class="note">Found by searching the text of each group’s newest posted contract (and older agreements and side letters for the same group). A clause worded in an unusual way can be missed, so check the contract before proposing. Rebuilt from the posted contracts every time this site updates. Add a model contract or a law by adding a row to <a href="https://github.com/${REPO}/blob/main/data/ideas_models.csv" target="_blank" rel="noopener">data/ideas_models.csv</a> or <a href="https://github.com/${REPO}/blob/main/data/ideas_law.csv" target="_blank" rel="noopener">data/ideas_law.csv</a>.</p>`;
   const head = `<h3>Model language and ideas <small>${IDEA.made?`checked ${dateFmt(IDEA.made)}`:""}</small></h3>`;
   if (!rows.length) return `<div class="sec">${head}<p class="note">We can’t check this district’s contracts yet: the site needs a posted contract it can read as text. Here is what other Illinois unions have won.</p>${I.map(it=>card(it,false)).join("")}${foot}</div>`;
