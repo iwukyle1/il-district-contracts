@@ -309,6 +309,7 @@ abbr.gl{text-decoration:underline dotted;text-underline-offset:2px;cursor:help}
     <h2 style="font-size:20px">What do you want to do?</h2>
     <div class="start" id="start">
       <button type="button" onclick="openPanel('pn-help')" style="border-color:var(--acc)"><b>What should I do?</b><span>Type your situation — a meeting, discipline, a change at work — and get the steps and who to call</span></button>
+      <button type="button" onclick="openPanel('pn-wstu')" style="border-color:#7a1f1f"><b>WSTU Local 571 councils</b><span>Contracts for every West Suburban Teachers Union affiliated council</span></button>
       <button type="button" onclick="openPanel('pn-lead')" style="border-color:var(--acc)"><b>New union leaders</b><span>Bargaining subjects, grievances, investigatory meetings, protected activity, first-year tips</span></button>
       <button type="button" onclick="openPanel('pn-rights')"><b>Know your rights</b><span>Weingarten, information requests, unfair labor practices, strikes</span></button>
       <button type="button" onclick="openPanel('pn-org')"><b>Organizing leads</b><span>Employee groups with no posted union contract</span></button>
@@ -319,6 +320,8 @@ abbr.gl{text-decoration:underline dotted;text-underline-offset:2px;cursor:help}
       <button type="button" onclick="openPanel('pn-ins')"><b>Compare health insurance</b><span>Board share, plans and monthly costs</span></button>
       <button type="button" onclick="openPanel('pn-lib')"><b>Find contract language</b><span>How other contracts word class size, leave, layoffs…</span></button>
       <button type="button" onclick="openPanel('calcA')"><b>Raises vs. inflation</b><span>Did pay keep up with prices?</span></button>
+      <button type="button" onclick="window.open('https://iwukyle1.github.io/il-education-bills/','_blank','noopener')"><b>Education bill tracker ↗</b><span>Illinois and federal bills that affect school employees and students, with IFT/AFT positions</span></button>
+      <button type="button" onclick="window.open('https://iwukyle1.github.io/il-school-legislators/','_blank','noopener')"><b>School funding (EBF) &amp; legislators ↗</b><span>Each district’s funding adequacy, its legislators and how they voted</span></button>
     </div>
   </div>
   <details class="panel wide" id="pn-cal"><summary><h2>Bargaining calendar: contracts that expire soon</h2><span class="sumd">Which districts are bargaining now or soon — filter by union, employee group and county, or download every contract to Excel.</span></summary>
@@ -343,6 +346,9 @@ abbr.gl{text-decoration:underline dotted;text-underline-offset:2px;cursor:help}
     <div class="filters"><select id="fdCty" aria-label="County" onchange="findCty()"><option value="">Browse by county…</option></select>
       <select id="fdTyp" aria-label="District type" onchange="findCty()"><option value="">All district types</option><option>Elementary</option><option>High School</option><option>Unit</option></select></div>
     <ul class="plain" id="fdList" style="columns:2 260px;margin-top:8px"></ul>
+  </details>
+  <details class="panel wide" id="pn-wstu"><summary><h2>WSTU Local 571 Affiliated Councils</h2><span class="sumd">The councils of the West Suburban Teachers Union, Local 571, IFT-AFT — tap one for its district’s contracts, pay and insurance.</span></summary>
+    <div id="wstuAll"></div>
   </details>
   <details class="panel wide" id="pn-help"><summary><h2>What should I do?</h2><span class="sumd">Describe what’s happening and find the advice on this site — and who to contact.</span></summary>
     <label for="helpQ"><b>What’s happening?</b></label>
@@ -442,7 +448,7 @@ async function boot() {
   const ep = Object.values(EBF.d||{}).map(r=>r[3]).filter(v=>v>0).sort((a,b)=>a-b); MED.ebf = ep[Math.floor(ep.length/2)];
   const uni = {};   // union names and local numbers from the posted contracts, so "Local 571" or "IFT" finds the district
   for (const [g,c] of Object.entries(CON.d||{})) uni[g] = [...new Set((c.docs||[]).filter(d=>!d.gone && d.k==="cba").flatMap(d=>[d.un||"", d.aff||""]))].join(" ");
-  for (const [g,v] of Object.entries(D)) v.key = norm(`${v.n} ${v.c} county ${v.rc} ${g} ${(v.n.match(/\d+[-\w]*/g)||[]).join(" ")} ${uni[g]||""} ${v.town||""}`);
+  for (const [g,v] of Object.entries(D)) v.key = norm(`${v.n} ${v.c} county ${v.rc} ${g} ${(v.n.match(/\d+[-\w]*/g)||[]).join(" ")} ${uni[g]||""} ${v.town||""} ${WSTU[g]?"wstu local 571 west suburban teachers union affiliated council "+WSTU[g][0].join(" "):""}`);
   $("#report").href = `https://github.com/${REPO}/issues/new?template=contract.yml`;
   const bits = [];
   if (CON.checked) bits.push(`Contracts last checked ${dateFmt(CON.checked)}`);
@@ -465,6 +471,7 @@ async function boot() {
   try { sessionStorage.setItem("sawHome", "1"); } catch (e) {}
   document.getElementById("rightsAll").innerHTML = rightsCards();
   document.getElementById("leadAll").innerHTML = leadersHtml();
+  document.getElementById("wstuAll").innerHTML = wstuHtml();
   helpRun();
   document.getElementById("pn-org")?.addEventListener("toggle", e => { if (e.target.open) orgAll(); });
   document.getElementById("pn-ideas")?.addEventListener("toggle", e => { if (e.target.open) ideasAll(); });
@@ -584,7 +591,7 @@ function docLi(d) {
   const isNew = recent && d.chg === d.first;
   const yrs = d.y ? `${d.y[0]}–${d.y[1]}` : "";
   return `<li class="doc${d.gone?" gone":""}">
-    <span class="tag">${esc(d.unit||"Contract")}</span>${d.aff?`<span class="tag aff aff-${esc(d.aff)}" title="${d.affq?"Likely affiliation, from the union’s name":"Affiliation named in the contract"}">${esc(d.aff)}${d.affq?"?":""}</span>`:""}${d.gone?'<span class="tag">No longer linked</span>':status(d.y)}${recent?`<span class="tag new">${isNew?"New":"Updated"} ${dateFmt(d.chg)}</span>`:""}
+    <span class="tag">${esc(d.unit||"Contract")}</span>${wstuDoc(DOCG[d.u], d)?WSTU_TAG:""}${d.aff?`<span class="tag aff aff-${esc(d.aff)}" title="${d.affq?"Likely affiliation, from the union’s name":"Affiliation named in the contract"}">${esc(d.aff)}${d.affq?"?":""}</span>`:""}${d.gone?'<span class="tag">No longer linked</span>':status(d.y)}${recent?`<span class="tag new">${isNew?"New":"Updated"} ${dateFmt(d.chg)}</span>`:""}
     <a class="t" href="${esc(d.u)}" target="_blank" rel="noopener">${esc(d.t || "Contract document")}${yrs && !(d.t||"").includes(String(d.y[0]))?` (${yrs})`:""} ↗</a>
     ${d.un?`<div class="u">${esc(d.un)}</div>`:""}${CNOTE[d.u]?`<div class="u" style="font-style:italic">Note: ${esc(CNOTE[d.u])}</div>`:""}${(()=>{ const g = DOCG[d.u]; if (!g) return ""; const r = (IDEA.d?.[g]||[]).find(x => x[3] === d.u); return d.unit !== "Substitutes" && r && r[5].some(f => f[0] === "subs") ? `<div class="u" style="margin-top:3px"><span class="tag" style="background:var(--goodbg);color:var(--good)">Covers permanent substitutes</span> <a href="${esc(d.u)}#page=${r[5].find(f=>f[0]==="subs")[1]}" target="_blank" rel="noopener">see page ${r[5].find(f=>f[0]==="subs")[1]}</a></div>` : ""; })()}${(()=>{ const g = DOCG[d.u]; if (!g) return ""; const i = ideaIdx(g, d.u, d.unit); return i >= 0 && !d.gone ? `<div class="u" style="margin-top:3px"><a href="#s-${g}-ideas" onclick="ideaTab('${g}',${i},1);return false">Model language &amp; ideas to bargain for →</a></div>` : ""; })()}${(()=>{ const ms = modelsBy(d.u); return ms.length ? `<div class="u" style="margin-top:3px"><span class="tag" style="background:var(--goodbg);color:var(--good)">★ Model language</span> Used as a model for other unions: ${ms.map(([t,p])=>`<a href="${esc(d.u)}${/#/.test(d.u)?"":"#page="+p}" target="_blank" rel="noopener">${esc(t)}, p. ${p}</a>`).join(" · ")}</div>` : ""; })()}
     <div class="f">${d.pg?`<span>${d.pg} pages</span>`:""}${d.txt?"<span>Searchable</span>":d.h?"<span>Scanned image — not searchable</span>":""}${d.on?`<a href="${esc(d.on)}" target="_blank" rel="noopener">Where it’s posted</a>`:""}${d.gone?`<span>Not on the district site since ${dateFmt(d.gone)}</span>`:""}${d.src==="manual"?"<span>Added by hand</span>":""}</div></li>`;
@@ -702,6 +709,7 @@ function card(g) {
   const demo = [li!=null?`${fmt(li,1)}% low income`:"", el!=null?`${fmt(el,1)}% English learners`:"", iep!=null?`${fmt(iep,1)}% with IEPs`:""].filter(Boolean).join(" · ");
   return `<article class="card" aria-label="${esc(v.n)}">
     <header><h2>${esc(v.n)}</h2>
+      ${WSTU[g]?`<p class="meta">${WSTU_TAG} ${esc(WSTU[g][0].join(" · "))}</p>`:""}
       <p class="meta">${esc([v.t, v.g?`Grades ${v.g}`:"", v.c?`${v.c} County`:"", v.e?`${fmt(v.e)} students`:""].filter(Boolean).join(" · "))}</p>
       ${demo?`<p class="meta">${esc(demo)}</p>`:""}
       <div class="links"><a class="btn pri keep" href="https://www.illinoisreportcard.com/District.aspx?districtid=${encodeURIComponent(rcdt)}" target="_blank" rel="noopener">Illinois Report Card ↗</a>
@@ -2875,6 +2883,37 @@ function findCty() {
   if (!c) { el.innerHTML = ""; return; }
   const rows = Object.entries(D).filter(([g, v]) => v.c === c && (!t || (v.t || "").includes(t))).sort((a, b) => a[1].n.localeCompare(b[1].n));
   el.innerHTML = rows.map(([g, v]) => `<li><a href="#d=${g}" onclick="sel=['${g}'];PGPUSH=false;history.pushState(null,'','#d=${g}');showPage();sync();scrollTo(0,0);return false">${esc(v.n)}</a></li>`).join("") || `<li class="note">No districts.</li>`;
+}
+
+// West Suburban Teachers Union, Local 571: affiliated councils, by district -> [council names, employee groups they cover]
+const WSTU_NOT = /SEIU|Local 73\b|Local 730|Teamsters|IUOE|Operating Engineers/i;
+const WSTU = {
+ "1704020": [["Argo High School PSRP", "Argo High School Teachers"], ["Support staff", "Paraprofessionals", "Teachers"]],
+ "1704050": [["Argo-Summit Teachers"], ["Teachers"]],
+ "1706450": [["Bloomingdale Paraprofessionals", "Bloomingdale Teachers"], ["Paraprofessionals", "Teachers"]],
+ "1710200": [["Cicero PSRP-Secretaries-Teachers"], ["Support staff", "Paraprofessionals", "Secretarial & clerical", "Teachers"]],
+ "1713940": [["DuPage District 88 High School Clerical and Technical Staff", "DuPage District 88 High School PSRP", "DuPage District 88 High School Teachers"], ["Secretarial & clerical", "Support staff", "Paraprofessionals", "Teachers"]],
+ "1713970": [["Elmhurst Unit District PSRP", "Elmhurst Unit District Teachers"], ["Support staff", "Paraprofessionals", "Teachers"]],
+ "1714100": [["Elmwood Park Unit District PSRP"], ["Support staff", "Paraprofessionals"]],
+ "1715780": [["Franklin Park Custodians", "Franklin Park Teachers"], ["Custodial & maintenance", "Teachers"]],
+ "1707170": [["Indian Springs Custodians", "Indian Springs PSRP", "Indian Springs Teachers"], ["Custodial & maintenance", "Support staff", "Paraprofessionals", "Teachers"]],
+ "1722740": [["Leyden High School PSRP-Teachers"], ["Support staff", "Paraprofessionals", "Teachers"]],
+ "1723850": [["Lyons Teachers"], ["Teachers"]],
+ "1724330": [["Mannheim Teachers"], ["Teachers"]],
+ "1726880": [["Morton High School Clerical-Teachers"], ["Secretarial & clerical", "Teachers"]],
+ "1732910": [["Proviso High School Support Staff", "Proviso High School Teachers"], ["Support staff", "Teachers"]],
+ "1733990": [["Riverside PSRP-Teachers"], ["Support staff", "Paraprofessionals", "Teachers"]],
+ "1734770": [["Rosemont Teachers"], ["Teachers"]],
+};
+const WSTU_ALL = ["Argo High School PSRP","Argo High School Teachers","Argo-Summit Teachers","Bloomingdale Paraprofessionals","Bloomingdale Teachers","Cicero PSRP-Secretaries-Teachers","DuPage District 88 High School Clerical and Technical Staff","DuPage District 88 High School PSRP","DuPage District 88 High School Teachers","Elmhurst Unit District PSRP","Elmhurst Unit District Teachers","Elmwood Park Unit District PSRP","Franklin Park Custodians","Franklin Park Teachers","Indian Springs Custodians","Indian Springs PSRP","Indian Springs Teachers","Leyden High School PSRP-Teachers","Lyons Teachers","Mannheim Teachers","Morton High School Clerical-Teachers","PAEC (Proviso Area for Exceptional Children)","Proviso High School Support Staff","Proviso High School Teachers","Riverside PSRP-Teachers","Rosemont Teachers"];
+const WSTU_TAG = `<span class="tag" style="background:#7a1f1f;color:#fff">WSTU Local 571 Affiliated Council</span>`;
+function wstuDoc(g, d) { const w = WSTU[g]; if (!w || !d) return false; const un = d.un || "";
+  if (/571/.test(un)) return true; if (WSTU_NOT.test(un)) return false; return w[1].includes(d.unit); }
+function wstuHtml() {
+  const byName = {}; Object.entries(WSTU).forEach(([g, [names]]) => names.forEach(n => byName[n] = g));
+  return `<ul class="plain" style="columns:2 280px">${WSTU_ALL.map(n => { const g = byName[n];
+    return `<li>${g && D[g] ? `<a href="#d=${g}" onclick="sel=['${g}'];PGPUSH=false;history.pushState(null,'','#d=${g}');showPage();sync();scrollTo(0,0);return false">${esc(n)}</a> <span class="note">· ${esc(D[g].n)}</span>` : esc(n)}</li>`; }).join("")}</ul>
+  <p class="note">West Suburban Teachers Union, Local 571, IFT-AFT · Kyle Stern, President. Search “WSTU” or “571” to find these districts.</p>`;
 }
 // home page: open a panel from the shortcuts
 // Each home-page button opens its own page (#p=<panel id>); the phone's back button returns home
