@@ -1,6 +1,8 @@
 {
  "afr_found": 87,
  "changes": [
+  "2026-12-17 Contracts: 130 new, 0 updated, 13 no longer posted",
+  "2026-12-17 Contracts: checked 3 districts; 307 have a contract on file (2304 documents)",
   "2026-12-17 IELRB: read 152 new documents; 91 matched to 47 districts",
   "2026-12-17 IELRB: read 152 new documents; 91 matched to 47 districts",
   "2026-12-17 Annual Financial Reports: 87 districts post one; figures read from 51",
@@ -78,14 +80,12 @@
   "2026-12-11 Annual Financial Reports: 84 districts post one; figures read from 50",
   "2026-12-11 Inflation: Chicago-area CPI for 2026-11 is 3.64% over a year earlier",
   "2026-12-10 News: searched 195 districts; kept 32 spending-problem and 27 good-news headlines; 86 districts have spending stories, 68 have good news about staff",
-  "2026-12-10 Annual Financial Reports: 84 districts post one; figures read from 50",
-  "2026-12-09 News: searched 198 districts; kept 22 spending-problem and 24 good-news headlines; 78 districts have spending stories, 53 have good news about staff",
-  "2026-12-09 Annual Financial Reports: 84 districts post one; figures read from 50"
+  "2026-12-10 Annual Financial Reports: 84 districts post one; figures read from 50"
  ],
  "clauses": "2026-12-14",
  "contracts_checked": "2026-12-17",
- "contracts_found": 2298,
- "districts_with_contracts": 304,
+ "contracts_found": 2304,
+ "districts_with_contracts": 307,
  "ebf_fy": 2027,
  "errors": [],
  "finance_year": 2026,
@@ -157,6 +157,6 @@
   "sheet": "PositionCode-EmployerWorkingLoc",
   "wide": {}
  },
- "updated": "2026-12-17T11:23:04Z",
+ "updated": "2026-12-17T14:21:44Z",
  "websites": 785
 }
