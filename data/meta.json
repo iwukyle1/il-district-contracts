@@ -1,6 +1,10 @@
 {
  "afr_found": 87,
  "changes": [
+  "2026-12-17 Health insurance terms: found in 154 districts' contracts",
+  "2026-12-17 Salary schedules: read 2 new district(s); 80 in all",
+  "2026-12-17 Contracts: 11 new, 0 updated, 0 no longer posted",
+  "2026-12-17 Contracts: checked 5 districts; 279 have a contract on file (2202 documents)",
   "2026-12-16 Annual Financial Reports: 87 districts post one; figures read from 51",
   "2026-12-15 Annual Financial Reports: 87 districts post one; figures read from 51",
   "2026-12-14 Annual Financial Reports: 87 districts post one; figures read from 51",
@@ -76,16 +80,12 @@
   "2026-12-07 EBF history: FY 2025 added (928 districts)",
   "2026-12-07 EBF history: FY 2022 added (922 districts)",
   "2026-12-07 EBF history: FY 2020 added (921 districts)",
-  "2026-12-07 EBF history: FY 2019 added (922 districts)",
-  "2026-12-07 EBF history: FY 2018 added (922 districts)",
-  "2026-12-07 FOIA contacts: looked at 89 districts; found 1 email addresses and 0 online request forms",
-  "2026-12-07 Annual Financial Reports: 84 districts post one; figures read from 50",
-  "2026-12-07 Legal fees: read Annual Statements of Affairs for 60 districts"
+  "2026-12-07 EBF history: FY 2019 added (922 districts)"
  ],
  "clauses": "2026-12-14",
- "contracts_checked": "2026-12-14",
- "contracts_found": 2191,
- "districts_with_contracts": 276,
+ "contracts_checked": "2026-12-17",
+ "contracts_found": 2202,
+ "districts_with_contracts": 279,
  "ebf_fy": 2027,
  "errors": [],
  "finance_year": 2026,
@@ -156,6 +156,6 @@
   "sheet": "PositionCode-EmployerWorkingLoc",
   "wide": {}
  },
- "updated": "2026-12-16T10:02:54Z",
+ "updated": "2026-12-17T00:34:45Z",
  "websites": 785
 }
