@@ -3227,6 +3227,7 @@ function evShow(g, i) {
     <h3 style="margin:14px 0 4px">What your contract does well</h3>
     ${strengths.length ? `<ul class="plain">${strengths.join("")}</ul>` : `<p class="note">None of the protections we check for were found — that makes the list below your opportunity list.</p>`}
     ${weak.length ? `<h3 style="margin:14px 0 4px">What to strengthen</h3><ul class="plain">${weak.join("")}</ul>` : ""}
+    ${(()=>{ try { return staffCase(g); } catch(e) { return ""; } })()}
     <h3 style="margin:14px 0 4px">What to add — with model language <small>${adds.length} protection${adds.length===1?"":"s"} other Illinois unions have won</small></h3>
     ${adds.length ? ["bb","cg"].map(k => { const xs = adds.filter(it => (it.cat||"bb") === k); return xs.length ? `<h4 style="margin:10px 0 2px">${IDEA_SEC[k][0]}</h4>${xs.map(it => ideaCard(it, g, false, false)).join("")}` : ""; }).join("") : `<p class="note">This contract already has every protection we check for.</p>`}
     <p style="margin:12px 0"><a class="btn" href="#d=${g}" onclick="sel=['${g}'];PGPUSH=false;history.pushState(null,'','#d=${g}');showPage();sync();scrollTo(0,0);return false">Open the full district page</a> <button class="btn" type="button" onclick="factSheet('${g}')">Bargaining packet (print or PDF)</button></p>
@@ -3395,6 +3396,35 @@ async function flyer(g, lang) {
 
 function whyLang(l) { const es = l === "es", a = document.getElementById("whyEs"), b = document.getElementById("whyEn"), t = document.getElementById("whyBtn"); if (!a) return;
   a.style.display = es ? "" : "none"; b.style.display = es ? "none" : ""; t.textContent = es ? "Read in English" : "Leer en español"; }
+
+// Staffing case for bargaining: shortfall vs. recommended levels, the arithmetic behind it, research and a talking point
+const STAFF_RES = [
+  ["American School Counselor Association: why 250 students per counselor", "https://www.schoolcounselor.org/role", "ASCA has recommended 1 counselor per 250 students since 1965."],
+  ["NASP: The impact of school mental health services (2025)", "https://www.congress.gov/119/meeting/house/118317/documents/HHRG-119-ED00-20250604-SD003.pdf", "NASP recommends 1 school psychologist per 500 students; the national average is about 1 per 1,065."],
+  ["Carrell & Carrell: Do lower student-to-counselor ratios reduce school disciplinary problems?", "https://faculty.econ.ucdavis.edu/faculty/scarrell/counselors2.pdf", "Lower ratios cut repeat discipline problems, most for low-income and minority students."],
+  ["UMass Boston: Ratios of school behavioral health staff vs. national recommendations", "https://www.umb.edu/media/umassboston/content-assets/birch/research-evaluation/Post_COVID_BIRCh_Project_Ratios_of_SBBH_Staff_Research_Brief_202295.pdf", "Recommended ratios for counselors, social workers and psychologists, and how far schools fall short."],
+  ["Brookings: Class size — what research says", "https://www.brookings.edu/articles/class-size-what-research-says/", "Large class-size reductions can have lasting effects on students."],
+  ["Learning Policy Institute: Teacher turnover in the United States", "https://learningpolicyinstitute.org/product/teacher-turnover-united-states-report", "Working conditions and pay drive teachers out; turnover hurts students."]];
+function staffCase(g) {
+  const n = staffNeeds(g), e = rc(g,"enr"); if (!n.G.length || !(e > 0)) return "";
+  const f1 = v => v%1 ? v.toFixed(1) : String(v);
+  const math = [
+    ...(n.T ? [`<li><b>Teachers:</b> ${fmt(Math.round(e))} students ÷ ${fmt(n.T.per,1)} students per teacher = about ${fmt(Math.round(n.T.fte))} teachers now. At the Illinois median of ${fmt(n.T.med,1)} students per teacher (${n.T.lvl}): ${fmt(Math.round(e))} ÷ ${fmt(n.T.med,1)} = ${fmt(Math.round(n.T.need))} teachers. ${n.ts ? `${fmt(Math.round(n.T.need))} − ${fmt(Math.round(n.T.fte))} = <b>${fmt(n.ts)} short</b>.` : "No shortfall."}</li>`] : []),
+    ...n.G.map(x => x.rep ? `<li><b>${x.many[0].toUpperCase()+x.many.slice(1)}:</b> ${fmt(Math.round(e))} students ÷ ${x.std} (guideline) = ${fmt(x.need,1)} needed. On staff: ${f1(x.fte)}. ${x.short >= 0.5 ? `${fmt(x.need,1)} − ${f1(x.fte)} = <b>${fmt(Math.round(x.short))} short</b>.` : "No shortfall."}</li>` : `<li><b>${x.many[0].toUpperCase()+x.many.slice(1)}:</b> not reported to ISBE, so not counted.</li>`)].join("");
+  const sal = rc(g,"salt"), cost = n.ts && sal ? n.ts * sal : 0;
+  const parts = [...(n.ts?[`${fmt(n.ts)} ${n.ts===1?"teacher":"teachers"}`]:[]), ...n.miss.map(x => `${Math.round(x.short)} ${Math.round(x.short)===1?x.one:x.many}`)];
+  const talk = n.tot ? `${D[g].n} serves ${fmt(Math.round(e))} students. To meet national staffing guidelines${n.ts?" and the Illinois median for students per teacher":""}, it would need about ${parts.join(", ").replace(/, ([^,]*)$/," and $1")} more than it has today — about ${fmt(n.tot)} educators in all. Research links lower student-to-counselor ratios to fewer discipline problems and smaller classes to lasting gains for students. Our students deserve schools staffed to the levels experts recommend.` : "";
+  return `<div class="sec" id="evStaff"><h3>Staffing: the case for more staff <small>Illinois Report Card ${RC.y||""}</small></h3>
+    ${staffGapHTML(g)}
+    <details style="margin:8px 0" open><summary style="cursor:pointer"><b>How these numbers were calculated</b></summary>
+      <ol style="padding-left:1.3rem;margin:6px 0">${math}</ol>
+      <p class="note">Staff counts are full-time equivalents (FTE) the district reported to ISBE on the Illinois Report Card; enrollment is the Report Card’s total. Guidelines: counselors 1 per 250 students (American School Counselor Association), psychologists 1 per 500 (National Association of School Psychologists), social workers 1 per 250 (School Social Work Association of America), nurses 1 per 750 (a common benchmark). Teachers are compared with the median Illinois district, not a national guideline. Districts in a special education cooperative may get some psychologists and social workers through the co-op, which aren’t counted here. Numbers are rounded.</p>
+    </details>
+    ${talk ? `<div style="margin:8px 0;padding:10px 12px;border:1px solid var(--acc);border-radius:10px"><b>Talking point</b><p id="stTalk-${g}" style="margin:6px 0">${esc(talk)}</p><button class="btn" type="button" onclick="navigator.clipboard.writeText(document.getElementById('stTalk-${g}').textContent).then(()=>this.textContent='Copied ✓')">Copy</button></div>` : ""}
+    <p style="margin:8px 0"><b>Bargaining it:</b> how many staff to hire is usually a permissive subject in Illinois — the board doesn’t have to bargain over it — but caseloads, class size, workload and the impact of short staffing on employees are bargainable. Propose caseload and class-size limits, pay for covering classes, and staffing language as a <a href="#" onclick="openPanel('pn-ideas');setTimeout(()=>document.getElementById('ideaSec-cg')?.scrollIntoView(),900);return false">common-good demand</a>, and take the numbers to parents and the school board.${cost?` Hiring ${fmt(n.ts)} teachers at the district’s average teacher salary would cost about ${bigMoney(cost)} a year — compare that with the district’s reserves on the district page.`:""}</p>
+    <p class="note" style="margin:6px 0 2px">📚 Research behind the guidelines:</p><ul class="plain">${STAFF_RES.map(([t,u,d]) => `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)} ↗</a> — ${esc(d)}</li>`).join("")}</ul>
+  </div>`;
+}
 // home page: open a panel from the shortcuts
 // Each home-page button opens its own page (#p=<panel id>); the phone's back button returns home
 function openPanel(id) {
