@@ -301,6 +301,7 @@ abbr.gl{text-decoration:underline dotted;text-underline-offset:2px;cursor:help}
   <div class="panel wide" style="background:none;border:0;padding:0">
     <h2 style="font-size:20px">What do you want to do?</h2>
     <div class="start" id="start">
+      <button type="button" onclick="openPanel('pn-lead')" style="border-color:var(--acc)"><b>New union leaders</b><span>Bargaining subjects, grievances, investigatory meetings, protected activity, first-year tips</span></button>
       <button type="button" onclick="openPanel('pn-rights')"><b>Know your rights</b><span>Weingarten, information requests, unfair labor practices, strikes</span></button>
       <button type="button" onclick="openPanel('pn-org')"><b>Organizing leads</b><span>Employee groups with no posted union contract</span></button>
       <button type="button" onclick="openPanel('pn-ideas')"><b>Model language to bargain for</b><span>AI, Tier 2, paid parental leave, class size… the best contract language in Illinois</span></button>
@@ -328,6 +329,9 @@ abbr.gl{text-decoration:underline dotted;text-underline-offset:2px;cursor:help}
   <details class="panel wide" id="pn-ins"><summary><h2>Health insurance across districts</h2><span class="sumd">How much of the premium each board pays, plans, deductibles and monthly costs — sortable.</span></summary>
     <p class="note" style="margin:0 0 8px">The board’s share of the premium, plans, deductibles, HSA money and opt-out pay read from each district’s contracts, plus actual monthly costs where district records are on file. Sort by any column; pick districts to see them side by side on the Health insurance tab.</p>
     <div id="introInsAll"></div>
+  </details>
+  <details class="panel wide" id="pn-lead"><summary><h2>New union leaders</h2><span class="sumd">Mandatory vs. permissive bargaining subjects, handling grievances and investigatory meetings, protected activity, and tips for your first year.</span></summary>
+    <div id="leadAll"></div>
   </details>
   <details class="panel wide" id="pn-rights"><summary><h2>Know your rights</h2><span class="sumd">Union representation in meetings, the right to information, unfair labor practices, impasse and strikes — Illinois law in plain language.</span></summary>
     <div id="rightsAll"></div>
@@ -438,6 +442,7 @@ async function boot() {
   if (!sel.length && my && D[my] && !sessionStorage.getItem("sawHome")) { sel = [my]; history.replaceState(null,"","#d="+my); }
   try { sessionStorage.setItem("sawHome", "1"); } catch (e) {}
   document.getElementById("rightsAll").innerHTML = rightsCards();
+  document.getElementById("leadAll").innerHTML = leadersHtml();
   document.getElementById("pn-org")?.addEventListener("toggle", e => { if (e.target.open) orgAll(); });
   document.getElementById("pn-ideas")?.addEventListener("toggle", e => { if (e.target.open) ideasAll(); });
   myStart(); render(); lateLoad();
@@ -2083,6 +2088,66 @@ function famShare(g) {   // what a teacher pays toward family coverage: PPO firs
   if (fr) return {pct: fr.employee/fr.premium*100, emp: fr.employee, prem: fr.premium, plan: fr.plan};
   const b = ins(g, "Teachers", "family"); return b != null ? {pct: 100-b} : null;
 }
+// ---------------------------------------------------------------- new union leaders: a handbook on the home page
+const LEAD = [
+ ["subjects", "Bargaining subjects", `
+  <p><b>Every proposal falls into one of three groups.</b> Knowing which one tells you whether the board has to bargain over it.</p>
+  <h4>Mandatory subjects — the board must bargain</h4>
+  <p>Wages, hours and other terms and conditions of employment. The board can’t change these on its own while a contract is in force or while bargaining is going on, and refusing to bargain over them is an unfair labor practice (115 ILCS 5/10 and 5/14(a)(5)). Examples: salary schedules and raises, stipends, health insurance and its cost, leave, the length of the workday and work year, workload, grievance and transfer procedures, and discipline procedures.</p>
+  <h4>Permissive subjects — the board may bargain, but doesn’t have to</h4>
+  <p>Section 4 of the Act says the board doesn’t have to bargain over “inherent managerial policy”: the functions of the employer, standards of service, the overall budget, organizational structure, selection of new employees and direction of employees. You can propose these, and many contracts include them — but the board can say no. As a general rule of labor law, neither side should insist on a permissive subject to the point of impasse.</p>
+  <p><b>Impact bargaining is the key exception.</b> Even when a decision is the board’s to make (closing a building, a reduction in force, a new program), the board must bargain over its <i>impact</i> on employees — pay, hours, workload, transfers, notice — when the union asks. Ask in writing, right away.</p>
+  <h4>When it’s not clear</h4>
+  <p>The Illinois Supreme Court’s test (<i>Central City Education Ass’n v. IELRB</i>, 1992): (1) does it involve wages, hours or terms and conditions of employment? If yes, (2) is it also a matter of inherent managerial authority? If not, it’s mandatory. If it is, (3) do the benefits of bargaining outweigh the burden on the employer’s authority? If they do, it’s mandatory.</p>
+  <h4>Prohibited — can’t be agreed to</h4>
+  <p>Terms that conflict with state law can’t be put into effect even if both sides agree (for example, layoff rules that conflict with the School Code). Chicago Public Schools has its own list of prohibited subjects.</p>
+  <h4>Tips</h4>
+  <ul class="plain"><li>If the board makes a change without bargaining, send a written demand to bargain at once — and file an unfair labor practice charge within 6 months if needed.</li><li>Don’t let “that’s a management right” end the discussion: ask about the impact.</li><li>Get past practices into the contract. Something that has happened for years can be changed far more easily if it isn’t written down.</li></ul>
+  <p class="note"><a href="https://ilga.gov/legislation/ilcs/documents/011500050K4.htm" target="_blank" rel="noopener">115 ILCS 5/4 ↗</a> · <a href="https://law.justia.com/cases/illinois/supreme-court/1992/70425-7.html" target="_blank" rel="noopener">Central City (1992) ↗</a> · <a href="https://ilga.gov/legislation/ilcs/documents/011500050K14.htm" target="_blank" rel="noopener">115 ILCS 5/14 ↗</a></p>`],
+ ["griev", "Grievances", `
+  <p><b>A grievance is a formal claim that the district broke the contract</b> — or, if the contract defines it more broadly, a past practice, board policy or law. The contract’s grievance article says what counts, the steps, and the deadlines. Read it first, every time.</p>
+  <h4>Grievance, complaint or unfair labor practice?</h4>
+  <ul class="plain"><li><b>Grievance:</b> the district broke the contract. Goes through the contract’s steps, often ending in binding arbitration.</li><li><b>Unfair labor practice:</b> the district broke labor law — refused to bargain, made a change without bargaining, punished someone for union activity. Filed with the IELRB; it can’t remedy conduct more than 6 months before the charge.</li><li><b>Complaint:</b> something unfair that the contract and the law don’t cover. Raise it informally, or make it a bargaining issue.</li></ul>
+  <h4>How to handle one</h4>
+  <ol style="padding-left:1.3rem"><li><b>Mark the deadline today.</b> Find out when the problem happened or when the member learned of it. Most contracts give 10–30 days. A missed deadline can lose a winning case.</li><li><b>Investigate.</b> Who, what, when, where, why, and who saw it. Get documents, emails, schedules, and the member’s own written account. Ask the district for the records you need — it has to provide relevant information.</li><li><b>Find the violation.</b> Name the article and section. Check past practice and how similar cases were handled.</li><li><b>Decide the remedy.</b> What would make the member whole? Back pay, restored leave, a removed reprimand, a policy change.</li><li><b>Try to settle it informally</b> when that can work, but file on time anyway to protect the deadline.</li><li><b>Write it clearly:</b> facts, article violated, remedy sought. Keep it short and factual — no insults.</li><li><b>Keep records</b> of every step, date and answer. Use the grievance tracker on any district page.</li><li><b>Tell the member</b> what is happening at each step and what the realistic outcomes are.</li></ol>
+  <h4>Duty of fair representation</h4>
+  <p>The union represents everyone in the unit, members or not. It doesn’t have to take every grievance to arbitration, but its decisions can’t be arbitrary, discriminatory or in bad faith. Decide on the merits, write down why, and tell the member.</p>
+  <h4>Tips</h4><ul class="plain"><li>Look for group grievances when one problem affects many people — they build the union.</li><li>“Work now, grieve later”: members should follow an order and grieve it, unless it puts their health or safety in immediate danger.</li><li>Never promise a result.</li></ul>`],
+ ["meet", "Investigatory meetings", `
+  <p><b>An investigatory meeting</b> is one where an administrator asks questions to find out whether an employee did something wrong. If the employee reasonably believes it could lead to discipline, they have the right to a union representative — but <b>they have to ask</b>. The district doesn’t have to offer (the <i>Weingarten</i> right).</p>
+  <h4>Tell members</h4>
+  <ul class="plain"><li>If you’re called to a meeting and don’t know why, ask: “Could this lead to discipline?” If it could, say: <i>“I’d like a union representative present before I answer any questions.”</i></li><li>You can ask at the start or at any point during the meeting.</li><li>Don’t sign anything except to show you received it. Write “received, not agreed” next to your signature.</li><li>Don’t resign, quit or agree to anything in the meeting. Ask for time to talk with the union.</li></ul>
+  <h4>Before the meeting (representative)</h4>
+  <ul class="plain"><li>Ask the administrator what the meeting is about. If you ask, the employer generally has to tell you the subject in advance — Illinois courts have recognized this right when it is requested.</li><li>Meet privately with the member first. Get their account, and remind them to be truthful, brief and calm, and not to guess or volunteer.</li><li>Check the contract for notice, representation and discipline rules (just cause, progressive discipline, personnel file).</li></ul>
+  <h4>In the meeting</h4>
+  <ul class="plain"><li>Introduce yourself as the union representative. Take careful notes: who is there, questions and answers, times.</li><li>You can ask for questions to be clarified, object to harassing or misleading questions, ask for a break to confer, and add facts at the end.</li><li>Don’t answer for the member, and don’t block the meeting — the member must answer the employer’s questions.</li><li>Ask for copies of any documents the administrator uses.</li></ul>
+  <h4>After</h4><ul class="plain"><li>Write up your notes the same day and give the member a copy.</li><li>Watch for the discipline decision and its deadline to grieve.</li><li>The right covers investigatory interviews. The IELRB has held it doesn’t cover a post-observation evaluation conference, and routine instructions or training aren’t covered either — but members can still ask, and many contracts give more rights.</li></ul>
+  <p class="note"><a href="https://ieanea.org/wp-content/uploads/2014/03/I-Right-to-Union-Rep.pdf" target="_blank" rel="noopener">The right to union representation (PDF) ↗</a></p>`],
+ ["protect", "Protected activity", `
+  <p>The Illinois Educational Labor Relations Act makes it lawful for school employees to organize, form, join or help a union, to bargain through representatives they choose, and to act together for bargaining or mutual protection (115 ILCS 5/3(a)). The district may not interfere with these rights, or punish anyone for using them (115 ILCS 5/14(a)).</p>
+  <h4>Generally protected</h4>
+  <ul class="plain"><li>Joining, organizing or helping the union, and talking with coworkers about pay, workload and working conditions.</li><li>Filing a grievance or an unfair labor practice charge, testifying, or helping someone else with theirs.</li><li>Asking for a union representative in an investigatory meeting.</li><li>Speaking up as a group: petitions, delegations to the principal, speaking at board meetings during public comment.</li><li>Wearing union buttons or colors, and union meetings and leafleting on your own time.</li><li>A strike that meets every legal condition in Section 13.</li></ul>
+  <h4>Generally not protected</h4>
+  <ul class="plain"><li>A strike, sick-out or slowdown that doesn’t meet the legal conditions.</li><li>Refusing a direct order (except for an immediate safety danger) — follow it and grieve.</li><li>Threats, violence, harassment, or statements you know are false.</li><li>Sharing confidential student or personnel records.</li><li>Union business on work time or with district equipment, unless the contract or practice allows it.</li><li>Using district time, email or resources for election campaigning — Illinois law bars public resources for electioneering. Campaign on your own time, with personal devices.</li></ul>
+  <h4>If someone is punished for union activity</h4><p>Write down what happened and when, keep any emails, and contact your IFT field service director. An unfair labor practice charge must reach the IELRB within 6 months.</p>
+  <p class="note"><a href="https://ilga.gov/legislation/ilcs/documents/011500050K3.htm" target="_blank" rel="noopener">115 ILCS 5/3 ↗</a> · <a href="https://ilga.gov/legislation/ilcs/documents/011500050K14.htm" target="_blank" rel="noopener">115 ILCS 5/14 ↗</a></p>`],
+ ["tips", "Tips for new leaders", `
+  <h4>Your first 30 days</h4>
+  <ul class="plain"><li><b>Read the whole contract</b>, side letters and memoranda of understanding. Know where the grievance article, deadlines and expiration date are.</li><li><b>Meet your IFT field service director</b> — your first call on anything legal or new.</li><li><b>Learn the local’s bylaws, finances and officer duties.</b> Union money takes two signatures, receipts and regular reports to members.</li><li><b>Make a deadlines calendar:</b> grievance timelines, contract expiration, the date 90 days before school starts (the impasse clock), officer elections, dues and reporting dates.</li><li><b>Get the member list</b> the district must provide, and keep personal information private.</li></ul>
+  <h4>Build the union</h4>
+  <ul class="plain"><li>Have one-on-one conversations with members. Ask what they care about, and listen more than you talk.</li><li>Recruit a building representative for every site and shift.</li><li>Meet every new hire early — the law gives the union access to new employees.</li><li>Win small, visible fixes. They build trust for the big fights.</li><li>Tell members what the union is doing, often and briefly.</li></ul>
+  <h4>Working with administration</h4>
+  <ul class="plain"><li>Be professional and firm. Separate the issue from the person.</li><li>Put agreements, requests and demands to bargain in writing, and follow up meetings with an email summary.</li><li>Don’t go to a disciplinary or important meeting alone, and don’t make deals on the spot — “I’ll get back to you.”</li><li>Don’t sign anything you haven’t read with someone else.</li><li>An agreement with one principal can change the contract for everyone. Check with your officers first.</li></ul>
+  <h4>Getting ready to bargain</h4>
+  <ul class="plain"><li>Start 6–12 months before the contract expires: survey members, set priorities, request information, study comparable districts.</li><li>Use the district pages here: comparables, ability to pay, answers to the board, model language, the information request letter and the impasse timeline.</li><li>Plan member actions that grow over time, so the board sees support behind the team.</li></ul>
+  <h4>Take care of yourself</h4><p>You can’t do it alone. Share the work, train your replacement, and lean on your field service director, other local presidents and IFT training.</p>
+  <p class="note">Plain-language guidance, not legal advice. For a specific situation, contact your IFT field service director.</p>`],
+];
+function leadersHtml() {
+  return `<div class="gtabs" role="tablist" aria-label="New union leaders" style="margin:0 0 10px">${LEAD.map(([k,t],i) => `<button type="button" role="tab" data-ld="${k}" aria-selected="${i===0}" onclick="leadTab('${k}')">${esc(t)}</button>`).join("")}</div>
+    ${LEAD.map(([k,,h],i) => `<div class="ldp" id="ld-${k}" style="${i?"display:none":""};line-height:1.55">${h}</div>`).join("")}`;
+}
+function leadTab(k) { document.querySelectorAll("[data-ld]").forEach(b => b.setAttribute("aria-selected", b.dataset.ld === k)); document.querySelectorAll(".ldp").forEach(p => p.style.display = p.id === "ld-"+k ? "" : "none"); }
 // ================================================================ union tools
 // ---------------------------------------------------------------- answers to the board's usual arguments, from this district's own numbers
 function answersHtml(g) {
@@ -2348,7 +2413,7 @@ const RIGHTS = [
 ];
 function rightsCards() { return RIGHTS.map(([t, b, ls]) => `<details style="margin:8px 0"><summary style="cursor:pointer"><b>${esc(t)}</b></summary><p style="margin:6px 0">${esc(b)}</p><p class="note" style="margin:0">${ls.map(([l,u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(l)} ↗</a>`).join(" · ")}</p></details>`).join("")
   + `<p class="note">Plain-language summaries, not legal advice. For a specific situation, contact your local president or IFT field service director.</p>`; }
-function rightsHtml(g) { return `<div class="sec"><h3>Know your rights <small>Illinois labor law in plain language</small></h3>${rightsCards()}</div>`; }
+function rightsHtml(g) { return `<div class="sec"><h3>Know your rights <small>Illinois labor law in plain language</small></h3>${rightsCards()}<p class="note">New to union leadership? See the <a href="#" onclick="sel=[];sync();setTimeout(()=>openPanel('pn-lead'),300);return false">guide for new union leaders</a>.</p></div>`; }
 // ---------------------------------------------------------------- ideas to bargain for: gaps in this district's contracts, with model language from others (data/ideas.json, rebuilt on every update)
 // one idea, opened: why it matters, the law, model language from other contracts (g = district to leave out of the models)
 function ideaCard(it, g, open, withWho) {
