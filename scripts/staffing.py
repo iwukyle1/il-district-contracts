@@ -16,6 +16,8 @@ URL = "https://www.isbe.net/Documents/Unfilled-Positions-{y}-Data-Set.xlsx"
 URL2 = "https://www.isbe.net/_layouts/Download.aspx?SourceUrl=/Documents/Unfilled-Positions-{y}-Data-Set.xlsx"
 CATS = [("t", r"teach"), ("p", r"para"), ("a", r"admin|principal|superintend"), ("s", r"support|counsel|nurse|psycholog|social work|speech")]
 
+SPED = re.compile(r"special ed|sped|\bLBS|learning behavior|cross.?categor|self.?contained|deaf|blind|visually impaired|hearing impaired|early childhood special|ECSE|severe|emotional disab", re.I)
+
 def cat_of(s):
     s = (s or "").lower()
     if re.search(r"total|all", s) and not re.search(r"teach|para|admin|support", s): return None
@@ -42,6 +44,7 @@ def read(xlsx):
         rate = next((c for h, c in hdr.items() if re.search(r"vacancy ?rate", h, re.I) and re.search(r"teach", h, re.I)), None) \
             or next((c for h, c in hdr.items() if re.search(r"vacancy rate", h, re.I)), None)
         filled = next((c for h, c in hdr.items() if re.search(r"(?<!un)filled.*fte", h, re.I)), None)
+        posc = next((c for h, c in hdr.items() if re.search(r"position ?code ?desc|position ?desc|position ?title", h, re.I)), None)
         wide = {k: c for h, c in hdr.items() if re.search(r"unfilled|vacan", h, re.I) and not re.search(r"rate", h, re.I)
                 for k in [cat_of(h)] if k}
         d = defaultdict(lambda: {"t": 0.0, "p": 0.0, "a": 0.0, "s": 0.0})
@@ -55,6 +58,7 @@ def read(xlsx):
                 k = cat_of(str(vals.get(catc) or ""))
                 v = num(vals.get(fte))
                 if k and v: d[rc][k] += v; n += 1
+                if k == "t" and v and posc and SPED.search(str(vals.get(posc) or "")): d[rc]["sp"] = round(d[rc].get("sp", 0.0) + v, 2)   # special education teachers
                 f = num(vals.get(filled)) if filled else None
                 if k and f: d[rc]["f" + k] = d[rc].get("f" + k, 0.0) + f
             elif wide:
@@ -72,7 +76,7 @@ def read(xlsx):
             for k in ("fp", "fa", "fs"): v.pop(k, None)
             if "r" not in v and ft + v["t"] > 0: v["r"] = round(100 * v["t"] / (ft + v["t"]), 1)
         if n and (best is None or n > best[0]):
-            best = (n, dict(d), {"sheet": sname, "id": idc, "category": catc, "fte": fte, "rate": rate, "wide": wide,
+            best = (n, dict(d), {"sheet": sname, "id": idc, "category": catc, "fte": fte, "rate": rate, "wide": wide, "position": posc,
                                  "headers": list(hdr)})
     if not best: raise RuntimeError("Unfilled Positions workbook: no sheet with district ids and unfilled counts")
     return best[1], best[2]
