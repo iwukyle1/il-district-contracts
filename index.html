@@ -609,6 +609,7 @@ function card(g) {
     ${staffHtml(g)}
     ${payHtml(g)}
     ${costHtml(g)}
+    ${evidHtml(g)}
     ${levyHtml(g)}
     ${ebfHistHtml(g)}
     ${afrHtml(g)}
@@ -696,7 +697,7 @@ function calcRun(id) {
 // Board's share of the premium. Contracts often pay a different share for each plan (e.g. 88% of the HMO but
 // 76% of the PPO). The single number used for comparisons follows the PPO first, then the high-deductible plan,
 // then the HMO, and every plan is listed wherever there is room.
-const PLANRANK = n => /PPO/i.test(n) ? 0 : /HSA|HDHP|high.?deduct/i.test(n) ? 1 : /HMO/i.test(n) ? 2 : 3;
+const PLANRANK = n => /HSA|HDHP|high.?deduct/i.test(n) ? 1 : /PPO/i.test(n) ? 0 : /HMO/i.test(n) ? 2 : 3;   // a high-deductible PPO counts as high-deductible
 function insByPlan(g, unit) { const s = INS.d?.[g]?.[unit]?.x?.byplan?.v; if (!s) return null;
   const m = [...String(s).matchAll(/([A-Za-z][\w+\/ -]*?)\s+(\d+(?:\.\d+)?)%/g)].map(x => [x[1].trim(), +x[2]]);
   return m.length ? m.sort((a,b) => PLANRANK(a[0]) - PLANRANK(b[0])) : null; }
@@ -719,6 +720,7 @@ function staffHtml(g) {
   if (pv!=null) st.push(stat("On short-term or provisional licenses", fmt(pv,1)+"%", m("prov")));
   if (u) {
     st.push(stat("Unfilled teacher positions", fmt(u.t,1), u.r!=null?`vacancy rate ${fmt(u.r,1)}%${MED.u_r!=null?` · IL median ${fmt(MED.u_r,1)}%`:""}`:"full-time equivalent"));
+    if (u.sp) st.push(stat("Unfilled special education teaching", fmt(u.sp,1), "part of the unfilled teacher positions"));
     if (u.p) st.push(stat("Unfilled paraprofessional positions", fmt(u.p,1), ""));
     if (u.s) st.push(stat("Unfilled support positions", fmt(u.s,1), "counselors, nurses, psychologists …"));
     if (u.a) st.push(stat("Unfilled administrator positions", fmt(u.a,1), ""));
@@ -1751,6 +1753,7 @@ const SECS = [
   ["Health insurance", "insurance", "Insurance", "How much of the health premium the board pays, the plans offered, and what they cost employees.", 1],
   ["Staffing and vacancies", "staffing", "Vacancies", "Teacher turnover, unfilled positions and teachers working outside their field.", 0],
   ["Ability to pay", "pay", "Ability to pay", "Whether the district can afford raises: its reserves, surpluses and the state’s rating of its finances.", 1],
+  ["Evidence for raises", "evid", "Evidence", "Research benchmarks applied to this district: turnover costs, insurance, the teacher pay penalty and vacancies.", 1],
   ["What a raise costs", "cost", "Raise cost", "What a raise would cost each year, next to the money the district has to pay for it.", 1],
   ["Levy check", "levy", "Property taxes", "Whether the board asked for all the property tax the state’s tax cap allows. EAV is the taxable value of property in the district.", 0],
   ["State funding over time", "ebf", "State funding", "New state money each year under Evidence-Based Funding (EBF), Illinois’ school funding formula.", 0],
@@ -1818,6 +1821,8 @@ function glanceHtml(g) {
   const rs = schedRaises(g).filter(x => x.ba != null && x.inf != null), lr = rs.filter(x => !x.est).pop() || rs.pop();
   if (lr) { const gap = lr.ba - lr.inf;
     out.push(link("salary", `Schedule raise for ${syLab(lr.yr)}: <b>${pct(lr.ba)}</b> vs. inflation of ${pct(lr.inf)}${lr.est?" (estimated)":""} — ${Math.abs(gap) < 0.25 ? "about even with prices" : gap > 0 ? "ahead of prices" : "<b>behind prices</b>"}.`)); }
+  { const t = turnCost(g); if (t && t.cost >= 100000) out.push(link("evid", `Teacher turnover costs the district about <b>${$M(t.cost)} a year</b> to replace roughly ${fmt(Math.round(t.leave))} teachers who leave.`)); }
+  { const f = famShare(g); if (f && f.pct > EVID.kff.fam + 5) out.push(link("evid", `Teachers pay <b>${fmt(f.pct,0)}%</b> of the family health premium, versus about ${fmt(EVID.kff.fam,0)}% for the typical U.S. worker.`)); }
   { const w = realWage(g), b = w?.k.find(x => x.k==="ba1"); if (b && Math.abs(b.real) >= 0.5) out.push(link("salary", `Since ${syLab(w.y0)}, starting teacher pay has ${b.real < 0 ? `<b>lost ${fmt(-b.real,1)}%</b> of its buying power` : `gained ${fmt(b.real,1)}% in buying power`} after inflation.`)); }
   // ability to pay
   const c = costParts(g), f = FIN.d?.[g];
@@ -1846,6 +1851,42 @@ function glanceHtml(g) {
     <div class="acts" style="margin-top:10px"><button class="btn" type="button" onclick="tpCopy('${g}',this)">Copy talking points</button><button class="btn" type="button" onclick="tpImg('${g}')">Share graphic (image)</button></div></div>`;
 }
 
+// ---------------------------------------------------------------- evidence for raises: research benchmarks applied to this district
+const EVID = {
+  epi:{il:25.0, us:25.2, comp:14.5, u:"https://www.epi.org/publication/the-teacher-pay-penalty-remained-high-in-2025-teachers-and-students-nationwide-are-still-paying-the-price-of-decades-of-neglect/"},
+  kff:{fam:6850/26993*100, prem:26993, emp:6850, single:16, y:2025, u:"https://www.kff.org/health-costs/2025-employer-health-benefits-survey/"},
+  lpi:{small:11860, med:16450, large:24930, u:"https://learningpolicyinstitute.org/about-teacher-turnover-calculations-2024"},
+  isbe:{sped:1079, all:2943, y:"Oct. 1, 2025", u:"https://www.isbe.net/Pages/Data.aspx"},
+  sfr:{u:"https://doi.org/10.1177/23328584231174447"}, tx:{u:"https://texaserc.utexas.edu/wp-content/uploads/2020/06/3-UTA025-Brief-Teacher-Pay-3.25.20-REV.pdf"},
+  fr:{u:"https://cepr.org/voxeu/columns/role-wages-retaining-effective-teachers-classroom"}
+};
+const evLink = (k, t) => `<a href="${EVID[k].u}" target="_blank" rel="noopener">${t} ↗</a>`;
+function turnCost(g) {
+  const tf = rc(g,"tfte"), rt = rc(g,"ret"), e = rc(g,"enr") || D[g]?.e;
+  if (!(tf>0) || rt == null || rt >= 100) return null;
+  const leave = tf*(100-rt)/100, per = e > 50000 ? EVID.lpi.large : e >= 10000 ? EVID.lpi.med : EVID.lpi.small;
+  return {leave, per, cost: leave*per, rt, size: e > 50000 ? "large (over 50,000 students)" : e >= 10000 ? "medium (10,000–50,000 students)" : "smaller (under 10,000 students)"};
+}
+function famShare(g) {   // what a teacher pays toward family coverage: PPO first, then high-deductible, then HMO
+  const fr = ratesFor(g, "Teachers").filter(r => r.tier==="Family" && r.premium).sort((x,y) => PLANRANK(x.plan||"")-PLANRANK(y.plan||"") || x.premium-y.premium)[0];
+  if (fr) return {pct: fr.employee/fr.premium*100, emp: fr.employee, prem: fr.premium, plan: fr.plan};
+  const b = ins(g, "Teachers", "family"); return b != null ? {pct: 100-b} : null;
+}
+function evidHtml(g) {
+  const li = [], c = costParts(g), one = c.pay ? c.pay*(1+ONCOST)/100 : null;
+  const t = turnCost(g);
+  if (t) li.push(`<b>Turnover already costs money.</b> With ${fmt(t.rt,1)}% of teachers returning, about <b>${fmt(Math.round(t.leave))} teachers leave each year</b>. At the Learning Policy Institute’s estimate of ${money(t.per)} to replace each one in a ${t.size} district, that is about <b>${$M(t.cost)} a year</b> in separation, recruiting, hiring and training${one?` — the cost of a ${fmt(t.cost/one,1)}% raise`:""}. ${evLink("lpi","LPI, 2024")}`);
+  const f = famShare(g);
+  if (f) li.push(`<b>Health insurance.</b> ${f.emp!=null?`A teacher pays ${m$(f.emp)} a month toward family coverage on the ${esc(f.plan||"main")} plan — <b>${fmt(f.pct,0)}% of the premium</b>.`:`Teachers pay <b>${fmt(f.pct,0)}% of the family premium</b>.`} At private and public employers nationwide, workers paid about <b>${fmt(EVID.kff.fam,0)}%</b> in ${EVID.kff.y} (${money(EVID.kff.emp)} of ${money(EVID.kff.prem)} a year)${f.pct > EVID.kff.fam + 2 ? `; this district asks teachers to pay <b>${fmt(f.pct - EVID.kff.fam,0)} points more</b>` : f.pct < EVID.kff.fam - 2 ? "; this district does better than average" : ""}. ${evLink("kff","KFF Employer Health Benefits Survey")}`);
+  const salt = rc(g,"salt");
+  if (salt) { const comp = salt/(1-EVID.epi.il/100);
+    li.push(`<b>The teacher pay penalty.</b> Illinois teachers earn about <b>${fmt(EVID.epi.il,0)}% less</b> than college graduates with similar education and experience in other jobs (2020–25; ${fmt(EVID.epi.us,1)}% nationally in 2025, and still ${fmt(EVID.epi.comp,1)}% after counting benefits). At this district’s average teacher salary of ${money(salt)}, a comparable professional would earn about <b>${money(comp)}</b> — ${money(comp-salt)} more. ${evLink("epi","Economic Policy Institute")}`); }
+  const u = UNF.d?.[g];
+  if (u?.t > 0) li.push(`<b>Vacancies.</b> The district reported ${fmt(u.t,1)} unfilled teaching ${u.t===1?"position":"positions"}${u.sp ? `, <b>${fmt(u.sp,1)} of them in special education</b>` : ""} (ISBE, Oct. 1, ${UNF.y-1}). Statewide, special education accounts for more than a third of unfilled teaching jobs (${fmt(EVID.isbe.sped)} of ${fmt(EVID.isbe.all)}, ${EVID.isbe.y}). ${evLink("isbe","ISBE Unfilled Positions")}`);
+  li.push(`<b>What the research finds.</b> When states raised school funding, teacher pay rose about $4,000 and turnover fell about 3 percentage points (${evLink("sfr","Nguyen, Anglum & Crouch, 2023")}). In Texas, higher pay raised student achievement by keeping more teachers (${evLink("tx","Texas Education Research Center")}). In France, raising every teacher’s pay kept more of the better teachers in the classroom (${evLink("fr","VoxEU")}).`);
+  return `<div class="sec"><h3>Evidence for raises <small>research benchmarks applied to this district</small></h3><ul class="plain">${li.map(x=>`<li style="margin:8px 0">${x}</li>`).join("")}</ul>
+    <p class="note">Estimates: turnover = teacher FTE × (100% − Report Card retention rate) × LPI’s per-teacher cost for districts of this size; comparable pay = average teacher salary ÷ (1 − Illinois pay penalty). National figures are averages; check them against your own district before quoting.</p></div>`;
+}
 // ---------------------------------------------------------------- notes and sources: every hand-entered figure and its caveats, in one place
 function notesHtml(g) {
   const A = (u, t) => u && /^https?:/.test(u) ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t||"source")} ↗</a>` : esc(u||"");
@@ -2014,6 +2055,7 @@ function tpFacts(g) {
   if (n.ts) f.push([fmt(n.ts), `more teachers needed to reach the state-median students per teacher`]);
   else if (n.tot) f.push([fmt(n.tot), `more counselors, nurses, psychologists and social workers needed to meet national guidelines`]);
   const wb = w?.k.find(x=>x.k==="ba1"); if (wb && wb.real < -0.5) f.push([pct(wb.real), `buying power of starting teacher pay since ${syLab(w.y0)}, after inflation`]);
+  const tc = turnCost(g); if (tc && tc.cost >= 100000) f.push([$M(tc.cost), `a year spent replacing teachers who leave`]);
   if (c.sur > 0) f.push([$M(c.sur), `average yearly operating surplus`]);
   if (a?.fb != null && a?.exp && a.fb/a.exp*12 >= 2) f.push([`${fmt(a.fb/a.exp*12,1)} months`, `of spending held in reserve (${$M(a.fb)})`]);
   const fr = ratesFor(g, "Teachers").filter(r => r.tier==="Family" && r.premium).sort((x,y) => PLANRANK(x.plan||"")-PLANRANK(y.plan||"") || x.premium-y.premium)[0];
