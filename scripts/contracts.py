@@ -16,7 +16,7 @@ places, so for each district this script:
 
 Links added by hand in data/contracts_manual.csv are always included and checked the same way.
 """
-import concurrent.futures as cf, csv, gzip, hashlib, html as htmlmod, io, re, threading, time
+import concurrent.futures as cf, csv, json, gzip, hashlib, html as htmlmod, io, re, threading, time
 import urllib.robotparser as robotparser
 from urllib.parse import parse_qs, unquote, urldefrag, urljoin, urlsplit
 
@@ -590,7 +590,7 @@ def update_contracts(meta, dry=False, only=None, workers=12, max_pages=MAX_PAGES
     if not dry:
         save("contracts.json", {"checked": today(), "d": out_d})
         save("changes.json", changes[:400])
-        write_feed(changes[:60])
+        write_feed(changes[:60], changes[:400])
     meta["contracts_checked"] = today()
     meta["contracts_found"] = n_docs
     meta["districts_with_contracts"] = n_with
@@ -604,8 +604,10 @@ def _safe(fn, g):
     try: fn(g)
     except Exception as e: log(f"  {g}: {type(e).__name__}: {e}")
 
-def write_feed(items):
-    """An Atom feed of contract changes, so members can follow it in any feed reader."""
+WSTU_IDS = {"1704020","1704050","1706450","1710200","1713940","1713970","1714100","1715780","1707170","1722740",
+            "1723850","1724330","1726880","1732910","1733990","1734770"}
+
+def _feed_xml(items, title, fid):
     from xml.sax.saxutils import escape as x
     verb = {"new": "New contract posted", "updated": "Contract updated", "removed": "Contract no longer posted"}
     ents = []
@@ -616,10 +618,33 @@ def write_feed(items):
             f"<id>tag:il-contracts,{c['d']}:{x(c['id'])}:{i}:{hashlib.md5(c['u'].encode()).hexdigest()[:10]}</id>"
             f"<updated>{c['d']}T12:00:00Z</updated><link href=\"{x(c['u'])}\"/>"
             f"<summary>{x(c.get('unit') or '')} — {x(c.get('t') or '')}</summary></entry>")
-    feed = ('<?xml version="1.0" encoding="utf-8"?>\n<feed xmlns="http://www.w3.org/2005/Atom">'
-            "<title>Illinois school district contracts: recent changes</title>"
-            f"<id>tag:il-contracts,feed</id><updated>{today()}T12:00:00Z</updated>" + "".join(ents) + "</feed>\n")
-    (DATA / "feed.xml").write_text(feed, encoding="utf-8")
+    return ('<?xml version="1.0" encoding="utf-8"?>\n<feed xmlns="http://www.w3.org/2005/Atom">'
+            f"<title>{x(title)}</title>"
+            f"<id>tag:il-contracts,{x(fid)}</id><updated>{today()}T12:00:00Z</updated>" + "".join(ents) + "</feed>\n")
+
+def _slug(s):
+    return re.sub(r"[^a-z0-9]+", "-", (s or "").lower()).strip("-")
+
+def write_feed(items, all_items=None):
+    """Atom feeds of contract changes, so members can follow them in any feed reader or by email:
+    data/feed.xml (everything), data/feeds/county-<name>.xml, data/feeds/union-<affiliation>.xml, data/feeds/wstu.xml."""
+    (DATA / "feed.xml").write_text(_feed_xml(items, "Illinois school district contracts: recent changes", "feed"), encoding="utf-8")
+    all_items = all_items or items
+    try:
+        D = json.loads((DATA / "districts.json").read_text(encoding="utf-8"))
+        C = json.loads((DATA / "contracts.json").read_text(encoding="utf-8")).get("d", {})
+    except Exception:
+        return
+    fd = DATA / "feeds"; fd.mkdir(exist_ok=True)
+    groups = {}
+    for c in all_items:
+        g = c.get("id"); v = D.get(g, {})
+        if v.get("c"): groups.setdefault(("county-" + _slug(v["c"]), f"{v['c']} County school contracts: recent changes"), []).append(c)
+        affs = {d.get("aff") for d in C.get(g, {}).get("docs", []) if d.get("aff")}
+        for a in affs: groups.setdefault(("union-" + _slug(a), f"{a} school contracts in Illinois: recent changes"), []).append(c)
+        if g in WSTU_IDS: groups.setdefault(("wstu", "WSTU Local 571 affiliated councils: contract changes"), []).append(c)
+    for (name, title), its in groups.items():
+        (fd / f"{name}.xml").write_text(_feed_xml(its[:60], title, name), encoding="utf-8")
 
 # --------------------------------------------------------------- district websites
 ISBE_DIR_PAGE = "https://www.isbe.net/Pages/Data-Analysis-Directories.aspx"

@@ -315,6 +315,7 @@ abbr.gl{text-decoration:underline dotted;text-underline-offset:2px;cursor:help}
       <button type="button" onclick="openPanel('pn-org')"><b>Organizing leads</b><span>Employee groups with no posted union contract</span></button>
       <button type="button" onclick="openPanel('pn-ideas')"><b>Model language to bargain for</b><span>AI, Tier 2, paid parental leave, class size… the best contract language in Illinois</span></button>
       <button type="button" onclick="openPanel('pn-find')"><b>Look up a district</b><span>Contracts, pay, insurance and finances for one district</span></button>
+      <button type="button" onclick="openPanel('pn-follow')"><b>Alerts: follow contracts <span id="flwN"></span></b><span>Get new contracts and settlements for your county, union or districts — by feed or email</span></button>
       <button type="button" onclick="openPanel('pn-cal')"><b>See who’s bargaining</b><span>Contracts that expire soon, by county and union</span></button>
       <button type="button" onclick="openPanel('pn-set')"><b>Recent settlements</b><span>New contracts and the raises they gave</span></button>
       <button type="button" onclick="openPanel('pn-ins')"><b>Compare health insurance</b><span>Board share, plans and monthly costs</span></button>
@@ -349,6 +350,12 @@ abbr.gl{text-decoration:underline dotted;text-underline-offset:2px;cursor:help}
   </details>
   <details class="panel wide" id="pn-wstu"><summary><h2>WSTU Local 571 Affiliated Councils — dashboard</h2><span class="sumd">The councils of the West Suburban Teachers Union, Local 571, IFT-AFT — tap one for its district’s contracts, pay and insurance.</span></summary>
     <div id="wstuAll"></div>
+  </details>
+  <details class="panel wide" id="pn-follow"><summary><h2>Alerts: follow contracts</h2><span class="sumd">Pick what you care about. See what’s new since your last visit, or get it by email or feed reader.</span></summary>
+    <div class="filters"><select id="flCty" aria-label="County"><option value="">Add a county…</option></select>
+      <select id="flAff" aria-label="Union"><option value="">Add a union…</option><option value="IFT">IFT (AFT)</option><option value="IEA">IEA (NEA)</option><option value="SEIU">SEIU</option><option value="AFSCME">AFSCME</option><option value="wstu">WSTU Local 571 councils</option></select>
+      <button class="btn" type="button" onclick="flwAddMine()">Add my district</button></div>
+    <div id="flwOut"></div>
   </details>
   <details class="panel wide" id="pn-help"><summary><h2>What should I do?</h2><span class="sumd">Describe what’s happening and find the advice on this site — and who to contact.</span></summary>
     <label for="helpQ"><b>What’s happening?</b></label>
@@ -471,6 +478,7 @@ async function boot() {
   try { sessionStorage.setItem("sawHome", "1"); } catch (e) {}
   document.getElementById("rightsAll").innerHTML = rightsCards();
   document.getElementById("leadAll").innerHTML = leadersHtml();
+  flwBadge();
   document.getElementById("pn-wstu")?.addEventListener("toggle", e => { if (e.target.open) document.getElementById("wstuAll").innerHTML = wstuHtml(); });
   helpRun();
   document.getElementById("pn-org")?.addEventListener("toggle", e => { if (e.target.open) orgAll(); });
@@ -2963,6 +2971,41 @@ function tssHtml(g) {
     ${other.length?`<p class="note">${esc(other.join(" · "))}</p>`:""}
     <p class="note">Percentile: share of Illinois districts paying less (50th = middle). Source: <a href="https://www.isbe.net/Pages/Teacher-Salary-Study.aspx" target="_blank" rel="noopener">ISBE Teacher Salary Study ↗</a>, as reported by each district (<a href="data/isbe/TSS-2026.xlsx">download the spreadsheet</a>). It can differ from the posted contract if the district reported before a new contract took effect.</p></div>`;
 }
+
+// Alerts: follow counties, unions, WSTU or districts; new items since the last visit; per-topic feeds for email or feed readers
+const FEEDBASE = location.origin + location.pathname.replace(/[^/]*$/, "") + "data/";
+function flwGet() { try { return JSON.parse(localStorage.getItem("follow") || '{"c":[],"a":[],"d":[]}'); } catch (e) { return {c:[],a:[],d:[]}; } }
+function flwSet(f) { try { localStorage.setItem("follow", JSON.stringify(f)); if (!localStorage.getItem("followSeen")) localStorage.setItem("followSeen", new Date(Date.now() - 14*864e5).toISOString().slice(0,10)); } catch (e) {} flwRun(); }
+const flwSlug = x => (x||"").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+function flwAffs(g) { return new Set((CON.d?.[g]?.docs||[]).map(d => d.aff).filter(Boolean)); }
+function flwMatch(f, c) { const v = D[c.id] || {}; if (c.kind === "removed") return false;
+  return f.c.includes(v.c) || f.d.includes(c.id) || f.a.some(a => a === "wstu" ? !!WSTU[c.id] : flwAffs(c.id).has(a)); }
+function flwNew() { const f = flwGet(); if (!f.c.length && !f.a.length && !f.d.length) return [];
+  let last = ""; try { last = localStorage.getItem("followSeen") || ""; } catch (e) {}
+  return (CHG||[]).filter(c => flwMatch(f, c) && c.d > last); }
+function flwBadge() { const n = flwNew().length, el = document.getElementById("flwN"); if (el) el.textContent = n ? `· ${n} new` : ""; }
+function flwAddMine() { const my = myGet(); if (!my) { alert("Open a district and tap ‘Make this my district’ first."); return; } const f = flwGet(); if (!f.d.includes(my)) f.d.push(my); flwSet(f); }
+function flwRun() {
+  const out = document.getElementById("flwOut"); if (!out) return;
+  const c = document.getElementById("flCty");
+  if (c && c.options.length < 2) { [...new Set(Object.values(D).map(v => v.c).filter(Boolean))].sort().forEach(x => c.add(new Option(x, x)));
+    c.onchange = () => { const f = flwGet(); if (c.value && !f.c.includes(c.value)) f.c.push(c.value); c.value = ""; flwSet(f); };
+    const a = document.getElementById("flAff"); a.onchange = () => { const f = flwGet(); if (a.value && !f.a.includes(a.value)) f.a.push(a.value); a.value = ""; flwSet(f); }; }
+  const f = flwGet(), chips = [...f.c.map(x => ["c", x, `${x} County`, `county-${flwSlug(x)}`]), ...f.a.map(x => ["a", x, x === "wstu" ? "WSTU Local 571 councils" : x, x === "wstu" ? "wstu" : `union-${flwSlug(x)}`]), ...f.d.map(x => ["d", x, D[x]?.n || x, ""])];
+  if (!chips.length) { out.innerHTML = `<p class="note">Nothing followed yet. Add a county, a union or your district above. Your choices are saved in this browser.</p>`; flwBadge(); return; }
+  const rm = (k, x) => `const f=flwGet();f['${k}']=f['${k}'].filter(y=>y!=='${x}');flwSet(f)`;
+  const items = (CHG||[]).filter(c => flwMatch(f, c)).slice(0, 40), nw = new Set(flwNew());
+  const verb = {new: "New", updated: "Updated", removed: "No longer posted"};
+  out.innerHTML = `<p>${chips.map(([k, x, l]) => `<span class="tag" style="margin:2px">${esc(l)} <a href="#" onclick="${rm(k, x)};return false" aria-label="Stop following ${esc(l)}">✕</a></span>`).join("")}</p>
+    <h3 style="margin:12px 0 6px">${nw.size ? `${nw.size} new since your last visit` : "Recent changes"}</h3>
+    ${items.length ? `<ul class="plain">${items.map(c => `<li>${nw.has(c) ? `<span class="tag new">New</span> ` : ""}${esc(c.d)} · <b>${esc(verb[c.kind] || c.kind)}</b>: <a href="#d=${c.id}" onclick="sel=['${c.id}'];PGPUSH=false;history.pushState(null,'','#d=${c.id}');showPage();sync();scrollTo(0,0);return false">${esc(c.n)}</a> — ${esc(c.unit || "")} ${c.y ? `${c.y[0]}–${c.y[1]}` : ""} <a href="${esc(c.u)}" target="_blank" rel="noopener">open ↗</a></li>`).join("")}</ul>` : `<p class="note">No recent changes for what you follow.</p>`}
+    <button class="btn" type="button" onclick="try{localStorage.setItem('followSeen','${(CHG||[])[0]?.d || ""}')}catch(e){};flwRun()">Mark all as seen</button>
+    <h3 style="margin:16px 0 6px">Get these by email or feed reader</h3>
+    <ul class="plain">${chips.filter(x => x[3]).map(([, , l, fn]) => `<li>${esc(l)}: <code style="user-select:all">${esc(FEEDBASE + "feeds/" + fn + ".xml")}</code> <button class="btn" type="button" onclick="navigator.clipboard.writeText('${FEEDBASE}feeds/${fn}.xml').then(()=>this.textContent='Copied ✓')">Copy</button></li>`).join("")}
+      <li>Everything statewide: <code style="user-select:all">${esc(FEEDBASE + "feed.xml")}</code></li></ul>
+    <p class="note"><b>By email:</b> paste a feed address into a free feed-to-email service (for example Blogtrottr or Feedrabbit) and it will email you when something new posts. <b>In a feed reader</b> (Feedly, Inoreader, the Reeder app): add the address as a new feed. Feeds update with the site, usually daily.${f.d.length ? " Districts you follow individually show here; for email, follow their county." : ""}</p>`;
+  flwBadge();
+}
 // home page: open a panel from the shortcuts
 // Each home-page button opens its own page (#p=<panel id>); the phone's back button returns home
 function openPanel(id) {
@@ -2975,6 +3018,7 @@ function showPage() {
   const m = location.hash.match(/^#p=([\w-]+)/), id = m && document.getElementById(m[1]) && document.getElementById(m[1]).closest("#intro") ? m[1] : "";
   document.body.classList.toggle("pageview", !!id);
   [...document.body.classList].filter(c => c.startsWith("pg-")).forEach(c => document.body.classList.remove(c)); if (id) document.body.classList.add("pg-" + id);
+  if (id === "pn-follow") flwRun();
   if (id === "pn-wstu") document.getElementById("wstuAll").innerHTML = wstuHtml();
   if (id === "pn-find") { findInit(); setTimeout(() => document.getElementById("q")?.focus(), 50); }
   document.querySelectorAll("#intro > *").forEach(x => x.classList.toggle("pgon", x.id === id));
