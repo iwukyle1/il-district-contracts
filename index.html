@@ -118,6 +118,7 @@ mark{background:var(--hl);color:inherit;padding:0 2px;border-radius:3px}
 .res h4{margin:18px 0 2px;font-size:17px}
 /* intro / feed */
 body.pageview #intro > :not(.pgon){display:none!important}
+body.pageview.pg-pn-find .find{display:block!important}body.pageview.pg-pn-find .find .hint{display:none}
 body.pageview .find,body.pageview .sub,body.pageview #chips,body.pageview .hint{display:none}
 body.pageview #intro{display:block;margin-top:12px}body.pageview #intro > .pgon{display:block}
 body.pageview #intro > details.pgon > summary{pointer-events:none;list-style:none}
@@ -312,7 +313,7 @@ abbr.gl{text-decoration:underline dotted;text-underline-offset:2px;cursor:help}
       <button type="button" onclick="openPanel('pn-rights')"><b>Know your rights</b><span>Weingarten, information requests, unfair labor practices, strikes</span></button>
       <button type="button" onclick="openPanel('pn-org')"><b>Organizing leads</b><span>Employee groups with no posted union contract</span></button>
       <button type="button" onclick="openPanel('pn-ideas')"><b>Model language to bargain for</b><span>AI, Tier 2, paid parental leave, class size… the best contract language in Illinois</span></button>
-      <button type="button" onclick="document.getElementById('q').focus();window.scrollTo({top:0,behavior:'smooth'})"><b>Look up a district</b><span>Contracts, pay, insurance and finances for one district</span></button>
+      <button type="button" onclick="openPanel('pn-find')"><b>Look up a district</b><span>Contracts, pay, insurance and finances for one district</span></button>
       <button type="button" onclick="openPanel('pn-cal')"><b>See who’s bargaining</b><span>Contracts that expire soon, by county and union</span></button>
       <button type="button" onclick="openPanel('pn-set')"><b>Recent settlements</b><span>New contracts and the raises they gave</span></button>
       <button type="button" onclick="openPanel('pn-ins')"><b>Compare health insurance</b><span>Board share, plans and monthly costs</span></button>
@@ -336,6 +337,12 @@ abbr.gl{text-decoration:underline dotted;text-underline-offset:2px;cursor:help}
   <details class="panel wide" id="pn-ins"><summary><h2>Health insurance across districts</h2><span class="sumd">How much of the premium each board pays, plans, deductibles and monthly costs — sortable.</span></summary>
     <p class="note" style="margin:0 0 8px">The board’s share of the premium, plans, deductibles, HSA money and opt-out pay read from each district’s contracts, plus actual monthly costs where district records are on file. Sort by any column; pick districts to see them side by side on the Health insurance tab.</p>
     <div id="introInsAll"></div>
+  </details>
+  <details class="panel wide" id="pn-find"><summary><h2>Look up a district</h2><span class="sumd">Search by district, town, county or union local — or browse every district in a county.</span></summary>
+    <p class="note" style="margin:0 0 8px">Type in the search box above, or browse below. Picking a district opens its page: contracts, pay, insurance, staffing and finances.</p>
+    <div class="filters"><select id="fdCty" aria-label="County" onchange="findCty()"><option value="">Browse by county…</option></select>
+      <select id="fdTyp" aria-label="District type" onchange="findCty()"><option value="">All district types</option><option>Elementary</option><option>High School</option><option>Unit</option></select></div>
+    <ul class="plain" id="fdList" style="columns:2 260px;margin-top:8px"></ul>
   </details>
   <details class="panel wide" id="pn-help"><summary><h2>What should I do?</h2><span class="sumd">Describe what’s happening and find the advice on this site — and who to contact.</span></summary>
     <label for="helpQ"><b>What’s happening?</b></label>
@@ -2856,6 +2863,19 @@ function helpRun() {
   out.innerHTML = (sit.length ? sit.map(card).join("") : `<p>No ready-made answer for that. Contact your local or council president or your IFT field service director.</p>`)
     + (more.length ? `<h4 style="margin:14px 0 4px">More on this site</h4><ul class="plain">${more.map(r => `<li><a href="#" onclick="${r.go};return false"><b>${esc(r.t)}</b></a> — ${esc(r.x.length > 220 ? r.x.slice(0, 220) + "…" : r.x)}</li>`).join("")}</ul>` : "");
 }
+
+// "Look up a district" page: search box plus browse by county
+function findInit() {
+  const c = document.getElementById("fdCty"); if (!c || c.options.length > 1) return;
+  const ctys = [...new Set(Object.values(D).map(v => v.c).filter(Boolean))].sort();
+  c.insertAdjacentHTML("beforeend", ctys.map(x => `<option>${esc(x)}</option>`).join(""));
+}
+function findCty() {
+  const c = document.getElementById("fdCty").value, t = document.getElementById("fdTyp").value, el = document.getElementById("fdList");
+  if (!c) { el.innerHTML = ""; return; }
+  const rows = Object.entries(D).filter(([g, v]) => v.c === c && (!t || (v.t || "").includes(t))).sort((a, b) => a[1].n.localeCompare(b[1].n));
+  el.innerHTML = rows.map(([g, v]) => `<li><a href="#d=${g}" onclick="sel=['${g}'];PGPUSH=false;history.pushState(null,'','#d=${g}');showPage();sync();scrollTo(0,0);return false">${esc(v.n)}</a></li>`).join("") || `<li class="note">No districts.</li>`;
+}
 // home page: open a panel from the shortcuts
 // Each home-page button opens its own page (#p=<panel id>); the phone's back button returns home
 function openPanel(id) {
@@ -2867,6 +2887,8 @@ function openPanel(id) {
 function showPage() {
   const m = location.hash.match(/^#p=([\w-]+)/), id = m && document.getElementById(m[1]) && document.getElementById(m[1]).closest("#intro") ? m[1] : "";
   document.body.classList.toggle("pageview", !!id);
+  [...document.body.classList].filter(c => c.startsWith("pg-")).forEach(c => document.body.classList.remove(c)); if (id) document.body.classList.add("pg-" + id);
+  if (id === "pn-find") { findInit(); setTimeout(() => document.getElementById("q")?.focus(), 50); }
   document.querySelectorAll("#intro > *").forEach(x => x.classList.toggle("pgon", x.id === id));
   let back = document.getElementById("pgback");
   if (id) { const el = document.getElementById(id);
