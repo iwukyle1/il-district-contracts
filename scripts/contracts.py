@@ -525,6 +525,8 @@ def crawl_district(g, site_url, prev, manual, now_year, max_pages=MAX_PAGES):
         if info.get("manual"):
             rec["src"] = "manual"
             if info.get("t"): rec["t"] = info["t"][:160]          # the title typed in contracts_manual.csv wins
+            if info.get("unit") and info.get("k", "cba") == "cba": rec["unit"] = info["unit"]   # so does the employee group
+            if info.get("un"): rec["un"] = info["un"]
         if rec.get("k") == "afr": pass                      # financial reports aren't contract news
         elif not p: events.append(("new", rec))
         elif p.get("h") and p.get("h") != rec.get("h"): events.append(("updated", rec))
