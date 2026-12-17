@@ -301,6 +301,8 @@ abbr.gl{text-decoration:underline dotted;text-underline-offset:2px;cursor:help}
   <div class="panel wide" style="background:none;border:0;padding:0">
     <h2 style="font-size:20px">What do you want to do?</h2>
     <div class="start" id="start">
+      <button type="button" onclick="openPanel('pn-rights')"><b>Know your rights</b><span>Weingarten, information requests, unfair labor practices, strikes</span></button>
+      <button type="button" onclick="openPanel('pn-org')"><b>Organizing leads</b><span>Employee groups with no posted union contract</span></button>
       <button type="button" onclick="openPanel('pn-ideas')"><b>Model language to bargain for</b><span>AI, Tier 2, paid parental leave, class size… the best contract language in Illinois</span></button>
       <button type="button" onclick="document.getElementById('q').focus();window.scrollTo({top:0,behavior:'smooth'})"><b>Look up a district</b><span>Contracts, pay, insurance and finances for one district</span></button>
       <button type="button" onclick="openPanel('pn-cal')"><b>See who’s bargaining</b><span>Contracts that expire soon, by county and union</span></button>
@@ -326,6 +328,12 @@ abbr.gl{text-decoration:underline dotted;text-underline-offset:2px;cursor:help}
   <details class="panel wide" id="pn-ins"><summary><h2>Health insurance across districts</h2><span class="sumd">How much of the premium each board pays, plans, deductibles and monthly costs — sortable.</span></summary>
     <p class="note" style="margin:0 0 8px">The board’s share of the premium, plans, deductibles, HSA money and opt-out pay read from each district’s contracts, plus actual monthly costs where district records are on file. Sort by any column; pick districts to see them side by side on the Health insurance tab.</p>
     <div id="introInsAll"></div>
+  </details>
+  <details class="panel wide" id="pn-rights"><summary><h2>Know your rights</h2><span class="sumd">Union representation in meetings, the right to information, unfair labor practices, impasse and strikes — Illinois law in plain language.</span></summary>
+    <div id="rightsAll"></div>
+  </details>
+  <details class="panel wide" id="pn-org"><summary><h2>Organizing leads</h2><span class="sumd">Districts where an employee group has no posted union contract — by county, largest first.</span></summary>
+    <div id="orgAll"><p class="note">Loading…</p></div>
   </details>
   <details class="panel wide" id="pn-ideas"><summary><h2>Model language to bargain for</h2><span class="sumd">Protections Illinois unions have won, what the law already says, and the best contract language to borrow — rebuilt from the posted contracts every update.</span></summary>
     <div id="ideasAll"><p class="note">Loading…</p></div>
@@ -429,12 +437,15 @@ async function boot() {
   const my = myGet();   // open the saved "my district" on a fresh visit to the home page
   if (!sel.length && my && D[my] && !sessionStorage.getItem("sawHome")) { sel = [my]; history.replaceState(null,"","#d="+my); }
   try { sessionStorage.setItem("sawHome", "1"); } catch (e) {}
+  document.getElementById("rightsAll").innerHTML = rightsCards();
+  document.getElementById("pn-org")?.addEventListener("toggle", e => { if (e.target.open) orgAll(); });
   document.getElementById("pn-ideas")?.addEventListener("toggle", e => { if (e.target.open) ideasAll(); });
   myStart(); render(); lateLoad();
 }
 async function lateLoad() {
   [HIST, ADM, LEG, EBH, IEL, NEWS] = await Promise.all([j("data/rc_history.json",{k:[],y:{}}), j("data/admin.json",{d:{}}), j("data/legal.json",{d:{}}),
     j("data/ebf_hist.json",{y:{}}), j("data/ielrb.json",{d:{}}), j("data/news.json",{d:{}})]);
+  GRV = await j("data/clauses/grievance.json", {d:{}});
   LATE = true;
   if (sel.length) { const y = scrollY; render(); scrollTo(0, y); }
 }
@@ -674,15 +685,23 @@ function card(g) {
     ${glanceHtml(g)}
     ${contractsHtml(g)}
     ${ideasHtml(g)}
+    ${surveyHtml(g)}
+    ${infoReqHtml(g)}
+    ${impasseHtml(g)}
+    ${grievHtml(g)}
+    ${organizeHtml(g)}
+    ${rightsHtml(g)}
     <div class="sec"><h3>Students per staff member <small>${yr}</small></h3>${staffFlags(g)}${staffGapHTML(g)}<div class="rows">${ratios}</div>
       <p class="note">Shorter bars are better. Black tick = professional recommendation; grey tick = the median Illinois district. Shaded rows are short of the guideline or of the typical Illinois district of the same kind; administrators are flagged when there are fewer students per administrator than in the typical district (enrollment-weighted median of elementary, high school or unit districts).</p></div>
     <div class="sec"><h3>Money and staff <small>${yr}${EBF.fy?` · EBF FY ${EBF.fy}`:""}</small></h3><div class="stats">${sp.join("")}</div></div>
     ${salaryHtml(g)}
     ${peerHtml(g)}
     ${insHtml(g)}
+    ${adminRaiseHtml(g)}
     ${staffHtml(g)}
     ${payHtml(g)}
     ${costHtml(g)}
+    ${answersHtml(g)}
     ${evidHtml(g)}
     ${levyHtml(g)}
     ${ebfHistHtml(g)}
@@ -1829,6 +1848,14 @@ function insAll(pre) {
 const SECS = [
   ["Union contracts", "contracts", "Contracts", "The contracts this district posts online for each employee group, and when they expire.", 1],
   ["Model language and ideas", "ideas", "Model language & ideas", "Each union contract: its model language, and protections other Illinois unions have won that it doesn’t have yet.", 1],
+  ["Member survey", "survey", "Member survey", "Survey members, then turn the results into a ranked list of bargaining priorities.", 0],
+  ["Information request", "inforeq", "Information request", "A letter asking the board for the information the union needs to bargain. The board has to answer.", 0],
+  ["Impasse and strike", "impasse", "Impasse timeline", "The legal steps if talks stall: mediation, public posting of final offers, and when a strike is legal.", 0],
+  ["Grievances", "griev", "Grievances", "This contract’s grievance procedure, a tracker and a grievance form.", 0],
+  ["Organizing", "organize", "Organizing", "Employee groups in this district with no posted union contract.", 0],
+  ["Know your rights", "rights", "Know your rights", "Your rights under Illinois labor law, in plain language.", 0],
+  ["Answering the board", "answers", "Answering the board", "The board’s usual arguments against raises, answered with this district’s own numbers.", 1],
+  ["Administrator vs. staff raises", "adminraise", "Admin vs. staff raises", "How fast administrators’ pay grew compared with teachers’.", 1],
   ["Students per staff", "ratios", "Staffing ratios", "How many students each teacher, counselor, nurse and other staff member serves. Fewer is better.", 0],
   ["Money and staff", "money", "Money", "Spending per student, average pay, and how close state funding gets the district to what Illinois says it needs.", 0],
   ["Teacher salary schedule", "salary", "Salaries", "What teachers earn by step (years) and lane (education), and whether raises kept up with inflation.", 1],
@@ -1851,8 +1878,8 @@ const SECS = [
   ["Notes and sources", "notes", "Notes & sources", "Where each figure on this page came from, and anything to know before quoting it.", 0],
 ];
 // The five groups the district page is split into (tabs at the top of each district)
-const GROUPS = [["contracts","Contracts",["contracts","ideas","supt","admin","ielrb"]], ["paybn","Pay & benefits",["salary","peers","insurance","cost"]],
-  ["staff","Staffing",["ratios","staffing"]], ["money","District money",["money","pay","levy","ebf","afr","budget","trends"]], ["evid","Evidence & news",["evid","news","goodnews","notes"]]];
+const GROUPS = [["contracts","Contracts",["contracts","ideas","supt","admin"]], ["tools","Union tools",["survey","inforeq","impasse","griev","organize","rights","ielrb"]], ["paybn","Pay & benefits",["salary","peers","insurance","adminraise","cost"]],
+  ["staff","Staffing",["ratios","staffing"]], ["money","District money",["money","pay","levy","ebf","afr","budget","trends"]], ["evid","Evidence & answers",["answers","evid","news","goodnews","notes"]]];
 const grpOf = key => (GROUPS.find(x => x[2].includes(key)) || GROUPS[4])[0];
 const GSEL = {}, OPENST = {};
 const secFor = title => SECS.find(x => title.toLowerCase().startsWith(x[0].toLowerCase()));
@@ -1918,6 +1945,7 @@ function enhanceCards() {
     }
     setGroup(g, GSEL[g] || "contracts");
     glossify(card);
+    irRun(g); imRun(g); survRun(g);
   });
 }
 // ---------------------------------------------------------------- glossary: tap a dotted-underlined term for a plain-language meaning
@@ -2002,6 +2030,7 @@ function glanceHtml(g) {
   if (lr) { const gap = lr.ba - lr.inf;
     out.push(link("salary", `Schedule raise for ${syLab(lr.yr)}: <b>${pct(lr.ba)}</b> vs. inflation of ${pct(lr.inf)}${lr.est?" (estimated)":""} — ${Math.abs(gap) < 0.25 ? "about even with prices" : gap > 0 ? "ahead of prices" : "<b>behind prices</b>"}.`)); }
   { const t = turnCost(g); if (t && t.cost >= 100000) out.push(link("evid", `Teacher turnover costs the district about <b>${$M(t.cost)} a year</b> to replace roughly ${fmt(Math.round(t.leave))} teachers who leave.`)); }
+  { const n = (answersHtml(g).match(/var\(--good\)/g)||[]).length; if (n) out.push(link("answers", `<b>${n} of the board’s usual arguments</b> can be answered with this district’s own numbers.`)); }
   { const st = (IDEA.ideas||[]).filter(it => (it.m||[]).some(m => m[0] === g)); if (st.length) out.push(link("ideas", `★ This district’s contract is <b>model language</b> for other unions on ${st.map(i=>esc(i.t).toLowerCase()).join(", ")}.`)); }
   { const r = IDEA.d?.[g]||[], ids = new Set(r.flatMap(x=>x[4])), it = (IDEA.ideas||[]).filter(i=>ids.has(i.id)); if (it.length) out.push(link("ideas", `<b>${it.length} protections</b> other Illinois unions have won are not in this district’s contract, including ${it.slice(0,2).map(i=>esc(i.t).toLowerCase()).join(" and ")}.`)); }
   { const f = famShare(g); if (f && f.pct > EVID.kff.fam + 5) out.push(link("evid", `Teachers pay <b>${fmt(f.pct,0)}%</b> of the family health premium, versus about ${fmt(EVID.kff.fam,0)}% for the typical U.S. worker.`)); }
@@ -2054,6 +2083,272 @@ function famShare(g) {   // what a teacher pays toward family coverage: PPO firs
   if (fr) return {pct: fr.employee/fr.premium*100, emp: fr.employee, prem: fr.premium, plan: fr.plan};
   const b = ins(g, "Teachers", "family"); return b != null ? {pct: 100-b} : null;
 }
+// ================================================================ union tools
+// ---------------------------------------------------------------- answers to the board's usual arguments, from this district's own numbers
+function answersHtml(g) {
+  const A = [], c = costParts(g), one = c.pay ? c.pay*(1+ONCOST)/100 : null, a = AFR.d?.[g];
+  const L = (key, t) => `<a href="#s-${g}-${key}" data-sec="s-${g}-${key}">${t}</a>`;
+  // 1. "We can't afford it."
+  if (a?.fb != null && a?.exp) { const mo = a.fb/a.exp*12, extra = a.fb - a.exp/6;
+    if (mo >= 2) A.push(["We can’t afford it.", `The district holds <b>${$M(a.fb)}</b> in reserves — <b>${fmt(mo,1)} months</b> of spending, above the two months the Government Finance Officers Association recommends.${c.sur>0?` It has run an average operating <b>surplus of ${$M(c.sur)} a year</b> (${c.surN} year${c.surN===1?"":"s"}).`:""}${one&&extra>0?` A 1% raise costs about ${$M(one)} a year; the reserves above the two-month benchmark (${$M(extra)}) would cover it for about <b>${fmt(Math.floor(extra/one))} years</b> on their own.`:""} ${L("pay","Ability to pay")}`, 1]);
+    else A.push(["We can’t afford it.", `Be ready: reserves are ${$M(a.fb)}, about ${fmt(mo,1)} months of spending — under the two-month benchmark.${c.sur>0?` Point instead to the average operating surplus of <b>${$M(c.sur)} a year</b>.`:" Focus on new state money and the levy below."} ${L("pay","Ability to pay")}`, c.sur>0?1:0]); }
+  else if (c.sur > 0) A.push(["We can’t afford it.", `The district has run an average operating <b>surplus of ${$M(c.sur)} a year</b> (${c.surN} year${c.surN===1?"":"s"}, ${esc(c.surSrc)}).${one?` That alone would pay for a raise of about <b>${fmt(c.sur/one,1)}%</b>.`:""} ${L("pay","Ability to pay")}`, 1]);
+  // 2. "The tax cap limits us."
+  const rows = levyRows(g), pt = ptell();
+  if (a?.ptell && pt) {
+    const ok = (x,p) => p && x.ty===p.ty+1 && !x.dup && !p.dup;
+    const lows = rows.filter((x,i) => { const p = rows[i-1], cap = capFor(x.ty); return ok(x,p) && cap!=null && (x.ext/p.ext-1)*100 < cap - 0.5; }).map(x => x.ty);
+    A.push(["The tax cap limits us.", `The tax cap still lets the operating levy grow <b>${fmt(pt.cap,1)}%</b> for the ${pt.levy} levy, plus taxes on new construction${c.levy?` — about <b>${$M(c.levy)}</b> more a year before new property`:""}.${lows.length?` In ${lows.join(" and ")} the board <b>levied less than the cap allowed</b>, leaving money uncollected.`:""} ${L("levy","Levy check")}`, 1]); }
+  else if (a && a.ptell === false) A.push(["The tax cap limits us.", `This district is <b>not under the tax cap</b>. Its levy is limited by legal maximum tax rates, not by inflation. ${L("levy","Levy check")}`, 1]);
+  // 3. "State funding is uncertain."
+  const e = EBF.d?.[g];
+  if (e) { let tot = 0; Object.values(EBH.y||{}).forEach(y => { const r = y[g]; if (r?.[2] > 0) tot += r[2]; });
+    A.push(["State funding is uncertain.", `New Evidence-Based Funding is added to the district’s base permanently, so it keeps arriving every year after.${e[6]>0?` This district got <b>${bigMoney(e[6])}</b> in new state money this year`:""}${tot>0?`${e[6]>0?", and":" It has received"} <b>${bigMoney(tot)}</b> in increases over the years on file`:""}. It is a Tier ${e[5]} district at ${Math.round(e[3]*100)}% of adequacy${e[5]<=2?" — the tiers that get new money first":". Be ready: Tier 3 and 4 districts get little new state money, so lean on local revenue, reserves and surpluses"}. ${L("ebf","State funding")}`, e[5]<=2 ? 1 : 0]); }
+  // 4. "Insurance costs keep rising."
+  const f = famShare(g);
+  if (f) A.push(["Health insurance costs keep going up.", f.pct > EVID.kff.fam + 2 ? `Teachers here already pay <b>${fmt(f.pct,0)}%</b> of the family premium${f.emp!=null?` (${m$(f.emp)} a month)`:""}. Workers nationally pay about <b>${fmt(EVID.kff.fam,0)}%</b> (KFF ${EVID.kff.y}). Rising premiums are a reason for the board to pay more, not less. ${L("insurance","Insurance")}` : `Be ready: teachers pay about ${fmt(f.pct,0)}% of the family premium, near or below the ${fmt(EVID.kff.fam,0)}% national average. Ask for the claims experience and renewal letter to test the increase. ${L("inforeq","Information request")}`, f.pct > EVID.kff.fam + 2 ? 1 : 0]);
+  // 5. "Our pay is already competitive."
+  const ps = peers(g), st = ps.length ? peerStats(g, ps) : [];
+  const pay = st.filter(x => /BA start|MA maximum|Average teacher salary/.test(x.lab)), low = pay.filter(x => x.rank > Math.ceil(x.n/2));
+  if (pay.length) A.push(["Our pay is already competitive.", low.length ? `Among ${ps.length} comparable districts, this district ranks ${low.map(x => `<b>${ord(x.rank)} of ${x.n}</b> for ${x.lab.toLowerCase()} (${x.f(x.v)} vs. median ${x.f(x.med)})`).join("; ")}. ${L("peers","Comparables")}` : `Be ready: pay ranks in the top half of comparable districts. Argue from buying power, workload and turnover instead. ${L("salary","Salaries")}`, low.length ? 1 : 0]);
+  // 6. "Enrollment is falling."
+  const en = hist(g,"enr"), sp = hist(g,"oepp");
+  if (en.length > 1) { const ce = (en[en.length-1][1]/en[0][1]-1)*100;
+    if (ce < -2) { const cs = sp.length > 1 ? (sp[sp.length-1][1]/sp[0][1]-1)*100 : null, ca = chg(g,"sala");
+      A.push(["Enrollment is falling.", `Enrollment fell ${pct(ce)} from ${en[0][0]} to ${en[en.length-1][0]}${cs!=null?`, but spending per student rose <b>${pct(cs)}</b>`:""}${ca!=null?` and average administrator pay rose <b>${pct(ca)}</b>`:""}. Fewer students has not meant less money to spend on each one. ${L("trends","Trends")}`, 1]); } }
+  // 7. "We need the money elsewhere" — administrators' raises
+  const ar = adminVs(g);
+  if (ar && ar.adm != null && ar.tch != null && ar.adm > ar.tch + 1) A.push(["We need to hold the line on raises.", `The board didn’t hold the line for administrators: average administrator pay rose <b>${pct(ar.adm)}</b> from ${ar.y0} to ${ar.y1}, while average teacher pay rose <b>${pct(ar.tch)}</b>. ${L("adminraise","Administrator vs. staff raises")}`, 1]);
+  if (!A.length) return "";
+  return `<div class="sec"><h3>Answering the board <small>this district’s own numbers</small></h3>
+    ${A.map(([q, t, good]) => `<div style="margin:8px 0;padding:10px 12px;border-radius:8px;border-left:4px solid ${good?"var(--good)":"var(--warn)"};background:${good?"var(--goodbg)":"var(--warnbg)"}"><b>When the board says: “${esc(q)}”</b><p style="margin:4px 0 0">${t}</p></div>`).join("")}
+    <p class="note">Green = the numbers answer the argument. Yellow = be ready, the numbers here favor the board, so lead with something else. All figures come from the sections linked; check them before quoting.</p></div>`;
+}
+// ---------------------------------------------------------------- administrator vs. staff raises
+function adminVs(g) {
+  const hs = hist(g,"salt"), ha = hist(g,"sala"); if (hs.length < 2 || ha.length < 2) return null;
+  const ys = hs.map(x=>x[0]).filter(y => ha.some(z=>z[0]===y)); if (ys.length < 2) return null;
+  const y0 = ys[0], y1 = ys[ys.length-1], v = (h,y) => h.find(x=>x[0]===y)[1];
+  return {y0, y1, t0: v(hs,y0), t1: v(hs,y1), a0: v(ha,y0), a1: v(ha,y1), tch: (v(hs,y1)/v(hs,y0)-1)*100, adm: (v(ha,y1)/v(ha,y0)-1)*100, inf: cpiChg(y0-1, y1-1)};
+}
+function adminRaiseHtml(g) {
+  const r = adminVs(g), ad = ADM.d?.[g], s = SUPT[g]; const rows = [];
+  if (r) { rows.push(["Average teacher salary", r.t0, r.t1, r.tch], ["Average administrator salary", r.a0, r.a1, r.adm]); }
+  let sup = null;
+  if (ad?.y) { const ys = Object.keys(ad.y).sort().filter(y => ad.y[y].sup?.base); if (ys.length > 1) { const a = ad.y[ys[0]], b = ad.y[ys[ys.length-1]];
+    sup = {y0: ys[0], y1: ys[ys.length-1], b0: a.sup.base, b1: b.sup.base, t0: a.sup.tot, t1: b.sup.tot, tb0: a.tb, tb1: b.tb}; } }
+  if (!rows.length && !sup && !s?.salary) return "";
+  const tr = rows.map(([l,a,b,c]) => `<tr><td>${l}</td><td class="num">${money(a)}</td><td class="num">${money(b)}</td><td class="num"><b>${pct(c)}</b></td></tr>`).join("")
+    + (sup ? `<tr><td>Superintendent base salary (${syLab(+sup.y0-1)} → ${syLab(+sup.y1-1)})</td><td class="num">${money(sup.b0)}</td><td class="num">${money(sup.b1)}</td><td class="num"><b>${pct((sup.b1/sup.b0-1)*100)}</b></td></tr>` : "")
+    + (sup?.tb0 && sup?.tb1 ? `<tr><td>Average teacher base salary (same years)</td><td class="num">${money(sup.tb0)}</td><td class="num">${money(sup.tb1)}</td><td class="num"><b>${pct((sup.tb1/sup.tb0-1)*100)}</b></td></tr>` : "")
+    + (r?.inf != null ? `<tr><td>Inflation (CPI-U), ${r.y0}–${r.y1}</td><td></td><td></td><td class="num">${pct(r.inf)}</td></tr>` : "");
+  let lead = "";
+  if (r) { const gap = r.adm - r.tch;
+    lead = gap > 1 ? `<p style="margin:0 0 8px">From ${r.y0} to ${r.y1}, average administrator pay rose <b>${pct(r.adm)}</b> and average teacher pay rose <b>${pct(r.tch)}</b>. If teachers’ pay had grown at the administrators’ rate, the average teacher would earn about <b>${money(r.t0*(1+r.adm/100) - r.t1)} more</b> a year today.</p>`
+      : gap < -1 ? `<p style="margin:0 0 8px">From ${r.y0} to ${r.y1}, average teacher pay (${pct(r.tch)}) grew faster than average administrator pay (${pct(r.adm)}).</p>`
+      : `<p style="margin:0 0 8px">From ${r.y0} to ${r.y1}, teacher and administrator pay grew at about the same rate (${pct(r.tch)} and ${pct(r.adm)}).</p>`; }
+  return `<div class="sec"><h3>Administrator vs. staff raises <small>Report Cards${sup?", ISBE salary reports":""}</small></h3>${lead}
+    ${tr?`<table class="trend"><thead><tr><th></th><th>Start</th><th>Latest</th><th>Change</th></tr></thead><tbody>${tr}</tbody></table>`:""}
+    ${s?.salary?`<p style="margin:8px 0 0">The superintendent’s current contract pays <b>${money(s.salary)}</b> (${syLab(s.salary_year)})${s.raise?`, with raises of ${esc(s.raise)}`:""}. ${`<a href="#s-${g}-supt" data-sec="s-${g}-supt">Superintendent contract</a>`}</p>`:""}
+    <p class="note">Averages change when staff retire or are hired, so compare them with the salary schedule raises too. Administrator figures are the Report Card’s average administrator salary.</p></div>`;
+}
+// ---------------------------------------------------------------- member survey and bargaining priorities
+const SURV = [["raise","Raises on the salary schedule","salary"],["steps","Step and lane movement","salary"],["ins","Health insurance cost","insurance"],["class","Class size and caseloads","ratios"],["prep","Planning time","contracts"],["work","Workload, meetings and paperwork","contracts"],["safety","Student behavior and staff safety","contracts"],["cover","Covering classes and the sub shortage","staffing"],["leave","Sick, personal and family leave","contracts"],["retire","Retirement (incentives, Tier 2, retiree health)","contracts"],["staff","Hiring more staff (aides, counselors, nurses)","ratios"]];
+function surveyItems(g) {
+  const rows = IDEA.d?.[g]||[], r = rows.find(x => x[0]==="Teachers") || rows[0], BY = Object.fromEntries((IDEA.ideas||[]).map(i=>[i.id,i]));
+  const extra = (r?.[4]||[]).slice(0,6).map(id => BY[id]).filter(Boolean).map(it => [`i_${it.id}`, it.t, "ideas", it.id]);
+  return [...SURV, ...extra];
+}
+function surveyText(g) {
+  const it = surveyItems(g), v = D[g];
+  return `${v.n} — member bargaining survey
+
+Your answers help the bargaining team decide what to fight for. Individual answers are kept confidential by the union.
+
+1. Which employee group are you in? (Teacher / Paraprofessional / Support staff / Other)
+2. How many years have you worked in the district?
+3. Pick the THREE issues that matter most to you in the next contract:
+${it.map(x => `   [ ] ${x[1]}`).join("\n")}
+   [ ] Other: ____________
+4. Rate each issue from 1 (not important) to 5 (very important):
+${it.map(x => `   ${x[1]}: 1  2  3  4  5`).join("\n")}
+5. What one change would make the biggest difference in your work?
+6. Would you take part in actions to support the bargaining team (wear union colors, attend a board meeting, sign a petition)? Yes / Maybe / No
+7. Would you like to help the bargaining or communications team? Yes / No — if yes, your name and personal email or phone:
+`;
+}
+function surveyHtml(g) {
+  const it = surveyItems(g), saved = (() => { try { return JSON.parse(localStorage.getItem("surv_"+g)||"{}"); } catch(e) { return {}; } })();
+  return `<div class="sec"><h3>Member survey and priorities <small>ask members, then rank what to bargain for</small></h3>
+    <p style="margin:0 0 8px"><b>1. Survey members.</b> Copy the survey into Google Forms or Microsoft Forms, or print it. It includes the protections this district’s contract is missing.</p>
+    <div class="acts" style="margin:0 0 12px"><button class="btn" type="button" onclick="survCopy('${g}',this)">Copy the survey</button><button class="btn" type="button" onclick="survPrint('${g}')">Print the survey</button></div>
+    <p style="margin:0 0 6px"><b>2. Enter the results</b> — the percent of members who picked each issue in their top three:</p>
+    <div class="tblwrap" style="border:0"><table class="trend"><tbody>${it.map(([k,l]) => `<tr><td>${esc(l)}</td><td class="num"><input id="sv-${g}-${k}" inputmode="decimal" value="${saved[k]??""}" placeholder="%" aria-label="${esc(l)}, percent" style="width:64px" oninput="survRun('${g}')"></td></tr>`).join("")}</tbody></table></div>
+    <div id="svo-${g}" style="margin-top:10px"></div>
+    <p class="note">Results are saved in this browser only. The survey has no tracking; collect answers with your own form tool.</p></div>`;
+}
+function survCopy(g, b) { const t = surveyText(g); (navigator.clipboard?.writeText(t) || Promise.reject()).then(() => { const o = b.textContent; b.textContent = "Copied ✓"; setTimeout(()=>b.textContent=o, 1800); }, () => prompt("Copy the survey:", t)); }
+function survPrint(g) { const w = window.open("", "_blank"); if (!w) return alert("Allow pop-ups for this site, then try again.");
+  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Member survey — ${esc(D[g].n)}</title><style>body{font:14px/1.6 system-ui,sans-serif;max-width:720px;margin:24px auto;white-space:pre-wrap}</style></head><body>${esc(surveyText(g))}<script>setTimeout(function(){print()},400)<\/script></body></html>`); w.document.close(); }
+function survRun(g) {
+  const it = surveyItems(g), vals = {}; it.forEach(([k]) => { const v = parseFloat(document.getElementById(`sv-${g}-${k}`)?.value); if (!isNaN(v)) vals[k] = v; });
+  try { localStorage.setItem("surv_"+g, JSON.stringify(vals)); } catch(e) {}
+  const out = document.getElementById("svo-"+g); if (!out) return;
+  const ranked = it.filter(([k]) => vals[k] != null).sort((a,b) => vals[b[0]] - vals[a[0]]);
+  if (!ranked.length) { out.innerHTML = ""; return; }
+  out.innerHTML = `<p style="margin:0 0 6px"><b>3. Your bargaining priorities</b>, most-picked first, with the evidence or model language to back each one:</p><ol style="margin:0;padding-left:1.3rem">${ranked.map(([k,l,sec,id]) => `<li style="margin:4px 0">${esc(l)} — <b>${fmt(vals[k],0)}%</b> · ${id ? `<a href="#s-${g}-ideas" onclick="openSec('s-${g}-ideas');return false">model language</a>` : `<a href="#s-${g}-${sec}" data-sec="s-${g}-${sec}">evidence</a>`}${vals[k] >= 50 ? ' <span class="tag cur">majority</span>' : ""}</li>`).join("")}</ol>`;
+}
+// ---------------------------------------------------------------- information request letter (duty to bargain, IELRA 14(a)(5))
+const INFOREQ = [
+  ["roster", 1, "A current list of bargaining unit members with each person’s position, FTE, step and lane (or hourly rate), date of hire and building."],
+  ["ins", 1, "Health, dental and vision insurance: premiums and rates by tier for this plan year and next, the most recent renewal letter, and enrollment by plan and tier."],
+  ["claims", 1, "Insurance claims experience for the last three plan years, and any broker, consultant or stop-loss reports."],
+  ["budget", 1, "The current budget, the audited Annual Financial Reports for the last three years, and any multi-year financial projections."],
+  ["cost", 1, "The board’s costing of the current contract and of every proposal on the table, with the method and assumptions used."],
+  ["admin", 1, "Salaries, raises and benefits for administrators and non-union employees for the last three years."],
+  ["subs", 0, "Substitute costs, unfilled positions and class coverage for the current and last school year."],
+  ["stip", 0, "Every extra-duty and stipend position, who holds it, and what it pays."],
+  ["enr", 0, "Enrollment projections and staffing plans for the next two school years."],
+  ["class", 0, "Class sizes and caseloads by building, grade and section."],
+  ["leave", 0, "Retirement and resignation notices received for the end of this school year."],
+];
+function infoReqHtml(g) {
+  const docs = (CON.d?.[g]?.docs||[]).filter(d => d.k==="cba" && !d.gone), t = docs.find(d => d.unit==="Teachers") || docs[0];
+  const units = [...new Set(docs.map(d => d.unit))];
+  return `<div class="sec"><h3>Information request for bargaining <small>the board must answer — IELRA 14(a)(5)</small></h3>
+    <p style="margin:0 0 8px">Under the Illinois Educational Labor Relations Act, the board’s duty to bargain in good faith includes giving the union relevant information it asks for. This is separate from FOIA. Pick what to ask for and the letter fills in below.</p>
+    <div class="foia"><div class="two" style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <label>Union<input id="ir-u-${g}" value="${esc(t?.un||"")}" oninput="irRun('${g}')"></label>
+      <label>Employee group<select id="ir-g-${g}" onchange="irRun('${g}')">${(units.length?units:["Teachers"]).map(u=>`<option>${esc(u)}</option>`).join("")}</select></label>
+      <label>Your name and title<input id="ir-n-${g}" placeholder="e.g. Jane Doe, Local President" oninput="irRun('${g}')"></label>
+      <label>Answer requested within (days)<input id="ir-d-${g}" value="14" inputmode="numeric" oninput="irRun('${g}')"></label></div>
+    <fieldset style="margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:8px 10px"><legend style="font-size:.9rem">Information to request</legend>
+      ${INFOREQ.map(([k,on,t]) => `<label style="display:flex;gap:8px;align-items:flex-start;margin:4px 0;font-size:.9rem"><input type="checkbox" id="ir-${k}-${g}" ${on?"checked":""} onchange="irRun('${g}')">${esc(t)}</label>`).join("")}
+      <label style="display:block;margin-top:6px;font-size:.9rem">Anything else<textarea id="ir-x-${g}" rows="2" style="width:100%" oninput="irRun('${g}')"></textarea></label></fieldset>
+    <textarea id="ir-l-${g}" rows="14" style="width:100%;font:13px/1.5 system-ui,sans-serif" aria-label="Letter"></textarea>
+    <div class="acts" style="margin:8px 0 0"><button class="btn" type="button" onclick="irCopy('${g}',this)">Copy the letter</button><a class="btn" id="ir-m-${g}" href="#">Email it</a><button class="btn" type="button" onclick="irPrint('${g}')">Print</button></div></div>
+    <p class="note">Send it by email and keep a copy. Ask in writing, and follow up if there is no answer. If the board refuses or ignores a good-faith request for relevant information, the union can file an unfair labor practice charge with the IELRB — the Board can’t remedy conduct more than 6 months before the charge is filed. Not legal advice; check with your IFT field service director.</p></div>`;
+}
+function irRun(g) {
+  const v = id => document.getElementById(`ir-${id}-${g}`), el = v("l"); if (!el) return;
+  const due = new Date(Date.now() + (parseInt(v("d").value)||14)*864e5).toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"});
+  const items = INFOREQ.filter(([k]) => v(k)?.checked).map(([,,t]) => t); if (v("x").value.trim()) items.push(v("x").value.trim());
+  const un = v("u").value.trim() || "[union name]", gr = v("g").value, nm = v("n").value.trim() || "[name, title]";
+  el.value = `${new Date().toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"})}
+
+Superintendent
+${D[g].n}
+
+Re: Request for information for collective bargaining
+
+Dear Superintendent:
+
+On behalf of the ${un}, the exclusive bargaining representative of the ${gr.toLowerCase()} of ${D[g].n}, I request the information listed below. The union needs it to prepare for and carry out collective bargaining and to administer the contract.
+
+Under the Illinois Educational Labor Relations Act, the district’s duty to bargain in good faith (115 ILCS 5/14(a)(5)) includes providing relevant information requested by the exclusive representative. This request is in addition to, and separate from, any request under the Freedom of Information Act.
+
+${items.map((t,i) => `${i+1}. ${t}`).join("\n")}
+
+Please provide the information electronically by ${due}. If any item does not exist in the form requested, please provide what you have and let me know, so we can discuss it. If you believe any item is not relevant, please tell me which one and why, so we can resolve it promptly.
+
+Thank you.
+
+Sincerely,
+${nm}
+${un}`;
+  const m = v("m"); if (m) m.href = `mailto:?subject=${encodeURIComponent(`Request for information for collective bargaining — ${un}`)}&body=${encodeURIComponent(el.value)}`;
+}
+function irCopy(g, b) { const t = document.getElementById(`ir-l-${g}`).value; (navigator.clipboard?.writeText(t) || Promise.reject()).then(() => { const o = b.textContent; b.textContent = "Copied ✓"; setTimeout(()=>b.textContent=o, 1800); }, () => prompt("Copy the letter:", t)); }
+function irPrint(g) { const t = document.getElementById(`ir-l-${g}`).value, w = window.open("", "_blank"); if (!w) return alert("Allow pop-ups for this site, then try again.");
+  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Information request</title><style>body{font:14px/1.6 Georgia,serif;max-width:680px;margin:40px auto;white-space:pre-wrap}</style></head><body>${esc(t)}<script>setTimeout(function(){print()},400)<\/script></body></html>`); w.document.close(); }
+// ---------------------------------------------------------------- impasse and strike timeline (outside Chicago: 115 ILCS 5/12(a), (a-5) and 5/13(b))
+function impasseHtml(g) {
+  const docs = (CON.d?.[g]?.docs||[]).filter(d => d.k==="cba" && !d.gone && d.y), t = docs.find(d => d.unit==="Teachers") || docs[0];
+  const chi = g === "1709930";
+  const end = t?.y?.[1] || syEnd;
+  return `<div class="sec"><h3>Impasse and strike timeline <small>Illinois law, outside Chicago</small></h3>
+    ${chi ? `<p><b>Chicago Public Schools follows different rules</b> (fact-finding and a strike authorization vote under Section 13). The dates below don’t apply.</p>` : ""}
+    <p style="margin:0 0 8px">Enter the first day of school${t?` after the ${esc(t.unit)} contract ends in ${end}`:""} and, once it’s set, the first mediation session. The legal deadlines fill in.</p>
+    <div class="calc" style="display:flex;flex-wrap:wrap;gap:10px"><label>First day of school <input type="date" id="im-s-${g}" value="${end}-08-19" onchange="imRun('${g}')"></label>
+      <label>First mediation session <input type="date" id="im-m-${g}" onchange="imRun('${g}')"></label></div>
+    <div id="im-o-${g}" style="margin-top:10px"></div>
+    <p style="margin:10px 0 4px"><b>A strike is legal only when all of these are true</b> (115 ILCS 5/13(b)):</p>
+    <ul class="plain"><li>The employees are represented by an exclusive bargaining representative.</li><li>Mediation has been used without success, and at least 14 days have passed since the IELRB made the parties’ final offers public.</li><li>At least 10 days have passed since the union gave written notice of intent to strike to the district, the regional superintendent and the IELRB (10 calendar days, not counting the day it is given).</li><li>The contract has expired or been terminated.</li><li>The two sides have not agreed to send the open issues to binding arbitration.</li></ul>
+    <p class="note">Sources: <a href="https://ilga.gov/legislation/ilcs/documents/011500050K12.htm" target="_blank" rel="noopener">115 ILCS 5/12 (mediation and public posting) ↗</a> · <a href="https://lig.ilga.gov/legislation/ilcs/documents/011500050K13.htm" target="_blank" rel="noopener">115 ILCS 5/13 (strikes) ↗</a> · <a href="https://ilga.gov/commission/jcar/admincode/080/080011300000400R.html" target="_blank" rel="noopener">IELRB rule on the notice of intent to strike ↗</a>. Earliest legal dates only; most settlements come long before. See <a href="#" onclick="sel=[];sync();setTimeout(()=>openPanel('pn-set'),300);return false">recent settlements</a> for what nearby districts won. Not legal advice; work with your IFT field service director.</p></div>`;
+}
+function imRun(g) {
+  const out = document.getElementById(`im-o-${g}`); if (!out) return;
+  const sv = document.getElementById(`im-s-${g}`).value, mv = document.getElementById(`im-m-${g}`).value; if (!sv) { out.innerHTML = ""; return; }
+  const d = s => new Date(s+"T12:00:00"), add = (x,n) => new Date(x.getTime() + n*864e5), f = x => x.toLocaleDateString("en-US",{weekday:"short",month:"long",day:"numeric",year:"numeric"});
+  const S = d(sv), M = mv ? d(mv) : add(S,-45), est = !mv;
+  const rows = [[add(S,-90), "If there is no agreement, both sides tell the IELRB where talks stand. From now on either side may ask for mediation."],
+    [add(S,-45), "If no one has asked for mediation, the IELRB must start it."],
+    [M, `First mediation session${est?" (assumed — enter the real date above)":""}.`],
+    [add(M,15), "Either side, or the mediator, may start the public posting of final offers."],
+    [add(M,22), "Each side’s final offer and cost summary is due to the mediator, the IELRB and the other side (7 days after posting starts)."],
+    [add(M,29), "The IELRB posts both offers on its website; the district notifies the news media (7 days later)."],
+    [add(M,33), "Last day to give the 10-day notice of intent to strike for the earliest date below (notice can be given earlier)."],
+    [add(M,43), "<b>Earliest day a strike could legally begin</b> (14 days after the offers are posted), if every condition below is met."]];
+  out.innerHTML = `<ol style="margin:0;padding-left:1.3rem">${rows.sort((a,b)=>a[0]-b[0]).map(([x,t]) => `<li style="margin:5px 0"><b>${f(x)}</b> — ${t}</li>`).join("")}</ol>
+    <p class="note">Assumes posting is started on the first day allowed and each step takes its full time. If the board or mediator starts posting later, every later date moves back.</p>`;
+}
+// ---------------------------------------------------------------- grievances: the contract's procedure and a tracker
+let GRV = null;
+function grievHtml(g) {
+  const rows = (GRV?.d?.[g] || []).slice(0, 3);
+  return `<div class="sec"><h3>Grievances <small>the contract’s procedure and a tracker</small></h3>
+    ${rows.length ? `<p style="margin:0 0 6px">Where this district’s contracts describe the grievance procedure (picked automatically — open the page to read the full steps and deadlines):</p>${rows.map(([u,a,b,p,txt,url]) => `<div style="margin:6px 0;padding:8px 10px;border-left:3px solid var(--acc);background:var(--soft);border-radius:4px;font-size:.88rem"><b>${esc(u)} contract${a&&b?` ${a}–${b}`:""}</b> · <a href="${esc(url)}#page=${p}" target="_blank" rel="noopener">page ${p} ↗</a><br>${esc(txt)}</div>`).join("")}` : `<p class="note">${GRV ? "No grievance procedure was found in this district’s posted contracts." : "Loading the contract’s grievance language…"}</p>`}
+    <p style="margin:10px 0 6px"><b>Keep every grievance on track.</b> Deadlines in a grievance procedure are strict: miss one and the grievance can be lost.</p>
+    <div class="acts" style="margin:0 0 8px"><button class="btn" type="button" onclick="grvCsv('${g}')">Download the grievance tracker (opens in Excel or Google Sheets)</button><button class="btn" type="button" onclick="grvForm('${g}')">Print a grievance form</button></div>
+    <ul class="plain"><li>Write down the date the problem happened or when the member learned of it — the clock usually starts then.</li><li>Members have the right to a union representative in an investigatory meeting that could lead to discipline, but they have to ask for one (Weingarten rights).</li><li>If the board breaks labor law rather than the contract (for example, refuses to bargain or retaliates for union activity), the union can file an unfair labor practice charge with the IELRB. The Board can’t remedy conduct more than 6 months before the charge is filed.</li></ul></div>`;
+}
+function grvCsv(g) {
+  const h = ["#","Date of the problem","Date filed","Member(s)","Building","Contract article(s) violated","What happened","Remedy sought","Current step","Step 1 due","Step 1 answer","Step 2 due","Step 2 answer","Step 3 due","Step 3 answer","Arbitration demand due","Status","Union representative","Notes"];
+  const csv = "\ufeff" + h.join(",") + "\n" + Array.from({length:25}, (_,i) => [i+1, ...h.slice(1).map(()=>"")].join(",")).join("\n");
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], {type:"text/csv"})); a.download = `Grievance tracker - ${D[g].n.replace(/[^\w ]+/g,"")}.csv`; a.click();
+}
+function grvForm(g) { const w = window.open("", "_blank"); if (!w) return alert("Allow pop-ups for this site, then try again.");
+  const L = (t,h=1) => `<p><b>${t}</b></p>${'<div style="border-bottom:1px solid #999;height:26px"></div>'.repeat(h)}`;
+  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Grievance form</title><style>body{font:14px/1.4 system-ui,sans-serif;max-width:720px;margin:28px auto}h1{font-size:20px}</style></head><body>
+  <h1>Grievance — ${esc(D[g].n)}</h1>${L("Union / local")}${L("Member(s) filing (name, position, building)",2)}${L("Date of the problem, or date the member learned of it")}${L("Contract article(s) and section(s) violated")}${L("What happened",5)}${L("Remedy sought",3)}${L("Step filed at, and to whom")}${L("Union representative and signature")}${L("Member signature and date")}${L("Received by (district) and date")}
+  <script>setTimeout(function(){print()},400)<\/script></body></html>`); w.document.close(); }
+// ---------------------------------------------------------------- organizing: employee groups with no posted contract
+const ORGG = [["Teachers", /^Teachers$/], ["Paraprofessionals or support staff", /Paraprofessional|Support staff|Secretarial|Other/], ["Custodial and maintenance", /Custodial|Support staff/], ["Transportation", /Transportation|Support staff/], ["Food service", /Food|Support staff/]];
+function orgGaps(g) { const units = (CON.d?.[g]?.docs||[]).filter(d => d.k==="cba" && !d.gone).map(d => d.unit||"");
+  return {units, miss: ORGG.filter(([,rx]) => !units.some(u => rx.test(u))).map(x => x[0])}; }
+function organizeHtml(g) {
+  const c = CON.d?.[g]; if (!c?.chk) return "";
+  const {units, miss} = orgGaps(g); if (!miss.length) return "";
+  return `<div class="sec"><h3>Organizing <small>employee groups with no posted contract</small></h3>
+    <p style="margin:0 0 6px">${units.length ? `The site found contracts for ${[...new Set(units)].map(u=>esc(u.toLowerCase())).join(", ")}, but <b>none for ${miss.map(m=>m.toLowerCase()).join(", ")}</b>.` : `The site found <b>no union contract posted</b> for any employee group in this district.`}</p>
+    <ul class="plain"><li>Those employees may not have a union — or the district may not be posting the contract. Either is worth knowing.</li><li>Ask for any contracts with a records request: <button type="button" class="lnk" onclick="foiaOpen('${g}')">Request missing records (FOIA)</button>.</li><li>Some groups may work for a contractor (bus companies, food service firms) rather than the district.</li><li>Employees choose a union by majority sign-up or an IELRB election. Talk with your IFT field service director about starting a campaign.</li></ul>
+    <p class="note">See <a href="#" onclick="sel=[];sync();setTimeout(()=>openPanel('pn-org'),300);return false">organizing leads statewide</a>.</p></div>`;
+}
+function orgAll() {
+  const el = document.getElementById("orgAll"); if (!el) return;
+  const cty = document.getElementById("orgCty")?.value || "", kind = document.getElementById("orgKind")?.value || "support";
+  const list = Object.keys(D).filter(g => CON.d?.[g]?.chk && CON.d[g].w && (!cty || D[g].c === cty)).map(g => ({g, ...orgGaps(g)}))
+    .filter(x => kind === "none" ? !x.units.length : kind === "support" ? x.units.length && x.miss.includes("Paraprofessionals or support staff") : x.miss.length)
+    .sort((a,b) => (D[b.g].e||0) - (D[a.g].e||0));
+  const ctys = [...new Set(Object.values(D).map(v=>v.c).filter(Boolean))].sort();
+  if (!document.getElementById("orgCty")) el.insertAdjacentHTML("beforebegin", `<div class="filters"><select id="orgKind" onchange="orgAll()" aria-label="Kind"><option value="support">Teachers have a contract, support staff don’t</option><option value="any">Any group without a posted contract</option><option value="none">No contract posted at all</option></select><select id="orgCty" onchange="orgAll()" aria-label="County"><option value="">All counties</option>${ctys.map(c=>`<option>${esc(c)}</option>`).join("")}</select></div>`);
+  el.innerHTML = `<p class="note" style="margin:0 0 8px">${fmt(list.length)} districts, largest first. Districts with websites have to post their union contracts, so a missing contract means either no union or a contract that isn’t posted.</p>
+    <ul class="cal">${list.slice(0,300).map(x => `<li><a href="#d=${x.g}">${esc(D[x.g].n)}</a> <small class="note">${esc(D[x.g].c)} Co. · ${fmt(D[x.g].e||0)} students · no posted contract for ${x.units.length ? x.miss.map(m=>m.toLowerCase()).join(", ") : "any group"}</small></li>`).join("")}</ul>${list.length>300?`<p class="note">Showing the 300 largest. Pick a county to see the rest.</p>`:""}`;
+}
+// ---------------------------------------------------------------- know your rights
+const RIGHTS = [
+  ["The right to a union", "The Illinois Constitution makes organizing and bargaining collectively a fundamental right (Article I, Section 25, approved by voters in 2022). Under the Illinois Educational Labor Relations Act, the union chosen by a majority is the exclusive representative of everyone in the unit on wages, hours and working conditions.", [["Illinois Constitution, Art. I §25", "https://codes.findlaw.com/il/constitution-of-the-state-of-illinois/il-const-art-1-sect-25/"], ["115 ILCS 5/3", "https://ilga.gov/legislation/ilcs/documents/011500050K3.htm"]]],
+  ["A union representative in investigatory meetings (Weingarten)", "If you’re called to a meeting you reasonably believe could lead to discipline, you can ask for a union representative — and you have to ask; the district doesn’t have to offer. You can ask at the start or at any time during the meeting. The IELRB has held this doesn’t cover a post-observation evaluation conference. Don’t sign disciplinary papers before your representative reviews them.", [["IEA: the right to union representation (PDF)", "https://ieanea.org/wp-content/uploads/2014/03/I-Right-to-Union-Rep.pdf"]]],
+  ["The union’s right to information", "The board’s duty to bargain in good faith includes giving the union relevant information it asks for in good faith — for bargaining, grievances and enforcing the contract. The IELRB uses a broad test of what is relevant. Use the information request letter on any district page.", [["115 ILCS 5/14", "https://ilga.gov/legislation/ilcs/documents/011500050K14.htm"]]],
+  ["Union access and new-hire information", "The district has to give the union reasonable access to the employees it represents and, within 10 calendar days of hire, each new employee’s name, job, worksite and contact information. It may not hand employees’ home addresses and personal contact details to others, except as the law allows; a violation can be charged as an unfair labor practice.", [["115 ILCS 5/3", "https://ilga.gov/legislation/ilcs/documents/011500050K3.htm"], ["Public Act 104-0293", "https://www.ilga.gov/legislation/PublicActs/View/104-0293"]]],
+  ["Unfair labor practices", "The board may not interfere with union rights, punish employees for union activity or for filing charges, refuse to bargain in good faith (including refusing to discuss grievances), refuse to sign an agreed contract, or ignore a binding arbitration award. File a charge with the IELRB promptly: it can’t order a remedy for conduct more than 6 months before the charge.", [["115 ILCS 5/14", "https://ilga.gov/legislation/ilcs/documents/011500050K14.htm"], ["115 ILCS 5/15", "https://ilga.gov/legislation/ilcs/documents/011500050K15.htm"], ["IELRB", "https://elrb.illinois.gov/"]]],
+  ["Mediation, final offers and strikes", "Outside Chicago, mediation can start 90 days before school begins and must start by 45 days before. Fifteen days into mediation either side can have the final offers posted publicly. A strike is legal only after mediation, 14 days after the offers are posted, 10 days after written notice, once the contract has expired. Each district page has a timeline calculator.", [["115 ILCS 5/12", "https://ilga.gov/legislation/ilcs/documents/011500050K12.htm"], ["115 ILCS 5/13", "https://lig.ilga.gov/legislation/ilcs/documents/011500050K13.htm"]]],
+  ["Evaluations, PERA and AI", "Teacher evaluation plans are written with the union in a PERA joint committee. Starting Jan. 1, 2027, evaluators may not use AI to score or rate any part of a teacher’s evaluation (Public Act 104-0565), and the joint committee decides how AI tools may be used.", [["Public Act 104-0565", "https://ilga.gov/Legislation/PublicActs/View/104-0565"]]],
+  ["Public records (FOIA)", "Anyone can request district records. The district must answer within 5 business days, or tell you it is taking up to 5 more. Each district page has a FOIA letter builder.", [["5 ILCS 140/3", "https://ilga.gov/legislation/ilcs/documents/000501400K3.htm"]]],
+];
+function rightsCards() { return RIGHTS.map(([t, b, ls]) => `<details style="margin:8px 0"><summary style="cursor:pointer"><b>${esc(t)}</b></summary><p style="margin:6px 0">${esc(b)}</p><p class="note" style="margin:0">${ls.map(([l,u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(l)} ↗</a>`).join(" · ")}</p></details>`).join("")
+  + `<p class="note">Plain-language summaries, not legal advice. For a specific situation, contact your local president or IFT field service director.</p>`; }
+function rightsHtml(g) { return `<div class="sec"><h3>Know your rights <small>Illinois labor law in plain language</small></h3>${rightsCards()}</div>`; }
 // ---------------------------------------------------------------- ideas to bargain for: gaps in this district's contracts, with model language from others (data/ideas.json, rebuilt on every update)
 // one idea, opened: why it matters, the law, model language from other contracts (g = district to leave out of the models)
 function ideaCard(it, g, open, withWho) {
