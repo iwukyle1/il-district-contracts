@@ -117,6 +117,11 @@ td.best{color:var(--good);font-weight:800}td.worst{color:var(--bad);font-weight:
 mark{background:var(--hl);color:inherit;padding:0 2px;border-radius:3px}
 .res h4{margin:18px 0 2px;font-size:17px}
 /* intro / feed */
+body.pageview #intro > :not(.pgon){display:none!important}
+body.pageview .find,body.pageview .sub,body.pageview #chips,body.pageview .hint{display:none}
+body.pageview #intro{display:block;margin-top:12px}body.pageview #intro > .pgon{display:block}
+body.pageview #intro > details.pgon > summary{pointer-events:none;list-style:none}
+#pgback{margin:12px 0 0}
 .intro{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px;margin-top:30px}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
 .panel h2{font-size:18px;margin:0 0 10px}
@@ -393,7 +398,7 @@ const REPO = (() => { const h=location.hostname, p=location.pathname.split("/").
 const RECO = {pco:[250,"ASCA recommends 1 : 250"], pnu:[750,"NASN recommends 1 : 750"], pps:[500,"NASP recommends 1 : 500"], psw:[250,"NASW/SSWAA recommend 1 : 250"]};
 const RATIOS = [["pte","Teachers (elementary)"],["pth","Teachers (high school)"],["pad","Administrators"],
   ["pco","School counselors"],["pnu","School nurses"],["pps","School psychologists"],["psw","School social workers"],["pcs","All licensed staff"]];
-const UNIT_ORDER = ["Teachers","Paraprofessionals","Support staff","Custodial & maintenance","Secretarial & clerical","Transportation","Food service","Other / not sure","Administrator"];
+const UNIT_ORDER = ["Teachers","Paraprofessionals","Support staff","Custodial & maintenance","Secretarial & clerical","Transportation","Food service","Substitutes","Other / not sure","Administrator"];
 let D, RC, EBF, K, CON, CHG, META, FIN, HIST, SAL, CPI, INS, UNF, BUD, ADM, LEG, AFR, EBH, IEL, NEWS, MED = {}, sel = [];
 const now = new Date(), syEnd = now.getMonth() >= 6 ? now.getFullYear()+1 : now.getFullYear();
 
@@ -445,7 +450,7 @@ async function boot() {
   document.getElementById("leadAll").innerHTML = leadersHtml();
   document.getElementById("pn-org")?.addEventListener("toggle", e => { if (e.target.open) orgAll(); });
   document.getElementById("pn-ideas")?.addEventListener("toggle", e => { if (e.target.open) ideasAll(); });
-  myStart(); render(); lateLoad();
+  myStart(); render(); showPage(); lateLoad();
 }
 async function lateLoad() {
   [HIST, ADM, LEG, EBH, IEL, NEWS] = await Promise.all([j("data/rc_history.json",{k:[],y:{}}), j("data/admin.json",{d:{}}), j("data/legal.json",{d:{}}),
@@ -563,7 +568,7 @@ function docLi(d) {
   return `<li class="doc${d.gone?" gone":""}">
     <span class="tag">${esc(d.unit||"Contract")}</span>${d.aff?`<span class="tag aff aff-${esc(d.aff)}" title="${d.affq?"Likely affiliation, from the union’s name":"Affiliation named in the contract"}">${esc(d.aff)}${d.affq?"?":""}</span>`:""}${d.gone?'<span class="tag">No longer linked</span>':status(d.y)}${recent?`<span class="tag new">${isNew?"New":"Updated"} ${dateFmt(d.chg)}</span>`:""}
     <a class="t" href="${esc(d.u)}" target="_blank" rel="noopener">${esc(d.t || "Contract document")}${yrs && !(d.t||"").includes(String(d.y[0]))?` (${yrs})`:""} ↗</a>
-    ${d.un?`<div class="u">${esc(d.un)}</div>`:""}${CNOTE[d.u]?`<div class="u" style="font-style:italic">Note: ${esc(CNOTE[d.u])}</div>`:""}${(()=>{ const g = DOCG[d.u]; if (!g) return ""; const i = ideaIdx(g, d.u, d.unit); return i >= 0 && !d.gone ? `<div class="u" style="margin-top:3px"><a href="#s-${g}-ideas" onclick="ideaTab('${g}',${i},1);return false">Model language &amp; ideas to bargain for →</a></div>` : ""; })()}${(()=>{ const ms = modelsBy(d.u); return ms.length ? `<div class="u" style="margin-top:3px"><span class="tag" style="background:var(--goodbg);color:var(--good)">★ Model language</span> Used as a model for other unions: ${ms.map(([t,p])=>`<a href="${esc(d.u)}${/#/.test(d.u)?"":"#page="+p}" target="_blank" rel="noopener">${esc(t)}, p. ${p}</a>`).join(" · ")}</div>` : ""; })()}
+    ${d.un?`<div class="u">${esc(d.un)}</div>`:""}${CNOTE[d.u]?`<div class="u" style="font-style:italic">Note: ${esc(CNOTE[d.u])}</div>`:""}${(()=>{ const g = DOCG[d.u]; if (!g) return ""; const r = (IDEA.d?.[g]||[]).find(x => x[3] === d.u); return d.unit !== "Substitutes" && r && r[5].some(f => f[0] === "subs") ? `<div class="u" style="margin-top:3px"><span class="tag" style="background:var(--goodbg);color:var(--good)">Covers permanent substitutes</span> <a href="${esc(d.u)}#page=${r[5].find(f=>f[0]==="subs")[1]}" target="_blank" rel="noopener">see page ${r[5].find(f=>f[0]==="subs")[1]}</a></div>` : ""; })()}${(()=>{ const g = DOCG[d.u]; if (!g) return ""; const i = ideaIdx(g, d.u, d.unit); return i >= 0 && !d.gone ? `<div class="u" style="margin-top:3px"><a href="#s-${g}-ideas" onclick="ideaTab('${g}',${i},1);return false">Model language &amp; ideas to bargain for →</a></div>` : ""; })()}${(()=>{ const ms = modelsBy(d.u); return ms.length ? `<div class="u" style="margin-top:3px"><span class="tag" style="background:var(--goodbg);color:var(--good)">★ Model language</span> Used as a model for other unions: ${ms.map(([t,p])=>`<a href="${esc(d.u)}${/#/.test(d.u)?"":"#page="+p}" target="_blank" rel="noopener">${esc(t)}, p. ${p}</a>`).join(" · ")}</div>` : ""; })()}
     <div class="f">${d.pg?`<span>${d.pg} pages</span>`:""}${d.txt?"<span>Searchable</span>":d.h?"<span>Scanned image — not searchable</span>":""}${d.on?`<a href="${esc(d.on)}" target="_blank" rel="noopener">Where it’s posted</a>`:""}${d.gone?`<span>Not on the district site since ${dateFmt(d.gone)}</span>`:""}${d.src==="manual"?"<span>Added by hand</span>":""}</div></li>`;
 }
 function contractsHtml(g) {
@@ -2380,12 +2385,15 @@ function grvForm(g) { const w = window.open("", "_blank"); if (!w) return alert(
 // ---------------------------------------------------------------- organizing: employee groups with no posted contract
 const ORGG = [["Teachers", /^Teachers$/], ["Paraprofessionals or support staff", /Paraprofessional|Support staff|Secretarial|Other/], ["Custodial and maintenance", /Custodial|Support staff/], ["Transportation", /Transportation|Support staff/], ["Food service", /Food|Support staff/]];
 function orgGaps(g) { const units = (CON.d?.[g]?.docs||[]).filter(d => d.k==="cba" && !d.gone).map(d => d.unit||"");
-  return {units, miss: ORGG.filter(([,rx]) => !units.some(u => rx.test(u))).map(x => x[0])}; }
+  const rows = IDEA.d?.[g] || [], read = rows.some(r => r[0] === "Teachers");   // judged only when the teachers' contract can be read
+  const subs = g === "1709930" /* CTU represents Chicago's substitutes */ || units.includes("Substitutes") || rows.some(r => r[5].some(f => f[0] === "subs"));
+  return {units, miss: ORGG.filter(([,rx]) => !units.some(u => rx.test(u))).map(x => x[0]), subsOpen: !subs && read}; }
 function organizeHtml(g) {
   const c = CON.d?.[g]; if (!c?.chk) return "";
-  const {units, miss} = orgGaps(g); if (!miss.length) return "";
+  const {units, miss, subsOpen} = orgGaps(g); if (!miss.length && !subsOpen) return "";
   return `<div class="sec"><h3>Organizing <small>employee groups with no posted contract</small></h3>
     <p style="margin:0 0 6px">${units.length ? `The site found contracts for ${[...new Set(units)].map(u=>esc(u.toLowerCase())).join(", ")}, but <b>none for ${miss.map(m=>m.toLowerCase()).join(", ")}</b>.` : `The site found <b>no union contract posted</b> for any employee group in this district.`}</p>
+    ${subsOpen ? `<p style="margin:0 0 6px"><b>Substitutes:</b> none of this district’s posted contracts appears to cover permanent or long-term substitutes, and there is no separate substitutes’ contract. See <a href="#s-${g}-ideas" onclick="openSec('s-${g}-ideas');return false">model language for covering substitutes</a>.</p>` : ""}
     <ul class="plain"><li>Those employees may not have a union — or the district may not be posting the contract. Either is worth knowing.</li><li>Ask for any contracts with a records request: <button type="button" class="lnk" onclick="foiaOpen('${g}')">Request missing records (FOIA)</button>.</li><li>Some groups may work for a contractor (bus companies, food service firms) rather than the district.</li><li>Employees choose a union by majority sign-up or an IELRB election. Talk with your IFT field service director about starting a campaign.</li></ul>
     <p class="note">See <a href="#" onclick="sel=[];sync();setTimeout(()=>openPanel('pn-org'),300);return false">organizing leads statewide</a>.</p></div>`;
 }
@@ -2393,12 +2401,12 @@ function orgAll() {
   const el = document.getElementById("orgAll"); if (!el) return;
   const cty = document.getElementById("orgCty")?.value || "", kind = document.getElementById("orgKind")?.value || "support";
   const list = Object.keys(D).filter(g => CON.d?.[g]?.chk && CON.d[g].w && (!cty || D[g].c === cty)).map(g => ({g, ...orgGaps(g)}))
-    .filter(x => kind === "none" ? !x.units.length : kind === "support" ? x.units.length && x.miss.includes("Paraprofessionals or support staff") : x.miss.length)
+    .filter(x => kind === "none" ? !x.units.length : kind === "support" ? x.units.length && x.miss.includes("Paraprofessionals or support staff") : kind === "subs" ? x.subsOpen : x.miss.length)
     .sort((a,b) => (D[b.g].e||0) - (D[a.g].e||0));
   const ctys = [...new Set(Object.values(D).map(v=>v.c).filter(Boolean))].sort();
-  if (!document.getElementById("orgCty")) el.insertAdjacentHTML("beforebegin", `<div class="filters"><select id="orgKind" onchange="orgAll()" aria-label="Kind"><option value="support">Teachers have a contract, support staff don’t</option><option value="any">Any group without a posted contract</option><option value="none">No contract posted at all</option></select><select id="orgCty" onchange="orgAll()" aria-label="County"><option value="">All counties</option>${ctys.map(c=>`<option>${esc(c)}</option>`).join("")}</select></div>`);
+  if (!document.getElementById("orgCty")) el.insertAdjacentHTML("beforebegin", `<div class="filters"><select id="orgKind" onchange="orgAll()" aria-label="Kind"><option value="support">Teachers have a contract, support staff don’t</option><option value="any">Any group without a posted contract</option><option value="none">No contract posted at all</option><option value="subs">Substitutes not covered by any contract</option></select><select id="orgCty" onchange="orgAll()" aria-label="County"><option value="">All counties</option>${ctys.map(c=>`<option>${esc(c)}</option>`).join("")}</select></div>`);
   el.innerHTML = `<p class="note" style="margin:0 0 8px">${fmt(list.length)} districts, largest first. Districts with websites have to post their union contracts, so a missing contract means either no union or a contract that isn’t posted.</p>
-    <ul class="cal">${list.slice(0,300).map(x => `<li><a href="#d=${x.g}">${esc(D[x.g].n)}</a> <small class="note">${esc(D[x.g].c)} Co. · ${fmt(D[x.g].e||0)} students · no posted contract for ${x.units.length ? x.miss.map(m=>m.toLowerCase()).join(", ") : "any group"}</small></li>`).join("")}</ul>${list.length>300?`<p class="note">Showing the 300 largest. Pick a county to see the rest.</p>`:""}`;
+    <ul class="cal">${list.slice(0,300).map(x => `<li><a href="#d=${x.g}">${esc(D[x.g].n)}</a> <small class="note">${esc(D[x.g].c)} Co. · ${fmt(D[x.g].e||0)} students · ${kind === "subs" ? "no contract covers permanent substitutes" : `no posted contract for ${x.units.length ? x.miss.map(m=>m.toLowerCase()).join(", ") : "any group"}`}</small></li>`).join("")}</ul>${list.length>300?`<p class="note">Showing the 300 largest. Pick a county to see the rest.</p>`:""}`;
 }
 // ---------------------------------------------------------------- know your rights
 const RIGHTS = [
@@ -2691,11 +2699,28 @@ function setCsv() {
 }
 
 // home page: open a panel from the shortcuts
+// Each home-page button opens its own page (#p=<panel id>); the phone's back button returns home
 function openPanel(id) {
   const el = document.getElementById(id); if (!el) return;
+  if (el.closest("#intro")) { if (location.hash !== "#p=" + id) { PGPUSH = true; location.hash = "p=" + id; } else showPage(); return; }
   if (el.tagName === "DETAILS") el.open = true;
   el.scrollIntoView({behavior:"smooth", block:"start"});
 }
+function showPage() {
+  const m = location.hash.match(/^#p=([\w-]+)/), id = m && document.getElementById(m[1]) && document.getElementById(m[1]).closest("#intro") ? m[1] : "";
+  document.body.classList.toggle("pageview", !!id);
+  document.querySelectorAll("#intro > *").forEach(x => x.classList.toggle("pgon", x.id === id));
+  let back = document.getElementById("pgback");
+  if (id) { const el = document.getElementById(id);
+    if (!back) { back = document.createElement("button"); back.id = "pgback"; back.type = "button"; back.className = "btn"; back.textContent = "← Home";
+      back.onclick = () => { if (PGPUSH) { PGPUSH = false; history.back(); } else { history.pushState(null, "", location.pathname); showPage(); } };
+      document.getElementById("intro").before(back); }
+    if (el.tagName === "DETAILS" && !el.open) el.open = true;
+    scrollTo(0, 0);
+  } else if (back) back.remove();
+}
+let PGPUSH = false;
+addEventListener("hashchange", showPage);
 (() => { const b = document.createElement("button"); b.id = "toTop"; b.type = "button"; b.textContent = "↑ Top"; b.hidden = true;
   b.onclick = () => window.scrollTo({top:0, behavior:"smooth"}); document.body.appendChild(b);
   addEventListener("scroll", () => { b.hidden = scrollY < 900; }, {passive:true}); })();
