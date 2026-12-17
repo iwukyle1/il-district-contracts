@@ -1892,6 +1892,7 @@ function ideasHtml(g) {
   const card = (it, open) => { const ms = (it.m||[]).filter(x => x[0] !== g), xs = it.x||[];
     return `<details style="margin:8px 0"${open?" open":""}><summary style="cursor:pointer"><b>${esc(it.t)}</b>${miss[it.id]?` <small class="note">— not found in: ${miss[it.id].join("; ")}</small>`:""}</summary>
       <p style="margin:6px 0">${esc(it.why)}${it.n?` <span class="note">Found in ${it.n} Illinois district${it.n===1?"":"s"}’ contracts.</span>`:""}</p>
+      ${(it.law||[]).length ? `<div style="margin:8px 0;padding:8px 10px;border:1px solid var(--line);border-radius:4px"><b style="font-size:.9rem">What Illinois law already says</b>${it.law.map(([t,u,n])=>`<p style="margin:6px 0;font-size:.88rem"><a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)} ↗</a>${n?`<br>${esc(n)}`:""}</p>`).join("")}</div>` : ""}
       ${ms.length ? `<p class="note" style="margin:4px 0">Model language from Illinois contracts (strongest current examples, picked automatically):</p>${ms.map(model).join("")}` : ""}
       ${xs.length ? `<p class="note" style="margin:6px 0 2px">More model language:</p><ul class="plain">${xs.map(([t,u,n])=>`<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)} ↗</a>${n?` — ${esc(n)}`:""}</li>`).join("")}</ul>` : ""}</details>`; };
   const gaps = I.filter(it => miss[it.id]), got = I.filter(it => have[it.id]);
@@ -1900,7 +1901,7 @@ function ideasHtml(g) {
   else h = (gaps.length ? `<p>Not found in this district’s posted contracts or side agreements — <b>${gaps.length} idea${gaps.length===1?"":"s"}</b> other Illinois locals have won:</p>${gaps.map((it,i)=>card(it,i<2)).join("")}` : `<p>This district’s contracts already cover every idea on our list.</p>`)
     + (got.length ? `<p style="margin-top:12px"><b>Already in this district’s contract:</b></p><ul class="plain">${got.map(it=>`<li>${esc(it.t)}: ${have[it.id].join(", ")}</li>`).join("")}</ul>` : "");
   return `<div class="sec"><h3>Ideas to bargain for <small>${IDEA.made?`checked ${dateFmt(IDEA.made)}`:""}</small></h3>${h}
-    <p class="note">Found by searching the text of each group’s newest posted contract (and older agreements and side letters for the same group). A clause worded in an unusual way can be missed, so check the contract before proposing. The list and the model language are rebuilt from the posted contracts every time this site updates. Suggest a model contract by adding a row to <a href="https://github.com/${REPO}/blob/main/data/ideas_models.csv" target="_blank" rel="noopener">data/ideas_models.csv</a>.</p></div>`;
+    <p class="note">Found by searching the text of each group’s newest posted contract (and older agreements and side letters for the same group). A clause worded in an unusual way can be missed, so check the contract before proposing. The list and the model language are rebuilt from the posted contracts every time this site updates. Add a model contract or a law by adding a row to <a href="https://github.com/${REPO}/blob/main/data/ideas_models.csv" target="_blank" rel="noopener">data/ideas_models.csv</a> or <a href="https://github.com/${REPO}/blob/main/data/ideas_law.csv" target="_blank" rel="noopener">data/ideas_law.csv</a>.</p></div>`;
 }
 function evidHtml(g) {
   const li = [], c = costParts(g), one = c.pay ? c.pay*(1+ONCOST)/100 : null;
