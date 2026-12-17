@@ -475,7 +475,7 @@ function docLi(d) {
   return `<li class="doc${d.gone?" gone":""}">
     <span class="tag">${esc(d.unit||"Contract")}</span>${d.aff?`<span class="tag aff aff-${esc(d.aff)}" title="${d.affq?"Likely affiliation, from the union’s name":"Affiliation named in the contract"}">${esc(d.aff)}${d.affq?"?":""}</span>`:""}${d.gone?'<span class="tag">No longer linked</span>':status(d.y)}${recent?`<span class="tag new">${isNew?"New":"Updated"} ${dateFmt(d.chg)}</span>`:""}
     <a class="t" href="${esc(d.u)}" target="_blank" rel="noopener">${esc(d.t || "Contract document")}${yrs && !(d.t||"").includes(String(d.y[0]))?` (${yrs})`:""} ↗</a>
-    ${d.un?`<div class="u">${esc(d.un)}</div>`:""}
+    ${d.un?`<div class="u">${esc(d.un)}</div>`:""}${CNOTE[d.u]?`<div class="u" style="font-style:italic">Note: ${esc(CNOTE[d.u])}</div>`:""}
     <div class="f">${d.pg?`<span>${d.pg} pages</span>`:""}${d.txt?"<span>Searchable</span>":d.h?"<span>Scanned image — not searchable</span>":""}${d.on?`<a href="${esc(d.on)}" target="_blank" rel="noopener">Where it’s posted</a>`:""}${d.gone?`<span>Not on the district site since ${dateFmt(d.gone)}</span>`:""}${d.src==="manual"?"<span>Added by hand</span>":""}</div></li>`;
 }
 function contractsHtml(g) {
@@ -620,6 +620,7 @@ function card(g) {
     ${newsHtml(g)}
     ${goodNewsHtml(g)}
     ${ielrbHtml(g)}
+    ${notesHtml(g)}
   </article>`;
 }
 
@@ -1588,7 +1589,12 @@ async function loadRates() {
     rs.map(r => Object.fromEntries(h.map((k,i) => [k.trim(), (r[i]||"").trim()]))).filter(r => r.district)
       .forEach(r => { SUPT[r.district] = {...r, start:+r.start, end:+r.end, salary_year:+r.salary_year, salary:+r.salary||null, files:r.files?r.files.split(";").map(x=>x.trim()).filter(Boolean):[]}; });
   } catch (e) { SUPT = {}; }
+  const rows = async f => { try { const t = await fetch(f, {cache:"no-cache"}).then(r => r.ok ? r.text() : ""); const rs = parseCSV(t), h = (rs.shift()||[]).map(k=>k.trim());
+    return rs.map(r => Object.fromEntries(h.map((k,i) => [k, (r[i]||"").trim()]))); } catch (e) { return []; } };
+  CMAN = await rows("data/contracts_manual.csv"); SMAN = await rows("data/salary_manual.csv");
+  CNOTE = {}; CMAN.forEach(r => { if (r.note && r.url) CNOTE[r.url] = r.note; });
 }
+let CMAN = [], SMAN = [], CNOTE = {};   // contracts and salary figures entered by hand, with their notes
 // The superintendent's contract: key terms and the document, from a FOIA response or the district's website
 function supHtml(g) {
   const s = SUPT[g], docs = (CON.d?.[g]?.docs||[]).filter(d => d.k==="admin" && !d.gone);
@@ -1642,7 +1648,7 @@ function rateTable(g, unit) {
   const src = med.find(r => r.source);
   return `<p style="margin:10px 0 4px"><b>${esc(unit)}: what each plan costs a month, ${syLab(med[0].year)}</b> <small>(employee pays, of the total premium)</small></p>
     <div class="tblwrap"><table class="trend"><thead><tr><th>Plan</th>${TIERS.map(t=>`<th>${t}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table></div>
-    ${src?`<p class="note">Source: <a href="${esc(src.source)}" target="_blank" rel="noopener">district record ↗</a>${src.note?` · ${esc(src.note)}`:""}</p>`:""}`;
+    ${(()=>{ const n = med.find(r => r.note); return src||n ? `<p class="note">${src?`Source: <a href="${esc(src.source)}" target="_blank" rel="noopener">district record ↗</a>`:""}${src&&n?" · ":""}${n?`Note: ${esc(n.note)}`:""}</p>` : ""; })()}`;
 }
 function insDetailList(g) {
   const r = INS.d?.[g]; if (!r) return "";
@@ -1756,6 +1762,7 @@ const SECS = [
   ["In the news: spending", "news", "News", "", 0],
   ["In the news: staff", "goodnews", "Good news", "", 0],
   ["Labor board", "ielrb", "Labor board", "Cases before the Illinois Educational Labor Relations Board that name this district.", 0],
+  ["Notes and sources", "notes", "Notes & sources", "Where each figure on this page came from, and anything to know before quoting it.", 0],
 ];
 const secFor = title => SECS.find(x => title.toLowerCase().startsWith(x[0].toLowerCase()));
 function secToggle(el, open) { el.classList.toggle("col", !open); const h = el.querySelector(":scope > h3"); if (h) h.setAttribute("aria-expanded", open); }
@@ -1839,6 +1846,38 @@ function glanceHtml(g) {
     <div class="acts" style="margin-top:10px"><button class="btn" type="button" onclick="tpCopy('${g}',this)">Copy talking points</button><button class="btn" type="button" onclick="tpImg('${g}')">Share graphic (image)</button></div></div>`;
 }
 
+// ---------------------------------------------------------------- notes and sources: every hand-entered figure and its caveats, in one place
+function notesHtml(g) {
+  const A = (u, t) => u && /^https?:/.test(u) ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t||"source")} ↗</a>` : esc(u||"");
+  const grp = [];
+  const c = CON.d?.[g], docs = (c?.docs||[]).filter(d => !d.gone && d.k==="cba");
+  const man = CMAN.filter(r => r.district===g), auto = docs.filter(d => d.src!=="manual");
+  const cl = [];
+  if (auto.length) cl.push(`${auto.length} found automatically on the district’s website${c?.chk?` (last checked ${dateFmt(c.chk)})`:""}; employee group and years are read from each document and may be wrong.`);
+  man.forEach(r => cl.push(`${A(r.url, r.title)}${r.unit?` — filed under ${esc(r.unit)}`:""}: added by hand${/iwukyle1\.github\.io/.test(r.url)?" from a FOIA response and hosted on this site":r.url?" from the district’s own posting":""}.${r.note?` ${esc(r.note)}`:""}`));
+  if (cl.length) grp.push(["Union contracts", cl]);
+  const sm = SMAN.filter(r => r.district===g), sal = SAL.d?.[g], sl = [];
+  sm.forEach(r => sl.push(`${syLab(+r.school_year_start)} figures entered by hand from ${r.source ? A(r.source, "the district’s schedule") : "the district’s FOIA response"}.`));
+  if (sal && !sm.length) sl.push(`Read automatically from ${A(sal.u, sal.t||"the posted contract")}; check the contract before quoting.`);
+  if (sl.length) grp.push(["Teacher salary schedule", sl]);
+  const st = STAFF.filter(r => r.district===g);
+  if (st.length) { const ys = [...new Set(st.map(r=>r.year))].sort(), y = ys[ys.length-1], cur = st.filter(r=>r.year===y);
+    const n = cur.reduce((s,r)=>s+r.count,0), notes = [...new Set(cur.map(r=>r.note).filter(Boolean))], srcs = [...new Set(cur.map(r=>r.source).filter(Boolean))];
+    grp.push(["Staff on each step and lane", [`${fmt(n,n%1?1:0)} staff counted for ${syLab(y)}${srcs.length?`, priced from ${srcs.map(u=>A(u,"the salary schedule")).join(", ")}`:""}. Counts only — no names are kept.`, ...notes.map(esc)]]); }
+  const rt = RATES.filter(r => r.district===g);
+  if (rt.length) { const seen = new Set(), il = [];
+    rt.forEach(r => { const k = r.year+"|"+r.unit+"|"+r.note+"|"+r.source; if (seen.has(k)) return; seen.add(k);
+      il.push(`<b>${esc(r.unit)}, ${syLab(r.year)}:</b> ${esc(r.note||"")}${r.source?` (${A(r.source,"source")})`:""}`); });
+    il.push("Board share = 1 − employee cost ÷ total premium. Where a district sets a different share for each plan, comparisons use the PPO, then the high-deductible plan, then the HMO.");
+    grp.push(["Health insurance", il]); }
+  const sp = SUPT[g];
+  if (sp) grp.push(["Superintendent contract", [`From ${esc(sp.source||"a FOIA response")}.${sp.note?` ${esc(sp.note)}.`:""}`]]);
+  if (!grp.length) return "";
+  const issue = `https://github.com/${REPO}/issues/new?template=contract.yml&title=${encodeURIComponent("Data note: "+D[g].n)}`;
+  return `<div class="sec"><h3>Notes and sources <small>for every figure entered by hand</small></h3>
+    ${grp.map(([h, li]) => `<h4 style="margin:12px 0 4px">${h}</h4><ul class="plain">${li.map(x=>`<li style="margin:3px 0">${x}</li>`).join("")}</ul>`).join("")}
+    <p class="note">Ratios, spending, finances and Report Card figures come from ISBE’s published data (see each section). Something wrong or missing? <a href="${issue}" target="_blank" rel="noopener">Report it</a>.</p></div>`;
+}
 // ---------------------------------------------------------------- bargaining tools: proposals, ability to pay, own comparables, real wages, talking points
 // Your own comparable districts, saved in this browser only.
 let MYP = {}; try { MYP = JSON.parse(localStorage.getItem("myPeers") || "{}"); } catch(e) {}
