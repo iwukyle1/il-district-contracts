@@ -311,7 +311,7 @@ abbr.gl{text-decoration:underline dotted;text-underline-offset:2px;cursor:help}
       <button type="button" onclick="openPanel('pn-help')" style="border-color:var(--acc)"><b>What should I do?</b><span>Type your situation — a meeting, discipline, a change at work — and get the steps and who to call</span></button>
       <button type="button" onclick="openPanel('pn-why')" style="border-color:var(--acc)"><b>Why belong to the union?</b><span>What your union does for you, and why it matters that you join</span></button>
       <button type="button" onclick="openPanel('pn-eval')" style="border-color:var(--acc)"><b>Evaluate my contract</b><span>Find your district: see your contract’s strengths and what to strengthen or add, with model language</span></button>
-      <button type="button" onclick="openPanel('pn-career')"><b>Career pay and pension calculator</b><span>Lifetime earnings in your district vs. nearby districts, plus your TRS pension estimate</span></button>
+      <button type="button" onclick="openPanel('pn-career')"><b>Career pay and pension estimator</b><span>A rough estimate of lifetime earnings vs. nearby districts and your TRS pension</span></button>
       <button type="button" onclick="openPanel('pn-esp')"><b>Support staff pay</b><span>Hourly rates for paras, secretaries, custodians, drivers and food service</span></button>
       <button type="button" onclick="openPanel('pn-law')"><b>Labor board decisions</b><span>Search IELRB decisions by topic: bargaining, retaliation, discipline, information requests…</span></button>
       <button type="button" onclick="openPanel('pn-board')"><b>School board watch</b><span>Your board’s agendas, what to look for, and how to speak at a meeting</span></button>
@@ -450,8 +450,9 @@ abbr.gl{text-decoration:underline dotted;text-underline-offset:2px;cursor:help}
     <p class="note">This opens an email from your own account to the site (kylestern571@gmail.com) with the details filled in. <b>Attach the file before you send.</b> Send only the contract and salary schedules — never a list of members or anyone’s personal information. Use your personal email, not your school email.</p>
    </div>
   </details>
-  <details class="panel wide" id="pn-career"><summary><h2>Career pay and pension calculator</h2><span class="sumd">What a teaching career pays in your district over a lifetime, how that compares with nearby districts, and an estimate of your TRS pension.</span></summary>
+  <details class="panel wide" id="pn-career"><summary><h2>Career pay and pension estimator</h2><span class="sumd">An estimator: roughly what a teaching career pays in your district over a lifetime, how that compares with nearby districts, and a rough TRS pension estimate.</span></summary>
    <div style="max-width:900px;line-height:1.55">
+    <div style="margin:0 0 10px;padding:10px 12px;border:2px solid var(--acc);border-radius:10px"><b>This is only an estimator.</b> It gives a rough idea of career pay and a pension using simplified assumptions — it is not your actual salary, not your actual pension and not financial advice. Your real pay depends on your district’s full salary schedule, your lane changes, your raises and your contract. Your real pension depends on your exact service credit, salary history and TRS’s own calculation. <b>For your actual pension, log in to your account at <a href="https://www.trsil.org" target="_blank" rel="noopener">trsil.org</a> or contact TRS</b> before making any retirement decision.</div>
     <input id="crQ" type="search" placeholder="Your district — name, number or town" autocomplete="off" oninput="crSearch()" style="width:100%">
     <ul class="plain" id="crSug"></ul>
     <div id="crForm" style="display:none;margin:8px 0">
@@ -3287,6 +3288,7 @@ function crRun() {
       ${stat("Final year’s salary", money(me.pay[me.pay.length - 1]), "")}
       ${stat("Estimated TRS pension", p.ann ? money(p.ann) + " a year" : "—", p.ann ? `${fmt(p.pct, 1)}% of a ${money(p.fas)} final average salary${p.startAge !== age0 + yrs ? `, from age ${p.startAge}` : ""}` : "")}
     </div>
+    <p class="note"><b>Estimate only</b> — not your actual pay or pension. Check your real pension with TRS.</p>
     ${p.note ? `<p class="note">${esc(p.note)}</p>` : ""}
     ${rows.length > 1 ? `<h3 style="margin:12px 0 4px">Compared with comparable districts</h3>
     <p>${rank === 1 ? `<b>${esc(D[g].n)} pays the most over a career</b> of these ${rows.length} districts.` : `${esc(D[g].n)} ranks <b>${rank} of ${rows.length}</b>. A teacher in ${esc(D[best[0]].n)} would earn <b>${money(best[1].total - me.total)} more</b> over the same career.`}</p>
