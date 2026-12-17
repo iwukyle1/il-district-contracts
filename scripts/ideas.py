@@ -1,0 +1,200 @@
+"""Ideas to bargain for: what each district's contract is missing, with model language from other contracts.
+
+Runs with every refresh, so it always follows the contracts currently posted:
+  1. For each district, reads the text of every posted contract and side agreement (data/text/) and checks
+     which of the IDEAS below it already covers.
+  2. For each idea, finds the strongest current passages statewide (newer contracts and IFT/AFT locals first)
+     to use as model language, with the page number and a link.
+  3. Adds the hand-picked outside models in data/ideas_models.csv (for example the EIU-UPI AI agreement).
+     Add a row there to add a model; no code change needed.
+Writes data/ideas.json:
+  {"made", "ideas": [{"id","t","why","who","m": [[district, unit, start, end, page, passage, url, aff]],
+                      "x": [[title, url, note]]}],
+   "d": {district: [[unit, start, end, url, [missing ids], [[id, page], ...found]], ...]}}
+No network use: it only reads files already in the repository.
+"""
+import csv, datetime as dt, gzip, re
+
+from common import DATA, load, log, save
+
+# id, title, why it matters, who it is for (t = teachers, s = support staff, a = all),
+# pattern that shows the contract already covers it, words that make a passage a stronger model
+IDEAS = [
+    ("ai", "Artificial intelligence protections",
+     "AI tools are arriving in schools without rules. Model language keeps AI from replacing staff, from being "
+     "used in evaluations or discipline, and from copying anyone's voice or likeness without consent, and it "
+     "requires bargaining before new AI tools change the job.",
+     "a", r"artificial intelligence|generative (AI|artificial)|\bGenAI\b|\bAI (tool|technolog|system|software|platform)",
+     r"replace|evaluat|disciplin|consent|bargain|likeness|layoff|reduc"),
+    ("tier2", "Help for Tier 2 pension members",
+     "Staff hired since 2011 are in Tier 2: full pension at 67, a cap on pensionable pay and a smaller "
+     "cost-of-living raise. Boards can add 403(b)/457 contributions or other supplements for them.",
+     "a", r"tier[- ](2|II|two)\b[^.]{0,150}(TRS|IMRF|pension|retire|annuit|403|457|member|employee)|"
+          r"(TRS|IMRF|pension|retirement system)[^.]{0,150}tier[- ](2|II|two)\b|(first )?(hired|contributed|employed) (on or )?after (january 1, )?2011",
+     r"403|457|contribut|match|supplement|annuit"),
+    ("match", "Board contribution to a 403(b) or 457 plan",
+     "A board match on retirement savings helps everyone, and it matters most for Tier 2 members and support "
+     "staff with small pensions.",
+     "a", r"(403\s?\(?b\)?|457)[^.]{0,200}(match|board (shall|will) (contribute|deposit|pay)|employer contribut|"
+          r"district (shall|will) (contribute|deposit|pay)|contribut\w* (by|from) the (board|district))",
+     r"\$\s?\d|%|match"),
+    ("paidpar", "Paid parental leave",
+     "Federal leave is unpaid. Paid weeks for birth, adoption and foster placement keep new parents from "
+     "draining sick days or taking unpaid time.",
+     "a", r"paid (parental|maternity|paternity|family) leave|(parental|maternity|paternity|adoption|child ?rearing|"
+          r"family) leave[^.]{0,220}(with (full )?pay|full (pay|salary)|without loss of (pay|salary)|paid for)",
+     r"weeks?|days?|full (pay|salary)|adopt|foster"),
+    ("loss", "Pregnancy loss and fertility leave",
+     "Leave for miscarriage, stillbirth, failed adoption or fertility treatment, separate from sick days.",
+     "a", r"pregnancy loss|miscarriage|stillbirth|fertility|reproductive (loss|health leave)|failed adoption",
+     r"bereavement|paid|\d+\)? days|days? of"),
+    ("bank", "Sick leave bank",
+     "A shared bank lets members donate days to a colleague facing a long illness after their own days run out.",
+     "a", r"sick (leave )?bank|catastrophic (sick |illness )?(leave|bank)|leave (bank|donation)|donat\w* (of )?sick",
+     r"donat|contribut|eligib|days"),
+    ("wellness", "Mental health or wellness days",
+     "Days that can be used for mental health without a doctor's note or a reason.",
+     "a", r"mental health (day|leave)|personal wellness (day|leave)|wellness leave",
+     r"days?|without|reason|personal|use"),
+    ("loan", "Student loan help",
+     "Help with Public Service Loan Forgiveness paperwork, or board payments toward student loans, help recruit "
+     "and keep staff.",
+     "a", r"student loan|public service loan|\bPSLF\b|loan forgiveness",
+     r"\$\s?\d|certif|form|forgiv"),
+    ("retireehealth", "Retiree health insurance help",
+     "Board help with retiree health premiums (TRIP for teachers) until Medicare age.",
+     "a", r"\bTRIP\b|retiree (health|insurance|medical)|(health|medical) insurance[^.]{0,80}retire|"
+          r"retired (teachers|employees)[^.]{0,80}insurance",
+     r"\$\s?\d|%|premium|until|medicare|65"),
+    ("class", "Class size limits",
+     "Firm limits, with extra pay or an aide when a class goes over, protect learning conditions.",
+     "t", r"class[- ]size[^.]{0,200}(\d|maximum|exceed|limit|cap\b)|maximum (number )?of \d+ students|students per (class|section)|"
+          r"\d+ students (per|in) (a |each )?(class|section)|(pupil|student) (instructional )?load",
+     r"\d+ students|maximum|exceed|aide|compensat|not exceed"),
+    ("caseload", "Special education caseload limits",
+     "Caseload caps for special education teachers, social workers, psychologists and speech pathologists.",
+     "t", r"case ?loads?[^.]{0,160}(\bcap|maximum|not (to )?exceed|limit|\d+ students|exceed)|(\bcap|maximum|limit)\w*[^.]{0,80}case ?load",
+     r"capped|maximum|not (to )?exceed|\d+ students|compensat|overload"),
+    ("coverage", "Pay for covering classes",
+     "Pay when teachers lose planning time to cover another class.",
+     "t", r"(class|period) coverage|cover(ing)? (a |another )?(class|teacher)|substitut\w* (for|in) (a |another )?(class|teacher)|in lieu of (a )?(preparation|planning)",
+     r"\$\s?\d|rate|paid|compensat"),
+    ("acadfree", "Academic freedom",
+     "Protects teachers who teach the curriculum and discuss hard topics in good faith.",
+     "t", r"academic freedom",
+     r"controvers|curricul|discuss|material"),
+    ("safety", "Staff safety and assault protections",
+     "Steps after a staff member is hurt or threatened: paid assault leave, reporting, and the right to have a "
+     "violent student removed.",
+     "a", r"(assault|battery|threat)\w* (on|against|of|to) (a |an )?(teacher|employee|staff|member)|assault leave|"
+          r"teacher'?s? (right|authority) to remove|workplace violence",
+     r"leave|paid|report|remov|days"),
+    ("heat", "Building temperature and air conditioning",
+     "A plan for classrooms that are too hot or too cold, including early dismissal or room changes.",
+     "a", r"air[- ]condition|heat index|room temperature|(temperature|heat)[^.]{0,60}(classroom|building|degrees)",
+     r"degrees|\d+\s?°|dismiss|relocat|fan"),
+    ("monitor", "Limits on cameras and electronic monitoring",
+     "Rules on when video, audio, GPS or computer monitoring can be used against staff.",
+     "a", r"(camera|video|audio|electronic|GPS)[^.]{0,40}(monitor|surveil|record)\w*[^.]{0,120}(disciplin|evaluat|employee)|"
+          r"surveillance",
+     r"disciplin|evaluat|notice|sole"),
+    ("elearn", "E-learning and remote work days",
+     "Rules and pay for e-learning days, remote instruction and work from home.",
+     "a", r"e-?learning|remote (learning|instruction|work)|work(ing)? from home|virtual instruction",
+     r"day|paid|hours|plan"),
+]
+CAP = 4                               # model passages kept per idea
+TEACH = re.compile(r"teach|certif|licensed|faculty", re.I)
+SUPPORT = {"Support staff", "Custodial & maintenance", "Secretarial & clerical", "Paraprofessionals",
+           "Transportation", "Food service", "Safety and security"}
+MIN = 5                               # weakest passage still shown as a model
+
+def _text(h):
+    p = DATA / "text" / f"{h[:16]}.txt.gz"
+    if not p.exists(): return None
+    raw = p.read_bytes()
+    try: return gzip.decompress(raw).decode("utf-8", "replace")
+    except OSError: return raw.decode("utf-8", "replace")
+
+def _toc(ctx):
+    return bool(re.search(r"\.{4,}|(\s\d+\s+){4,}|_{6,}", ctx)) or len(re.findall(r"\b\d+\.\d+\s+[A-Z]", ctx)) >= 3 \
+        or len(re.findall(r"\b(SECTION|ARTICLE|Section|Article)\s+[\dIVX]+[-.\d]*\.?\s", ctx)) >= 3
+
+def _find(t, rx, pref):
+    """Best real (not table-of-contents) mention: (score, page, passage) or None."""
+    best = None
+    for n, m in enumerate(rx.finditer(t)):
+        if n > 300: break
+        i = m.start()
+        a = max(0, t.rfind(" ", 0, max(0, i - 200)))
+        b = min(len(t), i + 520)
+        ctx = t[a:b]
+        if _toc(ctx): continue
+        near = t[max(0, i - 150):i] + " " + t[m.end():m.end() + 400]
+        s = min(4, len(pref.findall(near))) * 2 + (1 if re.search(r"\b(shall|will)\b", near, re.I) else 0)
+        if best is None or s > best[0]:
+            snip = re.sub(r"\s+", " ", ctx.replace("\f", " ")).strip()
+            best = (s, t.count("\f", 0, i) + 1, ("…" if a else "") + snip + "…")
+    return best
+
+def update_ideas(meta, dry=False):
+    con = load("contracts.json", {"d": {}}).get("d", {})
+    year = dt.date.today().year
+    rxs = [(i[0], re.compile(i[4], re.I), re.compile(i[5], re.I)) for i in IDEAS]
+    who = {i[0]: i[3] for i in IDEAS}
+    cand = {i[0]: [] for i in IDEAS}
+    out = {}
+    for g, c in con.items():
+        docs = [d for d in c.get("docs", []) if d.get("k") == "cba" and not d.get("gone") and d.get("txt") and d.get("h")]
+        if not docs: continue
+        newest = {}                                   # newest contract per employee group
+        for d in docs:
+            u = d.get("unit") or "Other"
+            if u not in newest or (d.get("y") or [0, 0])[1] > (newest[u].get("y") or [0, 0])[1]: newest[u] = d
+        texts = {d["h"]: _text(d["h"]) for d in docs}
+        rows = []
+        for u, d in newest.items():
+            t = texts.get(d["h"])
+            if not t: continue
+            teach = u == "Teachers" or (u not in SUPPORT and bool(TEACH.search(d.get("un") or "")) and
+                                         not re.search(r"support|para|custod|clerical|secretar|PSRP", d.get("un") or "", re.I))
+            others = [texts[x["h"]] for x in docs if x.get("unit") == d.get("unit") and x["h"] != d["h"] and texts.get(x["h"])]
+            y = d.get("y") or [None, None]
+            miss, found = [], []
+            for iid, rx, pref in rxs:
+                if who[iid] == "t" and not teach: continue
+                hit = _find(t, rx, pref)
+                if hit:
+                    found.append([iid, hit[1]])
+                    end = y[1] or 0
+                    score = hit[0] + (3 if end >= year else 0) + (2 if d.get("aff") == "IFT" else 0)
+                    if hit[0] >= MIN: cand[iid].append((score, end, g, u, y[0], y[1], hit[1], hit[2][:700], d["u"], d.get("aff") or ""))
+                elif not any(rx.search(o) for o in others):   # covered in an MOU or older agreement still counts
+                    miss.append(iid)
+            rows.append([u, y[0], y[1], d["u"], miss, found])
+        if rows: out[g] = rows
+    extra = {}
+    p = DATA / "ideas_models.csv"
+    if p.exists():
+        with p.open(encoding="utf-8") as f:
+            for r in csv.DictReader(f):
+                if r.get("id") and r.get("url"):
+                    extra.setdefault(r["id"].strip(), []).append([r.get("title", "").strip(), r["url"].strip(), r.get("note", "").strip()])
+    ideas = []
+    for iid, title, why, w, *_ in IDEAS:
+        picks, seen = [], set()
+        for s in sorted(cand[iid], key=lambda x: (-x[0], -x[1])):
+            if s[2] in seen: continue                 # one model per district
+            seen.add(s[2]); picks.append([s[2], s[3], s[4], s[5], s[6], s[7], s[8], s[9]])
+            if len(picks) >= CAP: break
+        has = sum(1 for rows in out.values() if any(iid in [f[0] for f in r[5]] for r in rows))
+        ideas.append({"id": iid, "t": title, "why": why, "who": w, "n": has, "m": picks, "x": extra.get(iid, [])})
+    made = dt.date.today().isoformat()
+    if not dry:
+        save("ideas.json", {"made": made, "ideas": ideas, "d": out})
+    meta["ideas"] = made
+    gaps = sum(len(r[4]) for rows in out.values() for r in rows)
+    return [f"Ideas to bargain for: {len(out)} districts, {gaps} gaps found, {len(IDEAS)} ideas"]
+
+if __name__ == "__main__":
+    for line in update_ideas({}): log(line)
