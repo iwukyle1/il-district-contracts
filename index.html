@@ -233,7 +233,9 @@ abbr.gl{text-decoration:underline dotted;text-underline-offset:2px;cursor:help}
   .sec{padding-left:2px;padding-right:2px}
   #toTop{bottom:12px;right:12px}
 }
-@media print{.sec.gh{display:block!important}.gtabs,.gsecs,.where,.rep,.mybar{display:none!important}}
+.printhead{display:none}
+@media print{body:not(.printall) .sec.gh{display:none!important}body.printall .sec.gh{display:block!important}.printhead{display:block;font-size:12px;color:#555;margin:0 0 8px;border-bottom:1px solid #ccc;padding-bottom:4px}
+  body.printone #cards article.card:not(.printme){display:none!important}body.printone .find,body.printone #chips,body.printone #acts,body.printone .tabs,body.printone h1,body.printone .sub,body.printone .kick{display:none!important}.gtabs,.gsecs,.where,.rep,.mybar{display:none!important}}
 </style>
 </head>
 <body>
@@ -420,6 +422,10 @@ async function boot() {
   calcInit("calcA"); calcInit("calcB");
   feed(); calendar(); setInit(); libInit("intro"); insAll("intro");
   fromHash();
+  { const h = new URLSearchParams(location.hash.slice(1)), g = (h.get("d")||"").split(",")[0];   // a "my district" link from another device
+    if (h.get("my") === "1" && D[g]) { mySet(g, true); const p = (h.get("p")||"").split(",").filter(x => D[x] && x !== g);
+      if (p.length) { MYP[g] = p; try { localStorage.setItem("myPeers", JSON.stringify(MYP)); } catch (e) {} }
+      history.replaceState(null, "", "#d=" + g); setTimeout(() => myToast(`★ ${D[g].n} is now your district on this device${p.length?`, with your ${p.length} comparable districts`:""}.`), 600); } }
   const my = myGet();   // open the saved "my district" on a fresh visit to the home page
   if (!sel.length && my && D[my] && !sessionStorage.getItem("sawHome")) { sel = [my]; history.replaceState(null,"","#d="+my); }
   try { sessionStorage.setItem("sawHome", "1"); } catch (e) {}
@@ -435,10 +441,21 @@ async function lateLoad() {
 let LATE = false;
 // ---------------------------------------------------------------- my district: saved on this device
 function myGet() { try { return localStorage.getItem("myDistrict") || ""; } catch (e) { return ""; } }
-function mySet(g) { try { g ? localStorage.setItem("myDistrict", g) : localStorage.removeItem("myDistrict"); } catch (e) {} myStart();
-  document.querySelectorAll("[data-my]").forEach(b => b.outerHTML = myBtn(b.dataset.my)); }
+function mySet(g, quiet) { try { g ? localStorage.setItem("myDistrict", g) : localStorage.removeItem("myDistrict"); } catch (e) {} myStart();
+  document.querySelectorAll("[data-mysend]").forEach(b => b.remove());
+  document.querySelectorAll("[data-my]").forEach(b => b.outerHTML = myBtn(b.dataset.my));
+  if (g && !quiet) myToast(`★ Saved. ${D[g]?.n||"This district"} will open first on this device. To use it on your phone too, tap “Use on another device”.`); }
+function myLink(g) { const p = (MYP[g]||[]).filter(x => D[x]); return `${location.origin+location.pathname}#d=${g}&my=1${p.length?`&p=${p.join(",")}`:""}`; }
+async function mySend(g) {
+  const url = myLink(g), title = `My district: ${D[g].n}`, text = `Open this link on your phone or another computer to make ${D[g].n} your district in the Contract Finder${(MYP[g]||[]).length?", with your comparable districts":""}.`;
+  if (navigator.share) { try { await navigator.share({title, text, url}); return; } catch (e) { if (e.name === "AbortError") return; } }
+  try { await navigator.clipboard.writeText(url); myToast("Link copied. Open it on your other device — or email or text it to yourself."); } catch (e) { prompt("Copy this link and open it on your other device:", url); }
+}
+function myToast(t) { const d = document.createElement("div"); d.textContent = t; d.setAttribute("role","status");
+  d.style.cssText = "position:fixed;left:50%;bottom:70px;transform:translateX(-50%);z-index:50;max-width:92vw;background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:10px;font-size:14px;box-shadow:0 4px 18px rgba(0,0,0,.25)";
+  document.body.append(d); setTimeout(() => d.remove(), 5000); }
 function myBtn(g) { const on = myGet() === g;
-  return `<button class="btn" type="button" data-my="${g}" onclick="mySet(${on?"''":`'${g}'`})" title="${on?"Stop opening this district first":"Open this district first every time you visit, on this device"}">${on?"★ My district":"☆ Make this my district"}</button>`; }
+  return `${on?`<button class="btn" type="button" data-mysend="${g}" onclick="mySend('${g}')" title="Get a link that sets up this district, and your comparable districts, on your phone or another computer">📲 Use on another device</button>`:""}<button class="btn" type="button" data-my="${g}" onclick="mySet(${on?"''":`'${g}'`})" title="${on?"Stop opening this district first":"Open this district first every time you visit, on this device"}">${on?"★ My district":"☆ Make this my district"}</button>`; }
 function myStart() { const st = document.getElementById("start"); if (!st) return; st.querySelector(".mine")?.remove();
   const g = myGet(); if (!g || !D?.[g]) return;
   st.insertAdjacentHTML("afterbegin", `<button type="button" class="mine" onclick="sel=['${g}'];sync();scrollTo(0,0)" style="border-color:var(--ink)"><b>★ ${esc(D[g].n)}</b><span>Open my district</span></button>`); }
@@ -1850,6 +1867,21 @@ function setGroup(g, grp) {
   card.querySelectorAll(".gsecs a").forEach(a => a.hidden = grp !== "all" && a.dataset.grp !== grp);
   whereNow();
 }
+// Printing follows the tab you're on ("Everything" prints the whole page); Ctrl+P does the same
+function printTab(g, all) {
+  const card = document.querySelector(`article.card[data-g="${g}"]`); if (!card) return;
+  document.querySelectorAll("article.card").forEach(c => c.classList.toggle("printme", c === card));
+  document.body.classList.add("printone"); document.body.classList.toggle("printall", !!all || GSEL[g] === "all");
+  printHead(); print();
+}
+function printHead() {
+  document.querySelectorAll("#cards article.card").forEach(card => { const g = card.dataset.g, grp = GSEL[g] || "contracts", all = document.body.classList.contains("printall") || grp === "all";
+    let h = card.querySelector(".printhead"); if (!h) { h = document.createElement("p"); h.className = "printhead"; card.prepend(h); }
+    h.textContent = `${D[g]?.n||""} · ${all ? "Whole page" : (GROUPS.find(x => x[0] === grp)||[])[1] + " tab"} · printed ${new Date().toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"})} · Illinois School District Contract Finder`; });
+}
+addEventListener("beforeprint", () => { if (!document.body.classList.contains("printone")) { document.body.classList.remove("printall");
+  if (Object.values(GSEL).includes("all")) document.body.classList.add("printall"); } printHead(); });
+addEventListener("afterprint", () => document.body.classList.remove("printone", "printall"));
 function whereNow() {
   document.querySelectorAll("#cards article.card").forEach(card => { const w = card.querySelector(".where"); if (!w) return;
     const r = card.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return;
@@ -1881,7 +1913,7 @@ function enhanceCards() {
       const used = new Set(menu.map(x => x[2]));
       const nav = `<nav class="jump" aria-label="Sections"><div class="gtabs" role="tablist" aria-label="Parts of this page">${GROUPS.filter(x => used.has(x[0])).map(([k,l]) => `<button type="button" role="tab" data-grp="${k}" onclick="setGroup('${g}','${k}')">${esc(l)}</button>`).join("")}<button type="button" role="tab" data-grp="all" onclick="setGroup('${g}','all')">Everything</button></div>
         <div class="gsecs">${menu.map(([id, l, gr]) => `<a href="#${id}" data-sec="${id}" data-grp="${gr}">${esc(l)}</a>`).join("")}
-        <button type="button" data-all="1">Open all</button><button type="button" data-all="0">Close all</button></div><div class="where" aria-live="off"></div></nav>`;
+        <button type="button" data-all="1">Open all</button><button type="button" data-all="0">Close all</button><button type="button" onclick="printTab('${g}',0)">🖨 Print this tab</button><button type="button" onclick="printTab('${g}',1)">🖨 Print everything</button></div><div class="where" aria-live="off"></div></nav>`;
       (card.querySelector(".glance") || card.querySelector("header")).insertAdjacentHTML("afterend", nav);
     }
     setGroup(g, GSEL[g] || "contracts");
