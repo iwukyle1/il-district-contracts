@@ -659,11 +659,11 @@ async function j(u, d) { try { const r = await fetch(u, {cache:"no-cache"}); if(
 async function boot() {
   // first load: what the top of a district page and the home page need; the rest loads after the first draw (see lateLoad)
   HIST = {k:[],y:{}}; ADM = {d:{}}; LEG = {d:{}}; EBH = {y:{}}; IEL = {d:{}}; NEWS = {d:{}};
-  [D, RC, EBF, CON, CHG, META, FIN, SAL, CPI, INS, UNF, BUD, AFR] = await Promise.all([j("data/districts.json",{}), j("data/reportcard.json",{k:[],d:{}}),
-    j("data/ebf.json",{d:{}}), j("data/contracts.json",{d:{}}), j("data/changes.json",[]), j("data/meta.json",{}),
+  BUD = {b:{},a:{}}; AFR = {d:{}}; TSS = {d:{},med:{}};   // budget, audited finances and pay-study data load right after the first draw (lateLoad)
+  [D, RC, EBF, CON, CHG, META, FIN, SAL, CPI, INS, UNF] = await Promise.all([j("data/districts.json",{}), j("data/reportcard.json",{k:[],d:{}}),
+    j("data/ebf.json",{d:{}}), j("data/contracts_site.json",null).then(x => x || j("data/contracts.json",{d:{}})), j("data/changes.json",[]), j("data/meta.json",{}),
     j("data/finance.json",{d:{}}), j("data/salary.json",{d:{}}), j("data/cpi.json",{}),
-    j("data/insurance.json",{d:{}}), j("data/unfilled.json",{d:{}}), j("data/budget.json",{b:{},a:{}}),
-    j("data/afr.json",{d:{}}), loadRates(), j("data/tss.json",{d:{},med:{}}).then(x => TSS = x)]);
+    j("data/insurance.json",{d:{}}), j("data/unfilled.json",{d:{}}), loadRates()]);
   for (const k of ["ba1","ma1","bamax","mamax","top","steps"]) {   // median of the schedules read so far
     const vs = Object.values(SAL.d||{}).map(r=>r.s[r.cur]?.[k]).filter(v=>v>0).sort((a,b)=>a-b);
     MED["s_"+k] = vs.length>=10 ? vs[Math.floor(vs.length/2)] : null; MED.sN = vs.length;
@@ -709,8 +709,9 @@ async function boot() {
   myStart(); render(); showPage(); lateLoad();
 }
 async function lateLoad() {
-  [HIST, ADM, LEG, EBH, IEL, NEWS] = await Promise.all([j("data/rc_history.json",{k:[],y:{}}), j("data/admin.json",{d:{}}), j("data/legal.json",{d:{}}),
-    j("data/ebf_hist.json",{y:{}}), j("data/ielrb.json",{d:{}}), j("data/news.json",{d:{}})]);
+  [HIST, ADM, LEG, EBH, IEL, NEWS, BUD, AFR, TSS] = await Promise.all([j("data/rc_history.json",{k:[],y:{}}), j("data/admin.json",{d:{}}), j("data/legal.json",{d:{}}),
+    j("data/ebf_hist.json",{y:{}}), j("data/ielrb.json",{d:{}}), j("data/news.json",{d:{}}),
+    j("data/budget.json",{b:{},a:{}}), j("data/afr.json",{d:{}}), j("data/tss.json",{d:{},med:{}})]);
   await bwLoad(); await dnLoad(); weekRun();
   GRV = await j("data/clauses/grievance.json", {d:{}});
   LATE = true;

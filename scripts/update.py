@@ -32,7 +32,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from common import load, log, save
-import admin, afr, board, budget, dnews, foiadue, clauses, contracts, esp, finance, foiafind, ideas, ielrb, know, news, reportcard, salary, staffing
+import admin, afr, board, budget, dnews, foiadue, slim, clauses, contracts, esp, finance, foiafind, ideas, ielrb, know, news, reportcard, salary, staffing
 
 def main():
     ap = argparse.ArgumentParser()
@@ -83,6 +83,9 @@ def main():
         except Exception as e:
             traceback.print_exc()
             meta["errors"].append(f"{name}: {e}")
+    if not a.dry_run:   # always keep the page's slim copy of contracts.json in step
+        try: slim.update_slim(meta)
+        except Exception as e: meta["errors"].append(f"slim: {e}")
     meta["updated"] = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     meta["changes"] = changes[:80]
     if not a.dry_run:
