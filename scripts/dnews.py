@@ -65,17 +65,25 @@ SPORTY = re.compile(r"\bwins?\b|\bwon\b|\bvictory\b|\brally\b", re.I)   # skippe
 def _cats(t):
     return [k for k, r in CAT_RE if r.search(t)]
 
+SCHOOLISH = re.compile(r"school|district|\bD-?\d|\bboard\b|teacher|educator|superintendent|principal|union|staff|student|"
+                       r"referendum|levy|classroom|campus|\bCUSD\b|\bSD\b|\bESD\b|\bHSD\b", re.I)
+CPS = re.compile(r"\bCPS\b|Chicago Public Schools|Chicago Teachers Union|\bCTU\b", re.I)
+
 def _ok(t, names, words, num, uniq):
-    """Headline names this district (same rules as the spending-news search)."""
+    """Headline names this district and is about a school or district."""
     tl = t.lower()
-    if any(n and n.lower() in tl for n in names): return True
+    if any(n and re.search(r"\b" + re.escape(n) + r"\b", t, re.I if len(n) > 4 else 0) for n in names): return True
     if not words: return False
+    if CPS.search(t) and "chicago" not in " ".join(words).lower(): return False
+    if not SCHOOLISH.search(t) and not num: return False
+    phrase = re.search(r"\b" + r"\W+".join(re.escape(w) for w in words[:2]) + r"\b", t, re.I)
+    if not phrase: return False
     if num:
         n = re.escape(num[0])
-        numok = re.search(rf"\b(district|dist|d|sd|cusd|ccsd|chsd|esd|unit|no|#)\.?\s*#?{n}\b", t, re.I) or \
-                re.search(rf"\b{re.escape(words[0])}\W+(\w+\W+){{0,3}}?{n}\b", t, re.I)
-        return words[0].lower() in tl and (bool(numok) or (uniq and bool(re.search(r"school|district|board|superintendent|teacher", tl))))
-    return all(w.lower() in tl for w in words[:2]) and bool(re.search(r"school|district|board|superintendent|teacher", tl))
+        numok = re.search(rf"\b(district|dist|d|sd|cusd|ccsd|chsd|esd|unit|no|#)\.?\s*-?#?{n}\b", t, re.I) or \
+                re.search(rf"\b{re.escape(words[0])}[\s\-]+(\w+[\s\-]+)?{n}\b", t, re.I)
+        return bool(numok) or (uniq and bool(SCHOOLISH.search(t)))
+    return bool(SCHOOLISH.search(t))
 
 def _search(q):
     full = f"{q} when:180d"
@@ -113,7 +121,10 @@ def update_dnews(meta, dry=False, only=None, minutes=20):
 
     # drop saved headlines that no longer pass, or are too old
     for g in list(S["d"]):
-        keep = [x for x in S["d"][g] if (not x[0] or x[0] >= since) and not SKIP.search(x[1]) and _cats(x[1])]
+        if g not in bits: S["d"].pop(g); continue
+        _, names, words, num = bits[g]
+        keep = [x for x in S["d"][g] if (not x[0] or x[0] >= since) and not SKIP.search(x[1]) and _cats(x[1])
+                and _ok(x[1], names, words, num, uq(words))]
         for x in keep: x[4] = _cats(x[1])
         if keep: S["d"][g] = keep
         else: S["d"].pop(g)
@@ -143,7 +154,7 @@ def update_dnews(meta, dry=False, only=None, minutes=20):
         for d, t, src, link in items:
             if _ok(t, names, words, num, uq(words)): found += add(g, d, t, src, link)
         S["chk"][g] = today.isoformat(); done += 1
-        time.sleep(2)
+        time.sleep(3)
     S["made"] = today.isoformat()
     S["cats"] = [[k, l] for k, l, _ in CATS]
     if not dry: save("dnews.json", S)
