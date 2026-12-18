@@ -1,6 +1,15 @@
 {
  "afr_found": 87,
  "changes": [
+  "2026-12-18 Support staff pay: hourly rates for 63 districts",
+  "2026-12-18 Know your contract: summaries for 217 districts",
+  "2026-12-18 Ideas to bargain for: 221 districts, 8206 gaps found, 28 ideas",
+  "2026-12-18 Contract language library: 360 contracts, 24 topics",
+  "2026-12-18 Salary schedules: read 4 new district(s); 102 in all",
+  "2026-12-18 Contracts: 25 new, 0 updated, 0 no longer posted",
+  "2026-12-18 Contracts: checked 14 districts; 316 have a contract on file (2351 documents)",
+  "2026-12-18 Websites: none found for 73 districts — add them to data/websites.csv: Bond County Community Unit School District 2; Hononegah Community High School District 207; Pecatonica Community Unit School District 321; River Trails School District 26; Rosemont Elementary School District 78; River Forest School District 90",
+  "2026-12-18 Websites: 792 of 865 districts on file",
   "2026-12-17 Contracts: 137 new, 0 updated, 14 no longer posted",
   "2026-12-17 Contracts: checked 4 districts; 310 have a contract on file (2310 documents)",
   "2026-12-17 Support staff pay: hourly rates for 62 districts",
@@ -71,21 +80,12 @@
   "2026-12-12 Contracts: 11 new, 0 updated, 4 no longer posted",
   "2026-12-12 Contracts: checked 2 districts; 276 have a contract on file (2140 documents)",
   "2026-12-12 Health insurance terms: found in 151 districts' contracts",
-  "2026-12-12 Salary schedules: read 1 new district(s); 78 in all",
-  "2026-12-12 Contracts: 8 new, 0 updated, 4 no longer posted",
-  "2026-12-12 Contracts: checked 1 districts; 275 have a contract on file (2137 documents)",
-  "2026-12-12 Contracts: 4 new, 0 updated, 0 no longer posted",
-  "2026-12-12 Contracts: checked 1 districts; 275 have a contract on file (2133 documents)",
-  "2026-12-12 Annual Financial Reports: 84 districts post one; figures read from 50",
-  "2026-12-11 Health insurance terms: found in 150 districts' contracts",
-  "2026-12-11 Salary schedules: read 5 new district(s); 77 in all",
-  "2026-12-11 Contracts: 41 new, 0 updated, 1 no longer posted",
-  "2026-12-11 Contracts: checked 10 districts; 274 have a contract on file (2129 documents)"
+  "2026-12-12 Salary schedules: read 1 new district(s); 78 in all"
  ],
- "clauses": "2026-12-17",
- "contracts_checked": "2026-12-17",
- "contracts_found": 2310,
- "districts_with_contracts": 310,
+ "clauses": "2026-12-18",
+ "contracts_checked": "2026-12-18",
+ "contracts_found": 2351,
+ "districts_with_contracts": 316,
  "ebf_fy": 2027,
  "errors": [],
  "finance_year": 2026,
@@ -97,7 +97,7 @@
   "2025",
   "2026"
  ],
- "ideas": "2026-12-17",
+ "ideas": "2026-12-18",
  "news_checked": 0,
  "rc_columns": {
   "adminp": "% General Admin (sheet: Finance)",
@@ -158,6 +158,6 @@
   "sheet": "PositionCode-EmployerWorkingLoc",
   "wide": {}
  },
- "updated": "2026-12-18T00:03:14Z",
- "websites": 785
+ "updated": "2026-12-18T00:31:13Z",
+ "websites": 792
 }
