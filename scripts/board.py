@@ -78,6 +78,13 @@ def parse_date(s):
 def clean(t):
     return re.sub(r"\s+", " ", htmlmod.unescape(t or "")).strip()
 
+def tidy(x):
+    """Agenda item text without BoardBook attachment lists, posting timestamps or trailing item numbers."""
+    x = re.split(r"\s*Attachments?:\s*\(", x)[0]
+    x = re.sub(r"\s*\d{1,2}/\d{1,2}/\d{4} at \d{1,2}:\d\d ?[AP]M", "", x)
+    x = re.sub(r"\s+(?:[IVX]+|\d+|[A-Z])(?:\.(?:[IVX]+|\d+|[A-Za-z]\d*))*\.?$", "", x.strip())
+    return x.strip(" -:;")
+
 def flag_text(text):
     """Return [[flag id, snippet, count], ...]: the first matching agenda item for each flag, and how many times it matched."""
     out = []
@@ -91,7 +98,7 @@ def flag_text(text):
         if cut > 0: a = cut + 2
         nxt = [x for x in (t.find(". ", m.end(), b), t.find(" - ", m.end(), b)) if x > 0]
         if nxt: b = min(nxt) + 1
-        snip = t[a:b].strip(" -")
+        snip = tidy(t[a:b])
         out.append([k, ("…" if a > 0 and cut <= 0 else "") + snip + ("…" if b < len(t) and not nxt else ""), len(ms)])
     return out
 

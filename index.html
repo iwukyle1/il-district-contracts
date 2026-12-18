@@ -3423,9 +3423,10 @@ const BW_ICON = {rif:"✂️", outsource:"🏢", bargain:"🤝", supt:"👔", cl
 const BW_ORDER = ["rif","outsource","bargain","supt","closing","budget","jobs","calendar","policy","ai","safety"];
 const bwLabel = k => (BW.flags||[]).find(x => x[0]===k)?.[1] || k;
 const bwDate = d => new Date(d+"T12:00:00").toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"});
+const bwTidy = x => String(x||"").split(/\s*Attachments?:\s*\(/)[0].replace(/\s*\d{1,2}\/\d{1,2}\/\d{4} at \d{1,2}:\d\d ?[AP]M/g, "").replace(/\s+(?:[IVX]+|\d+|[A-Z])(?:\.(?:[IVX]+|\d+|[A-Za-z]\d*))*\.?$/, "").replace(/^[\s\-:;]+|[\s\-:;]+$/g, "");
 function bwItems(fl, only) {
   return (fl||[]).filter(f => !only || f[0]===only).sort((a,b) => BW_ORDER.indexOf(a[0]) - BW_ORDER.indexOf(b[0]))
-    .map(([k, t, n]) => `<li style="margin:3px 0">${BW_ICON[k]||"•"} <b>${esc(bwLabel(k))}</b>${n>1?` <span class="note">(${n} mentions)</span>`:""} — ${esc(t)}</li>`).join("");
+    .map(([k, t, n]) => `<li style="margin:3px 0">${BW_ICON[k]||"•"} <b>${esc(bwLabel(k))}</b>${n>1?` <span class="note">(${n} mentions)</span>`:""} — ${esc(bwTidy(t))}</li>`).join("");
 }
 function bwMeetings(g, max) {
   const b = BW.d?.[g]; if (!b?.m?.length) return "";
