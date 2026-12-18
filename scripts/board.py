@@ -160,10 +160,8 @@ def boarddocs_xml(rd, base):
         try:
             x = rd.get(base + path, headers={"Accept": "application/xml,text/xml,*/*"})
         except Exception as e:
-            log(f"    boarddocs xml {base}{path}: {str(e)[:120]}")
             continue
         txt = x.text
-        log(f"    boarddocs xml {base}{path}: {len(txt)} chars {re.sub(chr(10), ' ', txt[:200])}")
         soup = BeautifulSoup(txt, "html.parser")
         meets = soup.find_all("meeting")
         if not meets: continue
