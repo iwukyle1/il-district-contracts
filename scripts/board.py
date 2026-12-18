@@ -234,7 +234,7 @@ def boardbook(rd, url):
     if not org: raise RuntimeError("BoardBook organization number not found")
     lst = rd.get(f"https://meetings.boardbook.org/Public/Organization/{org}")
     soup = BeautifulSoup(lst.text, "html.parser")
-    BB_TITLE[url] = clean(soup.title.get_text() if soup.title else "").replace(" Public View", "").replace(" Meetings", "")[:120]
+    BB_TITLE[url] = clean(soup.title.get_text() if soup.title else "").replace(" Public View", "").replace(" Meetings", "").replace(" - BoardBook Premier", "")[:120]
     meetings = []
     for a in soup.find_all("a", href=True):
         if "/Public/Agenda/" not in a["href"]: continue
