@@ -322,6 +322,7 @@ abbr.gl{text-decoration:underline dotted;text-underline-offset:2px;cursor:help}
       <button type="button" onclick="openPanel('pn-law')"><b>Labor board decisions</b><span>Search IELRB decisions by topic: bargaining, retaliation, discipline, information requests…</span></button>
       <button type="button" onclick="openPanel('pn-dnews')" style="border-color:#1d4ed8"><b>District news</b><span>Recent news about each district that matters at the table: contracts, layoffs, budgets, the board and superintendent</span></button>
       <button type="button" onclick="openPanel('pn-board')" style="border-color:#b45309"><b>Board watch</b><span>Flagged items from school board agendas: layoffs, outsourcing, bargaining, budgets, closings</span></button>
+      <button type="button" onclick="openPanel('pn-contact')"><b>Contact us</b><span>Questions, corrections or ideas for the site — send a message</span></button>
       <button type="button" onclick="openPanel('pn-send')"><b>Send us a contract</b><span>Missing or out of date? Send your contract, salary schedule or MOU</span></button>
       <button type="button" onclick="whyLang('es');openPanel('pn-why')"><b>En español</b><span>Por qué pertenecer al sindicato y tus derechos en el trabajo</span></button>
       <button type="button" onclick="openPanel('pn-wstu')" style="border-color:#7a1f1f"><b>WSTU Local 571 dashboard</b><span>Every affiliated council: contracts, what’s coming up for bargaining, pay and insurance</span></button>
@@ -445,6 +446,18 @@ abbr.gl{text-decoration:underline dotted;text-underline-offset:2px;cursor:help}
     <ul class="plain" id="evSug"></ul>
     <div id="evOut"></div>
   </details>
+  <details class="panel wide" id="pn-contact"><summary><h2>Contact us</h2><span class="sumd">Send a question, a correction or an idea for the site.</span></summary>
+   <div style="max-width:640px;line-height:1.55">
+    <label>Your name or role (optional)<br><input id="ctN" style="width:100%" autocomplete="name"></label>
+    <label style="display:block;margin-top:8px">Your email, if you want a reply (optional)<br><input id="ctE" type="email" style="width:100%" autocomplete="email"></label>
+    <label style="display:block;margin-top:8px">District (optional)<br><input id="ctD" style="width:100%"></label>
+    <label style="display:block;margin-top:8px">Subject<br><input id="ctS" style="width:100%" placeholder="e.g. Correction for our salary schedule"></label>
+    <label style="display:block;margin-top:8px">Message<br><textarea id="ctM" rows="6" style="width:100%"></textarea></label>
+    <label style="position:absolute;left:-9999px" aria-hidden="true"><input id="ctHp" type="checkbox" tabindex="-1"> Leave unchecked</label>
+    <p style="margin:12px 0"><button class="btn pri" type="button" onclick="ctSend()">Send message</button> <span id="ctOut" class="note" role="status"></span></p>
+    <p class="note">Your message goes straight to the person who runs the site. Use your personal email, not your school email, and never send a list of members or anyone’s personal information.</p>
+   </div>
+  </details>
   <details class="panel wide" id="pn-send"><summary><h2>Send us a contract</h2><span class="sumd">Have a contract, salary schedule or MOU that’s missing or out of date here? Send it and it will be added.</span></summary>
    <div style="max-width:760px;line-height:1.55">
     <p>Contracts here come from district websites and public records requests. If yours is missing, old or incomplete, send it in — it helps every union in Illinois compare.</p>
@@ -453,8 +466,8 @@ abbr.gl{text-decoration:underline dotted;text-underline-offset:2px;cursor:help}
     <label style="display:block;margin-top:8px">Employee group<br><select id="sdU" style="width:100%"><option>Teachers</option><option>Paraprofessionals / support staff</option><option>Secretarial & clerical</option><option>Custodial & maintenance</option><option>Transportation</option><option>Food service</option><option>Other</option></select></label>
     <label style="display:block;margin-top:8px">Years it covers<br><input id="sdY" placeholder="e.g. 2025–2029" style="width:100%"></label>
     <label style="display:block;margin-top:8px">Link, if it’s online (optional)<br><input id="sdL" type="url" placeholder="https://…" style="width:100%"></label>
-    <p style="margin:12px 0"><button class="btn pri" type="button" onclick="sendDoc()">Open an email to send it</button></p>
-    <p class="note">This opens an email from your own account to the site (kylestern571@gmail.com) with the details filled in. <b>Attach the file before you send.</b> Send only the contract and salary schedules — never a list of members or anyone’s personal information. Use your personal email, not your school email.</p>
+    <p style="margin:12px 0"><button class="btn pri" type="button" onclick="sendDoc()">Send it</button></p>
+    <p class="note">This sends the details to the site through the <a href="#" onclick="openPanel('pn-contact');return false">contact form</a>. If the contract isn’t online, say so and we’ll write back to you about sending the file. Send only the contract and salary schedules — never a list of members or anyone’s personal information. Use your personal email, not your school email.</p>
    </div>
   </details>
   <details class="panel wide" id="pn-career"><summary><h2>Career pay and pension estimator</h2><span class="sumd">An estimator: roughly what a teaching career pays in your district over a lifetime, how that compares with nearby districts, and a rough TRS pension estimate.</span></summary>
@@ -3317,9 +3330,30 @@ function evShow(g, i) {
 function sendDoc() {
   const v = id => (document.getElementById(id)?.value || "").trim();
   const d = v("sdD"); if (!d) { alert("Please type the district first."); return; }
-  const subj = `Contract for the site: ${d} — ${v("sdK")}`;
-  const body = `District: ${d}\nWhat: ${v("sdK")}\nEmployee group: ${v("sdU")}\nYears: ${v("sdY")}\nLink: ${v("sdL")}\n\n(Attach the file before sending.)\n`;
-  location.href = `mailto:kylestern571@gmail.com?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}`;
+  ctPrefill(`Contract for the site: ${d} — ${v("sdK")}`, `District: ${d}\nWhat: ${v("sdK")}\nEmployee group: ${v("sdU")}\nYears: ${v("sdY")}\nLink: ${v("sdL")}\n`);
+}
+// ---- Contact form: messages go to the site owner through Web3Forms, so his email address never appears on the site ----
+const CONTACT_KEY = "";   // Web3Forms access key (not an email address). Empty = form not switched on yet.
+function ctPrefill(subj, body) {
+  openPanel("pn-contact");
+  const s = document.getElementById("ctS"), m = document.getElementById("ctM");
+  if (s) s.value = subj; if (m) m.value = body + (m.value ? "\n" + m.value : "");
+}
+async function ctSend() {
+  const v = id => (document.getElementById(id)?.value || "").trim(), out = document.getElementById("ctOut");
+  if (!v("ctM")) { out.textContent = "Please write a message first."; return; }
+  if (v("ctE") && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v("ctE"))) { out.textContent = "That email address doesn’t look right."; return; }
+  if (document.getElementById("ctHp")?.checked) return;   // spam trap
+  if (!CONTACT_KEY) { out.textContent = "The contact form isn’t switched on yet. Please try again soon."; return; }
+  out.textContent = "Sending…";
+  try {
+    const r = await fetch("https://api.web3forms.com/submit", {method:"POST", headers:{"Content-Type":"application/json", Accept:"application/json"},
+      body: JSON.stringify({access_key: CONTACT_KEY, subject: v("ctS") || "Message from the contract finder", from_name: v("ctN") || "Site visitor",
+        email: v("ctE") || undefined, district: v("ctD"), message: v("ctM"), botcheck: ""})});
+    const x = await r.json().catch(() => ({}));
+    if (r.ok && x.success !== false) { out.textContent = "Sent — thank you!"; document.getElementById("ctM").value = ""; }
+    else out.textContent = "It didn’t go through. Please try again in a few minutes.";
+  } catch (e) { out.textContent = "It didn’t go through (no connection). Please try again."; }
 }
 
 // ---- Career pay and pension calculator (ISBE Teacher Salary Study points; TRS rules from the May 2026 member guides) ----
