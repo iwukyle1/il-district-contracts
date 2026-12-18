@@ -320,6 +320,7 @@ abbr.gl{text-decoration:underline dotted;text-underline-offset:2px;cursor:help}
       <button type="button" onclick="openPanel('pn-career')"><b>Career pay and pension estimator</b><span>A rough estimate of lifetime earnings vs. nearby districts and your TRS pension</span></button>
       <button type="button" onclick="openPanel('pn-esp')"><b>Support staff pay</b><span>Hourly rates for paras, secretaries, custodians, drivers and food service</span></button>
       <button type="button" onclick="openPanel('pn-law')"><b>Labor board decisions</b><span>Search IELRB decisions by topic: bargaining, retaliation, discipline, information requests…</span></button>
+      <button type="button" onclick="openPanel('pn-dnews')" style="border-color:#1d4ed8"><b>District news</b><span>Recent news about each district that matters at the table: contracts, layoffs, budgets, the board and superintendent</span></button>
       <button type="button" onclick="openPanel('pn-board')" style="border-color:#b45309"><b>Board watch</b><span>Flagged items from school board agendas: layoffs, outsourcing, bargaining, budgets, closings</span></button>
       <button type="button" onclick="openPanel('pn-send')"><b>Send us a contract</b><span>Missing or out of date? Send your contract, salary schedule or MOU</span></button>
       <button type="button" onclick="whyLang('es');openPanel('pn-why')"><b>En español</b><span>Por qué pertenecer al sindicato y tus derechos en el trabajo</span></button>
@@ -491,6 +492,18 @@ abbr.gl{text-decoration:underline dotted;text-underline-offset:2px;cursor:help}
     <div id="lwOut"><p class="note">Loading…</p></div>
    </div>
   </details>
+  <details class="panel wide" id="pn-dnews"><summary><h2>District news</h2><span class="sumd">Recent news stories about school districts that could matter in bargaining: contracts and strikes, layoffs and staffing, pay and benefits, budgets and referendums, the superintendent and school board, closings and enrollment. No sports or awards.</span></summary>
+   <div style="max-width:900px;line-height:1.55">
+    <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+     <input id="dnQ" type="search" placeholder="Filter by district or word" autocomplete="off" oninput="dnFeed()" style="flex:1;min-width:180px">
+     <select id="dnC" onchange="dnFeed()" aria-label="Kind of story"><option value="">Every kind of story</option></select>
+     <select id="dnScope" onchange="dnFeed()" aria-label="Which districts"><option value="all">All districts</option><option value="wstu">WSTU Local 571 councils</option><option value="mine">My district and ones I follow</option></select>
+     <select id="dnDays" onchange="dnFeed()" aria-label="How far back"><option value="14">Last 2 weeks</option><option value="45" selected>Last 6 weeks</option><option value="90">Last 3 months</option><option value="183">Last 6 months</option></select>
+    </div>
+    <div id="dnFeed"><p class="note">Loading…</p></div>
+    <p class="note">Found by an automatic news search (Google News) of each district's name with bargaining-related words. WSTU Local 571 districts are searched every day and every other district about once a week. Only headlines that name the district and are about contracts, jobs, pay, money, leadership or schools are kept; sports, awards, student events and crime stories are left out. Headlines can be wrong about details, so read the story before using it at the table.</p>
+   </div>
+  </details>
   <details class="panel wide" id="pn-board"><summary><h2>Board watch</h2><span class="sumd">School board agendas, read for you: items about layoffs, outsourcing, bargaining, the budget, closings and more are flagged. Plus how to speak at a board meeting.</span></summary>
    <div style="max-width:900px;line-height:1.55">
     <input id="bwQ" type="search" placeholder="Your district" autocomplete="off" oninput="bwSearch()" style="width:100%">
@@ -651,12 +664,13 @@ async function boot() {
   document.getElementById("pn-org")?.addEventListener("toggle", e => { if (e.target.open) orgAll(); });
   document.getElementById("pn-ideas")?.addEventListener("toggle", e => { if (e.target.open) ideasAll(); });
   document.getElementById("pn-board")?.addEventListener("toggle", e => { if (e.target.open) bwOpen(); });
+  document.getElementById("pn-dnews")?.addEventListener("toggle", e => { if (e.target.open) dnOpen(); });
   myStart(); render(); showPage(); lateLoad();
 }
 async function lateLoad() {
   [HIST, ADM, LEG, EBH, IEL, NEWS] = await Promise.all([j("data/rc_history.json",{k:[],y:{}}), j("data/admin.json",{d:{}}), j("data/legal.json",{d:{}}),
     j("data/ebf_hist.json",{y:{}}), j("data/ielrb.json",{d:{}}), j("data/news.json",{d:{}})]);
-  await bwLoad();
+  await bwLoad(); await dnLoad();
   GRV = await j("data/clauses/grievance.json", {d:{}});
   LATE = true;
   if (sel.length) { const y = scrollY; render(); scrollTo(0, y); }
@@ -932,6 +946,7 @@ function card(g) {
     ${newsHtml(g)}
     ${goodNewsHtml(g)}
     ${boardHtml(g)}
+    ${dnewsHtml(g)}
     ${ielrbHtml(g)}
     ${notesHtml(g)}
   </article>`;
@@ -2105,11 +2120,12 @@ const SECS = [
   ["In the news: spending", "news", "News", "", 0],
   ["In the news: staff", "goodnews", "Good news", "", 0],
   ["Board watch", "board", "Board watch", "The school board’s recent agendas, with items that matter to the union flagged: layoffs, outsourcing, bargaining, the budget, closings and more.", 1],
+  ["District news", "dnews", "District news", "Recent news stories about this district that could matter in bargaining: contracts, layoffs, pay, the budget, the board and superintendent.", 1],
   ["Labor board", "ielrb", "Labor board", "Cases before the Illinois Educational Labor Relations Board that name this district.", 0],
   ["Notes and sources", "notes", "Notes & sources", "Where each figure on this page came from, and anything to know before quoting it.", 0],
 ];
 // The five groups the district page is split into (tabs at the top of each district)
-const GROUPS = [["contracts","Contracts",["contracts","know","ideas","supt","admin"]], ["tools","Union tools",["board","survey","inforeq","impasse","griev","organize","rights","ielrb"]], ["paybn","Pay & benefits",["salary","tss","peers","insurance","adminraise","cost"]],
+const GROUPS = [["contracts","Contracts",["contracts","know","ideas","supt","admin"]], ["tools","Union tools",["board","dnews","survey","inforeq","impasse","griev","organize","rights","ielrb"]], ["paybn","Pay & benefits",["salary","tss","peers","insurance","adminraise","cost"]],
   ["staff","Staffing",["ratios","staffing"]], ["money","District money",["money","pay","levy","ebf","afr","budget","trends"]], ["evid","Evidence & answers",["answers","evid","news","goodnews","notes"]]];
 const grpOf = key => (GROUPS.find(x => x[2].includes(key)) || GROUPS[4])[0];
 const GSEL = {}, OPENST = {};
@@ -3416,6 +3432,42 @@ const BOARD = {
   "1726880": "https://meetings.boardbook.org/Public/Organization/1387",
 };
 function boardUrl(g) { const b = BW.d?.[g]; return b?.src || b?.page || BOARD[g] || `https://www.google.com/search?q=${encodeURIComponent(D[g].n + " board of education meeting agenda")}`; }
+// ---- District news: bargaining-related headlines (data/dnews.json, from scripts/dnews.py) ----
+let DN = {d:{}, cats:[]}, DNL = null;
+function dnLoad() { return DNL || (DNL = j("data/dnews.json", {d:{}, cats:[]}).then(x => DN = x)); }
+const DN_ICON = {bargain:"🤝", jobs:"✂️", pay:"💲", money:"💵", leaders:"👔", schools:"🏫"};
+const dnLabel = k => (DN.cats||[]).find(x => x[0]===k)?.[1] || k;
+const dnRow = (x, g) => `<li style="margin:6px 0">${(x[4]||[]).map(k => `<span title="${esc(dnLabel(k))}">${DN_ICON[k]||""}</span>`).join("")} <a href="${esc(x[3])}" target="_blank" rel="noopener">${esc(x[1])}</a><br><span class="note">${g?`<a href="#d=${g}">${esc(D[g].n)}</a>${WSTU[g]?" "+WSTU_TAG:""} · `:""}${esc(x[2]||"")}${x[0]?` · ${bwDate(x[0])}`:""}</span></li>`;
+function dnewsHtml(g) {
+  const r = DN.d?.[g];
+  const body = r?.length ? `<ul class="plain" style="list-style:none;padding-left:0">${r.slice(0, 10).map(x => dnRow(x)).join("")}</ul>`
+    : `<p>No recent bargaining-related news stories found for this district${DN.made ? "" : " yet"}.</p>`;
+  return `<div class="sec"><h3>District news <small>last 6 months</small></h3>${body}
+    <p class="note">Headlines that name this district and are about contracts, jobs, pay, the budget, the board or superintendent, or school closings — found by an automatic news search; sports and awards are left out. Read each story before using it. <a href="#" onclick="openPanel('pn-dnews');return false">News for all districts</a></p></div>`;
+}
+function dnFeed() {
+  const el = document.getElementById("dnFeed"); if (!el) return;
+  const ck = document.getElementById("dnC")?.value || "", days = +(document.getElementById("dnDays")?.value || 45),
+    scope = document.getElementById("dnScope")?.value || "all", q = (document.getElementById("dnQ")?.value || "").trim().toLowerCase(),
+    my = myGet(), fol = flwGet();
+  const cut = new Date(Date.now() - days*864e5).toISOString().slice(0,10);
+  const inScope = g => scope === "all" || (scope === "wstu" && WSTU[g]) || (scope === "mine" && (g === my || fol.d.includes(g) || fol.c.includes(D[g]?.c)));
+  const seen = new Set(), rows = [];
+  for (const [g, r] of Object.entries(DN.d||{})) { if (!D[g] || !inScope(g)) continue;
+    for (const x of r) { if ((x[0] && x[0] < cut) || (ck && !(x[4]||[]).includes(ck))) continue;
+      if (q && !(x[1].toLowerCase().includes(q) || D[g].n.toLowerCase().includes(q))) continue;
+      const k = g + "|" + x[3]; if (seen.has(k)) continue; seen.add(k); rows.push([g, x]); } }
+  rows.sort((a,b) => (b[1][0]||"").localeCompare(a[1][0]||""));
+  el.innerHTML = `<p class="note" style="margin:6px 0">${rows.length} stor${rows.length===1?"y":"ies"}${DN.made?` · updated ${bwDate(DN.made)}`:""}</p>` +
+    (rows.length ? `<ul class="plain" style="list-style:none;padding-left:0">${rows.slice(0, 150).map(([g, x]) => dnRow(x, g)).join("")}</ul>` : `<p>No stories match. Try a longer time period or “All districts”.</p>`) +
+    (rows.length > 150 ? `<p class="note">Showing the newest 150. Narrow it with the filters above.</p>` : "");
+}
+async function dnOpen() {
+  const sel = document.getElementById("dnC");
+  await dnLoad();
+  if (sel && sel.options.length <= 1) sel.insertAdjacentHTML("beforeend", (DN.cats||[]).map(([k,l]) => `<option value="${k}">${DN_ICON[k]||""} ${esc(l)}</option>`).join(""));
+  dnFeed();
+}
 // ---- Board watch: flagged items from school board agendas (data/board.json, read by scripts/board.py) ----
 let BW = {d:{}, flags:[]}, BWL = null;
 function bwLoad() { return BWL || (BWL = j("data/board.json", {d:{}, flags:[]}).then(x => BW = x)); }
