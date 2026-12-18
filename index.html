@@ -320,7 +320,7 @@ abbr.gl{text-decoration:underline dotted;text-underline-offset:2px;cursor:help}
       <button type="button" onclick="openPanel('pn-career')"><b>Career pay and pension estimator</b><span>A rough estimate of lifetime earnings vs. nearby districts and your TRS pension</span></button>
       <button type="button" onclick="openPanel('pn-esp')"><b>Support staff pay</b><span>Hourly rates for paras, secretaries, custodians, drivers and food service</span></button>
       <button type="button" onclick="openPanel('pn-law')"><b>Labor board decisions</b><span>Search IELRB decisions by topic: bargaining, retaliation, discipline, information requests…</span></button>
-      <button type="button" onclick="openPanel('pn-board')"><b>School board watch</b><span>Your board’s agendas, what to look for, and how to speak at a meeting</span></button>
+      <button type="button" onclick="openPanel('pn-board')" style="border-color:#b45309"><b>Board watch</b><span>Flagged items from school board agendas: layoffs, outsourcing, bargaining, budgets, closings</span></button>
       <button type="button" onclick="openPanel('pn-send')"><b>Send us a contract</b><span>Missing or out of date? Send your contract, salary schedule or MOU</span></button>
       <button type="button" onclick="whyLang('es');openPanel('pn-why')"><b>En español</b><span>Por qué pertenecer al sindicato y tus derechos en el trabajo</span></button>
       <button type="button" onclick="openPanel('pn-wstu')" style="border-color:#7a1f1f"><b>WSTU Local 571 dashboard</b><span>Every affiliated council: contracts, what’s coming up for bargaining, pay and insurance</span></button>
@@ -491,11 +491,19 @@ abbr.gl{text-decoration:underline dotted;text-underline-offset:2px;cursor:help}
     <div id="lwOut"><p class="note">Loading…</p></div>
    </div>
   </details>
-  <details class="panel wide" id="pn-board"><summary><h2>School board watch</h2><span class="sumd">Where to find your board’s agendas, what to look for in them, and how to speak at a board meeting.</span></summary>
+  <details class="panel wide" id="pn-board"><summary><h2>Board watch</h2><span class="sumd">School board agendas, read for you: items about layoffs, outsourcing, bargaining, the budget, closings and more are flagged. Plus how to speak at a board meeting.</span></summary>
    <div style="max-width:900px;line-height:1.55">
     <input id="bwQ" type="search" placeholder="Your district" autocomplete="off" oninput="bwSearch()" style="width:100%">
     <ul class="plain" id="bwSug"></ul>
     <div id="bwOut"></div>
+    <h3 style="margin-top:14px">Flagged on recent agendas</h3>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+     <select id="bwF" onchange="bwFeed()" aria-label="Kind of item"><option value="">Every kind of item</option></select>
+     <select id="bwScope" onchange="bwFeed()" aria-label="Which districts"><option value="all">All districts</option><option value="wstu">WSTU Local 571 councils</option><option value="mine">My district and ones I follow</option></select>
+     <select id="bwDays" onchange="bwFeed()" aria-label="How far back"><option value="21">Last 3 weeks</option><option value="45" selected>Last 6 weeks</option><option value="90">Last 3 months</option><option value="150">Last 5 months</option></select>
+    </div>
+    <div id="bwFeed"><p class="note">Loading…</p></div>
+    <p class="note">Read automatically every day from each board’s posted agendas (BoardBook, BoardDocs, Diligent or the district website). Some district websites block automated reading; for those, use the agenda link. Flags are based on the words on the agenda — always open the agenda before acting. Know where your board posts agendas and it isn’t here? <a href="#" onclick="openPanel('pn-send');return false">Send us the link</a>.</p>
     <h3 style="margin-top:14px">What to look for on every agenda</h3>
     <ul class="plain">
      <li>🔎 <b>Personnel report:</b> layoffs (“reduction in force,” “honorable dismissal”), non-renewals, new and eliminated positions, retirements.</li>
@@ -642,11 +650,13 @@ async function boot() {
   helpRun();
   document.getElementById("pn-org")?.addEventListener("toggle", e => { if (e.target.open) orgAll(); });
   document.getElementById("pn-ideas")?.addEventListener("toggle", e => { if (e.target.open) ideasAll(); });
+  document.getElementById("pn-board")?.addEventListener("toggle", e => { if (e.target.open) bwOpen(); });
   myStart(); render(); showPage(); lateLoad();
 }
 async function lateLoad() {
   [HIST, ADM, LEG, EBH, IEL, NEWS] = await Promise.all([j("data/rc_history.json",{k:[],y:{}}), j("data/admin.json",{d:{}}), j("data/legal.json",{d:{}}),
     j("data/ebf_hist.json",{y:{}}), j("data/ielrb.json",{d:{}}), j("data/news.json",{d:{}})]);
+  await bwLoad();
   GRV = await j("data/clauses/grievance.json", {d:{}});
   LATE = true;
   if (sel.length) { const y = scrollY; render(); scrollTo(0, y); }
@@ -921,6 +931,7 @@ function card(g) {
     ${trendHtml(g)}
     ${newsHtml(g)}
     ${goodNewsHtml(g)}
+    ${boardHtml(g)}
     ${ielrbHtml(g)}
     ${notesHtml(g)}
   </article>`;
@@ -2093,11 +2104,12 @@ const SECS = [
   ["Trends", "trends", "Trends", "How enrollment, staff, pay and spending changed over recent years.", 0],
   ["In the news: spending", "news", "News", "", 0],
   ["In the news: staff", "goodnews", "Good news", "", 0],
+  ["Board watch", "board", "Board watch", "The school board’s recent agendas, with items that matter to the union flagged: layoffs, outsourcing, bargaining, the budget, closings and more.", 1],
   ["Labor board", "ielrb", "Labor board", "Cases before the Illinois Educational Labor Relations Board that name this district.", 0],
   ["Notes and sources", "notes", "Notes & sources", "Where each figure on this page came from, and anything to know before quoting it.", 0],
 ];
 // The five groups the district page is split into (tabs at the top of each district)
-const GROUPS = [["contracts","Contracts",["contracts","know","ideas","supt","admin"]], ["tools","Union tools",["survey","inforeq","impasse","griev","organize","rights","ielrb"]], ["paybn","Pay & benefits",["salary","tss","peers","insurance","adminraise","cost"]],
+const GROUPS = [["contracts","Contracts",["contracts","know","ideas","supt","admin"]], ["tools","Union tools",["board","survey","inforeq","impasse","griev","organize","rights","ielrb"]], ["paybn","Pay & benefits",["salary","tss","peers","insurance","adminraise","cost"]],
   ["staff","Staffing",["ratios","staffing"]], ["money","District money",["money","pay","levy","ebf","afr","budget","trends"]], ["evid","Evidence & answers",["answers","evid","news","goodnews","notes"]]];
 const grpOf = key => (GROUPS.find(x => x[2].includes(key)) || GROUPS[4])[0];
 const GSEL = {}, OPENST = {};
@@ -3403,7 +3415,56 @@ const BOARD = {
   "1713940": "https://www.dupage88.net/site/page/2936",
   "1726880": "https://meetings.boardbook.org/Public/Organization/1387",
 };
-function boardUrl(g) { return BOARD[g] || `https://www.google.com/search?q=${encodeURIComponent(D[g].n + " board of education meeting agenda")}`; }
+function boardUrl(g) { const b = BW.d?.[g]; return b?.src || b?.page || BOARD[g] || `https://www.google.com/search?q=${encodeURIComponent(D[g].n + " board of education meeting agenda")}`; }
+// ---- Board watch: flagged items from school board agendas (data/board.json, read by scripts/board.py) ----
+let BW = {d:{}, flags:[]}, BWL = null;
+function bwLoad() { return BWL || (BWL = j("data/board.json", {d:{}, flags:[]}).then(x => BW = x)); }
+const BW_ICON = {rif:"✂️", outsource:"🏢", bargain:"🤝", supt:"👔", closing:"🏫", budget:"💵", jobs:"➕", calendar:"📅", policy:"📜", ai:"🤖", safety:"🛡️"};
+const BW_ORDER = ["rif","outsource","bargain","supt","closing","budget","jobs","calendar","policy","ai","safety"];
+const bwLabel = k => (BW.flags||[]).find(x => x[0]===k)?.[1] || k;
+const bwDate = d => new Date(d+"T12:00:00").toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"});
+function bwItems(fl, only) {
+  return (fl||[]).filter(f => !only || f[0]===only).sort((a,b) => BW_ORDER.indexOf(a[0]) - BW_ORDER.indexOf(b[0]))
+    .map(([k, t, n]) => `<li style="margin:3px 0">${BW_ICON[k]||"•"} <b>${esc(bwLabel(k))}</b>${n>1?` <span class="note">(${n} mentions)</span>`:""} — ${esc(t)}</li>`).join("");
+}
+function bwMeetings(g, max) {
+  const b = BW.d?.[g]; if (!b?.m?.length) return "";
+  return b.m.slice(0, max||4).map(m => `<div style="margin:8px 0;padding:8px 10px;border-left:3px solid ${m.f?.length?"#b45309":"var(--line)"};background:var(--soft);border-radius:4px">
+    <div><b>${bwDate(m.date)}</b> · ${esc(m.name)} · <a href="${esc(m.url)}" target="_blank" rel="noopener">agenda ↗</a></div>
+    ${m.f?.length ? `<ul class="plain" style="list-style:none;padding-left:0;margin:4px 0 0">${bwItems(m.f)}</ul>` : `<div class="note">Nothing flagged on this agenda.</div>`}</div>`).join("");
+}
+function boardHtml(g) {
+  const b = BW.d?.[g];
+  const src = b?.src || b?.page;
+  const body = b?.m?.length ? bwMeetings(g, 4)
+    : `<p>${b?.err ? `We couldn’t read this board’s agendas automatically (${esc(b.err)}).` : "This district’s agendas haven’t been read yet."} <a href="${esc(boardUrl(g))}" target="_blank" rel="noopener">Find the board’s agendas ↗</a></p>`;
+  return `<div class="sec"><h3>Board watch <small>recent school board agendas</small></h3>${body}
+    <p class="note">Flags come from words on the agenda, so check the agenda itself before acting.${src?` Source: <a href="${esc(src)}" target="_blank" rel="noopener">${esc(src.replace(/^https?:\/\//,"").slice(0,60))} ↗</a>.`:""}${b?.chk?` Checked ${bwDate(b.chk)}.`:""} If the board plans to change wages, hours or working conditions, send a written demand to bargain before it votes. <a href="#" onclick="openPanel('pn-board');return false">All flagged agendas</a></p></div>`;
+}
+function bwFeed() {
+  const el = document.getElementById("bwFeed"); if (!el) return;
+  const fk = document.getElementById("bwF")?.value || "", days = +(document.getElementById("bwDays")?.value || 45),
+    scope = document.getElementById("bwScope")?.value || "all", my = myGet(), fol = flwGet();
+  const cut = new Date(Date.now() - days*864e5).toISOString().slice(0,10);
+  const inScope = g => scope === "all" || (scope === "wstu" && WSTU[g]) || (scope === "mine" && (g === my || fol.d.includes(g) || fol.c.includes(D[g]?.c)));
+  const rows = [];
+  for (const [g, b] of Object.entries(BW.d||{})) { if (!D[g] || !inScope(g)) continue;
+    for (const m of b.m||[]) if (m.date >= cut && m.f?.some(f => !fk || f[0]===fk)) rows.push([g, m]); }
+  rows.sort((a,b) => b[1].date.localeCompare(a[1].date) || BW_ORDER.indexOf(a[1].f[0]?.[0]) - BW_ORDER.indexOf(b[1].f[0]?.[0]));
+  const read = Object.values(BW.d||{}).filter(b => b.m?.length).length;
+  el.innerHTML = `<p class="note" style="margin:6px 0">${rows.length} flagged agenda${rows.length===1?"":"s"} · agendas read for ${read} district${read===1?"":"s"}${BW.made?` · updated ${bwDate(BW.made)}`:""}</p>` +
+    (rows.slice(0, 80).map(([g, m]) => `<div style="margin:8px 0;padding:8px 10px;border:1px solid var(--line);border-radius:8px">
+      <div><b><a href="#d=${g}">${esc(D[g].n)}</a></b>${WSTU[g]?" "+WSTU_TAG:""}</div>
+      <div class="note">${bwDate(m.date)} · ${esc(m.name)} · <a href="${esc(m.url)}" target="_blank" rel="noopener">agenda ↗</a></div>
+      <ul class="plain" style="list-style:none;padding-left:0;margin:4px 0 0">${bwItems(m.f, fk)}</ul></div>`).join("")
+     || `<p>No flagged agendas match. Try a longer time period or “All districts”.</p>`) + (rows.length > 80 ? `<p class="note">Showing the newest 80. Narrow it with the filters above.</p>` : "");
+}
+async function bwOpen() {
+  const sel = document.getElementById("bwF");
+  await bwLoad();
+  if (sel && sel.options.length <= 1) sel.insertAdjacentHTML("beforeend", BW_ORDER.map(k => `<option value="${k}">${BW_ICON[k]} ${esc(bwLabel(k))}</option>`).join(""));
+  bwFeed();
+}
 function bwSearch() {
   const q = document.getElementById("bwQ").value, el = document.getElementById("bwSug");
   const hits = q.trim().length < 2 ? [] : search(q).slice(0, 8);
@@ -3416,7 +3477,7 @@ function bwShow(g) {
     <b>${esc(D[g].n)}</b><br>
     <a class="btn pri" href="${esc(boardUrl(g))}" target="_blank" rel="noopener">${BOARD[g] ? "Board agendas and minutes ↗" : "Find the board’s agendas ↗"}</a>
     <a class="btn" href="#d=${g}">District page: budget, pay, contracts</a>
-    <p class="note" style="margin:6px 0 0">${BOARD[g] ? "" : "Most boards post agendas on BoardDocs, BoardBook or the district website. "}Agendas must be posted at least 48 hours before each meeting (5 ILCS 120/2.02). Many systems let you subscribe to get each agenda by email when it’s posted.</p></div>`;
+    <p class="note" style="margin:6px 0 0">${BOARD[g] ? "" : "Most boards post agendas on BoardDocs, BoardBook or the district website. "}Agendas must be posted at least 48 hours before each meeting (5 ILCS 120/2.02). Many systems let you subscribe to get each agenda by email when it’s posted.</p>${bwMeetings(g, 4) || (BW.d?.[g]?.err ? `<p class="note">Agendas not read automatically: ${esc(BW.d[g].err)}.</p>` : "")}</div>`;
 }
 
 // ---- Break-room flyer with a QR code ----

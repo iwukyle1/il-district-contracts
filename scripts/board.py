@@ -40,9 +40,9 @@ FLAGS = [
 ]
 FLAG_RE = [(k, t, re.compile(p, re.I)) for k, t, p in FLAGS]
 # Closed-session reasons from the Open Meetings Act appear on almost every agenda; they are not news.
-BOILER = re.compile(r"(the )?appointment, employment, compensation, discipline, performance,? or dismissal of specific employees[^.]{0,400}|"
+BOILER = re.compile(r"(appointment|employment)[^.]{0,80}discipline,? performance,? or dismissal of (a )?specific (employees?|individuals?)[^.]{0,400}|"
                     r"collective negotiating matters between the (public body|district|board) and its employees[^.]{0,200}|"
-                    r"\d+ ILCS 120/2\s*\(c\)\s*\(\d+\)[^.]{0,200}|in accordance with (board )?policy \d+:\d+", re.I)
+                    r"\(c\)\s*\(\d+\)[^.]{0,300}|in accordance with (board )?policy \d+:\d+|FOIA requests?[^.]{0,300}|freedom of information[^.]{0,300}", re.I)
 
 PLATFORM = [
     ("boarddocs", re.compile(r"https?://go\.boarddocs\.com/il/[\w-]+/board\.nsf[^\s\"'<>]*", re.I)),
@@ -148,7 +148,13 @@ def boarddocs(rd, url):
         mm = re.search(rx, page, re.I)
         if mm: cid = mm.group(1); break
     data = {"current_committee_id": cid} if cid else {}
-    ms = rd.post(base + "/BD-GetMeetingsList?open", data).json()
+    raw = rd.post(base + "/BD-GetMeetingsList?open", data).text
+    try:
+        ms = json.loads(raw)
+    except ValueError:
+        ms = [{"unique": u, "name": n, "numberdate": d} for u, n, d in
+              re.findall(r'unique["\']?\s*:\s*["\'](\w+)["\'][^}]*?name["\']?\s*:\s*["\']([^"\']*)["\'][^}]*?numberdate["\']?\s*:\s*["\'](\d{8})', raw)]
+        if not ms: raise RuntimeError("BoardDocs meeting list not readable: " + re.sub(r"\s+", " ", raw[:160]))
     out = []
     for x in ms:
         d = x.get("numberdate") or ""
@@ -189,7 +195,8 @@ def boardbook(rd, url):
         try: text = BeautifulSoup(rd.get(u).text, "html.parser").get_text(" ")
         except Exception: text = name
         nm = re.split(r"\s+Meeting Type:", name)[0]
-        nm = re.sub(rf"^.*?\d{{4}}( at [\d:]+ ?[AP]M)?\s*-\s*", "", nm).strip() or "Board meeting"
+        nm = re.sub(rf"^.*?\d{{4}}( at [\d:]+ ?[AP]M)?\s*-\s*", "", nm).strip()
+        if not re.search(r"meeting|session|hearing|board|committee|workshop", nm, re.I) or re.match(r"[\d:]+\s*[ap]m", nm, re.I): nm = "Board meeting"
         res.append({"date": day.isoformat(), "name": nm.title() if nm.isupper() else nm, "url": u, "f": flag_text(text)})
         if len(res) >= MAX_MEETINGS: break
     return res
