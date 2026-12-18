@@ -323,6 +323,17 @@ def page_agendas(rd, page, depth=0):
         par = a.find_parent(["li", "tr", "p", "div"])
         day = parse_date(txt) or parse_date(unquote(a["href"])) or (parse_date(clean(par.get_text(" "))[:200]) if par else None)
         if day and day <= dt.date.today() + dt.timedelta(days=21): cands.append((day, txt[:100], u))
+    # sites that ship their file list as page data rather than links (Apptegy/Thrillshare): read file URLs from the raw page
+    for m in re.finditer(r"https://files-backend\.assets\.thrillshare\.com/[^\"'\\\s<>]+?\.pdf", r.text):
+        u = m.group(0); fn = unquote(u.rsplit("/", 1)[-1])
+        if AGENDA_LINK.search(fn) and not re.search(r"minute", fn, re.I):
+            day = parse_date(fn)
+            if day and day <= dt.date.today() + dt.timedelta(days=21): cands.append((day, re.sub(r"[-_]+", " ", fn[:-4])[:100], u))
+    if not depth:
+        sy = dt.date.today().year if dt.date.today().month >= 7 else dt.date.today().year - 1
+        for m in re.finditer(rf"/documents/[^\"'\\\s<>]*?/{sy}-{sy+1}/\d+", r.text):
+            u0 = urljoin(r.url, m.group(0))
+            if u0 not in sub: sub.insert(0, u0)
     cands = sorted(set(cands), reverse=True)[:MAX_MEETINGS]
     if not cands and not depth:
         for u0 in sub[:3]:
