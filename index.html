@@ -8,7 +8,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23a3341f'/%3E%3Cpath d='M10 7h9l4 4v14H10z' fill='none' stroke='white' stroke-width='2'/%3E%3Cpath d='M13 15h7M13 19h7' stroke='white' stroke-width='2'/%3E%3C/svg%3E">
 <link rel="alternate" type="application/atom+xml" title="Contract changes" href="data/feed.xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700;800&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: a steward's bargaining binder — plain, exact, ready to bring to the table.
    LAYOUT: one search bar; each district a card (contracts first, then staffing, then money); a compare table;
@@ -249,11 +249,55 @@ abbr.gl{text-decoration:underline dotted;text-underline-offset:2px;cursor:help}
 .isec.bb{background:#9a5b13}.isec.cg{background:#1f6b45}
 .iwrap{border-left:5px solid;padding-left:10px;margin-bottom:14px}.iwrap.bb{border-color:#9a5b13}.iwrap.cg{border-color:#1f6b45}
 .ijump button.bb{border-color:#9a5b13;color:#9a5b13;font-weight:700}.ijump button.cg{border-color:#1f6b45;color:#1f6b45;font-weight:700}
+
+/* ---- 2026-12 polish: masthead, serif headings, grouped index, quieter panels ---- */
+:root{--bg:light-dark(#f8f8f6,#111317);--line:light-dark(#dfe1e4,#2a2e35);--soft:light-dark(#f1f2f3,#1b1e24);
+  --serif:"Source Serif 4",Georgia,"Times New Roman",serif}
+.mast{border-top:5px solid var(--acc);background:var(--card);border-bottom:1px solid var(--line)}
+.mast-in{max-width:1180px;margin:0 auto;padding:12px max(4vw,16px);display:flex;gap:18px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.mast-name{font:700 17px/1.2 var(--serif);text-decoration:none;color:var(--ink)}
+.mast-nav{display:flex;gap:18px;flex-wrap:wrap;font-size:14.5px}
+.mast-nav a{color:var(--mute);text-decoration:none}.mast-nav a:hover{color:var(--ink);text-decoration:underline}
+h1{font-family:var(--serif);font-weight:700;letter-spacing:-.01em;font-size:clamp(30px,4.4vw,44px);margin-top:8px}
+.panel h2,details.panel > summary h2,.card header h2,.sec h3{font-family:var(--serif);font-weight:700;letter-spacing:0}
+.sec h3{font-size:19px}
+.find input{border:1.5px solid var(--ink);border-radius:8px}
+.panel{border-radius:8px}
+details.panel > summary h2::before,details.panel[open] > summary h2::before{content:none}
+body.pageview #intro > details.pgon > summary h2{font-size:clamp(24px,3vw,30px)}
+body.pageview #intro > details.pgon > summary .sumd{margin-left:0;font-size:16px;max-width:75ch}
+body.pageview h1{font-size:clamp(22px,3vw,28px)}
+body:not(.pageview) #intro > details.panel,body:not(.pageview) #calcA{display:none}
+#intro{gap:28px 40px}
+#intro > .panel:not(.wide){background:none;border:0;padding:0}
+#intro > .panel:not(.wide) > h2{font-size:21px;padding-bottom:8px;border-bottom:2px solid var(--ink);margin-bottom:6px}
+.idx-h{font-family:var(--serif);font-size:24px!important;margin:6px 0 14px!important}
+.idx{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:8px 30px}
+.idx-g h3{font:700 18px/1.3 var(--serif);margin:0;padding:0 0 8px;border-bottom:2px solid var(--ink)}
+.idx-g button{display:block;width:100%;text-align:left;font:inherit;color:var(--ink);background:none;border:0;border-bottom:1px solid var(--line);
+  padding:11px 2px;cursor:pointer;line-height:1.35;border-radius:0}
+.idx-g button b{display:block;font-size:15.5px;font-weight:700;margin-bottom:2px}
+.idx-g button > span{color:var(--mute);font-size:14px;display:block}
+.idx-g button:hover b{color:var(--acc);text-decoration:underline;text-underline-offset:3px}
+.idx-g button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.ext{font-weight:400;color:var(--mute);font-size:13px}
+.feed li{font-size:14.5px}
+#foot{border-top:2px solid var(--ink);margin-top:40px;padding-top:18px;font-size:14px;color:var(--mute)}
+#foot p{max-width:90ch}
+@media (max-width:640px){.mast-nav{gap:12px;font-size:14px}.idx{gap:22px}}
+details.panel > summary::marker{content:""}
+.panel input[type=search],.panel input[type=text],.panel input[type=email],.panel input[type=url],.panel input[type=number],.panel input:not([type]),.panel select,.panel textarea{
+  font:15px/1.4 "Public Sans",system-ui,sans-serif;color:var(--ink);background:var(--card);border:1px solid light-dark(#b9bec5,#3d434c);border-radius:6px;padding:8px 10px;min-height:40px}
+.panel select{padding-right:28px}
+.panel input:focus-visible,.panel select:focus-visible,.panel textarea:focus-visible{outline:3px solid var(--acc);outline-offset:1px;border-color:var(--acc)}
 </style>
 </head>
 <body>
+<header class="mast"><div class="mast-in">
+  <a class="mast-name" href="./">Illinois District Contract Finder</a>
+  <nav class="mast-nav" aria-label="Site"><a href="#" onclick="openPanel('pn-find');return false">Look up a district</a><a href="#" onclick="openPanel('pn-cal');return false">Who’s bargaining</a><a href="#" onclick="openPanel('pn-contact');return false">Contact</a></nav>
+</div></header>
 <div class="wrap">
-<p class="kick">Illinois school districts · public records</p>
 <h1>District Contract Finder</h1>
 <p class="sub">Look up any Illinois public school district to see its union contracts, pay, health insurance and finances — and how it compares with similar districts. Built for union members and bargaining teams; everything comes from public records.</p>
 
@@ -312,32 +356,40 @@ abbr.gl{text-decoration:underline dotted;text-underline-offset:2px;cursor:help}
 
 <div class="intro" id="intro">
   <div class="panel wide" style="background:none;border:0;padding:0">
-    <h2 style="font-size:20px">What do you want to do?</h2>
-    <div class="start" id="start">
-      <button type="button" onclick="openPanel('pn-help')" style="border-color:var(--acc)"><b>What should I do?</b><span>Type your situation — a meeting, discipline, a change at work — and get the steps and who to call</span></button>
-      <button type="button" onclick="openPanel('pn-why')" style="border-color:var(--acc)"><b>Why belong to the union?</b><span>What your union does for you, and why it matters that you join</span></button>
-      <button type="button" onclick="openPanel('pn-eval')" style="border-color:var(--acc)"><b>Evaluate my contract</b><span>Find your district: see your contract’s strengths and what to strengthen or add, with model language</span></button>
-      <button type="button" onclick="openPanel('pn-career')"><b>Career pay and pension estimator</b><span>A rough estimate of lifetime earnings vs. nearby districts and your TRS pension</span></button>
-      <button type="button" onclick="openPanel('pn-esp')"><b>Support staff pay</b><span>Hourly rates for paras, secretaries, custodians, drivers and food service</span></button>
-      <button type="button" onclick="openPanel('pn-law')"><b>Labor board decisions</b><span>Search IELRB decisions by topic: bargaining, retaliation, discipline, information requests…</span></button>
-      <button type="button" onclick="openPanel('pn-dnews')" style="border-color:#1d4ed8"><b>District news</b><span>Recent news about each district that matters at the table: contracts, layoffs, budgets, the board and superintendent</span></button>
-      <button type="button" onclick="openPanel('pn-board')" style="border-color:#b45309"><b>Board watch</b><span>Flagged items from school board agendas: layoffs, outsourcing, bargaining, budgets, closings</span></button>
-      <button type="button" onclick="openPanel('pn-contact')"><b>Contact us</b><span>Questions, corrections or ideas for the site — send a message</span></button>
-      <button type="button" onclick="whyLang('es');openPanel('pn-why')"><b>En español</b><span>Por qué pertenecer al sindicato y tus derechos en el trabajo</span></button>
-      <button type="button" onclick="openPanel('pn-wstu')" style="border-color:#7a1f1f"><b>WSTU Local 571 dashboard</b><span>Every affiliated council: contracts, what’s coming up for bargaining, pay and insurance</span></button>
-      <button type="button" onclick="openPanel('pn-lead')" style="border-color:var(--acc)"><b>New union leaders</b><span>Bargaining subjects, grievances, investigatory meetings, protected activity, first-year tips</span></button>
-      <button type="button" onclick="openPanel('pn-rights')"><b>Know your rights</b><span>Weingarten, information requests, unfair labor practices, strikes</span></button>
-      <button type="button" onclick="openPanel('pn-org')"><b>Organizing leads</b><span>Employee groups with no posted union contract</span></button>
-      <button type="button" onclick="openPanel('pn-ideas')"><b>Model language to bargain for</b><span>Bread-and-butter and common-good ideas, with research and the best contract language in Illinois</span></button>
+    <h2 class="idx-h">What do you want to do?</h2>
+    <div class="idx" id="start">
+     <section class="idx-g"><h3>Find and compare</h3>
       <button type="button" onclick="openPanel('pn-find')"><b>Look up a district</b><span>Contracts, pay, insurance and finances for one district</span></button>
-      <button type="button" onclick="openPanel('pn-follow')"><b>Alerts: follow contracts <span id="flwN"></span></b><span>Get new contracts and settlements for your county, union or districts — by feed or email</span></button>
-      <button type="button" onclick="openPanel('pn-cal')"><b>See who’s bargaining</b><span>Contracts that expire soon, by county and union</span></button>
-      <button type="button" onclick="openPanel('pn-set')"><b>Recent settlements</b><span>New contracts and the raises they gave</span></button>
+      <button type="button" onclick="openPanel('pn-eval')"><b>Evaluate my contract</b><span>Find your district: see your contract’s strengths and what to strengthen or add, with model language</span></button>
       <button type="button" onclick="openPanel('pn-ins')"><b>Compare health insurance</b><span>Board share, plans and monthly costs</span></button>
       <button type="button" onclick="openPanel('pn-lib')"><b>Find contract language</b><span>How other contracts word class size, leave, layoffs…</span></button>
+      <button type="button" onclick="openPanel('pn-esp')"><b>Support staff pay</b><span>Hourly rates for paras, secretaries, custodians, drivers and food service</span></button>
       <button type="button" onclick="openPanel('calcA')"><b>Raises vs. inflation</b><span>Did pay keep up with prices?</span></button>
-      <button type="button" onclick="window.open('https://iwukyle1.github.io/il-education-bills/','_blank','noopener')"><b>Education bill tracker ↗</b><span>Illinois and federal bills that affect school employees and students, with IFT/AFT positions</span></button>
-      <button type="button" onclick="window.open('https://iwukyle1.github.io/il-school-legislators/','_blank','noopener')"><b>School funding (EBF) &amp; legislators ↗</b><span>Each district’s funding adequacy, its legislators and how they voted</span></button>
+      <button type="button" onclick="openPanel('pn-career')"><b>Career pay and pension estimator</b><span>A rough estimate of lifetime earnings vs. nearby districts and your TRS pension</span></button>
+     </section>
+     <section class="idx-g"><h3>Bargaining</h3>
+      <button type="button" onclick="openPanel('pn-cal')"><b>See who’s bargaining</b><span>Contracts that expire soon, by county and union</span></button>
+      <button type="button" onclick="openPanel('pn-set')"><b>Recent settlements</b><span>New contracts and the raises they gave</span></button>
+      <button type="button" onclick="openPanel('pn-ideas')"><b>Model language to bargain for</b><span>Bread-and-butter and common-good ideas, with research and the best contract language in Illinois</span></button>
+      <button type="button" onclick="openPanel('pn-board')"><b>Board watch</b><span>Flagged items from school board agendas: layoffs, outsourcing, bargaining, budgets, closings</span></button>
+      <button type="button" onclick="openPanel('pn-dnews')"><b>District news</b><span>Recent news about each district that matters at the table: contracts, layoffs, budgets, the board and superintendent</span></button>
+      <button type="button" onclick="openPanel('pn-law')"><b>Labor board decisions</b><span>Search IELRB decisions by topic: bargaining, retaliation, discipline, information requests…</span></button>
+      <button type="button" onclick="window.open('https://iwukyle1.github.io/il-school-legislators/','_blank','noopener')"><b>School funding and legislators <span class="ext">(opens another site)</span></b><span>Each district’s funding adequacy, its legislators and how they voted</span></button>
+      <button type="button" onclick="window.open('https://iwukyle1.github.io/il-education-bills/','_blank','noopener')"><b>Education bill tracker <span class="ext">(opens another site)</span></b><span>Illinois and federal bills that affect school employees and students, with IFT/AFT positions</span></button>
+     </section>
+     <section class="idx-g"><h3>Members and leaders</h3>
+      <button type="button" onclick="openPanel('pn-help')"><b>What should I do?</b><span>Type your situation — a meeting, discipline, a change at work — and get the steps and who to call</span></button>
+      <button type="button" onclick="openPanel('pn-rights')"><b>Know your rights</b><span>Weingarten, information requests, unfair labor practices, strikes</span></button>
+      <button type="button" onclick="whyLang('es');openPanel('pn-why')"><b>En español</b><span>Por qué pertenecer al sindicato y tus derechos en el trabajo</span></button>
+      <button type="button" onclick="openPanel('pn-why')"><b>Why belong to the union?</b><span>What your union does for you, and why it matters that you join</span></button>
+      <button type="button" onclick="openPanel('pn-lead')"><b>New union leaders</b><span>Bargaining subjects, grievances, investigatory meetings, protected activity, first-year tips</span></button>
+      <button type="button" onclick="openPanel('pn-org')"><b>Organizing leads</b><span>Employee groups with no posted union contract</span></button>
+     </section>
+     <section class="idx-g"><h3>Local 571 and updates</h3>
+      <button type="button" onclick="openPanel('pn-wstu')"><b>WSTU Local 571 dashboard</b><span>Every affiliated council: contracts, what’s coming up for bargaining, pay and insurance</span></button>
+      <button type="button" onclick="openPanel('pn-follow')"><b>Alerts: follow contracts <span id="flwN"></span></b><span>Get new contracts and settlements for your county, union or districts — by feed or email</span></button>
+      <button type="button" onclick="openPanel('pn-contact')"><b>Contact us</b><span>Questions, corrections or ideas for the site — send a message</span></button>
+     </section>
     </div>
   </div>
   <details class="panel wide" id="pn-cal"><summary><h2>Bargaining calendar: contracts that expire soon</h2><span class="sumd">Which districts are bargaining now or soon — filter by union, employee group and county, or download every contract to Excel.</span></summary>
@@ -1652,8 +1704,12 @@ async function runLang() {
 
 // ---------------------------------------------------------------- recent changes
 function feed() {
-  const items = (CHG||[]).filter(c=>c.kind!=="removed" && D[c.id]).slice(0,12);
-  $("#feed").innerHTML = items.length ? items.map(c=>`<li><button type="button" data-g="${c.id}">${esc(c.n)}</button> — ${c.kind==="new"?"posted":"updated"} ${esc(c.unit||"contract")}${c.y?` (${c.y[0]}–${c.y[1]})`:""}<br><small style="color:var(--mute)">${dateFmt(c.d)}</small></li>`).join("")
+  const grp = new Map();
+  for (const c of (CHG||[])) { if (c.kind==="removed" || !D[c.id]) continue; const k = c.id + "|" + c.d;
+    if (!grp.has(k)) { if (grp.size >= 10) continue; grp.set(k, {id:c.id, n:c.n, d:c.d, u:new Set(), k:0}); }
+    const x = grp.get(k); x.k++; x.u.add(c.unit||"contract"); }
+  const items = [...grp.values()];
+  $("#feed").innerHTML = items.length ? items.map(c=>`<li><button type="button" data-g="${c.id}">${esc(c.n)}</button><br>${c.k>1?`${c.k} documents posted or updated: `:"Posted or updated: "}${esc([...c.u].slice(0,4).join(", "))}${c.u.size>4?"…":""} <small style="color:var(--mute)">· ${dateFmt(c.d)}</small></li>`).join("")
     : `<li style="color:var(--mute)">The first weekly check hasn’t run yet. New and updated contracts will be listed here.</li>`;
   $("#feed").querySelectorAll("button").forEach(b=>b.onclick=()=>add(b.dataset.g,true));
 }
