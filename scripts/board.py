@@ -278,6 +278,14 @@ def pdf_text(data):
     r = PdfReader(io.BytesIO(data))
     return " ".join((p.extract_text() or "") for p in r.pages[:60])
 
+def drive_direct(u):
+    """Google Drive / Docs share links -> a link that returns the file itself."""
+    m = re.search(r"drive\.google\.com/file/d/([\w-]+)", u)
+    if m: return f"https://drive.google.com/uc?export=download&id={m[1]}"
+    m = re.search(r"docs\.google\.com/document/d/([\w-]+)", u)
+    if m: return f"https://docs.google.com/document/d/{m[1]}/export?format=txt"
+    return u
+
 def page_agendas(rd, page, depth=0):
     """Fallback: newest agenda PDFs linked from the district's board page (or from its agenda page one level down)."""
     r = rd.get(page)
@@ -295,8 +303,23 @@ def page_agendas(rd, page, depth=0):
         if not depth and AGENDA_LINK.search(t0 + " " + a["href"]) and not parse_date(t0) and not re.search(r"\.(pdf|docx?)($|\?)", a["href"], re.I):
             u0 = urljoin(r.url, a["href"]).split("#")[0]
             if urlsplit(u0).hostname == host and u0 != r.url and u0 not in sub: sub.append(u0)
-        txt = clean(a.get_text(" ")); u = urljoin(r.url, a["href"])
-        if not AGENDA_LINK.search(txt + " " + a["href"]): continue
+        ym = re.fullmatch(r"(20\d\d)\s*[-–]\s*(20\d\d)", t0)   # a folder per school year: follow this year's
+        if not depth and ym:
+            sy = dt.date.today().year if dt.date.today().month >= 7 else dt.date.today().year - 1
+            if int(ym[1]) == sy:
+                u0 = urljoin(r.url, a["href"]).split("#")[0]
+                if u0 not in sub: sub.insert(0, u0)
+        txt = clean(a.get_text(" ")); u = drive_direct(urljoin(r.url, a["href"]))
+        if not AGENDA_LINK.search(txt + " " + a["href"]):
+            # a bare date link listed under an "Agendas" heading (e.g. Google Drive files on the district page)
+            ht = ""
+            if parse_date(txt) and len(txt) < 40:
+                lab = a.find_parent(attrs={"aria-labelledby": True})
+                hd = soup.find(id=lab["aria-labelledby"]) if lab else None
+                hd = hd or a.find_previous(["h1", "h2", "h3", "h4", "h5", "strong", "b"])
+                ht = clean(hd.get_text(" ")) if hd else ""
+            if not (AGENDA_LINK.search(ht) and not re.search(r"minute", ht, re.I)): continue
+            txt = f"Agenda {txt}"
         par = a.find_parent(["li", "tr", "p", "div"])
         day = parse_date(txt) or parse_date(unquote(a["href"])) or (parse_date(clean(par.get_text(" "))[:200]) if par else None)
         if day and day <= dt.date.today() + dt.timedelta(days=21): cands.append((day, txt[:100], u))
