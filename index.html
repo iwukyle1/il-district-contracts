@@ -178,6 +178,7 @@ footer p{margin:6px 0;max-width:90ch}
 details.peered{margin:0 0 10px}details.peered summary{cursor:pointer;font-weight:600;color:var(--acc)}
 .glance{background:color-mix(in srgb,var(--acc) 7%,var(--card));border:1px solid color-mix(in srgb,var(--acc) 30%,var(--line));border-radius:12px;padding:14px 18px;margin:16px 0 6px}
 .glance h3{font-size:17px;margin:0 0 6px;text-transform:none;letter-spacing:0;color:var(--ink)}
+.week{border-left:4px solid var(--acc)!important}.week h2{margin:0 0 6px}.week ul{margin:0;padding-left:20px}.week li{margin:5px 0}
 .glance .keyn{margin:6px 0 12px}.glance .keyn .stat{background:var(--card)}
 .glance ul{margin:0;padding-left:20px}.glance li{margin:5px 0;line-height:1.45}
 .glance a{color:inherit;text-decoration:none}.glance a:hover{text-decoration:underline}.glance a::after{content:" ›";color:var(--mute)}
@@ -356,6 +357,7 @@ details.panel > summary::marker{content:""}
 </div>
 
 <div class="intro" id="intro">
+  <div class="panel wide week" id="week" hidden></div>
   <div class="panel wide" style="background:none;border:0;padding:0">
     <h2 class="idx-h">What do you want to do?</h2>
     <div class="idx" id="start">
@@ -709,7 +711,7 @@ async function boot() {
 async function lateLoad() {
   [HIST, ADM, LEG, EBH, IEL, NEWS] = await Promise.all([j("data/rc_history.json",{k:[],y:{}}), j("data/admin.json",{d:{}}), j("data/legal.json",{d:{}}),
     j("data/ebf_hist.json",{y:{}}), j("data/ielrb.json",{d:{}}), j("data/news.json",{d:{}})]);
-  await bwLoad(); await dnLoad();
+  await bwLoad(); await dnLoad(); weekRun();
   GRV = await j("data/clauses/grievance.json", {d:{}});
   LATE = true;
   if (sel.length) { const y = scrollY; render(); scrollTo(0, y); }
@@ -1688,6 +1690,28 @@ async function runLang() {
   out.innerHTML = total ? html : `<p class="note">No matches for “${esc(term)}” in the searchable contracts of the districts you picked.</p>` + (html.includes("<h4>")?"":"");
 }
 
+// ---- This week: one summary of what changed across the site in the last 7 days ----
+function weekRun() {
+  const el = document.getElementById("week"); if (!el) return;
+  const cut = new Date(Date.now() - 7*864e5).toISOString().slice(0,10), out = [];
+  const nm = g => `<a href="#d=${g}">${esc(D[g].n)}</a>`, list = (gs, n=3) => gs.slice(0,n).map(nm).join(", ") + (gs.length > n ? ` and ${gs.length-n} more` : "");
+  const cg = [...new Set((CHG||[]).filter(c => c.kind!=="removed" && D[c.id] && c.d >= cut).map(c => c.id))];
+  if (cg.length) out.push(`<b>${cg.length} district${cg.length>1?"s":""}</b> posted new or updated contracts: ${list(cg)}.`);
+  const fl = {}; for (const [g,b] of Object.entries(BW.d||{})) { if (!D[g]) continue;
+    for (const m of b.m||[]) if (m.date >= cut) for (const f of m.f||[]) (fl[f[0]] ||= new Set()).add(g); }
+  const bw = [["rif","layoffs or dismissals"],["outsource","outsourcing"],["bargain","bargaining or contracts"],["closing","school closings"]]
+    .filter(([k]) => fl[k]?.size).map(([k,t]) => `${t} (${fl[k].size})`);
+  if (bw.length) out.push(`School board agendas flagged <a href="#" onclick="openPanel('pn-board');return false">${bw.join(", ")}</a>.`);
+  const dn = {}; for (const [g,r] of Object.entries(DN.d||{})) { if (!D[g]) continue; for (const x of r) if (x[0] >= cut) for (const k of x[4]||[]) (dn[k] ||= []).push([g,x]); }
+  const strike = (dn.bargain||[]).filter(([,x]) => /strike|tentative agreement|ratif|picket|impasse/i.test(x[1]));
+  if (strike.length) out.push(`In the news: ${strike.slice(0,2).map(([g,x]) => `<a href="${esc(x[3])}" target="_blank" rel="noopener">${esc(x[1])}</a>`).join("; ")}.`);
+  const nn = ["bargain","jobs","pay","money"].reduce((a,k) => a + (dn[k]?.length||0), 0);
+  if (nn) out.push(`<a href="#" onclick="openPanel('pn-dnews');return false">${nn} news stor${nn>1?"ies":"y"}</a> about contracts, jobs, pay or budgets.`);
+  const ws = new Set([...cg, ...Object.values(fl).flatMap(x=>[...x]), ...Object.values(dn).flat().map(([g])=>g)].filter(g => WSTU[g]));
+  if (ws.size) out.push(`<b>Local 571:</b> something new for ${list([...ws], 4)}.`);
+  if (!out.length) { el.hidden = true; return; }
+  el.innerHTML = `<h2>This week</h2><ul>${out.map(x => `<li>${x}</li>`).join("")}</ul>`; el.hidden = false;
+}
 // ---------------------------------------------------------------- recent changes
 function feed() {
   const grp = new Map();
