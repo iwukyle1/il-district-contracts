@@ -295,7 +295,7 @@ details.panel > summary::marker{content:""}
 <body>
 <header class="mast"><div class="mast-in">
   <a class="mast-name" href="./">Illinois District Contract Finder</a>
-  <nav class="mast-nav" aria-label="Site"><a href="#" onclick="openPanel('pn-find');return false">Look up a district</a><a href="#" onclick="openPanel('pn-cal');return false">Who’s bargaining</a><a href="#" onclick="openPanel('pn-contact');return false">Contact</a></nav>
+  <nav class="mast-nav" aria-label="Site"><a href="#" onclick="openPanel('pn-find');return false">Look up a district</a><a href="#" onclick="openPanel('pn-cal');return false">Who’s bargaining</a></nav>
 </div></header>
 <div class="wrap">
 <h1>District Contract Finder</h1>
@@ -388,7 +388,6 @@ details.panel > summary::marker{content:""}
      <section class="idx-g"><h3>Local 571 and updates</h3>
       <button type="button" onclick="openPanel('pn-wstu')"><b>WSTU Local 571 dashboard</b><span>Every affiliated council: contracts, what’s coming up for bargaining, pay and insurance</span></button>
       <button type="button" onclick="openPanel('pn-follow')"><b>Alerts: follow contracts <span id="flwN"></span></b><span>Get new contracts and settlements for your county, union or districts — by feed or email</span></button>
-      <button type="button" onclick="openPanel('pn-contact')"><b>Contact us</b><span>Questions, corrections or ideas for the site — send a message</span></button>
      </section>
     </div>
   </div>
@@ -497,18 +496,6 @@ details.panel > summary::marker{content:""}
     <ul class="plain" id="evSug"></ul>
     <div id="evOut"></div>
   </details>
-  <details class="panel wide" id="pn-contact"><summary><h2>Contact us</h2><span class="sumd">Send a question, a correction or an idea for the site.</span></summary>
-   <div style="max-width:640px;line-height:1.55">
-    <label>Your name or role (optional)<br><input id="ctN" style="width:100%" autocomplete="name"></label>
-    <label style="display:block;margin-top:8px">Your email, if you want a reply (optional)<br><input id="ctE" type="email" style="width:100%" autocomplete="email"></label>
-    <label style="display:block;margin-top:8px">District (optional)<br><input id="ctD" style="width:100%"></label>
-    <label style="display:block;margin-top:8px">Subject<br><input id="ctS" style="width:100%" placeholder="e.g. Correction for our salary schedule"></label>
-    <label style="display:block;margin-top:8px">Message<br><textarea id="ctM" rows="6" style="width:100%"></textarea></label>
-    <label style="position:absolute;left:-9999px" aria-hidden="true"><input id="ctHp" type="checkbox" tabindex="-1"> Leave unchecked</label>
-    <p style="margin:12px 0"><button class="btn pri" type="button" onclick="ctSend()">Send message</button> <span id="ctOut" class="note" role="status"></span></p>
-    <p class="note">Your message goes straight to the person who runs the site. Text only: no files or links can be sent. Use your personal email, not your school email, and never send a list of members or anyone’s personal information.</p>
-   </div>
-  </details>
   <details class="panel wide" id="pn-career"><summary><h2>Career pay and pension estimator</h2><span class="sumd">An estimator: roughly what a teaching career pays in your district over a lifetime, how that compares with nearby districts, and a rough TRS pension estimate.</span></summary>
    <div style="max-width:900px;line-height:1.55">
     <div style="margin:0 0 10px;padding:10px 12px;border:2px solid var(--acc);border-radius:10px"><b>This is only an estimator.</b> It gives a rough idea of career pay and a pension using simplified assumptions — it is not your actual salary, not your actual pension and not financial advice. Your real pay depends on your district’s full salary schedule, your lane changes, your raises and your contract. Your real pension depends on your exact service credit, salary history and TRS’s own calculation. <b>For your actual pension, log in to your account at <a href="https://www.trsil.org" target="_blank" rel="noopener">trsil.org</a> or contact TRS</b> before making any retirement decision.</div>
@@ -568,7 +555,7 @@ details.panel > summary::marker{content:""}
      <select id="bwDays" onchange="bwFeed()" aria-label="How far back"><option value="21">Last 3 weeks</option><option value="45" selected>Last 6 weeks</option><option value="90">Last 3 months</option><option value="150">Last 5 months</option></select>
     </div>
     <div id="bwFeed"><p class="note">Loading…</p></div>
-    <p class="note">Read automatically every day from each board’s posted agendas (BoardBook, BoardDocs, Diligent or the district website). Some district websites block automated reading; for those, use the agenda link. Flags are based on the words on the agenda — always open the agenda before acting. Know where your board posts agendas and it isn’t here? <a href="#" onclick="openPanel('pn-contact');return false">Tell us the district</a>.</p>
+    <p class="note">Read automatically every day from each board’s posted agendas (BoardBook, BoardDocs, Diligent or the district website). Some district websites block automated reading; for those, use the agenda link. Flags are based on the words on the agenda — always open the agenda before acting.</p>
     <h3 style="margin-top:14px">What to look for on every agenda</h3>
     <ul class="plain">
      <li>🔎 <b>Personnel report:</b> layoffs (“reduction in force,” “honorable dismissal”), non-renewals, new and eliminated positions, retirements.</li>
@@ -639,7 +626,7 @@ details.panel > summary::marker{content:""}
 <footer id="foot">
   <p><b>Where this comes from.</b> Contracts: each district’s own website, checked every week (Illinois law, 105 ILCS 5/10-20.44, requires districts with websites to post every contract with an exclusive bargaining representative). Ratios, spending and salaries: the ISBE Illinois Report Card Public Data Set. Funding adequacy: ISBE’s Evidence-Based Funding calculation. Ability to pay: ISBE’s School District Financial Profile (from each district’s audited Annual Financial Report). Salary schedules: read automatically from each district’s posted teachers’ contract. Unfilled positions: ISBE’s annual Unfilled Positions data set (counted Oct. 1). Inflation: the U.S. Bureau of Labor Statistics Consumer Price Index for All Urban Consumers (CPI-U, U.S. city average, all items), December to December — the same measure Illinois uses to cap property tax levies under PTELL — checked daily. ISBE files are checked daily and refresh when ISBE posts a new year.</p>
   <p id="asof"></p>
-  <p>Contracts are found automatically and may be missed or mislabeled; always read the posted document itself. If a contract is missing, out of date or wrong, <a id="report" href="#">tell us here</a>.</p>
+  <p>Contracts are found automatically and may be missed or mislabeled; always read the posted document itself.</p>
   <p class="credit">Created by <b>Kyle Stern</b>, President of West Suburban Teachers Union, Local 571.</p>
 </footer>
 </div>
@@ -688,7 +675,6 @@ async function boot() {
   const uni = {};   // union names and local numbers from the posted contracts, so "Local 571" or "IFT" finds the district
   for (const [g,c] of Object.entries(CON.d||{})) uni[g] = [...new Set((c.docs||[]).filter(d=>!d.gone && d.k==="cba").flatMap(d=>[d.un||"", d.aff||""]))].join(" ");
   for (const [g,v] of Object.entries(D)) v.key = norm(`${v.n} ${v.c} county ${v.rc} ${g} ${(v.n.match(/\d+[-\w]*/g)||[]).join(" ")} ${uni[g]||""} ${v.town||""} ${WSTU[g]?"wstu local 571 west suburban teachers union affiliated council "+WSTU[g][0].join(" "):""}`);
-  $("#report").href = `https://github.com/${REPO}/issues/new?template=contract.yml`;
   const bits = [];
   if (CON.checked) bits.push(`Contracts last checked ${dateFmt(CON.checked)}`);
   if (RC.y) bits.push(`Report Card data: ${RC.y} (${RC.y-1}–${String(RC.y).slice(2)} school year)`);
@@ -845,12 +831,11 @@ function contractsHtml(g) {
   const adm = (c?.docs||[]).filter(d=>(d.k==="admin"||d.k==="pay"||d.k==="asa") && !d.gone);
   docs.forEach(d => DOCG[d.u] = g);
   docs.sort((a,b)=>(!!a.gone-!!b.gone) || UNIT_ORDER.indexOf(a.unit)-UNIT_ORDER.indexOf(b.unit) || (b.y?.[1]||0)-(a.y?.[1]||0));
-  const issue = `https://github.com/${REPO}/issues/new?template=contract.yml&title=${encodeURIComponent("Contract: "+D[g].n)}`;
   let h = docs.length ? `<ul class="docs">${docs.map(docLi).join("")}</ul>`
-    : `<div class="empty">${c?.err==="no website on file"?"We don’t have this district’s website address yet.":c?.chk?"No union contract was found on the district’s website.":"Contracts for this district will appear after the weekly check."} Illinois law requires districts with websites to post them. <a href="${issue}" target="_blank" rel="noopener">Know where it is? Send the link →</a></div>`;
+    : `<div class="empty">${c?.err==="no website on file"?"We don’t have this district’s website address yet.":c?.chk?"No union contract was found on the district’s website.":"Contracts for this district will appear after the weekly check."} Illinois law requires districts with websites to post them. <button type="button" class="lnk" onclick="foiaOpen('${g}')">Request it with FOIA</button>.</div>`;
   if (adm.length) h += `<p class="note" style="margin-top:10px"><b>Administrator contracts and salary &amp; benefits reports:</b> ${adm.map(d=>`<a href="${esc(d.u)}" target="_blank" rel="noopener">${esc(d.t)}</a>`).join(" · ")}</p>`;
   const chk = c?.chk ? `checked ${dateFmt(c.chk)}` : "";
-  return `<div class="sec"><h3>Union contracts <small>${chk}${docs.length?` · <a href="${issue}" target="_blank" rel="noopener">report a problem</a>`:""}</small></h3>${h}</div>`;
+  return `<div class="sec"><h3>Union contracts <small>${chk}</small></h3>${h}</div>`;
 }
 // ---------------------------------------------------------------- staffing gaps (same method as the school-funding map site)
 // Guidelines: counselors 1:250 (ASCA), psychologists 1:500 (NASP), social workers 1:250 (SSWAA), nurses 1:750 (common benchmark).
@@ -2236,7 +2221,6 @@ function enhanceCards() {
       if (m && m[3] && !sec.querySelector(":scope > .lead")) h.insertAdjacentHTML("afterend", `<p class="lead">${m[3]}</p>`);
       secToggle(sec, OPENST[sec.id] ?? (m ? !!m[4] : true));
       sec.querySelectorAll("table").forEach(t => { if (!t.closest(".tblwrap")) { const w = document.createElement("div"); w.className = "tblwrap"; w.style.border = "0"; t.before(w); w.append(t); } });
-      if (!sec.querySelector(":scope > .rep")) sec.insertAdjacentHTML("beforeend", `<p class="rep"><a href="https://github.com/${REPO}/issues/new?title=${encodeURIComponent(`Problem: ${D[g]?.n||g} — ${m?m[2]:title}`)}&body=${encodeURIComponent(`District: ${D[g]?.n||g} (${g})\nSection: ${m?m[2]:title}\nPage: ${location.origin+location.pathname}#d=${g}\n\nWhat looks wrong, and where the right figure can be found:\n`)}" target="_blank" rel="noopener">Something wrong here? Report it ↗</a></p>`);
       menu.push([sec.id, m ? m[2] : title, sec.dataset.grp]);
     });
     if (menu.length > 3 && !card.querySelector(".jump")) {
@@ -2942,10 +2926,9 @@ function notesHtml(g) {
   const sp = SUPT[g];
   if (sp) grp.push(["Superintendent contract", [`From ${esc(sp.source||"a FOIA response")}.${sp.note?` ${esc(sp.note)}.`:""}`]]);
   if (!grp.length) return "";
-  const issue = `https://github.com/${REPO}/issues/new?template=contract.yml&title=${encodeURIComponent("Data note: "+D[g].n)}`;
   return `<div class="sec"><h3>Notes and sources <small>for every figure entered by hand</small></h3>
     ${grp.map(([h, li]) => `<h4 style="margin:12px 0 4px">${h}</h4><ul class="plain">${li.map(x=>`<li style="margin:3px 0">${x}</li>`).join("")}</ul>`).join("")}
-    <p class="note">Ratios, spending, finances and Report Card figures come from ISBE’s published data (see each section). Something wrong or missing? <a href="${issue}" target="_blank" rel="noopener">Report it</a>.</p></div>`;
+    <p class="note">Ratios, spending, finances and Report Card figures come from ISBE’s published data (see each section).</p></div>`;
 }
 // ---------------------------------------------------------------- bargaining tools: proposals, ability to pay, own comparables, real wages, talking points
 // Your own comparable districts, saved in this browser only.
@@ -3369,30 +3352,6 @@ function evShow(g, i) {
     <p class="note">Read automatically from the posted contract and checked against ${(IDEA.ideas||[]).length} protections found in other Illinois contracts. A protection can be missed if the contract words it differently — check the contract before relying on this. Pay from ISBE’s 2026 Teacher Salary Study.</p>`;
 }
 
-// ---- Contact form: messages go to the site owner through Web3Forms, so his email address never appears on the site ----
-const CONTACT_KEY = "";   // Web3Forms access key (not an email address). Empty = form not switched on yet.
-function ctPrefill(subj, body) {
-  openPanel("pn-contact");
-  const s = document.getElementById("ctS"), m = document.getElementById("ctM");
-  if (s) s.value = subj; if (m) m.value = body + (m.value ? "\n" + m.value : "");
-}
-async function ctSend() {
-  const v = id => (document.getElementById(id)?.value || "").trim(), out = document.getElementById("ctOut");
-  if (!v("ctM")) { out.textContent = "Please write a message first."; return; }
-  if (v("ctE") && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v("ctE"))) { out.textContent = "That email address doesn’t look right."; return; }
-  if (document.getElementById("ctHp")?.checked) return;   // spam trap
-  if (/https?:|www\.|\b[\w-]+\.(com|org|net|io|ly|gl|co|info|biz|xyz|ru|cn|zip|exe)\b/i.test(v("ctS") + " " + v("ctM"))) { out.textContent = "Please leave out links and web addresses — just describe it in words."; return; }
-  if (!CONTACT_KEY) { out.textContent = "The contact form isn’t switched on yet. Please try again soon."; return; }
-  out.textContent = "Sending…";
-  try {
-    const r = await fetch("https://api.web3forms.com/submit", {method:"POST", headers:{"Content-Type":"application/json", Accept:"application/json"},
-      body: JSON.stringify({access_key: CONTACT_KEY, subject: v("ctS") || "Message from the contract finder", from_name: v("ctN") || "Site visitor",
-        email: v("ctE") || undefined, district: v("ctD"), message: v("ctM"), botcheck: ""})});
-    const x = await r.json().catch(() => ({}));
-    if (r.ok && x.success !== false) { out.textContent = "Sent — thank you!"; document.getElementById("ctM").value = ""; }
-    else out.textContent = "It didn’t go through. Please try again in a few minutes.";
-  } catch (e) { out.textContent = "It didn’t go through (no connection). Please try again."; }
-}
 
 // ---- Career pay and pension calculator (ISBE Teacher Salary Study points; TRS rules from the May 2026 member guides) ----
 const TIER2_CAP = 127283;           // TRS Tier 2 pensionable salary cap, fiscal 2026
