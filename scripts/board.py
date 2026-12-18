@@ -154,6 +154,32 @@ def find_source(rd, home):
     return None, None, board_page
 
 # --------------------------------------------------------------- platforms
+def boarddocs_xml(rd, base):
+    """BoardDocs' public meeting feed (the XML that district websites embed), when the interactive pages aren't readable."""
+    for path in ("/XML-ActiveMeetings", "/XML-ActiveMeetings?open"):
+        try:
+            x = rd.get(base + path, headers={"Accept": "application/xml,text/xml,*/*"})
+        except Exception as e:
+            log(f"    boarddocs xml {base}{path}: {str(e)[:120]}")
+            continue
+        txt = x.text
+        log(f"    boarddocs xml {base}{path}: {len(txt)} chars {re.sub(chr(10), ' ', txt[:200])}")
+        soup = BeautifulSoup(txt, "html.parser")
+        meets = soup.find_all("meeting")
+        if not meets: continue
+        res = []
+        for m in meets:
+            day = parse_date(clean((m.find("start") or m).get_text(" ")))
+            name = clean((m.find("name") or m.find("title") or m).get_text(" "))[:90]
+            link = (m.find("link") or m.find("url"))
+            u = clean(link.get_text()) if link else base + "/Public"
+            if day: res.append((day, name, u, clean(m.get_text(" "))))
+        out = []
+        for day, name, u, text in sorted(res, reverse=True)[:MAX_MEETINGS]:
+            out.append({"date": day.isoformat(), "name": name or "Board meeting", "url": u, "f": flag_text(text)})
+        return out
+    return None
+
 def boarddocs(rd, url):
     m = re.match(r"(https?://go\.boarddocs\.com/il/[\w-]+/board\.nsf)", url, re.I)
     base = m.group(1)
@@ -165,6 +191,8 @@ def boarddocs(rd, url):
             page = ""
         if len(page) > 500: break
     if len(page) <= 500:
+        xml = boarddocs_xml(rd, base)
+        if xml is not None: return xml
         raise RuntimeError("agendas posted on BoardDocs (not read automatically yet)")
     cid = None
     for rx in (r'id="current_committee_id"[^>]*value="(\w+)"', r"current_committee_id['\"]?\s*[:=]\s*['\"](\w+)", r'committeeid["\']?\s*[:=]\s*["\'](\w+)'):
