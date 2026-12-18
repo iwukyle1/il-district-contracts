@@ -323,7 +323,6 @@ abbr.gl{text-decoration:underline dotted;text-underline-offset:2px;cursor:help}
       <button type="button" onclick="openPanel('pn-dnews')" style="border-color:#1d4ed8"><b>District news</b><span>Recent news about each district that matters at the table: contracts, layoffs, budgets, the board and superintendent</span></button>
       <button type="button" onclick="openPanel('pn-board')" style="border-color:#b45309"><b>Board watch</b><span>Flagged items from school board agendas: layoffs, outsourcing, bargaining, budgets, closings</span></button>
       <button type="button" onclick="openPanel('pn-contact')"><b>Contact us</b><span>Questions, corrections or ideas for the site — send a message</span></button>
-      <button type="button" onclick="openPanel('pn-send')"><b>Send us a contract</b><span>Missing or out of date? Send your contract, salary schedule or MOU</span></button>
       <button type="button" onclick="whyLang('es');openPanel('pn-why')"><b>En español</b><span>Por qué pertenecer al sindicato y tus derechos en el trabajo</span></button>
       <button type="button" onclick="openPanel('pn-wstu')" style="border-color:#7a1f1f"><b>WSTU Local 571 dashboard</b><span>Every affiliated council: contracts, what’s coming up for bargaining, pay and insurance</span></button>
       <button type="button" onclick="openPanel('pn-lead')" style="border-color:var(--acc)"><b>New union leaders</b><span>Bargaining subjects, grievances, investigatory meetings, protected activity, first-year tips</span></button>
@@ -458,18 +457,6 @@ abbr.gl{text-decoration:underline dotted;text-underline-offset:2px;cursor:help}
     <p class="note">Your message goes straight to the person who runs the site. Use your personal email, not your school email, and never send a list of members or anyone’s personal information.</p>
    </div>
   </details>
-  <details class="panel wide" id="pn-send"><summary><h2>Send us a contract</h2><span class="sumd">Have a contract, salary schedule or MOU that’s missing or out of date here? Send it and it will be added.</span></summary>
-   <div style="max-width:760px;line-height:1.55">
-    <p>Contracts here come from district websites and public records requests. If yours is missing, old or incomplete, send it in — it helps every union in Illinois compare.</p>
-    <label>District<br><input id="sdD" type="search" placeholder="District name or number" style="width:100%" autocomplete="off"></label>
-    <label style="display:block;margin-top:8px">What are you sending?<br><select id="sdK" style="width:100%"><option>Union contract (CBA)</option><option>Salary schedule</option><option>Memorandum of understanding / side letter</option><option>Health insurance rates</option><option>Tentative agreement</option><option>Something else</option></select></label>
-    <label style="display:block;margin-top:8px">Employee group<br><select id="sdU" style="width:100%"><option>Teachers</option><option>Paraprofessionals / support staff</option><option>Secretarial & clerical</option><option>Custodial & maintenance</option><option>Transportation</option><option>Food service</option><option>Other</option></select></label>
-    <label style="display:block;margin-top:8px">Years it covers<br><input id="sdY" placeholder="e.g. 2025–2029" style="width:100%"></label>
-    <label style="display:block;margin-top:8px">Link, if it’s online (optional)<br><input id="sdL" type="url" placeholder="https://…" style="width:100%"></label>
-    <p style="margin:12px 0"><button class="btn pri" type="button" onclick="sendDoc()">Send it</button></p>
-    <p class="note">This sends the details to the site through the <a href="#" onclick="openPanel('pn-contact');return false">contact form</a>. If the contract isn’t online, say so and we’ll write back to you about sending the file. Send only the contract and salary schedules — never a list of members or anyone’s personal information. Use your personal email, not your school email.</p>
-   </div>
-  </details>
   <details class="panel wide" id="pn-career"><summary><h2>Career pay and pension estimator</h2><span class="sumd">An estimator: roughly what a teaching career pays in your district over a lifetime, how that compares with nearby districts, and a rough TRS pension estimate.</span></summary>
    <div style="max-width:900px;line-height:1.55">
     <div style="margin:0 0 10px;padding:10px 12px;border:2px solid var(--acc);border-radius:10px"><b>This is only an estimator.</b> It gives a rough idea of career pay and a pension using simplified assumptions — it is not your actual salary, not your actual pension and not financial advice. Your real pay depends on your district’s full salary schedule, your lane changes, your raises and your contract. Your real pension depends on your exact service credit, salary history and TRS’s own calculation. <b>For your actual pension, log in to your account at <a href="https://www.trsil.org" target="_blank" rel="noopener">trsil.org</a> or contact TRS</b> before making any retirement decision.</div>
@@ -529,7 +516,7 @@ abbr.gl{text-decoration:underline dotted;text-underline-offset:2px;cursor:help}
      <select id="bwDays" onchange="bwFeed()" aria-label="How far back"><option value="21">Last 3 weeks</option><option value="45" selected>Last 6 weeks</option><option value="90">Last 3 months</option><option value="150">Last 5 months</option></select>
     </div>
     <div id="bwFeed"><p class="note">Loading…</p></div>
-    <p class="note">Read automatically every day from each board’s posted agendas (BoardBook, BoardDocs, Diligent or the district website). Some district websites block automated reading; for those, use the agenda link. Flags are based on the words on the agenda — always open the agenda before acting. Know where your board posts agendas and it isn’t here? <a href="#" onclick="openPanel('pn-send');return false">Send us the link</a>.</p>
+    <p class="note">Read automatically every day from each board’s posted agendas (BoardBook, BoardDocs, Diligent or the district website). Some district websites block automated reading; for those, use the agenda link. Flags are based on the words on the agenda — always open the agenda before acting. Know where your board posts agendas and it isn’t here? <a href="#" onclick="openPanel('pn-contact');return false">Tell us the link</a>.</p>
     <h3 style="margin-top:14px">What to look for on every agenda</h3>
     <ul class="plain">
      <li>🔎 <b>Personnel report:</b> layoffs (“reduction in force,” “honorable dismissal”), non-renewals, new and eliminated positions, retirements.</li>
@@ -1971,7 +1958,7 @@ function supHtml(g) {
   }
   const posted = docs.filter(d => !s || !d.u.includes("/data/foia/"));
   if (posted.length) rows.push(`<p style="margin:8px 0 0"><b>Posted by the district:</b> ${posted.map(d=>`<a href="${esc(d.u)}" target="_blank" rel="noopener">${esc(d.t||"Administrator contract")} ↗</a>`).join(" · ")}</p>`);
-  if (!rows.length) rows.push(`<p style="margin:0">We don’t have this district’s superintendent contract yet. It is a public record: <button type="button" class="lnk" onclick="foiaOpen('${g}')">request it with FOIA</button> and send it in so it can be added here.</p>`);
+  if (!rows.length) rows.push(`<p style="margin:0">We don’t have this district’s superintendent contract yet. It is a public record: <button type="button" class="lnk" onclick="foiaOpen('${g}')">request it with FOIA</button>.</p>`);
   return `<div class="sec"><h3>Superintendent contract <small>${s?"from a FOIA response":docs.length?"posted by the district":"not on file"}</small></h3>${rows.join("")}
     <p class="note">Compare the superintendent’s raises and extras with what the board offers staff at the table.</p></div>`;
 }
@@ -3326,12 +3313,6 @@ function evShow(g, i) {
     <p class="note">Read automatically from the posted contract and checked against ${(IDEA.ideas||[]).length} protections found in other Illinois contracts. A protection can be missed if the contract words it differently — check the contract before relying on this. Pay from ISBE’s 2026 Teacher Salary Study.</p>`;
 }
 
-// ---- Send us a contract ----
-function sendDoc() {
-  const v = id => (document.getElementById(id)?.value || "").trim();
-  const d = v("sdD"); if (!d) { alert("Please type the district first."); return; }
-  ctPrefill(`Contract for the site: ${d} — ${v("sdK")}`, `District: ${d}\nWhat: ${v("sdK")}\nEmployee group: ${v("sdU")}\nYears: ${v("sdY")}\nLink: ${v("sdL")}\n`);
-}
 // ---- Contact form: messages go to the site owner through Web3Forms, so his email address never appears on the site ----
 const CONTACT_KEY = "";   // Web3Forms access key (not an email address). Empty = form not switched on yet.
 function ctPrefill(subj, body) {
@@ -3437,7 +3418,7 @@ async function espRun() {
    <div class="tblwrap"><table><thead><tr><th>District</th><th>Employee group</th><th>Contract</th><th>Lowest rate</th><th>Highest rate</th><th>Wage table</th></tr></thead><tbody>
    ${rows.map(([g, unit, a, b, lo, hi, pg, url]) => `<tr><td><a href="#d=${g}">${esc(D[g].n)}</a>${WSTU[g] ? " " + WSTU_TAG : ""}<br><span class="note">${esc(D[g].c || "")} County</span></td><td>${esc(unit)}</td><td>${a && b ? `${a}–${b}` : ""}</td><td>$${lo.toFixed(2)}</td><td>$${hi.toFixed(2)}</td><td><a href="${esc(url)}${pg && !/#/.test(url) ? "#page=" + pg : ""}" target="_blank" rel="noopener">${pg ? "page " + pg : "open"} ↗</a></td></tr>`).join("")}
    </tbody></table></div>
-   <p class="note">Read automatically from the wage table in each posted support staff contract: the lowest and highest hourly rate on that page, across every job and every year it lists (a table often runs from an entry-level aide to a skilled trade or nurse). Open the page to see the rate for a specific job. Some contracts pay by salary or by the day and aren’t shown. Missing yours? <a href="#" onclick="openPanel('pn-send');return false">Send it in</a>.</p>`;
+   <p class="note">Read automatically from the wage table in each posted support staff contract: the lowest and highest hourly rate on that page, across every job and every year it lists (a table often runs from an entry-level aide to a skilled trade or nurse). Open the page to see the rate for a specific job. Some contracts pay by salary or by the day and aren’t shown.</p>`;
 }
 
 // ---- Labor board decisions ----
