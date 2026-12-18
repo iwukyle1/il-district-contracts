@@ -13,7 +13,7 @@ For each district this script
 Only public agenda pages are read. Districts whose sites block automated reading are marked and linked.
 """
 import concurrent.futures as cf, csv, datetime as dt, html as htmlmod, io, json, re, time
-from urllib.parse import urljoin, urlsplit, parse_qs
+from urllib.parse import urljoin, urlsplit, parse_qs, unquote
 
 import requests
 from bs4 import BeautifulSoup
@@ -26,19 +26,23 @@ PAGE_TIMEOUT = 25
 
 # --------------------------------------------------------------- what to flag
 FLAGS = [
-    ("rif", "Layoffs and dismissals", r"honorabl[ey] dismiss|reduction[s]? in force|\bRIF\b|layoffs?\b|lay off|elimination of (the )?(position|positions|program)|positions? (to be )?eliminated|non-?renewal|dismissal of"),
+    ("rif", "Layoffs, dismissals and separations", r"separation agreement|honorabl[ey] dismiss|reduction[s]? in force|\bRIF\b|layoffs?\b|lay off|elimination of (the )?(position|positions|program)|positions? (to be )?eliminated|non-?renewal|dismissal of"),
     ("outsource", "Outsourcing and staffing agencies", r"outsourc|privatiz|staffing (agency|services|solutions)|third[- ]party|(custodial|janitorial|food service|transportation|bus|nursing|substitute|paraprofessional|therapy|speech|occupational therapy|cleaning) (services )?(contract|agreement|proposal|bid|services)"),
-    ("bargain", "Bargaining and union contracts", r"collective bargaining agreement|negotiations? (update|with the)|tentative agreement|ratif\w+ (of )?(the )?(agreement|contract)|memorand(um|a) of understanding|\bMOU\b|education association|federation of teachers|\bIEA\b|\bIFT\b|\bSEIU\b|\bAFSCME\b|bargaining unit"),
+    ("bargain", "Bargaining and union contracts", r"collective bargaining agreement|negotiations update|update on negotiations|tentative agreement|ratif\w+ (of )?(the )?(\d{4}-\d{4} )?(agreement|contract)|(memorand(um|a) of understanding|\bMOU\b)[^.]{0,80}(association|federation|union|council|local \d+|\bIEA\b|\bIFT\b|SEIU|AFSCME|teachers|staff)|education association|federation of teachers|\bIEA\b|\bIFT\b|\bSEIU\b|\bAFSCME\b|bargaining unit|salary schedule"),
     ("budget", "Budget, levy and money", r"tentative budget|budget (amendment|hearing|adoption|reduction|cuts?)|(tax )?levy|deficit|working cash|referendum|bond (issue|sale|resolution)|fund balance|abatement|tax anticipation"),
     ("closing", "School closings and boundaries", r"school closures?|clos(e|ing) (of )?(the )?\w+ (school|building)|consolidat\w+ (of )?(schools|buildings)|attendance (area|boundar)|boundar(y|ies) change|repurpos"),
-    ("supt", "Superintendent and administrator contracts", r"superintendent'?s? (employment )?(contract|agreement|compensation|salary|evaluation)|separation agreement|buy-?out|administrator (contracts?|compensation|salar)|interim superintendent|superintendent search"),
-    ("policy", "Board policy changes", r"(first|second|1st|2nd) reading|policy (update|updates|revisions?|adoption|changes?)|PRESS (issue|update)|board policy \d"),
+    ("supt", "Superintendent and administrator contracts", r"superintendent'?s? (employment )?(contract|agreement|compensation|salary|evaluation)|buy-?out|administrator (contracts?|compensation|salar)|interim superintendent|superintendent search"),
+    ("policy", "Board policy changes", r"(first|second|1st|2nd) reading|policy (update|updates|revisions?|adoption|changes?)|PRESS (issue|update)"),
     ("calendar", "Calendar and schedules", r"school calendar|calendar for (the )?20\d\d|(start|bell) (times?|schedule)|institute days?|school year calendar|e-?learning days?|length of the school day"),
     ("jobs", "New and changed positions", r"new positions?|creat\w+ (of )?(a |the )?(new )?positions?|job descriptions?|staffing plan|additional (staff|teachers|positions)"),
-    ("ai", "AI and technology", r"artificial intelligence|\bA\.?I\.? (tool|policy|platform|software)|generative AI|surveillance|camera"),
+    ("ai", "AI and technology", r"artificial intelligence|\bA\.?I\.? (tool|policy|platform|software)|generative AI|surveillance"),
     ("safety", "Safety and security", r"school resource officers?|\bSRO\b|security (guard|officer|camera|vestibule)|metal detect|weapons? detect|threat assessment"),
 ]
 FLAG_RE = [(k, t, re.compile(p, re.I)) for k, t, p in FLAGS]
+# Closed-session reasons from the Open Meetings Act appear on almost every agenda; they are not news.
+BOILER = re.compile(r"(the )?appointment, employment, compensation, discipline, performance,? or dismissal of specific employees[^.]{0,400}|"
+                    r"collective negotiating matters between the (public body|district|board) and its employees[^.]{0,200}|"
+                    r"\d+ ILCS 120/2\s*\(c\)\s*\(\d+\)[^.]{0,200}|in accordance with (board )?policy \d+:\d+", re.I)
 
 PLATFORM = [
     ("boarddocs", re.compile(r"https?://go\.boarddocs\.com/il/[\w-]+/board\.nsf[^\s\"'<>]*", re.I)),
@@ -77,7 +81,7 @@ def clean(t):
 def flag_text(text):
     """Return [[flag id, snippet, count], ...]: the first matching agenda item for each flag, and how many times it matched."""
     out = []
-    t = clean(text)
+    t = BOILER.sub(" ", clean(text))
     for k, _, rx in FLAG_RE:
         ms = list(rx.finditer(t))
         if not ms: continue
@@ -96,7 +100,12 @@ class Reader:
         self.s = requests.Session(); self.s.headers.update(UA)
     def get(self, url, **kw):
         kw.setdefault("timeout", PAGE_TIMEOUT)
-        r = self.s.get(url, **kw); r.raise_for_status(); return r
+        try:
+            r = self.s.get(url, **kw)
+        except requests.exceptions.SSLError:      # some district sites leave out their intermediate certificate
+            from common import ca_bundle_for
+            h = urlsplit(url); r = self.s.get(url, verify=ca_bundle_for(h.hostname, h.port or 443), **kw)
+        r.raise_for_status(); return r
     def post(self, url, data, **kw):
         kw.setdefault("timeout", PAGE_TIMEOUT)
         r = self.s.post(url, data=data, headers={"X-Requested-With": "XMLHttpRequest"}, **kw); r.raise_for_status(); return r
@@ -117,7 +126,7 @@ def find_source(rd, home):
         html = r.text
         for name, rx in PLATFORM:
             m = rx.search(html)
-            if m: return name, htmlmod.unescape(m.group(0)), board_page or url
+            if m: return name, htmlmod.unescape(m.group(0)).rstrip('\\"\')'), board_page or url
         soup = BeautifulSoup(html, "html.parser")
         host = urlsplit(r.url).hostname
         for a in soup.find_all("a", href=True):
@@ -179,9 +188,28 @@ def boardbook(rd, url):
         got.add(u)
         try: text = BeautifulSoup(rd.get(u).text, "html.parser").get_text(" ")
         except Exception: text = name
-        nm = re.sub(rf"^.*?(regular|special|committee|work(shop| session)|board)", r"\1", name, flags=re.I)[:80] or "Board meeting"
-        res.append({"date": day.isoformat(), "name": nm.strip().title() if nm.isupper() else nm.strip(), "url": u, "f": flag_text(text)})
+        nm = re.split(r"\s+Meeting Type:", name)[0]
+        nm = re.sub(rf"^.*?\d{{4}}( at [\d:]+ ?[AP]M)?\s*-\s*", "", nm).strip() or "Board meeting"
+        res.append({"date": day.isoformat(), "name": nm.title() if nm.isupper() else nm, "url": u, "f": flag_text(text)})
         if len(res) >= MAX_MEETINGS: break
+    return res
+
+def diligent(rd, url):
+    host = urlsplit(url).scheme + "://" + urlsplit(url).hostname
+    t0 = dt.date.today()
+    ms = rd.get(f"{host}/Services/MeetingsService.svc/meetings?from={(t0 - dt.timedelta(days=KEEP_DAYS)).isoformat()}&to={(t0 + dt.timedelta(days=21)).isoformat()}&loadall=false",
+                headers={"Accept": "application/json"}).json()
+    rows = []
+    for x in ms if isinstance(ms, list) else ms.get("d", []) or []:
+        day = parse_date(str(x.get("MeetingDate") or x.get("Date") or "")) or parse_date(str(x.get("MeetingDateTime") or ""))
+        if not day: continue
+        rows.append((day, clean(x.get("Name") or x.get("MeetingTypeName") or "Board meeting"), x.get("Id") or x.get("ID")))
+    res = []
+    for day, name, mid in sorted(rows, reverse=True)[:MAX_MEETINGS]:
+        u = f"{host}/Portal/MeetingInformation.aspx?Org=Cal&Id={mid}"
+        try: text = BeautifulSoup(rd.get(u).text, "html.parser").get_text(" ")
+        except Exception: text = name
+        res.append({"date": day.isoformat(), "name": name, "url": u, "f": flag_text(text)})
     return res
 
 def pdf_text(data):
@@ -197,7 +225,8 @@ def page_agendas(rd, page):
     for a in soup.find_all("a", href=True):
         txt = clean(a.get_text(" ")); u = urljoin(r.url, a["href"])
         if not AGENDA_LINK.search(txt + " " + a["href"]): continue
-        day = parse_date(txt) or parse_date(a["href"])
+        par = a.find_parent(["li", "tr", "p", "div"])
+        day = parse_date(txt) or parse_date(unquote(a["href"])) or (parse_date(clean(par.get_text(" "))[:200]) if par else None)
         if day and day <= dt.date.today() + dt.timedelta(days=21): cands.append((day, txt[:100], u))
     cands = sorted(set(cands), reverse=True)[:MAX_MEETINGS]
     res = []
@@ -211,7 +240,7 @@ def page_agendas(rd, page):
     return res
 
 # --------------------------------------------------------------- per district
-def check(g, home, manual, prev):
+def check(g, home, manual, prev, hint=None, hint_url=None):
     rd = Reader()
     rec = {"chk": today(), "err": "", "m": [], "plat": "", "src": "", "page": ""}
     try:
@@ -221,10 +250,17 @@ def check(g, home, manual, prev):
         else:
             if not home:
                 rec["err"] = "no website on file"; return g, rec
-            plat, src, page = find_source(rd, home)
+            try:
+                plat, src, page = find_source(rd, home)
+            except requests.HTTPError:
+                plat = None
+                if not hint: raise
+            if not plat and hint:
+                plat, src, page = hint, hint_url, hint_url
         rec.update(plat=plat or "", src=src or "", page=page or "")
         if plat == "boarddocs": rec["m"] = boarddocs(rd, src)
         elif plat == "boardbook": rec["m"] = boardbook(rd, src)
+        elif plat == "diligent": rec["m"] = diligent(rd, src)
         elif page: rec["m"] = page_agendas(rd, src if plat == "page" else page)
         if not rec["m"] and not rec["err"]:
             rec["err"] = "agendas posted on " + plat.title() + " (not read automatically yet)" if plat in ("simbli", "diligent") else ("no dated agendas found" if (page or src) else "board agenda page not found")
@@ -252,10 +288,19 @@ def update_board(meta, dry=False, only=None, workers=12):
             for r in csv.DictReader(l for l in f if not l.startswith("#")):
                 if r.get("district") and r.get("url"): manual[r["district"].strip()] = r["url"].strip()
     ids = sorted(only) if only else sorted(set(sites) | set(manual))
+    # Board platforms found among each district's posted documents (useful when the district website blocks readers)
+    hints = {}
+    for g, c in (load("contracts.json", {"d": {}}).get("d") or {}).items():
+        for d in c.get("docs", []):
+            u = d.get("u", "")
+            m = re.search(r"https?://go\.boarddocs\.com/il/[\w-]+/board\.nsf", u, re.I) or re.search(r"https?://www\.boarddocs\.com/il/[\w-]+/board\.nsf", u, re.I)
+            if m: hints[g] = ("boarddocs", m.group(0).replace("www.boarddocs", "go.boarddocs")); break
+            m = re.search(r"boardbook\.org/.*?[?&]org=(\d+)", u, re.I)
+            if m: hints[g] = ("boardbook", f"https://meetings.boardbook.org/Public/Organization/{m.group(1)}"); break
     out = dict(old.get("d", {}))
     t0, n_flag, n_ok = time.time(), 0, 0
     with cf.ThreadPoolExecutor(workers) as ex:
-        futs = [ex.submit(check, g, (sites.get(g) or {}).get("u"), manual.get(g), out.get(g)) for g in ids]
+        futs = [ex.submit(check, g, (sites.get(g) or {}).get("u"), manual.get(g), out.get(g), *(hints.get(g) or (None, None))) for g in ids]
         for f in cf.as_completed(futs):
             try:
                 g, rec = f.result(timeout=600)
