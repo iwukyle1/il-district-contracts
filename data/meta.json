@@ -2,6 +2,7 @@
  "afr_found": 87,
  "board": "2026-12-18",
  "changes": [
+  "2026-12-18 Board watch: 152 of 850 districts with recent agendas, 640 flagged items (289s)",
   "2026-12-18 Board watch: 4 of 20 districts with recent agendas, 11 flagged items (7s)",
   "2026-12-18 Board watch: 116 of 850 districts with recent agendas, 475 flagged items (227s)",
   "2026-12-18 Board watch: 0 of 1 districts with recent agendas, 0 flagged items (0s)",
@@ -80,8 +81,7 @@
   "2026-12-14 Administrator pay: read reports or contracts for 43 districts",
   "2026-12-14 FOIA contacts: looked at 761 districts; found 6 email addresses and 31 online request forms",
   "2026-12-14 Contracts: 45 new, 1 updated, 33 no longer posted",
-  "2026-12-14 Contracts: checked 865 districts; 276 have a contract on file (2191 documents)",
-  "2026-12-14 Websites: none found for 80 districts — add them to data/websites.csv: Bond County Community Unit School District 2; Hononegah Community High School District 207; Pecatonica Community Unit School District 321; River Trails School District 26; Rosemont Elementary School District 78; River Forest School District 90"
+  "2026-12-14 Contracts: checked 865 districts; 276 have a contract on file (2191 documents)"
  ],
  "clauses": "2026-12-18",
  "contracts_checked": "2026-12-18",
@@ -159,6 +159,6 @@
   "sheet": "PositionCode-EmployerWorkingLoc",
   "wide": {}
  },
- "updated": "2026-12-18T01:01:09Z",
+ "updated": "2026-12-18T01:08:05Z",
  "websites": 792
 }
