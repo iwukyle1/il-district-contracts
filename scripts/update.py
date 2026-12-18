@@ -32,7 +32,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from common import load, log, save
-import admin, afr, budget, clauses, contracts, esp, finance, foiafind, ideas, ielrb, know, news, reportcard, salary, staffing
+import admin, afr, board, budget, clauses, contracts, esp, finance, foiafind, ideas, ielrb, know, news, reportcard, salary, staffing
 
 def main():
     ap = argparse.ArgumentParser()
@@ -69,6 +69,7 @@ def main():
         ("news", lambda: news.update_news(meta, a.dry_run)),
         ("clauses", lambda: clauses.update_clauses(meta, a.dry_run) + ideas.update_ideas(meta, a.dry_run) + know.update_know() + esp.update_esp()),   # ideas rebuild with the library
         ("ideas", lambda: ideas.update_ideas(meta, a.dry_run)),
+        ("board", lambda: board.update_board(meta, a.dry_run, only=ids, workers=a.workers)),
     ]
     for name, fn in jobs:
         if name not in only: continue
