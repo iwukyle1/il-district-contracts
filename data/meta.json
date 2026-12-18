@@ -2,6 +2,8 @@
  "afr_found": 87,
  "board": "2026-12-18",
  "changes": [
+  "2026-12-18 FOIA fallback: 190 districts with unreadable websites have records due (3 with a FOIA address on file)",
+  "2026-12-18 Board watch: 157 of 850 districts with recent agendas, 652 flagged items (393s)",
   "2026-12-18 Board watch: 2 of 6 districts with recent agendas, 13 flagged items (2s)",
   "2026-12-18 Websites: none found for 71 districts — add them to data/websites.csv: Bond County Community Unit School District 2; Hononegah Community High School District 207; Pecatonica Community Unit School District 321; River Trails School District 26; River Forest School District 90; Brookfield Lagrange Park SD 95",
   "2026-12-18 Websites: 794 of 865 districts on file",
@@ -79,9 +81,7 @@
   "2026-12-17 Salary schedules: read 2 new district(s); 80 in all",
   "2026-12-17 Contracts: 11 new, 0 updated, 0 no longer posted",
   "2026-12-17 Contracts: checked 5 districts; 279 have a contract on file (2202 documents)",
-  "2026-12-16 Annual Financial Reports: 87 districts post one; figures read from 51",
-  "2026-12-15 Annual Financial Reports: 87 districts post one; figures read from 51",
-  "2026-12-14 Annual Financial Reports: 87 districts post one; figures read from 51"
+  "2026-12-16 Annual Financial Reports: 87 districts post one; figures read from 51"
  ],
  "clauses": "2026-12-18",
  "contracts_checked": "2026-12-18",
@@ -90,6 +90,7 @@
  "ebf_fy": 2027,
  "errors": [],
  "finance_year": 2026,
+ "foiadue": "2026-12-18",
  "history_years": [
   "2021",
   "2022",
@@ -159,6 +160,6 @@
   "sheet": "PositionCode-EmployerWorkingLoc",
   "wide": {}
  },
- "updated": "2026-12-18T01:44:28Z",
+ "updated": "2026-12-18T02:06:50Z",
  "websites": 794
 }
