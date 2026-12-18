@@ -178,6 +178,7 @@ footer p{margin:6px 0;max-width:90ch}
 details.peered{margin:0 0 10px}details.peered summary{cursor:pointer;font-weight:600;color:var(--acc)}
 .glance{background:color-mix(in srgb,var(--acc) 7%,var(--card));border:1px solid color-mix(in srgb,var(--acc) 30%,var(--line));border-radius:12px;padding:14px 18px;margin:16px 0 6px}
 .glance h3{font-size:17px;margin:0 0 6px;text-transform:none;letter-spacing:0;color:var(--ink)}
+.glance .keyn{margin:6px 0 12px}.glance .keyn .stat{background:var(--card)}
 .glance ul{margin:0;padding-left:20px}.glance li{margin:5px 0;line-height:1.45}
 .glance a{color:inherit;text-decoration:none}.glance a:hover{text-decoration:underline}.glance a::after{content:" ›";color:var(--mute)}
 .jump{position:sticky;top:0;z-index:5;background:var(--card);display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:10px 0;margin:6px 0 0;border-bottom:1px solid var(--line)}
@@ -2295,6 +2296,25 @@ document.addEventListener("click", e => {
 });
 
 // plain-language summary at the top of each district
+// ---- Key numbers: the one-page summary a bargaining team needs first ----
+function keyNumbers(g) {
+  const t = [], ps = peers(g), st = ps.length ? peerStats(g, ps) : [], P = lab => st.find(x => x.lab === lab);
+  const rk = x => x ? `${ord(x.rank)} of ${x.n} comparable districts` : "";
+  const docs = (CON.d?.[g]?.docs || []).filter(d => !d.gone && d.k === "cba" && d.y && d.unit === "Teachers").sort((a,b) => b.y[1]-a.y[1]);
+  t.push(stat("Teachers’ contract ends", docs[0] ? `${docs[0].y[1]}` : "Not posted", docs[0] ? `runs ${docs[0].y[0]}–${docs[0].y[1]}` : "request it with FOIA"));
+  const s = sal(g), ba = P("BA start"), top = P("Top of schedule"), av = P("Average teacher salary");
+  if (s?.ba1) t.push(stat("Starting pay (BA)", money(s.ba1), rk(ba)));
+  if (s?.top) t.push(stat("Top of the salary schedule", money(s.top), rk(top)));
+  if (av) t.push(stat("Average teacher salary", money(av.v), rk(av)));
+  const cf = cheapest(g, "Teachers", "Family"), fam = ins(g, "Teachers", "family");
+  if (cf) t.push(stat("Family health coverage", `${m$(cf.employee)}/mo`, `teacher’s cost; the board pays ${fmt(bshare(cf),0)}%`));
+  else if (typeof fam === "number") t.push(stat("Board’s share of family premium", `${fmt(fam,0)}%`, "for teachers"));
+  const c = costParts(g), f = FIN.d?.[g];
+  if (c.sur != null) t.push(stat(c.sur >= 0 ? "Average yearly surplus" : "Average yearly deficit", $M(Math.abs(c.sur)), f ? `state finance score ${f[5].toFixed(2)} of 4` : (c.surN > 1 ? `over ${c.surN} years` : "")));
+  else if (f) t.push(stat("State finance score", `${f[5].toFixed(2)} of 4`, DESIG(f[5])[0]));
+  if (c.pay) t.push(stat("Cost of a 1% teacher raise", $M(c.pay*(1+ONCOST)/100), c.sur > 0 ? `the yearly surplus would pay for a ${fmt(c.sur/(c.pay*(1+ONCOST)/100),1)}% raise` : "per year, with benefits"));
+  return t.length > 1 ? `<div class="stats keyn">${t.join("")}</div>` : "";
+}
 function glanceHtml(g) {
   const out = [], link = (key, txt) => `<a href="#s-${g}-${key}" data-sec="s-${g}-${key}">${txt}</a>`;
   // contracts: the teachers' contract and anything expiring now
@@ -2311,7 +2331,7 @@ function glanceHtml(g) {
   // pay compared with similar districts
   const ps = peers(g), st = ps.length ? peerStats(g, ps) : [];
   const pick = st.find(x => x.lab === "Average teacher salary") || st.find(x => x.lab === "BA start");
-  if (pick) out.push(link("peers", `${pick.lab}: <b>${pick.f(pick.v)}</b>, ${ord(pick.rank)} of ${pick.n} comparable districts (median ${pick.f(pick.med)}).`));
+  if (pick && !keyNumbers(g)) out.push(link("peers", `${pick.lab}: <b>${pick.f(pick.v)}</b>, ${ord(pick.rank)} of ${pick.n} comparable districts (median ${pick.f(pick.med)}).`));
   // latest raise vs inflation
   const rs = schedRaises(g).filter(x => x.ba != null && x.inf != null), lr = rs.filter(x => !x.est).pop() || rs.pop();
   if (lr) { const gap = lr.ba - lr.inf;
@@ -2326,7 +2346,7 @@ function glanceHtml(g) {
   const c = costParts(g), f = FIN.d?.[g];
   if (c.sur != null) out.push(link("pay", c.sur > 0 ? `The district ran an average operating <b>surplus of ${$M(c.sur)}</b> a year${c.surN>1?` over ${c.surN} years`:""}${f?`; the state rates its finances “${DESIG(f[5])[0]}”`:""}.` : `The district averaged an operating deficit of ${$M(-c.sur)} a year.`));
   else if (f) out.push(link("pay", `The state rates the district’s finances “<b>${DESIG(f[5])[0]}</b>” (${f[5].toFixed(2)} of 4).`));
-  if (c.pay) out.push(link("cost", `Each 1% raise for teachers costs about <b>${$M(c.pay*(1+ONCOST)/100)}</b> a year${c.sur>0?` — the average yearly surplus alone would pay for about a <b>${fmt(c.sur/(c.pay*(1+ONCOST)/100),1)}%</b> raise`:""}.`));
+  if (c.pay && !keyNumbers(g)) out.push(link("cost", `Each 1% raise for teachers costs about <b>${$M(c.pay*(1+ONCOST)/100)}</b> a year${c.sur>0?` — the average yearly surplus alone would pay for about a <b>${fmt(c.sur/(c.pay*(1+ONCOST)/100),1)}%</b> raise`:""}.`));
   // insurance
   const fam = ins(g, "Teachers", "family"), cf = cheapest(g, "Teachers", "Family");
   if (cf) out.push(link("insurance", `Family health coverage costs a teacher at least <b>${m$(cf.employee)} a month</b> (board pays ${fmt(bshare(cf),0)}%).`));
@@ -2344,8 +2364,8 @@ function glanceHtml(g) {
   if (AFR.d?.[g]?.ptell && lows.length) out.push(link("levy", `In ${lows.map(x=>x.ty).join(" and ")} the property tax levy grew <b>less than the tax cap allowed</b>.`));
   const nw = (NEWS.d?.[g]||[]).length, gd = (NEWS.p?.[g]||[]).length;
   if (nw || gd) out.push([gd ? link("goodnews", `${gd} news stor${gd>1?"ies":"y"} recognizing staff`) : "", nw ? link("news", `${nw} stor${nw>1?"ies":"y"} about spending problems`) : ""].filter(Boolean).join(" · ") + ".");
-  if (!out.length) return "";
-  return `<div class="glance"><h3>At a glance</h3><ul>${out.map(x => `<li>${x}</li>`).join("")}</ul>
+  if (!out.length && !keyNumbers(g)) return "";
+  return `<div class="glance"><h3>At a glance</h3>${keyNumbers(g)}<ul>${out.map(x => `<li>${x}</li>`).join("")}</ul>
     <div class="acts" style="margin-top:10px"><button class="btn" type="button" onclick="tpCopy('${g}',this)">Copy talking points</button><button class="btn" type="button" onclick="tpImg('${g}')">Share graphic (image)</button></div></div>`;
 }
 
