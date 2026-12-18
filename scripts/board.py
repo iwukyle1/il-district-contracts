@@ -121,7 +121,14 @@ class Reader:
 def find_source(rd, home):
     """Look at the home page and up to 5 board pages for a board-platform link. Returns (platform, url, board_page)."""
     seen, queue, board_page = set(), [home], None
-    while queue and len(seen) < 6:
+    guessed = False
+    while (queue or not guessed) and len(seen) < 9:
+        if not queue:
+            guessed = True
+            if board_page: break
+            root = home.rstrip("/")
+            queue = [f"{root}/{p}" for p in ("board-of-education", "school-board", "board", "boe")]
+            continue
         url = queue.pop(0)
         if url in seen: continue
         seen.add(url)
@@ -130,6 +137,7 @@ def find_source(rd, home):
         except Exception:
             if url == home: raise
             continue
+        if guessed and board_page is None: board_page = r.url
         html = r.text
         for name, rx in PLATFORM:
             m = rx.search(html)
@@ -241,18 +249,36 @@ def pdf_text(data):
     r = PdfReader(io.BytesIO(data))
     return " ".join((p.extract_text() or "") for p in r.pages[:60])
 
-def page_agendas(rd, page):
-    """Fallback: newest agenda PDFs linked from the district's board page."""
+def page_agendas(rd, page, depth=0):
+    """Fallback: newest agenda PDFs linked from the district's board page (or from its agenda page one level down)."""
     r = rd.get(page)
     soup = BeautifulSoup(r.text, "html.parser")
-    cands = []
+    for name, rx in PLATFORM:          # the agenda page itself may hand off to a platform
+        m = rx.search(r.text)
+        if m and depth:
+            u = htmlmod.unescape(m.group(0)).rstrip('\\"\')')
+            if name == "boardbook": return boardbook(rd, u)
+            if name == "diligent": return diligent(rd, u)
+    cands, sub = [], []
+    host = urlsplit(r.url).hostname
     for a in soup.find_all("a", href=True):
+        t0 = clean(a.get_text(" "))
+        if not depth and AGENDA_LINK.search(t0 + " " + a["href"]) and not parse_date(t0) and not re.search(r"\.(pdf|docx?)($|\?)", a["href"], re.I):
+            u0 = urljoin(r.url, a["href"]).split("#")[0]
+            if urlsplit(u0).hostname == host and u0 != r.url and u0 not in sub: sub.append(u0)
         txt = clean(a.get_text(" ")); u = urljoin(r.url, a["href"])
         if not AGENDA_LINK.search(txt + " " + a["href"]): continue
         par = a.find_parent(["li", "tr", "p", "div"])
         day = parse_date(txt) or parse_date(unquote(a["href"])) or (parse_date(clean(par.get_text(" "))[:200]) if par else None)
         if day and day <= dt.date.today() + dt.timedelta(days=21): cands.append((day, txt[:100], u))
     cands = sorted(set(cands), reverse=True)[:MAX_MEETINGS]
+    if not cands and not depth:
+        for u0 in sub[:3]:
+            try:
+                got = page_agendas(rd, u0, 1)
+            except Exception:
+                got = []
+            if got: return got
     res = []
     for day, txt, u in cands:
         try:
