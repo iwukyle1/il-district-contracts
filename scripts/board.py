@@ -154,7 +154,9 @@ def boarddocs(rd, url):
     except ValueError:
         ms = [{"unique": u, "name": n, "numberdate": d} for u, n, d in
               re.findall(r'unique["\']?\s*:\s*["\'](\w+)["\'][^}]*?name["\']?\s*:\s*["\']([^"\']*)["\'][^}]*?numberdate["\']?\s*:\s*["\'](\d{8})', raw)]
-        if not ms: raise RuntimeError("BoardDocs meeting list not readable: " + re.sub(r"\s+", " ", raw[:160]))
+        if not ms:
+            k = page.lower().find("committee")
+            raise RuntimeError(f"BoardDocs meeting list not readable (cid={cid}, page {len(page)} chars): " + re.sub(r"\s+", " ", page[max(0,k-120):k+200]))
     out = []
     for x in ms:
         d = x.get("numberdate") or ""
