@@ -2,6 +2,7 @@
  "afr_found": 87,
  "board": "2026-12-18",
  "changes": [
+  "2026-12-18 Board watch: 1 of 1 districts with recent agendas, 2 flagged items (1s)",
   "2026-12-18 Board watch: 0 of 2 districts with recent agendas, 0 flagged items (3s)",
   "2026-12-18 Board watch: 152 of 850 districts with recent agendas, 640 flagged items (289s)",
   "2026-12-18 Board watch: 4 of 20 districts with recent agendas, 11 flagged items (7s)",
@@ -80,8 +81,7 @@
   "2026-12-14 Annual Financial Reports: 87 districts post one; figures read from 51",
   "2026-12-14 Legal fees: read Annual Statements of Affairs for 61 districts",
   "2026-12-14 Administrator pay: read reports or contracts for 43 districts",
-  "2026-12-14 FOIA contacts: looked at 761 districts; found 6 email addresses and 31 online request forms",
-  "2026-12-14 Contracts: 45 new, 1 updated, 33 no longer posted"
+  "2026-12-14 FOIA contacts: looked at 761 districts; found 6 email addresses and 31 online request forms"
  ],
  "clauses": "2026-12-18",
  "contracts_checked": "2026-12-18",
@@ -159,6 +159,6 @@
   "sheet": "PositionCode-EmployerWorkingLoc",
   "wide": {}
  },
- "updated": "2026-12-18T01:12:25Z",
+ "updated": "2026-12-18T01:19:13Z",
  "websites": 792
 }
