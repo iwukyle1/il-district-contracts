@@ -1,6 +1,8 @@
 {
  "afr_found": 87,
+ "board": "2026-12-18",
  "changes": [
+  "2026-12-18 Board watch: 3 of 20 districts with recent agendas, 27 flagged items (3s)",
   "2026-12-18 Support staff pay: hourly rates for 63 districts",
   "2026-12-18 Know your contract: summaries for 217 districts",
   "2026-12-18 Ideas to bargain for: 221 districts, 8206 gaps found, 28 ideas",
@@ -79,8 +81,7 @@
   "2026-12-12 Health insurance terms: found in 152 districts' contracts",
   "2026-12-12 Contracts: 11 new, 0 updated, 4 no longer posted",
   "2026-12-12 Contracts: checked 2 districts; 276 have a contract on file (2140 documents)",
-  "2026-12-12 Health insurance terms: found in 151 districts' contracts",
-  "2026-12-12 Salary schedules: read 1 new district(s); 78 in all"
+  "2026-12-12 Health insurance terms: found in 151 districts' contracts"
  ],
  "clauses": "2026-12-18",
  "contracts_checked": "2026-12-18",
@@ -158,6 +159,6 @@
   "sheet": "PositionCode-EmployerWorkingLoc",
   "wide": {}
  },
- "updated": "2026-12-18T00:31:13Z",
+ "updated": "2026-12-18T00:39:32Z",
  "websites": 792
 }
