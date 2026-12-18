@@ -142,7 +142,15 @@ def find_source(rd, home):
 def boarddocs(rd, url):
     m = re.match(r"(https?://go\.boarddocs\.com/il/[\w-]+/board\.nsf)", url, re.I)
     base = m.group(1)
-    page = rd.get(base + "/Public").text
+    page = ""
+    for path in ("/Public", "/vpublic?open", "/Public?open"):
+        try:
+            page = rd.get(base + path, headers={"Accept": "text/html,application/xhtml+xml"}).text
+        except Exception:
+            page = ""
+        if len(page) > 500: break
+    if len(page) <= 500:
+        raise RuntimeError("agendas posted on BoardDocs (not read automatically yet)")
     cid = None
     for rx in (r'id="current_committee_id"[^>]*value="(\w+)"', r"current_committee_id['\"]?\s*[:=]\s*['\"](\w+)", r'committeeid["\']?\s*[:=]\s*["\'](\w+)'):
         mm = re.search(rx, page, re.I)
