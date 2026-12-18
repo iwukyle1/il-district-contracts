@@ -2,6 +2,7 @@
  "afr_found": 87,
  "board": "2026-12-18",
  "changes": [
+  "2026-12-18 Board watch: 4 of 5 districts with recent agendas, 12 flagged items (3s)",
   "2026-12-18 Board watch: 10 of 26 districts with recent agendas, 44 flagged items (5s)",
   "2026-12-18 Board watch: 3 of 20 districts with recent agendas, 27 flagged items (3s)",
   "2026-12-18 Support staff pay: hourly rates for 63 districts",
@@ -80,8 +81,7 @@
   "2026-12-14 Websites: 785 of 865 districts on file",
   "2026-12-13 Annual Financial Reports: 84 districts post one; figures read from 50",
   "2026-12-12 Health insurance terms: found in 152 districts' contracts",
-  "2026-12-12 Contracts: 11 new, 0 updated, 4 no longer posted",
-  "2026-12-12 Contracts: checked 2 districts; 276 have a contract on file (2140 documents)"
+  "2026-12-12 Contracts: 11 new, 0 updated, 4 no longer posted"
  ],
  "clauses": "2026-12-18",
  "contracts_checked": "2026-12-18",
@@ -159,6 +159,6 @@
   "sheet": "PositionCode-EmployerWorkingLoc",
   "wide": {}
  },
- "updated": "2026-12-18T00:43:33Z",
+ "updated": "2026-12-18T00:45:50Z",
  "websites": 792
 }
