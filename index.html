@@ -454,7 +454,7 @@ abbr.gl{text-decoration:underline dotted;text-underline-offset:2px;cursor:help}
     <label style="display:block;margin-top:8px">Message<br><textarea id="ctM" rows="6" style="width:100%"></textarea></label>
     <label style="position:absolute;left:-9999px" aria-hidden="true"><input id="ctHp" type="checkbox" tabindex="-1"> Leave unchecked</label>
     <p style="margin:12px 0"><button class="btn pri" type="button" onclick="ctSend()">Send message</button> <span id="ctOut" class="note" role="status"></span></p>
-    <p class="note">Your message goes straight to the person who runs the site. Use your personal email, not your school email, and never send a list of members or anyone’s personal information.</p>
+    <p class="note">Your message goes straight to the person who runs the site. Text only: no files or links can be sent. Use your personal email, not your school email, and never send a list of members or anyone’s personal information.</p>
    </div>
   </details>
   <details class="panel wide" id="pn-career"><summary><h2>Career pay and pension estimator</h2><span class="sumd">An estimator: roughly what a teaching career pays in your district over a lifetime, how that compares with nearby districts, and a rough TRS pension estimate.</span></summary>
@@ -516,7 +516,7 @@ abbr.gl{text-decoration:underline dotted;text-underline-offset:2px;cursor:help}
      <select id="bwDays" onchange="bwFeed()" aria-label="How far back"><option value="21">Last 3 weeks</option><option value="45" selected>Last 6 weeks</option><option value="90">Last 3 months</option><option value="150">Last 5 months</option></select>
     </div>
     <div id="bwFeed"><p class="note">Loading…</p></div>
-    <p class="note">Read automatically every day from each board’s posted agendas (BoardBook, BoardDocs, Diligent or the district website). Some district websites block automated reading; for those, use the agenda link. Flags are based on the words on the agenda — always open the agenda before acting. Know where your board posts agendas and it isn’t here? <a href="#" onclick="openPanel('pn-contact');return false">Tell us the link</a>.</p>
+    <p class="note">Read automatically every day from each board’s posted agendas (BoardBook, BoardDocs, Diligent or the district website). Some district websites block automated reading; for those, use the agenda link. Flags are based on the words on the agenda — always open the agenda before acting. Know where your board posts agendas and it isn’t here? <a href="#" onclick="openPanel('pn-contact');return false">Tell us the district</a>.</p>
     <h3 style="margin-top:14px">What to look for on every agenda</h3>
     <ul class="plain">
      <li>🔎 <b>Personnel report:</b> layoffs (“reduction in force,” “honorable dismissal”), non-renewals, new and eliminated positions, retirements.</li>
@@ -3325,6 +3325,7 @@ async function ctSend() {
   if (!v("ctM")) { out.textContent = "Please write a message first."; return; }
   if (v("ctE") && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v("ctE"))) { out.textContent = "That email address doesn’t look right."; return; }
   if (document.getElementById("ctHp")?.checked) return;   // spam trap
+  if (/https?:|www\.|\b[\w-]+\.(com|org|net|io|ly|gl|co|info|biz|xyz|ru|cn|zip|exe)\b/i.test(v("ctS") + " " + v("ctM"))) { out.textContent = "Please leave out links and web addresses — just describe it in words."; return; }
   if (!CONTACT_KEY) { out.textContent = "The contact form isn’t switched on yet. Please try again soon."; return; }
   out.textContent = "Sending…";
   try {
