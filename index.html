@@ -288,6 +288,10 @@ body:not(.pageview) #intro > details.panel,body:not(.pageview) #calcA{display:no
 #foot p{max-width:90ch}
 @media (max-width:640px){.mast-nav{gap:12px;font-size:14px}.idx{gap:22px}}
 details.panel > summary::marker{content:""}
+.skip{position:absolute;left:-9999px;top:8px;z-index:100;background:var(--card);color:var(--ink);padding:8px 12px;border:2px solid var(--acc);border-radius:6px}
+.skip:focus{left:12px}
+:where(a,button,summary,[tabindex]):focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 .panel input[type=search],.panel input[type=text],.panel input[type=email],.panel input[type=url],.panel input[type=number],.panel input:not([type]),.panel select,.panel textarea{
   font:15px/1.4 "Public Sans",system-ui,sans-serif;color:var(--ink);background:var(--card);border:1px solid light-dark(#b9bec5,#3d434c);border-radius:6px;padding:8px 10px;min-height:40px}
 .panel select{padding-right:28px}
@@ -295,6 +299,7 @@ details.panel > summary::marker{content:""}
 </style>
 </head>
 <body>
+<a class="skip" href="#q">Skip to district search</a>
 <header class="mast"><div class="mast-in">
   <a class="mast-name" href="./">Illinois District Contract Finder</a>
   <nav class="mast-nav" aria-label="Site"><a href="#" onclick="openPanel('pn-find');return false">Look up a district</a><a href="#" onclick="openPanel('pn-cal');return false">Who’s bargaining</a></nav>
@@ -495,14 +500,14 @@ details.panel > summary::marker{content:""}
    </div>
   </details>
   <details class="panel wide" id="pn-eval"><summary><h2>Evaluate my contract</h2><span class="sumd">Type your district or union local. See what your contract already does well, and what to strengthen or add — with model language from other Illinois contracts.</span></summary>
-    <input id="evQ" type="search" placeholder="District, town, county or union local — e.g. “Argo 217”, “Local 571”" autocomplete="off" oninput="evSearch()" style="width:100%;margin:4px 0">
+    <input id="evQ" aria-label="Find your district or union local" type="search" placeholder="District, town, county or union local — e.g. “Argo 217”, “Local 571”" autocomplete="off" oninput="evSearch()" style="width:100%;margin:4px 0">
     <ul class="plain" id="evSug"></ul>
     <div id="evOut"></div>
   </details>
   <details class="panel wide" id="pn-career"><summary><h2>Career pay and pension estimator</h2><span class="sumd">An estimator: roughly what a teaching career pays in your district over a lifetime, how that compares with nearby districts, and a rough TRS pension estimate.</span></summary>
    <div style="max-width:900px;line-height:1.55">
     <div style="margin:0 0 10px;padding:10px 12px;border:2px solid var(--acc);border-radius:10px"><b>This is only an estimator.</b> It gives a rough idea of career pay and a pension using simplified assumptions — it is not your actual salary, not your actual pension and not financial advice. Your real pay depends on your district’s full salary schedule, your lane changes, your raises and your contract. Your real pension depends on your exact service credit, salary history and TRS’s own calculation. <b>For your actual pension, log in to your account at <a href="https://www.trsil.org" target="_blank" rel="noopener">trsil.org</a> or contact TRS</b> before making any retirement decision.</div>
-    <input id="crQ" type="search" placeholder="Your district — name, number or town" autocomplete="off" oninput="crSearch()" style="width:100%">
+    <input id="crQ" aria-label="Your district" type="search" placeholder="Your district — name, number or town" autocomplete="off" oninput="crSearch()" style="width:100%">
     <ul class="plain" id="crSug"></ul>
     <div id="crForm" style="display:none;margin:8px 0">
      <p id="crName" style="font-weight:700;margin:4px 0"></p>
@@ -520,16 +525,16 @@ details.panel > summary::marker{content:""}
   <details class="panel wide" id="pn-esp"><summary><h2>Support staff pay</h2><span class="sumd">Hourly pay for paraprofessionals, secretaries, custodians, drivers and food service, read from posted support staff contracts.</span></summary>
    <div style="line-height:1.5">
     <div style="display:flex;flex-wrap:wrap;gap:8px;margin:6px 0">
-     <input id="esQ" type="search" placeholder="District, county or union" oninput="espRun()" style="flex:1;min-width:200px">
-     <select id="esU" onchange="espRun()"><option value="">All employee groups</option></select>
-     <select id="esS" onchange="espRun()"><option value="lo">Sort: starting rate, high to low</option><option value="hi">Sort: top rate, high to low</option><option value="n">Sort: district name</option></select>
+     <input id="esQ" aria-label="District, county or union" type="search" placeholder="District, county or union" oninput="espRun()" style="flex:1;min-width:200px">
+     <select id="esU" aria-label="Job group" onchange="espRun()"><option value="">All employee groups</option></select>
+     <select id="esS" aria-label="Sort by" onchange="espRun()"><option value="lo">Sort: starting rate, high to low</option><option value="hi">Sort: top rate, high to low</option><option value="n">Sort: district name</option></select>
     </div>
     <div id="esOut"><p class="note">Loading…</p></div>
    </div>
   </details>
   <details class="panel wide" id="pn-law"><summary><h2>Labor board decisions</h2><span class="sumd">Search Illinois Educational Labor Relations Board decisions and arbitration awards by topic — bargaining, retaliation, discipline, information requests and more.</span></summary>
    <div style="line-height:1.5">
-    <input id="lwQ" type="search" placeholder="Search a word, district, union or case number" oninput="lawRun()" style="width:100%">
+    <input id="lwQ" aria-label="Search labor board decisions" type="search" placeholder="Search a word, district, union or case number" oninput="lawRun()" style="width:100%">
     <div id="lwT" class="gtabs" style="margin:8px 0;flex-wrap:wrap"></div>
     <div id="lwOut"><p class="note">Loading…</p></div>
    </div>
@@ -537,7 +542,7 @@ details.panel > summary::marker{content:""}
   <details class="panel wide" id="pn-dnews"><summary><h2>District news</h2><span class="sumd">Recent news stories about school districts that could matter in bargaining: contracts and strikes, layoffs and staffing, pay and benefits, budgets and referendums, the superintendent and school board, closings and enrollment. No sports or awards.</span></summary>
    <div style="max-width:900px;line-height:1.55">
     <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
-     <input id="dnQ" type="search" placeholder="Filter by district or word" autocomplete="off" oninput="dnFeed()" style="flex:1;min-width:180px">
+     <input id="dnQ" aria-label="Filter news by district or word" type="search" placeholder="Filter by district or word" autocomplete="off" oninput="dnFeed()" style="flex:1;min-width:180px">
      <select id="dnC" onchange="dnFeed()" aria-label="Kind of story"><option value="">Every kind of story</option></select>
      <select id="dnScope" onchange="dnFeed()" aria-label="Which districts"><option value="all">All districts</option><option value="wstu">WSTU Local 571 councils</option><option value="mine">My district and ones I follow</option></select>
      <select id="dnDays" onchange="dnFeed()" aria-label="How far back"><option value="14">Last 2 weeks</option><option value="45" selected>Last 6 weeks</option><option value="90">Last 3 months</option><option value="183">Last 6 months</option></select>
@@ -548,7 +553,7 @@ details.panel > summary::marker{content:""}
   </details>
   <details class="panel wide" id="pn-board"><summary><h2>Board watch</h2><span class="sumd">School board agendas, read for you: items about layoffs, outsourcing, bargaining, the budget, closings and more are flagged. Plus how to speak at a board meeting.</span></summary>
    <div style="max-width:900px;line-height:1.55">
-    <input id="bwQ" type="search" placeholder="Your district" autocomplete="off" oninput="bwSearch()" style="width:100%">
+    <input id="bwQ" aria-label="Your district" type="search" placeholder="Your district" autocomplete="off" oninput="bwSearch()" style="width:100%">
     <ul class="plain" id="bwSug"></ul>
     <div id="bwOut"></div>
     <h3 style="margin-top:14px">Flagged on recent agendas</h3>
@@ -1691,6 +1696,11 @@ async function runLang() {
   out.innerHTML = total ? html : `<p class="note">No matches for “${esc(term)}” in the searchable contracts of the districts you picked.</p>` + (html.includes("<h4>")?"":"");
 }
 
+// ---- Accessibility: give any form field without a label a name screen readers can announce ----
+new MutationObserver(() => document.querySelectorAll("input:not([type=hidden]),select,textarea").forEach(c => {
+  if (!c.labels?.length && !c.getAttribute("aria-label") && !c.getAttribute("aria-labelledby") && !c.title) {
+    const n = c.placeholder || c.closest("label")?.textContent?.trim() || c.previousElementSibling?.textContent?.trim();
+    if (n) c.setAttribute("aria-label", n.slice(0, 80)); } })).observe(document.documentElement, {childList:true, subtree:true});
 // ---- This week: one summary of what changed across the site in the last 7 days ----
 function weekRun() {
   const el = document.getElementById("week"); if (!el) return;
@@ -1952,7 +1962,7 @@ async function libInit(pre) {
       <select id="${pre}Cty" aria-label="County"><option value="">All counties</option>${ctys.map(c=>`<option>${esc(c)}</option>`).join("")}</select>
       <select id="${pre}Aff" aria-label="Union"><option value="">All unions</option><option value="IEA">IEA-NEA</option><option value="IFT">IFT-AFT</option><option value="SEIU">SEIU</option></select>
       <select id="${pre}Typ" aria-label="District type"><option value="">All district types</option><option>Elementary</option><option>High School</option><option>Unit</option></select>
-      <input id="${pre}Flt" type="search" placeholder="Filter the passages, e.g. “minutes”" style="height:38px;border-radius:8px;border:1px solid var(--line);padding:0 10px;font:inherit"></div>
+      <input id="${pre}Flt" type="search" aria-label="Filter the passages" placeholder="Filter the passages, e.g. “minutes”" style="height:38px;border-radius:8px;border:1px solid var(--line);padding:0 10px;font:inherit"></div>
     <p class="note" id="${pre}LibN" style="margin:6px 0"></p><div class="res" id="${pre}LibR"></div>`;
   const run = async () => {
     const t = $("#"+pre+"Top").value, c = $("#"+pre+"Cty").value, af = $("#"+pre+"Aff").value, ty = $("#"+pre+"Typ").value, q = $("#"+pre+"Flt").value.trim().toLowerCase();
@@ -3672,7 +3682,7 @@ function openPanel(id) {
   const el = document.getElementById(id); if (!el) return;
   if (el.closest("#intro")) { if (location.hash !== "#p=" + id) { PGPUSH = true; location.hash = "p=" + id; } else showPage(); return; }
   if (el.tagName === "DETAILS") el.open = true;
-  el.scrollIntoView({behavior:"smooth", block:"start"});
+  el.scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block:"start"});
 }
 function showPage() {
   const m = location.hash.match(/^#p=([\w-]+)/), id = m && document.getElementById(m[1]) && document.getElementById(m[1]).closest("#intro") ? m[1] : "";
@@ -3707,9 +3717,9 @@ boot();
   <fieldset><legend>Records to ask for</legend><div id="fList"></div>
     <label class="ck" style="display:block"><span style="display:block;margin-bottom:4px">Anything else (one per line)</span><textarea id="fOther" rows="2"></textarea></label></fieldset>
   <fieldset><legend>Your contact information</legend>
-    <div class="two"><input type="text" id="fName" placeholder="Your name" autocomplete="name"><input type="text" id="fOrg" placeholder="Organization (optional)" autocomplete="organization">
-    <input type="email" id="fEmail" placeholder="Email for the response" autocomplete="email"><input type="text" id="fAddr" placeholder="Mailing address (optional)" autocomplete="street-address"></div></fieldset>
-  <fieldset><legend>Your request <small class="note">(edit as needed)</small></legend><textarea id="fLetter"></textarea></fieldset>
+    <div class="two"><input type="text" id="fName" aria-label="Your name" placeholder="Your name" autocomplete="name"><input type="text" id="fOrg" aria-label="Organization (optional)" placeholder="Organization (optional)" autocomplete="organization">
+    <input type="email" id="fEmail" aria-label="Email for the response" placeholder="Email for the response" autocomplete="email"><input type="text" id="fAddr" aria-label="Mailing address (optional)" placeholder="Mailing address (optional)" autocomplete="street-address"></div></fieldset>
+  <fieldset><legend>Your request <small class="note">(edit as needed)</small></legend><textarea id="fLetter" aria-label="Request letter text"></textarea></fieldset>
   <p class="note" id="fWhere"></p>
   <div class="bar"><button class="btn pri" type="button" id="fCopy">Copy request</button><a class="btn" id="fMail" href="#">Open in email</a>
     <button class="btn" type="button" id="fDl">Download .txt</button><button class="btn" type="button" onclick="$('#foia').close()">Close</button></div>
