@@ -2,6 +2,8 @@
  "afr_found": 88,
  "board": "2026-12-18",
  "changes": [
+  "2026-12-18 Contracts: 25 new, 0 updated, 0 no longer posted",
+  "2026-12-18 Contracts: checked 2 districts; 316 have a contract on file (2351 documents)",
   "2026-12-18 FOIA fallback: 190 districts with unreadable websites have records due (3 with a FOIA address on file)",
   "2026-12-18 District news: searched 46 districts, 151 new headlines; 207 districts have recent bargaining-related news",
   "2026-12-18 Board watch: 162 of 850 districts with recent agendas, 693 flagged items (298s)",
@@ -79,9 +81,7 @@
   "2026-12-17 Contracts: 42 new, 0 updated, 0 no longer posted",
   "2026-12-17 Contracts: checked 3 districts; 286 have a contract on file (2233 documents)",
   "2026-12-17 Health insurance terms: found in 160 districts' contracts",
-  "2026-12-17 Salary schedules: read 1 new district(s); 84 in all",
-  "2026-12-17 Contracts: 35 new, 0 updated, 0 no longer posted",
-  "2026-12-17 Contracts: checked 2 districts; 284 have a contract on file (2226 documents)"
+  "2026-12-17 Salary schedules: read 1 new district(s); 84 in all"
  ],
  "clauses": "2026-12-18",
  "contracts_checked": "2026-12-18",
@@ -161,6 +161,6 @@
   "sheet": "PositionCode-EmployerWorkingLoc",
   "wide": {}
  },
- "updated": "2026-12-18T10:07:43Z",
+ "updated": "2026-12-18T12:49:39Z",
  "websites": 794
 }
