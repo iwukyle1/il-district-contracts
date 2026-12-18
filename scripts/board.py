@@ -223,6 +223,8 @@ def boarddocs(rd, url):
         res.append({"date": day.isoformat(), "name": name, "url": f"{base}/Public?open&id=meetings", "f": flag_text(text)})
     return res
 
+BB_TITLE = {}
+
 def boardbook(rd, url):
     q = parse_qs(urlsplit(url).query)
     org = (q.get("org") or q.get("Org") or [None])[0]
@@ -232,6 +234,7 @@ def boardbook(rd, url):
     if not org: raise RuntimeError("BoardBook organization number not found")
     lst = rd.get(f"https://meetings.boardbook.org/Public/Organization/{org}")
     soup = BeautifulSoup(lst.text, "html.parser")
+    BB_TITLE[url] = clean(soup.title.get_text() if soup.title else "").replace(" Public View", "").replace(" Meetings", "")[:120]
     meetings = []
     for a in soup.find_all("a", href=True):
         if "/Public/Agenda/" not in a["href"]: continue
@@ -335,7 +338,9 @@ def check(g, home, manual, prev, hint=None, hint_url=None):
                 plat, src, page = hint, hint_url, hint_url
         rec.update(plat=plat or "", src=src or "", page=page or "")
         if plat == "boarddocs": rec["m"] = boarddocs(rd, src)
-        elif plat == "boardbook": rec["m"] = boardbook(rd, src)
+        elif plat == "boardbook":
+            rec["m"] = boardbook(rd, src)
+            if BB_TITLE.get(src): rec["who"] = BB_TITLE[src]
         elif plat == "diligent": rec["m"] = diligent(rd, src)
         elif page: rec["m"] = page_agendas(rd, src if plat == "page" else page)
         if not rec["m"] and not rec["err"]:
@@ -385,7 +390,7 @@ def update_board(meta, dry=False, only=None, workers=12):
             out[g] = rec
             if rec["m"]: n_ok += 1
             n_flag += sum(len(m["f"]) for m in rec["m"])
-            if only: log(f"  {g}: {rec['plat'] or '-'} {len(rec['m'])} meetings {rec['err']} {rec['src'][:90]}")
+            if only: log(f"  {g}: {rec['plat'] or '-'} {len(rec['m'])} meetings {rec['err']} {rec['src'][:90]} {rec.get('who','')}")
     if not dry:
         save("board.json", {"made": today(), "flags": [[k, t] for k, t, _ in FLAGS], "d": out})
     meta["board"] = today()
