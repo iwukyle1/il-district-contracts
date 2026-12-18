@@ -1701,7 +1701,7 @@ function feed() {
 // ---------------------------------------------------------------- comparable districts (the way arbitrators and fact-finders pick them)
 // Same type of district (elementary / high school / unit), closest in enrollment, property wealth, low-income share and
 // state funding tier, same county first. Illinois public-sector interest arbitration weighs pay in comparable
-// communities, ability to pay and the cost of living (5 ILCS 315/14(h)); fact-finders under the IELRA use the same factors.
+// communities, ability to pay and the cost of living; the IELRA (115 ILCS 5/12) lists no factors outside Chicago, so neutrals use these by custom.
 function peers(g, n=10) { const m = (MYP[g]||[]).filter(x => D[x] && x !== g); return m.length ? (n < 10 ? m.slice(0, n) : m) : peersAuto(g, n); }
 function peersAuto(g, n=10) {
   const b = D[g]; if (!b) return [];
@@ -1749,7 +1749,7 @@ function peerHtml(g, sheet) {
     ${below.length?`<p style="margin:0 0 8px">Among comparable districts, this district is in the <b>bottom third</b> for ${below.join(", ")}.</p>`:""}
     <table class="trend"><thead><tr><th>Measure</th><th>This district</th><th>Comparables’ median</th><th>Rank</th></tr></thead><tbody>${rows}</tbody></table>
     ${peerDealsHtml(g, ps, sheet)}
-    <p class="note">Compared with: ${names}.${MYP[g]?.length ? " <b>Your own list</b>, saved in this browser." : ""} ${MYP[g]?.length ? "The automatic list picks" : "Picked automatically as"} the same type of district closest in enrollment, property wealth, low-income share and state funding tier, nearby first — the kind of comparison group arbitrators and fact-finders use (pay in comparable communities, ability to pay and cost of living, 5 ILCS 315/14(h)). Rank 1 = best for staff (highest pay, lowest caseload); green = top third, red = bottom third. Only districts with each figure on file are ranked.${sheet?"":` <button type="button" class="lnk" onclick="peers('${g}',5).forEach(x=>add(x,true))">Add the 5 closest to the comparison</button>`}</p></div>`;
+    <p class="note">Compared with: ${names}.${MYP[g]?.length ? " <b>Your own list</b>, saved in this browser." : ""} ${MYP[g]?.length ? "The automatic list picks" : "Picked automatically as"} the same type of district closest in enrollment, property wealth, low-income share and state funding tier, nearby first — the kind of comparison group used at the table and in impasse. The school labor law (IELRA, 115 ILCS 5/12) doesn’t list factors for mediators or fact-finders outside Chicago, so they usually look at the same things: pay in comparable districts, the district’s ability to pay and the cost of living. Rank 1 = best for staff (highest pay, lowest caseload); green = top third, red = bottom third. Only districts with each figure on file are ranked.${sheet?"":` <button type="button" class="lnk" onclick="peers('${g}',5).forEach(x=>add(x,true))">Add the 5 closest to the comparison</button>`}</p></div>`;
 }
 
 // ---------------------------------------------------------------- what a raise costs
@@ -2145,7 +2145,7 @@ const SECS = [
   ["Money and staff", "money", "Money", "Spending per student, average pay, and how close state funding gets the district to what Illinois says it needs.", 0],
   ["Teacher salary schedule", "salary", "Salaries", "What teachers earn by step (years) and lane (education), and whether raises kept up with inflation.", 1],
   ["ISBE salary study", "tss", "State salary study", "What ISBE’s 2026 Teacher Salary Study reports for this district — starting and top pay, insurance and leave — ranked against every Illinois district.", 1],
-  ["Comparable districts", "peers", "Comparables", "How this district stacks up against the most similar districts — the comparison arbitrators and fact-finders use.", 1],
+  ["Comparable districts", "peers", "Comparables", "How this district stacks up against the most similar districts — the comparison used at the table and in impasse.", 1],
   ["Health insurance", "insurance", "Insurance", "How much of the health premium the board pays, the plans offered, and what they cost employees.", 1],
   ["Staffing and vacancies", "staffing", "Vacancies", "Teacher turnover, unfilled positions and teachers working outside their field.", 0],
   ["Ability to pay", "pay", "Ability to pay", "Whether the district can afford raises: its reserves, surpluses and the state’s rating of its finances.", 1],
