@@ -1846,6 +1846,7 @@ const ONCOST = 0.027;   // about 1.45% Medicare + 0.58% TRS employer + 0.67% TRS
 function staffPay(g) {    // exact payroll from step-and-lane placements, newest year on file
   const rs = STAFF.filter(r => r.district===g && r.unit==="Teachers"); if (!rs.length) return null;
   const y = Math.max(...rs.map(r=>r.year)), cur = rs.filter(r=>r.year===y);
+  if (cur.some(r => !r.salary)) return null;   // counts not yet priced from the schedule
   const n = cur.reduce((s,r)=>s+r.count,0), pay = cur.reduce((s,r)=>s+r.count*r.salary,0);
   const step = cur.reduce((s,r)=>s+r.count*(r.next-r.salary),0), top = cur.filter(r=>r.next===r.salary).reduce((s,r)=>s+r.count,0);
   return {y, n, pay, step, top, src: cur[0].source, note: cur[0].note};
@@ -3024,7 +3025,7 @@ function notesHtml(g) {
   const st = STAFF.filter(r => r.district===g);
   if (st.length) { const ys = [...new Set(st.map(r=>r.year))].sort(), y = ys[ys.length-1], cur = st.filter(r=>r.year===y);
     const n = cur.reduce((s,r)=>s+r.count,0), notes = [...new Set(cur.map(r=>r.note).filter(Boolean))], srcs = [...new Set(cur.map(r=>r.source).filter(Boolean))];
-    grp.push(["Staff on each step and lane", [`${fmt(n,n%1?1:0)} staff counted for ${syLab(y)}${srcs.length?`, priced from ${srcs.map(u=>A(u,"the salary schedule")).join(", ")}`:""}. Counts only — no names are kept.`, ...notes.map(esc)]]); }
+    grp.push(["Staff on each step and lane", [`${fmt(n,n%1?1:0)} staff counted for ${syLab(y)}${srcs.filter(u=>/^https?:/.test(u)).length?`, priced from ${srcs.map(u=>A(u,"the salary schedule")).join(", ")}`:""}. Counts only — no names are kept.`, ...notes.map(esc)]]); }
   const rt = RATES.filter(r => r.district===g);
   if (rt.length) { const seen = new Set(), il = [];
     rt.forEach(r => { const k = r.year+"|"+r.unit+"|"+r.note+"|"+r.source; if (seen.has(k)) return; seen.add(k);
