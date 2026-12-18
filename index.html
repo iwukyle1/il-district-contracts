@@ -2719,10 +2719,24 @@ B. Employment decisions. The District shall not use AI as the sole or determinin
 C. All bargaining unit members. Sections A and B apply to every member of the bargaining unit, including educational support personnel.
 D. Notice and bargaining. Before adopting or implementing any AI tool that affects the wages, hours or terms and conditions of employment of bargaining unit members, the District shall notify the Union in writing and, upon request, bargain over the decision and its impact.
 E. Likeness and work product. The District shall not use AI to replicate an employee’s voice, image or likeness without the employee’s written consent, and AI shall not be used to replace bargaining unit positions or work.
+F. Grievance. A violation of this Article is subject to the grievance procedure.`},
+  caseload: {t: "Recommended: bargain the work load limits the state already requires",
+    d: "Illinois rules already require every district to set work load limits for special educators, developed with the union under the Labor Relations Act (23 Ill. Adm. Code 226.735), and they cap special education class sizes (226.730). Most contracts say nothing about either, so the limits live in a board policy the district can change. Put hard caps in the contract, add overload pay or relief when a caseload goes over, protect time for IEP paperwork and meetings, and cover social workers, psychologists and speech pathologists too. Ask the district for its written work load limits and the analysis behind them before you write your proposal.",
+    s: `Special Education Work Load and Caseloads
+A. Work load limits. Consistent with 23 Ill. Adm. Code 226.735, the District shall maintain written work load limits for all special educators, developed jointly with the Union. The limits shall account for direct instruction and services, consultation and collaboration, IEP meetings and other conferences, evaluations, and paperwork and reporting. The limits in this Article are the minimum; the District shall not exceed them.
+B. Caseload caps (full-time employees; prorated for part-time employees):
+  1. Special education teacher serving as IEP case manager: no more than [15] students.
+  2. Special education classes shall not exceed the limits in 23 Ill. Adm. Code 226.730, and no class shall be increased beyond the base limit by adding a paraprofessional without the teacher's agreement.
+  3. Speech-language pathologist: no more than [40] students (the state maximum is 60).
+  4. School social worker: no more than 1 per [250] students, or [50] students with IEP social work minutes.
+  5. School psychologist: no more than 1 per [500] students.
+C. Overload. When a caseload exceeds a cap for more than ten (10) school days, the District shall, within ten (10) further school days and at the employee's choice: (1) reduce the caseload; (2) provide additional staff or paraprofessional support; or (3) pay the employee $[ ] per student over the cap per semester, until the caseload is back within the cap.
+D. Paperwork and meeting time. Each special educator shall receive at least [two (2)] paid days per semester, with substitute coverage, for IEP writing, progress reporting and evaluations, in addition to regular planning time. IEP meetings held outside the work day shall be paid at the employee's hourly rate.
+E. Joint committee and data. A joint Union-District special education work load committee shall meet at least quarterly. By October 1 and February 1 the District shall give the Union each special educator's caseload and assignment.
 F. Grievance. A violation of this Article is subject to the grievance procedure.`}};
 function ideaRec(id) { const r = IDEA_REC[id]; if (!r) return "";
   return `<div style="margin:8px 0;padding:10px 12px;border:2px solid #9a5b13;border-radius:10px;background:var(--soft)"><b>⭐ ${esc(r.t)}</b><p style="margin:6px 0">${esc(r.d)}</p>
-    <details><summary style="cursor:pointer"><b>Sample contract language</b> (drafted from the law — adapt it with your field service director)</summary><pre id="rec-${id}" style="white-space:pre-wrap;font:inherit;font-size:.9rem;margin:6px 0">${esc(r.s)}</pre>
+    <details><summary style="cursor:pointer"><b>Sample contract language</b> (drafted from the law — fill in the bracketed numbers and adapt it with your field service director)</summary><pre id="rec-${id}" style="white-space:pre-wrap;font:inherit;font-size:.9rem;margin:6px 0">${esc(r.s)}</pre>
     <button class="btn" type="button" onclick="navigator.clipboard.writeText(document.getElementById('rec-${id}').textContent).then(()=>this.textContent='Copied ✓')">Copy</button></details></div>`; }
 function ideaCard(it, g, open, withWho) {
   const yrs = (a,b) => a&&b ? `${a}–${String(b).slice(-2)}` : a||b||"";
