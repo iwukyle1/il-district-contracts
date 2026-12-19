@@ -1,7 +1,12 @@
 {
  "afr_found": 88,
- "board": "2026-12-18",
+ "board": "2026-12-19",
  "changes": [
+  "2026-12-19 FOIA fallback: 183 districts with unreadable websites have records due (0 with a FOIA address on file)",
+  "2026-12-19 District news: searched 16 districts, 162 new headlines; 207 districts have recent bargaining-related news",
+  "2026-12-19 Board watch: 163 of 850 districts with recent agendas, 717 flagged items (281s)",
+  "2026-12-19 Annual Financial Reports: 88 districts post one; figures read from 52",
+  "2026-12-19 Salary schedules: read 2 new district(s); 104 in all",
   "2026-12-18 Contracts: 25 new, 0 updated, 0 no longer posted",
   "2026-12-18 Contracts: checked 2 districts; 316 have a contract on file (2351 documents)",
   "2026-12-18 FOIA fallback: 190 districts with unreadable websites have records due (3 with a FOIA address on file)",
@@ -76,22 +81,17 @@
   "2026-12-17 Contracts: checked 1 districts; 287 have a contract on file (2236 documents)",
   "2026-12-17 Unfilled positions updated to ISBE's 2026 data set (1038 districts)",
   "2026-12-17 Unfilled positions updated to ISBE's 2026 data set (1074 districts)",
-  "2026-12-17 Health insurance terms: found in 161 districts' contracts",
-  "2026-12-17 Salary schedules: read 2 new district(s); 86 in all",
-  "2026-12-17 Contracts: 42 new, 0 updated, 0 no longer posted",
-  "2026-12-17 Contracts: checked 3 districts; 286 have a contract on file (2233 documents)",
-  "2026-12-17 Health insurance terms: found in 160 districts' contracts",
-  "2026-12-17 Salary schedules: read 1 new district(s); 84 in all"
+  "2026-12-17 Health insurance terms: found in 161 districts' contracts"
  ],
  "clauses": "2026-12-18",
  "contracts_checked": "2026-12-18",
  "contracts_found": 2351,
  "districts_with_contracts": 316,
- "dnews": "2026-12-18",
+ "dnews": "2026-12-19",
  "ebf_fy": 2027,
  "errors": [],
  "finance_year": 2026,
- "foiadue": "2026-12-18",
+ "foiadue": "2026-12-19",
  "history_years": [
   "2021",
   "2022",
@@ -161,6 +161,6 @@
   "sheet": "PositionCode-EmployerWorkingLoc",
   "wide": {}
  },
- "updated": "2026-12-18T12:49:39Z",
+ "updated": "2026-12-19T09:55:55Z",
  "websites": 794
 }
