@@ -12,7 +12,9 @@ It never asks twice too soon: data/foia_log.csv records every request drafted (b
 task), and a district isn't listed again for the same item within 11 months (30 days after a contract expires).
 That keeps well under the Illinois "recurrent requester" limits (5 ILCS 140/2(g)).
 
-Output: data/foia_due.json, read by the daily FOIA task, which drafts the requests in Kyle's Gmail.
+PRIVATE: the request log and the due list are Kyle's alone and are never published. This job is not part of the
+site's scheduled runs; the daily FOIA task writes the log locally from Kyle's Gmail, runs this job in its own
+checkout, and never commits data/foia_log.csv or data/foia_due.json (both are in .gitignore).
 """
 import csv, datetime as dt, json
 

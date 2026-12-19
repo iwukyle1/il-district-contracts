@@ -1,0 +1,5 @@
+scripts/__pycache__/
+# Private to Kyle: FOIA request log, due list and bill watch list are kept in his Gmail, never published.
+data/foia_log.csv
+data/foia_due.json
+data/foia_bill_watch.csv
