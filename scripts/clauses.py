@@ -26,6 +26,8 @@ TOPICS = [
     ("stipend", "Extra duty and stipends", r"extra[- ]duty|extracurricular|co-?curricular|stipend", r"\$\s?\d|%|index"),
     ("coverage", "Class coverage / subbing pay", r"(class|period) coverage|cover(ing)? (a |another )?(class|teacher)|substitut\w* (for|in) (a |another )?(class|teacher)|in lieu of (a )?(preparation|planning)", r"\$\s?\d|rate|paid|compensat"),
     ("overtime", "Overtime pay", r"overtime|time and (one-)?(a )?half|call[- ]back pay", r"hours?|rate|1\.5|time and"),
+    ("subs", "Substitute pay", r"substitute (teacher|pay|rate)s?|daily (substitute|sub) rate|per diem substitute|long[- ]term substitute", r"\$\s?\d|per day|daily|rate|step|schedule"),
+    ("rtw", "Retirees returning to work", r"retire(e|d) (teacher|employee|staff)s? (who )?return|return[- ]to[- ]work|post[- ]retirement employment|(re-?employ|rehire)\w* (a |of )?retire", r"\$\s?\d|days|TRS|rate|hours"),
     ("longevity", "Longevity pay", r"longevity", r"\$\s?\d|years"),
     ("retire", "Retirement incentives", r"retire\w*", r"incentive|\d+(\.\d+)?\s?%|\$\s?\d|notice"),
     ("tuition", "Tuition reimbursement", r"tuition reimburse\w*|reimburse\w* (for )?(tuition|course)", r"\$\s?\d|credit|hours"),

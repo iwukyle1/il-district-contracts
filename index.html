@@ -852,7 +852,7 @@ function render() {
   if (!sel.length) return;
   $("#cards").innerHTML = sel.map(card).join("");
   enhanceCards();
-  sel.forEach(g => knowLoad(g));
+  sel.forEach(g => { knowLoad(g); extraLoad(g); });
   compare();
   if (!$("#p-lang").hidden) langChips();
   if (!$("#p-terms").hidden) keyTerms();
@@ -1018,6 +1018,7 @@ function card(g) {
     ${tssHtml(g)}
     ${peerHtml(g)}
     ${insHtml(g)}
+    ${extraHtml(g)}
     ${adminRaiseHtml(g)}
     ${staffHtml(g)}
     ${payHtml(g)}
@@ -1032,10 +1033,12 @@ function card(g) {
     ${adminHtml(g)}
     ${legalHtml(g)}
     ${trendHtml(g)}
+    ${enrollHtml(g)}
     ${newsHtml(g)}
     ${goodNewsHtml(g)}
     ${boardHtml(g)}
     ${dnewsHtml(g)}
+    ${electHtml(g)}
     ${ielrbHtml(g)}
     ${notesHtml(g)}
   </article>`;
@@ -1144,7 +1147,8 @@ function staffHtml(g) {
   if (!st.length) return "";
   return `<div class="sec"><h3>Staffing and vacancies <small>${RC.y?`${RC.y} Report Card`:""}${UNF.y?` · ISBE Unfilled Positions, Oct. 1 ${UNF.y-1}`:""}</small></h3>
     <div class="stats">${st.join("")}</div>
-    <p class="note">Low retention, many new or out-of-field teachers and open positions are evidence that pay and conditions aren’t keeping staff. Novice = in the first two years of teaching.</p></div>`;
+    <p class="note">Low retention, many new or out-of-field teachers and open positions are evidence that pay and conditions aren’t keeping staff. Novice = in the first two years of teaching.</p>
+    <p class="note"><b>More shortage evidence:</b> the subjects Illinois reports as statewide teacher shortages are on the U.S. Department of Education’s <a href="https://tsa.ed.gov/" target="_blank" rel="noopener">Teacher Shortage Areas list ↗</a> (choose Illinois), and ISBE publishes its <a href="https://www.isbe.net/Pages/Educator-Supply-and-Demand.aspx" target="_blank" rel="noopener">educator supply and demand reports ↗</a>. Pair them with this district’s vacancies and turnover: “we can’t fill these jobs at this pay.”</p></div>`;
 }
 
 // ---------------------------------------------------------------- budget vs. actual, administrator pay, legal fees
@@ -1381,9 +1385,92 @@ function afrHtml(g) {
   const rows = ys.map(y => { const h = r.h[y];
     return `<tr><td><a href="${esc(h.u)}" target="_blank" rel="noopener">FY ${y}</a></td><td class="num">${$M(h.rev)}</td><td class="num">${$M(h.exp)}</td><td class="num ${h.net<0?"dn":"up"}">${$M(h.net)}</td><td class="num">${$M(h.fb)}</td><td class="num">${h.fb!=null&&h.exp?fmt(h.fb/h.exp*100,0)+"%":"—"}</td><td class="num">${h.sal!=null?$M(h.sal+(h.ben||0)):"—"}</td></tr>`; }).join("");
   const tbl = ys.length>1 ? `<table class="trend" style="margin-top:12px"><thead><tr><th>Year</th><th>Revenue</th><th>Spending</th><th>Surplus</th><th>Fund balance</th><th>% of spending</th><th>Ed. salaries + benefits</th></tr></thead><tbody>${rows}</tbody></table>` : "";
+  const tbl2 = fundsHtml(r) + vendorsHtml(r);
   return `<div class="sec"><h3>Annual Financial Report <small>FY ${r.fy} audit${r.score!=null?` · estimated profile ${fmt(r.score,2)} (${esc(r.desig||"")})`:""}</small></h3>
-    <div class="stats">${st.join("")}</div>${tbl}
+    <div class="stats">${st.join("")}</div>${tbl}${tbl2}
     <p class="note">${link}${more?` · Earlier: ${more}`:""}. Read automatically from the audited AFR (ISBE Form 50-35) the district posts on its website — check the report before quoting. “Operating” = Education, Operations &amp; Maintenance, Transportation and Working Cash funds. A large fund balance, steady surpluses, or spending well under budget all point to room to settle.</p></div>`;
+}
+
+// ---------------------------------------------------------------- where the money sits: every fund, and big outside vendors (from the AFR)
+const FUNDN = {ed:["Education","operating"], om:["Operations & Maintenance","operating"], tr:["Transportation","operating"], wc:["Working Cash","operating"],
+  ds:["Debt Service","restricted"], imrf:["IMRF / Social Security","restricted"], cp:["Capital Projects","restricted"], tort:["Tort (insurance & liability)","restricted"], fps:["Fire Prevention & Safety","restricted"]};
+function fundsHtml(r) {
+  const f = r.fbf; if (!f) return "";
+  const all = Object.values(f).reduce((a,b)=>a+(b||0),0), out = ["ds","imrf","cp","tort","fps"].reduce((a,k)=>a+Math.max(0,f[k]||0),0);
+  const rows = Object.keys(FUNDN).filter(k => f[k]!=null).map(k => `<tr><td>${FUNDN[k][0]}${FUNDN[k][1]==="operating"?"":" <small class=\"note\">(set purpose)</small>"}</td><td class="num ${f[k]<0?"dn":""}">${$M(f[k])}</td><td class="num">${all>0?fmt(Math.max(0,f[k])/all*100,0)+"%":""}</td></tr>`).join("");
+  return `<h4 style="margin:14px 0 6px">Where the money sits <small class="note">fund balance in every fund, June 30, ${r.fy}</small></h4>
+    <p style="margin:0 0 6px">All funds together hold <b>${$M(all)}</b>; <b>${$M(out)}</b> of it is outside the four operating funds.</p>
+    <table class="trend"><thead><tr><th>Fund</th><th>Balance</th><th>Share</th></tr></thead><tbody>${rows}</tbody></table>
+    <p class="note">The operating funds (Education, O&amp;M, Transportation, Working Cash) pay for salaries and day-to-day costs. The others have set purposes, but they are still worth asking about: the <b>Working Cash Fund</b> can be lent to or (after a board vote) abated into the operating funds; large, growing <b>Tort</b> or <b>Capital Projects</b> balances can mean taxes were levied for one purpose while the board pleads poverty in another; and the board sets each year’s levy for every fund. Ask the board, in an information request, why each balance is the size it is.</p>`;
+}
+const OUTSRC = /staff|staffing|substitut|kelly|education services|nurs|therap|para|food|dining|cater|arbor|sodexo|aramark|chartwells|transport|bus|first student|custod|clean|janitor|abm|security|tutor|teach/i;
+function vendorsHtml(r) {
+  const v = r.ven; if (!v?.length) return "";
+  const ps = r.ps, out = v.filter(x => x[1].endsWith(".300") && OUTSRC.test(x[0] + " " + x[2]));
+  const rows = v.slice(0, 15).map(x => `<tr><td>${esc(x[0])}${OUTSRC.test(x[0]+" "+x[2]) && x[1].endsWith(".300") ? " <small class=\"dn\">possible outsourcing</small>" : ""}</td><td><small>${esc(x[2])}</small></td><td class="num">${$M(x[3])}</td></tr>`).join("");
+  return `<h4 style="margin:14px 0 6px">Biggest outside vendors <small class="note">payments over $25,000 listed in the FY ${r.fy} AFR</small></h4>
+    ${ps?`<p style="margin:0 0 6px">The Education Fund spent <b>${$M(ps)}</b> on purchased services (outside contractors) that year${r.sal?` — ${fmt(ps/r.sal*100,1)}% as much as it spent on salaries`:""}.</p>`:""}
+    ${out.length?`<p style="margin:0 0 6px"><b>${out.length}</b> of these payments ${out.length===1?"looks":"look"} like work that union members could do (staffing agencies, substitutes, food, transportation, custodial, nursing, therapy) — <b>${$M(out.reduce((a,x)=>a+x[3],0))}</b> in all.</p>`:""}
+    <table class="trend"><thead><tr><th>Vendor</th><th>What for (fund – function – object)</th><th>Paid</th></tr></thead><tbody>${rows}</tbody></table>
+    <p class="note">“Possible outsourcing” is flagged from the vendor’s name and spending category only; check what the contract covers. Districts also post contracts over $25,000 on their websites; ask for the contract and its cost in an information request.</p>`;
+}
+
+// ---------------------------------------------------------------- enrollment year by year, next to staff and spending
+function enrollHtml(g) {
+  const e = hist(g,"enr"); if (e.length < 2) return "";
+  const ys = e.map(x=>x[0]), get = (k,y) => (hist(g,k).find(x=>x[0]===y)||[])[1];
+  const rows = ys.map(y => { const n = get("enr",y), t = get("tfte",y), pa = get("pad",y), o = get("oepp",y);
+    return `<tr><td>${y-1}–${String(y).slice(2)}</td><td class="num">${fmt(n)}</td><td class="num">${t!=null?fmt(t,1):""}</td><td class="num">${n&&t?fmt(n/t,1):""}</td><td class="num">${pa!=null&&n?fmt(n/pa,1):""}</td><td class="num">${o!=null?money(o):""}</td></tr>`; }).join("");
+  const y0 = ys[0], y1 = ys[ys.length-1], ch = (k) => { const a = get(k,y0), b = get(k,y1); return a&&b ? (b-a)/a*100 : null; };
+  const ce = ch("enr"), ct = ch("tfte"), a0 = get("enr",y0)/(get("pad",y0)||NaN), a1 = get("enr",y1)/(get("pad",y1)||NaN), ca = a0&&a1 ? (a1-a0)/a0*100 : null;
+  const lines = [];
+  if (ce!=null) lines.push(`Enrollment ${ce<0?"fell":"rose"} <b>${fmt(Math.abs(ce),1)}%</b> from ${y0-1}–${String(y0).slice(2)} to ${y1-1}–${String(y1).slice(2)}.`);
+  if (ct!=null) lines.push(`Teachers ${ct<0?"fell":"rose"} ${fmt(Math.abs(ct),1)}%${ca!=null&&isFinite(ca)?`; administrators ${ca<0?"fell":"rose"} ${fmt(Math.abs(ca),1)}%`:""}.`);
+  if (ce!=null && ce < -3 && ca!=null && isFinite(ca) && ca > ce) lines.push(`<b>If the board points to falling enrollment,</b> note that administration ${ca>=0?"grew anyway":"shrank more slowly than enrollment"}.`);
+  return `<div class="sec"><h3>Enrollment and staffing <small>Report Cards ${y0}–${y1}</small></h3>
+    ${lines.length?`<p style="margin:0 0 8px">${lines.join(" ")}</p>`:""}
+    <table class="trend"><thead><tr><th>School year</th><th>Students</th><th>Teachers (FTE)</th><th>Students per teacher</th><th>Administrators (est.)</th><th>Spending per pupil</th></tr></thead><tbody>${rows}</tbody></table>
+    <p class="note">Illinois Report Card, district totals. Administrators are estimated from the Report Card’s students-per-administrator ratio. Spending per pupil is not adjusted for inflation; see Trends.</p></div>`;
+}
+
+// ---------------------------------------------------------------- extra pay, subs and retirement (from the contract language library)
+const EXTRA_T = [["stipend","Stipends and extra-duty pay"],["coverage","Class coverage pay"],["subs","Substitute pay"],["retire","Retirement incentives"],["rtw","Retirees returning to work"]];
+function extraHtml(g) {
+  return `<div class="sec"><h3>Extra pay, subs and retirement <small>from posted contracts</small></h3><div id="extra-${g}"><p class="note">Loading…</p></div>
+    <div style="margin:10px 0 0;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--soft)"><b>The TRS 6% rule, in short.</b> When a teacher’s pay used in the pension (the final average salary) rises more than <b>6% a year</b> with the same employer, the district must pay TRS the extra cost of that part of the pension when the teacher retires (40 ILCS 5/16-158(f), in force since 2005). That is why end-of-career raises, retirement incentives and big stipends near retirement are often written to stay at or under 6%. Some pay is excluded by law, and the rules change: check with TRS or your field service director before agreeing to retirement language. <a href="https://www.ilga.gov/legislation/ilcs/fulltext.asp?DocName=004000050K16-158" target="_blank" rel="noopener">40 ILCS 5/16-158 ↗</a> · <a href="https://www.trsil.org/employers" target="_blank" rel="noopener">TRS employer guidance ↗</a></div></div>`;
+}
+async function extraLoad(g) {
+  const el = document.getElementById("extra-" + g); if (!el) return;
+  for (const [t] of EXTRA_T) if (!LIB[t]) LIB[t] = await j(`data/clauses/${t}.json`, {d:{}});
+  const ps = peers(g, 10);
+  const ex = (x, t, n) => (LIB[t]?.d?.[x] || []).slice(0, n);
+  const one = r => `<div style="margin:6px 0;padding:8px 10px;border-left:3px solid var(--acc);background:var(--soft);border-radius:4px;font-size:.88rem"><b>${esc(r[0])} contract${r[1]&&r[2]?` ${r[1]}–${r[2]}`:""}</b>${r[3]?` · page ${r[3]}`:""} · <a href="${esc(r[5])}${r[3]?`#page=${r[3]}`:""}" target="_blank" rel="noopener">open ↗</a><br>${esc(r[4])}</div>`;
+  el.innerHTML = EXTRA_T.map(([t, lab]) => {
+    const mine = ex(g, t, 2), theirs = ps.filter(x => ex(x, t, 1).length);
+    return `<h4 style="margin:12px 0 4px">${lab}</h4>
+      ${mine.length ? mine.map(one).join("") : `<p class="note" style="margin:2px 0">Not found in this district’s posted contracts${CON.d?.[g]?.docs?.some(d=>d.k==="cba")?"":" (no contract is posted)"}.</p>`}
+      ${theirs.length ? `<details style="margin:4px 0"><summary>How ${theirs.length} of ${ps.length} comparable districts word it</summary>${theirs.slice(0,6).map(x => `<p style="margin:8px 0 2px"><b>${esc(D[x].n)}</b></p>${ex(x,t,1).map(one).join("")}`).join("")}</details>` : ""}`;
+  }).join("") + `<p class="note">Excerpts are found automatically from the words in each contract and may miss language worded differently. Substitute pay is often set by board policy rather than the contract; check the board’s policy manual and agendas too.</p>`;
+}
+
+// ---------------------------------------------------------------- school board elections
+function nextBoardElection(from = new Date()) {   // consolidated election: first Tuesday in April of odd-numbered years
+  for (let y = from.getFullYear(); ; y++) { if (y % 2 === 0) continue;
+    const d = new Date(y, 3, 1); d.setDate(1 + ((2 - d.getDay() + 7) % 7)); if (d >= new Date(from.getFullYear(), from.getMonth(), from.getDate())) return d; }
+}
+function electHtml(g) {
+  const e = nextBoardElection(), f = x => x.toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"});
+  const add = n => { const d = new Date(e); d.setDate(d.getDate() - n); return d; }, now = new Date();
+  const fileFrom = add(113), fileTo = add(106);
+  const filing = now > fileTo ? `Candidate petitions for that election were due between <b>${f(fileFrom)}</b> and <b>${f(fileTo)}</b>, so the ballot is set; the county clerk posts the certified candidate list.`
+    : `Candidates file their petitions with the county clerk between <b>${f(fileFrom)}</b> and <b>${f(fileTo)}</b> (113 to 106 days before the election).`;
+  return `<div class="sec"><h3>School board elections <small>Illinois consolidated election</small></h3>
+    <p style="margin:0 0 6px">The next school board election is <b>${f(e)}</b>. ${filing}</p>
+    <ul class="plain"><li>Board members serve four-year terms, and about half the seats are on the ballot every two years. The board approves (or rejects) every contract, so who wins matters at the table.</li>
+    <li>Find out who is on the board and when each term ends on the <a href="${esc(boardUrl(g))}" target="_blank" rel="noopener">district’s board page ↗</a>, and who is running from the <a href="https://www.elections.il.gov/ElectionOperations/CandidateList.aspx" target="_blank" rel="noopener">Illinois State Board of Elections candidate list ↗</a> or the ${esc(D[g].c||"county")} County clerk.</li>
+    <li>Plan a contract campaign with the calendar in mind: a board that is about to face voters often wants a settlement — and a new board can change course after it is seated in late April or May.</li>
+    <li>Union political activity (endorsements, candidate forums, members volunteering on their own time) follows your union’s rules and election law; talk with your field service director (IEA: UniServ director) first, and never use district time, email or equipment.</li></ul>
+    <p class="note">Election date: first Tuesday in April of odd-numbered years (10 ILCS 5/2A-1.1); it moves a week later if that day falls during Passover. Filing window: 10 ILCS 5/10-6. Check the county clerk for exact dates and any changes.</p></div>`;
 }
 function payHtml(g) {
   const f = FIN.d?.[g], eav = rc(g,"eav"), tx = rc(g,"taxr"), lp = rc(g,"lptp"), eb = rc(g,"ebfp");
@@ -2261,6 +2348,9 @@ const SECS = [
   ["Superintendent contract", "supt", "Superintendent", "The superintendent’s employment contract — how long it runs, salary, raises and extras.", 0],
   ["Administrator", "admin", "Administrator pay", "Superintendent and administrator pay and contracts.", 0],
   ["Trends", "trends", "Trends", "How enrollment, staff, pay and spending changed over recent years.", 0],
+  ["Enrollment and staffing", "enroll", "Enrollment", "Enrollment year by year next to teachers, administrators and spending — to test the board’s “enrollment is falling” argument.", 0],
+  ["Extra pay, subs and retirement", "extra", "Extra pay & retirement", "Stipends and extra-duty pay, class coverage and substitute pay, retirement incentives and retirees returning to work, in this contract and comparable districts’.", 1],
+  ["School board elections", "elect", "Board elections", "When the next school board election is, when candidates file, and where to see who is on the board.", 0],
   ["In the news: spending", "news", "News", "", 0],
   ["In the news: staff", "goodnews", "Good news", "", 0],
   ["Board watch", "board", "Board watch", "The school board’s recent agendas, with items that matter to the union flagged: layoffs, outsourcing, bargaining, the budget, closings and more.", 1],
@@ -2269,8 +2359,8 @@ const SECS = [
   ["Notes and sources", "notes", "Notes & sources", "Where each figure on this page came from, and anything to know before quoting it.", 0],
 ];
 // The five groups the district page is split into (tabs at the top of each district)
-const GROUPS = [["contracts","Contracts",["contracts","know","ideas","supt","admin"]], ["tools","Union tools",["board","dnews","survey","inforeq","impasse","griev","organize","rights","ielrb"]], ["paybn","Pay & benefits",["salary","tss","peers","insurance","adminraise","cost"]],
-  ["staff","Staffing",["ratios","staffing"]], ["money","District money",["money","pay","levy","ebf","afr","budget","trends"]], ["evid","Evidence & answers",["answers","evid","news","goodnews","notes"]]];
+const GROUPS = [["contracts","Contracts",["contracts","know","ideas","supt","admin"]], ["tools","Union tools",["board","dnews","elect","survey","inforeq","impasse","griev","organize","rights","ielrb"]], ["paybn","Pay & benefits",["salary","tss","peers","insurance","extra","adminraise","cost"]],
+  ["staff","Staffing",["ratios","staffing"]], ["money","District money",["money","pay","levy","ebf","afr","budget","trends","enroll"]], ["evid","Evidence & answers",["answers","evid","news","goodnews","notes"]]];
 const grpOf = key => (GROUPS.find(x => x[2].includes(key)) || GROUPS[4])[0];
 const GSEL = {}, OPENST = {};
 const secFor = title => SECS.find(x => title.toLowerCase().startsWith(x[0].toLowerCase()));

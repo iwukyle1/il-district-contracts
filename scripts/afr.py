@@ -90,8 +90,28 @@ def parse(t):
     if m:
         v = nums(m.group(1))
         if len(v) >= 9 and v[8] and abs(sum(x or 0 for x in v[:8]) - v[8]) <= 10:
-            out.update(sal=v[0], ben=v[1], edexp2=v[8])
+            out.update(sal=v[0], ben=v[1], ps=v[2], edexp2=v[8])
             if len(v) >= 10 and v[9]: out["edbud"] = v[9]
+    # ---- page 5: fund balance in every fund (reserved + unreserved), including money parked outside the Education Fund
+    FUNDS = ("ed", "om", "ds", "tr", "imrf", "cp", "wc", "tort", "fps")
+    bal = None
+    for lab in (r"Reserved Fund Balance District with Student Activity Funds 714", r"Reserved Fund Balance 714"):
+        mr = first(r"(?m)^" + lab + r"\s+([^\n]+)", t)
+        mu = first(r"(?m)^" + lab.replace("Reserved", "Unreserved").replace("714", "730") + r"\s+([^\n]+)", t)
+        if mr and mu:
+            r_, u_ = nums(mr.group(1)), nums(mu.group(1))
+            if len(r_) == 9 and len(u_) == 9:
+                bal = [(x or 0) + (y or 0) for x, y in zip(r_, u_)]; break
+    if bal: out["fbf"] = dict(zip(FUNDS, bal))
+    # ---- large payments to outside vendors (the AFR's itemized list, by account code fund.function.object)
+    ven = {}
+    for m in re.finditer(r"(?m)^([A-Za-z&/,.' -]{3,80}?)\s+(\d{2})[.-](\d{4})[.-](\d{3})\s+(.+?)\s+(" + NUM + r")(?:\s+" + NUM + r"){0,2}\s*$", t):
+        name, amt = m.group(5).strip(" .,"), num(m.group(6))
+        if not amt or amt < 25000 or not re.search(r"[A-Za-z]", name) or name.lower() == "company name": continue
+        k = (name.upper(), m.group(4))
+        if k not in ven: ven[k] = [name, m.group(2) + "." + m.group(3) + "." + m.group(4), m.group(1).strip(), 0]
+        ven[k][3] += amt
+    if ven: out["ven"] = sorted(ven.values(), key=lambda x: -x[3])[:40]
     # ---- pages 37-39: per pupil
     m = first(r"Estimated OEPP[^\n]*?\$\s*(" + NUM + ")", t)
     if m: out["oepp"] = num(m.group(1))
@@ -103,7 +123,7 @@ def parse(t):
     out["ok"] = len(found) >= 2
     return {k: v for k, v in out.items() if v is not None}
 
-SUMMARY = ("rev", "exp", "net", "fb", "fbr", "dcoh", "score", "edrev", "edexp", "edbud", "sal", "ben", "oepp", "eav", "rate")
+SUMMARY = ("rev", "exp", "net", "fb", "fbr", "dcoh", "score", "edrev", "edexp", "edbud", "sal", "ben", "ps", "oepp", "eav", "rate", "fbf")
 
 def update_afr(meta, dry=False):
     con = load("contracts.json", {"d": {}})["d"]
