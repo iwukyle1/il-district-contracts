@@ -29,8 +29,8 @@ def parse(pdf_bytes, counties):
                 x = tm[4] * cm[0] + tm[5] * cm[2] + cm[4]; y = tm[4] * cm[1] + tm[5] * cm[3] + cm[5]
                 items.append((round(y), x, text))
         page.extract_text(visitor_text=vis)
-        if shown == 0 and not getattr(parse, "_dbg", False):
-            parse._dbg = True; log(f"  debug items: {[(y, round(x), t) for y, x, t in items[:60]]}")
+        parse._n = getattr(parse, "_n", 0) + 1
+        if parse._n == 4: log(f"  debug items: {[(y, round(x), t) for y, x, t in items[:45]]}")
         px = fx = None
         for y, x, t in items:
             if t.strip() == "Pass" and px is None: px = x
