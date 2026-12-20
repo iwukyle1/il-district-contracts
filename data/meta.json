@@ -2,6 +2,7 @@
  "afr_found": 88,
  "board": "2026-12-20",
  "changes": [
+  "2026-12-20 Athletic conferences: 41 conferences, 287 districts (91 member schools not tied to a public district)",
   "2026-12-20 Athletic conferences: 42 conferences, 315 districts (199 member schools not tied to a public district)",
   "2026-12-20 Athletic conferences: 44 conferences, 308 districts (33 member schools not tied to a public district)",
   "2026-12-20 District news: searched 16 districts, 161 new headlines; 208 districts have recent bargaining-related news",
@@ -80,8 +81,7 @@
   "2026-12-17 Contracts: checked 10 districts; 295 have a contract on file (2266 documents)",
   "2026-12-17 Contracts: 50 new, 0 updated, 0 no longer posted",
   "2026-12-17 Contracts: checked 1 districts; 288 have a contract on file (2241 documents)",
-  "2026-12-17 Contracts: 45 new, 0 updated, 0 no longer posted",
-  "2026-12-17 Contracts: checked 1 districts; 287 have a contract on file (2236 documents)"
+  "2026-12-17 Contracts: 45 new, 0 updated, 0 no longer posted"
  ],
  "clauses": "2026-12-18",
  "contracts_checked": "2026-12-18",
@@ -161,6 +161,6 @@
   "sheet": "PositionCode-EmployerWorkingLoc",
   "wide": {}
  },
- "updated": "2026-12-20T17:07:16Z",
+ "updated": "2026-12-20T17:20:13Z",
  "websites": 794
 }
