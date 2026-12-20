@@ -116,14 +116,16 @@ def _suite():
     for a in soup.find_all("a", href=True):
         m = re.match(r"^(?:https://www\.suiteteams\.org)?/illinois/conferences/([a-z0-9-]+)/?$", a["href"])
         if m and m.group(1) not in confs:
-            name = re.sub(r"\s*\(?\d+\s*(schools?|members?)\)?.*$", "", a.get_text(" ", strip=True), flags=re.I).strip()
-            if name: confs[m.group(1)] = name
+            confs[m.group(1)] = m.group(1)
     log(f"  SuiteTeams: {len(confs)} conferences, e.g. {list(confs.values())[:6]}")
     towns, out = {}, {}
     for slug, name in confs.items():
         ch = _page(f"{SUITE}/illinois/conferences/{slug}"); time.sleep(0.3)
         if not ch: continue
         cs = BeautifulSoup(ch, "html.parser")
+        h1 = cs.find("h1")
+        if h1 and h1.get_text(strip=True): name = re.sub(r"\s+", " ", h1.get_text(" ", strip=True))
+        else: name = slug.replace("-", " ").title()
         mem = []
         for a in cs.find_all("a", href=True):
             m = re.match(r"^(?:https://www\.suiteteams\.org)?/illinois/([a-z0-9-]+)/?$", a["href"])
@@ -133,8 +135,14 @@ def _suite():
             sl = m.group(1)
             if sl not in towns:
                 sp = _page(f"{SUITE}/illinois/{sl}"); time.sleep(0.3)
-                t = re.search(r">\s*([A-Z][A-Za-z .'\-]+),\s*IL\b", sp or "")
-                towns[sl] = t.group(1).strip() if t else ""
+                towns[sl] = ""
+                if sp:
+                    ps = BeautifulSoup(sp, "html.parser")
+                    for tag in ps(["script", "style", "footer", "nav", "header"]): tag.decompose()
+                    body = ps.find("main") or ps.body or ps
+                    t = re.search(r"(?:^|\n)\s*([A-Z][A-Za-z .'\-]{1,40}),\s*IL\b", body.get_text("\n"))
+                    if t: towns[sl] = t.group(1).strip()
+                if len(towns) <= 3: log(f"  SuiteTeams school {sl}: town {towns[sl]!r}")
             if towns[sl]: mem.append((school, towns[sl]))
         mem = list(dict.fromkeys(mem))
         if mem: out[name] = mem
