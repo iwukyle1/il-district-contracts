@@ -51,7 +51,14 @@ def parse(pdf_bytes, counties):
 def update_referenda(meta, dry=False, pdf_bytes=None):
     dist = load("districts.json", {}); dist = dist.get("d", dist)
     counties = {v.get("c", "") for v in dist.values() if v.get("c")}
-    if pdf_bytes is None: pdf_bytes = get(PDF, timeout=120).content
+    if pdf_bytes is None:     # ISBE took the chart down; fall back to the 2006-2016 edition and Internet Archive copies
+        for u in (PDF, "https://www.isbe.net/Documents/tax-bond-referendum-chart-2006-2016.pdf",
+                  "https://web.archive.org/web/2020id_/" + PDF, "https://web.archive.org/web/2017id_/https://www.isbe.net/Documents/tax-bond-referendum-chart-2006-2016.pdf"):
+            try:
+                b = get(u, tries=2, timeout=120).content
+                if b[:4] == b"%PDF": pdf_bytes = b; log(f"  using {u}"); break
+            except Exception as e: log(f"  {u}: {e}")
+        if pdf_bytes is None: raise RuntimeError("ISBE's referendum chart isn't available")
     rows = parse(pdf_bytes, counties)
     res, miss = match(rows, dist)
     n = sum(len(v) for v in res.values())
