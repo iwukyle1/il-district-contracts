@@ -3,8 +3,10 @@
 Districts often name the other members of their athletic conference as their comparables at the table, so the
 site offers them as a one-click comparison group.
 
-Sources (both public, refreshed weekly):
-  Conference membership  Wikipedia's "List of Illinois High School Association member conferences" and each current
+Sources (all public, refreshed weekly):
+  Conference membership  SuiteTeams' Illinois conference directory (https://www.suiteteams.org/illinois/conferences):
+                         each conference's member schools, and each school's page for its town.
+                         If that site can't be read, Wikipedia's "List of Illinois High School Association member conferences" and each current
                          conference's article (member school and town tables), read through the Wikipedia API.
                          (IHSA's own school pages no longer load outside a browser.)
   School -> district     ISBE Directory of Educational Entities (updated nightly), matched on town and school name
@@ -27,6 +29,9 @@ ISBE_DIR_PAGE = "https://www.isbe.net/Pages/Data-Analysis-Directories.aspx"
 STOP = set("high school schools hs community consolidated township twp unit district dist cusd chsd thsd sd cud no the "
            "of and academy campus senior jr junior sr center il illinois".split())
 HS_TYPES = ("High School", "Unit (K-12)")
+SUITE = "https://www.suiteteams.org"
+PRIVATE = re.compile(r"catholic|christian|lutheran|\bprep\b|preparatory|\bst\.? |saint |notre dame|marist|marian|"
+                     r"benet|montini|mooseheart|baptist|adventist|hebrew|jewish|islamic|yeshiva|seminary|\bmath(ematics)? and science academy", re.I)
 
 def _words(s):
     s = re.sub(r"[^a-z0-9 ]", " ", (s or "").lower().replace("&", " and ").replace("-", " ").replace(".", " "))
@@ -91,6 +96,51 @@ def _members(html):
             if sc and tw: rows.append((sc, tw))
     return rows
 
+# ------------------------------------------------------------------ SuiteTeams
+def _page(url):
+    for i in range(3):
+        try:
+            r = requests.get(url, headers=UA, timeout=45)
+            if r.status_code == 200: return r.text
+            if r.status_code in (403, 404, 410): return None
+        except requests.RequestException: pass
+        time.sleep(4 * (i + 1))
+    return None
+
+def _suite():
+    """{conference name: [(school, town)]} from SuiteTeams, or {} if it can't be read."""
+    html = _page(SUITE + "/illinois/conferences")
+    if not html: return {}
+    soup = BeautifulSoup(html, "html.parser")
+    confs = {}
+    for a in soup.find_all("a", href=True):
+        m = re.match(r"^(?:https://www\.suiteteams\.org)?/illinois/conferences/([a-z0-9-]+)/?$", a["href"])
+        if m and m.group(1) not in confs:
+            name = re.sub(r"\s*\(?\d+\s*(schools?|members?)\)?.*$", "", a.get_text(" ", strip=True), flags=re.I).strip()
+            if name: confs[m.group(1)] = name
+    log(f"  SuiteTeams: {len(confs)} conferences, e.g. {list(confs.values())[:6]}")
+    towns, out = {}, {}
+    for slug, name in confs.items():
+        ch = _page(f"{SUITE}/illinois/conferences/{slug}"); time.sleep(0.3)
+        if not ch: continue
+        cs = BeautifulSoup(ch, "html.parser")
+        mem = []
+        for a in cs.find_all("a", href=True):
+            m = re.match(r"^(?:https://www\.suiteteams\.org)?/illinois/([a-z0-9-]+)/?$", a["href"])
+            if not m or m.group(1) in ("conferences", "schools", "scorezone", "box-scores", "scores", "teams"): continue
+            school = re.sub(r"\s*\([\d,]+\)\s*$", "", a.get_text(" ", strip=True)).strip()
+            if not school or not re.search(r"[A-Za-z]", school): continue
+            sl = m.group(1)
+            if sl not in towns:
+                sp = _page(f"{SUITE}/illinois/{sl}"); time.sleep(0.3)
+                t = re.search(r">\s*([A-Z][A-Za-z .'\-]+),\s*IL\b", sp or "")
+                towns[sl] = t.group(1).strip() if t else ""
+            if towns[sl]: mem.append((school, towns[sl]))
+        mem = list(dict.fromkeys(mem))
+        if mem: out[name] = mem
+    log(f"  SuiteTeams: {len(out)} conferences with members, {len(towns)} school pages")
+    return out
+
 # ------------------------------------------------------------------ ISBE directory
 def _isbe_schools():
     """Public schools and districts: [(rcdt11, name, city)]."""
@@ -143,26 +193,34 @@ def update_conferences(meta, dry=False):
         if g and dist[g].get("t") in HS_TYPES:
             city.setdefault(_norm_city(c), []).append((g, _words(name), name))
     log(f"  ISBE: {len(isbe)} entities; {sum(len(v) for v in city.values())} in high-school or unit districts")
-    titles = _conference_titles()
-    log(f"  Wikipedia: {len(titles)} current conferences: {titles[:8]}")
-    if len(titles) < 30: raise RuntimeError(f"only {len(titles)} conferences found on Wikipedia's list")
+    member = {}
+    try: member = _suite()
+    except Exception as e: log(f"  SuiteTeams not read: {e}")
+    src = "SuiteTeams Illinois conference directory"
+    if len(member) < 30:
+        src = "Wikipedia conference membership tables (IHSA member conferences)"
+        member = {}
+        titles = _conference_titles()
+        log(f"  Wikipedia: {len(titles)} current conferences")
+        if len(titles) < 30: raise RuntimeError(f"only {len(titles)} conferences found on Wikipedia's list")
+        for t in titles:
+            title, html = _wiki_html(t); time.sleep(0.5)
+            if not html: continue
+            mem = _members(html)
+            if mem: member[re.sub(r"\s*\((Illinois|IHSA)[^)]*\)", "", title).strip()] = mem
 
     conf, dconf, dsch, miss = {}, {}, {}, []
-    for t in titles:
-        title, html = _wiki_html(t)
-        time.sleep(0.5)
-        if not html: continue
-        cname = re.sub(r"\s*\((Illinois|IHSA)[^)]*\)", "", title).strip()
-        mem = _members(html)
-        if not mem: log(f"  {cname}: no member table"); continue
+    for cname, mem in member.items():
         got = []
         for school, town in mem:
             cands = city.get(_norm_city(town), [])
             w = _words(school)
             g = None
+            if PRIVATE.search(school): miss.append(f"{school} ({town}) - {cname}"); continue
             if cands:
                 best = max(cands, key=lambda x: len(x[1] & w))
                 if best[1] & w: g = best[0]
+                elif not w and len({x[0] for x in cands}) == 1: g = cands[0][0]   # "Community High School", Oak Lawn
                 else:   # "Leyden High Schools" -> the district named Leyden among the town's districts
                     hit = {x[0] for x in cands if _words(dist[x[0]]["n"]) & w}
                     if len(hit) == 1: g = hit.pop()
@@ -176,7 +234,7 @@ def update_conferences(meta, dry=False):
             for g in got:
                 dconf.setdefault(g, [])
                 if cname not in dconf[g]: dconf[g].append(cname)
-    out = {"made": today(), "src": "Wikipedia conference membership tables (IHSA member conferences); ISBE Directory of Educational Entities",
+    out = {"made": today(), "src": src + "; ISBE Directory of Educational Entities",
            "c": dict(sorted(conf.items())), "d": dconf, "s": dsch, "unmatched": sorted(miss)}
     old = load("conferences.json", {})
     if dry: pass
