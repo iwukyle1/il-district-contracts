@@ -130,7 +130,7 @@ def _suite():
         for a in cs.find_all("a", href=True):
             m = re.match(r"^(?:https://www\.suiteteams\.org)?/illinois/([a-z0-9-]+)/?$", a["href"])
             if not m or m.group(1) in ("conferences", "schools", "scorezone", "box-scores", "scores", "teams"): continue
-            school = re.sub(r"\s*\([\d,]+\)\s*$", "", a.get_text(" ", strip=True)).strip()
+            school = re.sub(r"\s*\(?[\d,]+\)?\s*$", "", a.get_text(" ", strip=True)).strip()
             if not school or not re.search(r"[A-Za-z]", school): continue
             sl = m.group(1)
             if sl not in towns:
@@ -192,7 +192,7 @@ def _isbe_schools():
                 if rcf is not None: rc = re.sub(r"\D", "", str(r[rcf]))[:11]
                 else:
                     t = r[ci["type"]]; t = f"{int(float(t)):02d}" if str(t).strip() else ""
-                    rc = re.sub(r"\D", "", str(r[rcd]))[:9] + t
+                    rc = re.sub(r"[^0-9A-Za-z]", "", str(r[rcd])).upper()[:9] + t
             except (IndexError, KeyError, ValueError, TypeError): continue
             if name and city and len(rc) == 11: out.append((rc, name, city))
         log(f"  ISBE sheet {title}: {len(out) - n0} rows")
@@ -201,7 +201,7 @@ def _isbe_schools():
 # ------------------------------------------------------------------ build
 def update_conferences(meta, dry=False):
     dist = load("districts.json", {}); dist = dist.get("d", dist)
-    by_rc = {v["rc"][:11]: g for g, v in dist.items() if v.get("rc")}
+    by_rc = {v["rc"][:11].upper(): g for g, v in dist.items() if v.get("rc")}
     isbe = _isbe_schools()
     city = {}                     # town -> [(district id, school words, school name)]
     for rc, name, c in isbe:
@@ -229,14 +229,15 @@ def update_conferences(meta, dry=False):
     for cname, mem in member.items():
         got = []
         for school, town in mem:
-            cands = city.get(_norm_city(town), [])
-            w = _words(school)
+            school = re.sub(r"\s+[\d,]+$", "", school)
+            towns_ = [town] + re.split(r"\s*[-/]\s*", town)      # "Franklin Park-Northlake", "Berwyn-Cicero"
+            cands = [x for t_ in dict.fromkeys(towns_) for x in city.get(_norm_city(t_), [])]
+            w = _words(school) or _words(town)                  # "Community High School", Oak Lawn -> oak lawn
             g = None
             if PRIVATE.search(school): miss.append(f"{school} ({town}) - {cname}"); continue
             if cands:
                 best = max(cands, key=lambda x: len(x[1] & w))
                 if best[1] & w: g = best[0]
-                elif not w and len({x[0] for x in cands}) == 1: g = cands[0][0]   # "Community High School", Oak Lawn
                 else:   # "Leyden High Schools" -> the district named Leyden among the town's districts
                     hit = {x[0] for x in cands if _words(dist[x[0]]["n"]) & w}
                     if len(hit) == 1: g = hit.pop()
