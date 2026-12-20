@@ -2,6 +2,7 @@
  "afr_found": 88,
  "board": "2026-12-20",
  "changes": [
+  "2026-12-20 Referenda: nothing read (kept the existing data)",
   "2026-12-20 Referenda: 473 school tax/bond referendums in 299 districts (2006-2018)",
   "2026-12-20 Athletic conferences: 58 conferences, 440 districts (120 member schools not tied to a public district)",
   "2026-12-20 Athletic conferences: 58 conferences, 421 districts (143 member schools not tied to a public district)",
@@ -80,8 +81,7 @@
   "2026-12-17 Contracts: 92 new, 0 updated, 13 no longer posted",
   "2026-12-17 Contracts: checked 1 districts; 296 have a contract on file (2266 documents)",
   "2026-12-17 Contracts: 88 new, 0 updated, 13 no longer posted",
-  "2026-12-17 Contracts: checked 4 districts; 295 have a contract on file (2279 documents)",
-  "2026-12-17 Contracts: 75 new, 0 updated, 0 no longer posted"
+  "2026-12-17 Contracts: checked 4 districts; 295 have a contract on file (2279 documents)"
  ],
  "clauses": "2026-12-18",
  "contracts_checked": "2026-12-18",
@@ -89,9 +89,7 @@
  "districts_with_contracts": 316,
  "dnews": "2026-12-20",
  "ebf_fy": 2027,
- "errors": [
-  "referenda: no referendum rows read from ISBE's chart"
- ],
+ "errors": [],
  "finance_year": 2026,
  "foiadue": "2026-12-19",
  "history_years": [
@@ -163,6 +161,6 @@
   "sheet": "PositionCode-EmployerWorkingLoc",
   "wide": {}
  },
- "updated": "2026-12-20T19:18:56Z",
+ "updated": "2026-12-20T19:21:53Z",
  "websites": 794
 }
