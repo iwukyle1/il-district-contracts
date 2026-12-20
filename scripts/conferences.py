@@ -142,7 +142,15 @@ def _suite():
                     body = ps.find("main") or ps.body or ps
                     t = re.search(r"(?:^|\n)\s*([A-Z][A-Za-z .'\-]{1,40}),\s*IL\b", body.get_text("\n"))
                     if t: towns[sl] = t.group(1).strip()
-                if len(towns) <= 3: log(f"  SuiteTeams school {sl}: town {towns[sl]!r}")
+                    if not towns[sl]:   # rendered in the browser: look in the page's embedded data
+                        t = re.search(r'\\?"(?:city|town|locality)\\?"\s*:\s*\\?"([A-Za-z .\'\-]{2,40})\\?"', sp) \
+                            or re.search(r"([A-Z][A-Za-z .'\-]{1,40}),\s*(?:IL|Illinois)\b", sp)
+                        if t: towns[sl] = t.group(1).strip()
+                if len(towns) <= 3:
+                    i = (sp or "").find(", IL")
+                    log(f"  SuiteTeams school {sl}: town {towns[sl]!r}; near ', IL': {(sp or '')[max(0, i-150):i+30]!r}")
+            if len(towns) == 12 and not any(towns.values()):
+                log("  SuiteTeams: school pages show no town outside a browser; using Wikipedia"); return {}
             if towns[sl]: mem.append((school, towns[sl]))
         mem = list(dict.fromkeys(mem))
         if mem: out[name] = mem
