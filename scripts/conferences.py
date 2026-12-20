@@ -33,7 +33,7 @@ def _words(s):
     return {w for w in s.split() if w and w not in STOP and not w.isdigit()}
 
 def _norm_city(s):
-    s = re.sub(r",.*", "", s or "").strip().lower()
+    s = re.sub(r"\(.*?\)|,.*", "", s or "").strip().lower()
     s = re.sub(r"^st\.? ", "saint ", s); s = re.sub(r"^mt\.? ", "mount ", s)
     return re.sub(r"[^a-z]", "", s)
 
@@ -163,7 +163,6 @@ def update_conferences(meta, dry=False):
             if cands:
                 best = max(cands, key=lambda x: len(x[1] & w))
                 if best[1] & w: g = best[0]
-                elif len({x[0] for x in cands}) == 1: g = cands[0][0]
                 else:   # "Leyden High Schools" -> the district named Leyden among the town's districts
                     hit = {x[0] for x in cands if _words(dist[x[0]]["n"]) & w}
                     if len(hit) == 1: g = hit.pop()
