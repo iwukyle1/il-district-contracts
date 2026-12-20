@@ -2389,8 +2389,14 @@ document.addEventListener("click", e => {
 function keyNumbers(g) {
   const t = [], ps = peers(g), st = ps.length ? peerStats(g, ps) : [], P = lab => st.find(x => x.lab === lab);
   const rk = x => x ? `${ord(x.rank)} of ${x.n} comparable districts` : "";
-  const docs = (CON.d?.[g]?.docs || []).filter(d => !d.gone && d.k === "cba" && d.y && d.unit === "Teachers").sort((a,b) => b.y[1]-a.y[1]);
-  t.push(stat("Teachers’ contract ends", docs[0] ? `${docs[0].y[1]}` : "Not posted", docs[0] ? `runs ${docs[0].y[0]}–${docs[0].y[1]}` : "request it with FOIA"));
+  // one tile per bargaining unit: when its newest posted contract ends
+  const byU = {};
+  for (const d of (CON.d?.[g]?.docs || [])) if (!d.gone && d.k === "cba" && d.y) { const u = d.unit || "Other"; if (!byU[u] || d.y[1] > byU[u].y[1]) byU[u] = d; }
+  const nowY = new Date().getMonth() >= 6 ? new Date().getFullYear() + 1 : new Date().getFullYear();
+  const units = Object.keys(byU).sort((a,b) => (b === "Teachers") - (a === "Teachers") || a.localeCompare(b));
+  if (!units.includes("Teachers")) t.push(stat("Teachers’ contract ends", "Not posted", "request it with FOIA"));
+  for (const u of units) { const d = byU[u], lab = u === "Teachers" ? "Teachers’ contract ends" : `${u} contract ends`;
+    t.push(stat(lab, `${d.y[1]}`, `${d.un ? esc(d.un) + " · " : ""}runs ${d.y[0]}–${d.y[1]}${d.y[1] < nowY ? " · expired, check for a newer one" : ""}`)); }
   const s = sal(g), ba = P("BA start"), top = P("Top of schedule"), av = P("Average teacher salary");
   if (s?.ba1) t.push(stat("Starting pay (BA)", money(s.ba1), rk(ba)));
   if (s?.top) t.push(stat("Top of the salary schedule", money(s.top), rk(top)));
