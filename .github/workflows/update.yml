@@ -19,7 +19,7 @@ on:
   workflow_dispatch:
     inputs:
       jobs:
-        description: "What to refresh (comma-separated): reportcard, ebf, finance, history, websites, contracts, salary, cpi, insurance, unfilled, budget, admin, legal, affil, afr, foia, board (school board agendas)"
+        description: "What to refresh (comma-separated): reportcard, ebf, finance, history, websites, contracts, salary, cpi, insurance, unfilled, budget, admin, legal, affil, afr, foia, board (school board agendas), conf (athletic conferences)"
         default: "reportcard,ebf,finance,history,websites,contracts,salary,cpi,insurance,unfilled,budget,admin,legal,affil,afr"
       districts:
         description: "Optional: only check contracts for these districts (NCES ids from the site address, comma-separated)"
@@ -57,7 +57,7 @@ jobs:
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             echo "jobs=${{ github.event.inputs.jobs }}" >> "$GITHUB_OUTPUT"
           elif [ "${{ github.event.schedule }}" = "41 5 * * 1" ]; then
-            echo "jobs=websites,contracts,foia,salary,insurance,admin,legal,affil,afr,ebfhist,ielrb,news,clauses,board,dnews" >> "$GITHUB_OUTPUT"
+            echo "jobs=websites,contracts,foia,salary,insurance,admin,legal,affil,afr,ebfhist,ielrb,news,clauses,board,dnews,conf" >> "$GITHUB_OUTPUT"
           else
             echo "jobs=reportcard,ebf,finance,history,cpi,unfilled,budget,salary,insurance,affil,afr,news,board,dnews" >> "$GITHUB_OUTPUT"
           fi
