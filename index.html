@@ -755,6 +755,7 @@ async function lateLoad() {
     j("data/ebf_hist.json",{y:{}}), j("data/ielrb.json",{d:{}}), j("data/news.json",{d:{}}),
     j("data/budget.json",{b:{},a:{}}), j("data/afr.json",{d:{}}), j("data/tss.json",{d:{},med:{}})]);
   CONF = await j("data/conferences.json", {c:{}, d:{}});
+  REFD = await j("data/referenda.json", {d:{}});
   await bwLoad(); await dnLoad(); weekRun();
   GRV = await j("data/clauses/grievance.json", {d:{}});
   LATE = true;
@@ -1026,6 +1027,7 @@ function card(g) {
     ${answersHtml(g)}
     ${evidHtml(g)}
     ${levyHtml(g)}
+    ${referHtml(g)}
     ${ebfHistHtml(g)}
     ${afrHtml(g)}
     ${budgetHtml(g)}
@@ -2348,6 +2350,7 @@ const SECS = [
   ["Superintendent contract", "supt", "Superintendent", "The superintendent’s employment contract — how long it runs, salary, raises and extras.", 0],
   ["Administrator", "admin", "Administrator pay", "Superintendent and administrator pay and contracts.", 0],
   ["Trends", "trends", "Trends", "How enrollment, staff, pay and spending changed over recent years.", 0],
+  ["Referendums and TIFs", "refer", "Referendums & TIFs", "Past school tax and bond referendums and how voters decided, and how TIF districts and new construction affect the district’s property tax money.", 0],
   ["Enrollment and staffing", "enroll", "Enrollment", "Enrollment year by year next to teachers, administrators and spending — to test the board’s “enrollment is falling” argument.", 0],
   ["Extra pay, subs and retirement", "extra", "Extra pay & retirement", "Stipends and extra-duty pay, class coverage and substitute pay, retirement incentives and retirees returning to work, in this contract and comparable districts’.", 1],
   ["School board elections", "elect", "Board elections", "When the next school board election is, when candidates file, and where to see who is on the board.", 0],
@@ -2360,7 +2363,7 @@ const SECS = [
 ];
 // The five groups the district page is split into (tabs at the top of each district)
 const GROUPS = [["contracts","Contracts",["contracts","know","ideas","supt","admin"]], ["tools","Union tools",["board","dnews","elect","survey","inforeq","impasse","griev","organize","rights","ielrb"]], ["paybn","Pay & benefits",["salary","tss","peers","insurance","extra","adminraise","cost"]],
-  ["staff","Staffing",["ratios","staffing"]], ["money","District money",["money","pay","levy","ebf","afr","budget","trends","enroll"]], ["evid","Evidence & answers",["answers","evid","news","goodnews","notes"]]];
+  ["staff","Staffing",["ratios","staffing"]], ["money","District money",["money","pay","levy","refer","ebf","afr","budget","trends","enroll"]], ["evid","Evidence & answers",["answers","evid","news","goodnews","notes"]]];
 const grpOf = key => (GROUPS.find(x => x[2].includes(key)) || GROUPS[4])[0];
 const GSEL = {}, OPENST = {};
 const secFor = title => SECS.find(x => title.toLowerCase().startsWith(x[0].toLowerCase()));
@@ -3159,7 +3162,22 @@ function notesHtml(g) {
 }
 // ---------------------------------------------------------------- bargaining tools: proposals, ability to pay, own comparables, real wages, talking points
 // Your own comparable districts, saved in this browser only.
-let CONF = {c:{}, d:{}};
+let CONF = {c:{}, d:{}}, REFD = {d:{}};
+function referHtml(g) {
+  const rs = REFD.d?.[g] || [], cook = (D[g].c||"").toLowerCase() === "cook";
+  const rows = rs.slice().reverse().map(r => `<tr><td>${r[0]} ${esc(r[1])}</td><td>${r[2]==="tax"?"Tax rate":"Bonds"}</td><td>${esc(r[3])}</td><td class="${r[4]==="pass"?"up":"dn"}"><b>${r[4]==="pass"?"Passed":"Failed"}</b></td></tr>`).join("");
+  const np = rs.filter(r=>r[4]==="pass").length;
+  return `<div class="sec"><h3>Referendums and TIFs <small>voters, TIF districts and new construction</small></h3>
+    <h4 style="margin:4px 0 6px">Past school referendums</h4>
+    ${rs.length ? `<p style="margin:0 0 6px">${rs.length} tax or bond referendum${rs.length>1?"s":""} from ${REFD.years||"2006–2018"}; voters passed ${np}.</p><table class="trend"><thead><tr><th>Election</th><th>Kind</th><th>Question</th><th>Result</th></tr></thead><tbody>${rows}</tbody></table>`
+      : LATE ? `<p class="note" style="margin:0 0 6px">No school tax or bond referendum for this district in ISBE’s ${REFD.years||"2006–2018"} records.</p>` : `<p class="note">Loading…</p>`}
+    <p class="note">Source: ISBE’s school bond and tax referendum chart (from Illinois State Board of Elections results), which stops after 2018. For newer questions, search the <a href="https://www.elections.il.gov/electionoperations/votetotalsearch.aspx" target="_blank" rel="noopener">State Board of Elections results ↗</a> or the ${esc(D[g].c||"")} County clerk. How voters treated past tax questions is a guide to public support for the schools — and for a union that asks the community to back a fair contract.</p>
+    <h4 style="margin:12px 0 6px">TIF districts and new construction</h4>
+    <ul class="plain"><li><b>TIF districts:</b> when a city creates a tax increment financing (TIF) district, the growth in property value inside it goes to the TIF, not to the school district, for 23 years or more. The school district’s tax base grows more slowly — but the district’s own spending isn’t what is taking the money.</li>
+    <li><b>New construction:</b> under the tax cap (PTELL), new property added to the tax rolls raises the district’s levy <i>on top of</i> the inflation limit. Growing towns bring the district money the cap doesn’t limit.</li>
+    <li><b>Ask in your information request:</b> the equalized assessed value (EAV) inside TIFs within the district and the tax money that went to TIFs instead of the district; any TIF surplus the city declared and paid back to the district; and the new-property EAV the county clerk used for the last levy.</li>
+    <li>Find the numbers: ${cook ? `the <a href="https://www.cookcountyclerkil.gov/service/tifs-101" target="_blank" rel="noopener">Cook County Clerk’s TIF guide and yearly TIF reports ↗</a> (the Tax Increment Agency Distribution Summary lists every TIF and the taxing districts in it) and its <a href="https://www.cookcountyclerkil.gov/service/tax-agency-reports" target="_blank" rel="noopener">tax agency reports ↗</a>` : `the ${esc(D[g].c||"")} County clerk’s tax extension and TIF reports, and the Illinois Department of Revenue’s <a href="https://tax.illinois.gov/research/taxstats/propertytaxstatistics.html" target="_blank" rel="noopener">property tax statistics ↗</a> (Table 14A lists TIF districts by county)`}. See the Levy check section for how much of the capped levy the board asked for.</li></ul></div>`;
+}
 function confMates(g) { return [...new Set((CONF.d?.[g] || []).flatMap(c => CONF.c?.[c] || []))].filter(x => x !== g && D[x]); }
 function confNote(g, sheet) {   // athletic conference: often the comparison group a board or union names at the table
   const cs = CONF.d?.[g] || [], ms = confMates(g); if (!cs.length || !ms.length) return "";
