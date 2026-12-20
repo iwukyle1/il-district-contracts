@@ -14,10 +14,23 @@ Writes data/conferences.json:
    "unmatched": [IHSA schools that couldn't be tied to a district]}
 """
 import io, re, string, time
+from urllib.parse import urljoin
 
+import requests
 from bs4 import BeautifulSoup
 
-from common import get, load, log, save, today
+from common import UA, get, load, log, save, today
+
+def _fetch(url):
+    """One quick try (a missing page is a 404, not worth retrying); the page text, or None."""
+    for i in range(2):
+        try:
+            r = requests.get(url, headers=UA, timeout=30)
+            if r.status_code == 200: return r.text
+            if r.status_code in (403, 404, 410): return None
+        except requests.RequestException: pass
+        time.sleep(3)
+    return None
 
 IHSA = "https://www.ihsa.org/data/school/"
 ISBE_DIR_PAGE = "https://www.isbe.net/Pages/Data-Analysis-Directories.aspx"
@@ -33,10 +46,10 @@ def _words(s):
 def _ihsa_school_ids():
     ids = {}
     for ch in string.ascii_lowercase:
-        try: html = get(IHSA + f"{ch}.htm", tries=2).text
-        except Exception as e: log(f"  IHSA index {ch}: {e}"); continue
-        for m in re.finditer(r'href="(?:[^"]*/)?schools/(\d{3,5})\.htm"[^>]*>([^<]+)<', html, re.I):
-            ids[m.group(1)] = m.group(2).strip()
+        html = _fetch(IHSA + f"{ch}.htm")
+        if not html: continue
+        for m in re.finditer(r'href="([^"]*?schools/(\d{3,5})\.htm)"[^>]*>([^<]+)<', html, re.I):
+            ids.setdefault(m.group(2), (urljoin(IHSA + f"{ch}.htm", m.group(1)), m.group(3).strip()))
         time.sleep(0.3)
     return ids
 
@@ -49,8 +62,9 @@ def _field(lines, label):
             return v
     return ""
 
-def _ihsa_school(sid, label):
-    html = get(IHSA + f"schools/{sid}.htm", tries=2).text
+def _ihsa_school(sid, url, label):
+    html = _fetch(url) or _fetch(IHSA + f"schools/{sid}.htm") or _fetch(f"https://ihsa.org/data/school/schools/{sid}.htm")
+    if html is None: raise RuntimeError(f"no page at {url}")
     soup = BeautifulSoup(html, "html.parser")
     lines = [l.strip() for l in soup.get_text("\n").split("\n") if l.strip()]
     conf = _field(lines, r"Conference\(s\)") or _field(lines, "Conference")
@@ -77,17 +91,23 @@ def _confs(v):
 # ------------------------------------------------------------------ ISBE directory
 def _isbe_schools():
     """Public schools: [(rcdt11, school name, city)]."""
-    import openpyxl
     html = get(ISBE_DIR_PAGE, tries=2).text
     links = re.findall(r'href="([^"]+?\.xlsx?)"', html, re.I)
     link = next((l for l in links if re.search(r"dir_ed_entities|directory", l, re.I)), None)
     if not link: raise RuntimeError(f"no Directory of Educational Entities link on ISBE's page ({len(links)} spreadsheet links)")
     if link.startswith("/"): link = "https://www.isbe.net" + link
     log(f"  ISBE directory: {link}")
-    wb = openpyxl.load_workbook(io.BytesIO(get(link, timeout=300).content), read_only=True, data_only=True)
+    blob = get(link, timeout=300).content
+    if blob[:2] == b"PK":
+        import openpyxl
+        wb = openpyxl.load_workbook(io.BytesIO(blob), read_only=True, data_only=True)
+        sheets = [(ws.title, ws.iter_rows(values_only=True)) for ws in wb.worksheets]
+    else:   # old .xls
+        import xlrd
+        bk = xlrd.open_workbook(file_contents=blob)
+        sheets = [(sh.name, (sh.row_values(i) for i in range(sh.nrows))) for sh in bk.sheets()]
     out = []
-    for ws in wb.worksheets:
-        rows = ws.iter_rows(values_only=True)
+    for title, rows in sheets:
         hdr, n = None, 0
         for r in rows:
             n += 1
@@ -112,7 +132,7 @@ def _isbe_schools():
                 except (TypeError, ValueError): continue
             else: continue
             if name and city and len(rc) == 11: out.append((rc, str(name).strip(), str(city).strip()))
-        log(f"  ISBE sheet {ws.title}: header {hdr[:14] if hdr else None}")
+        log(f"  ISBE sheet {title}: header {hdr[:16] if hdr else None}")
     return out
 
 # ------------------------------------------------------------------ match
@@ -138,9 +158,15 @@ def update_conferences(meta, dry=False):
     log(f"  IHSA: {len(ids)} member schools listed")
     conf, dconf, dsch, miss = {}, {}, {}, []
     sample = 0
-    for sid, label in sorted(ids.items()):
-        try: s = _ihsa_school(sid, label)
-        except Exception as e: log(f"  IHSA {sid}: {e}"); continue
+    fails = 0
+    for sid, (url, label) in sorted(ids.items()):
+        try: s = _ihsa_school(sid, url, label)
+        except Exception as e:
+            fails += 1
+            if fails <= 5: log(f"  IHSA {sid}: {e}")
+            if fails >= 40 and fails > len(conf) * 3 and not dsch:
+                raise RuntimeError(f"IHSA school pages aren't loading ({fails} failed, e.g. {url})")
+            continue
         time.sleep(0.25)
         if sample < 4: log(f"  sample: {s}"); sample += 1
         if "public" not in (s["type"] or "").lower(): continue
