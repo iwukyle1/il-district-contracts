@@ -298,7 +298,7 @@ details.panel > summary::marker{content:""}
   font:15px/1.4 "Public Sans",system-ui,sans-serif;color:var(--ink);background:var(--card);border:1px solid light-dark(#b9bec5,#3d434c);border-radius:6px;padding:8px 10px;min-height:40px}
 .panel select{padding-right:28px}
 .panel input:focus-visible,.panel select:focus-visible,.panel textarea:focus-visible{outline:3px solid var(--acc);outline-offset:1px;border-color:var(--acc)}
-</style>
+.how{margin:0 0 6px}ul.how{margin:0 0 6px 1.2em;padding:0}ul.how li{margin:2px 0}</style>
 </head>
 <body>
 <a class="skip" href="#q">Skip to district search</a>
@@ -1841,12 +1841,17 @@ function peerHtml(g, sheet) {
     return `<tr><td>${x.lab}</td><td class="num"><b>${x.f(x.v)}</b></td><td class="num">${x.f(x.med)}</td><td class="num ${bad?"dn":good?"up":""}">${x.dir==="ctx"?(x.rank===1?"highest":x.rank===x.n?"lowest":ord(x.rank)+" highest"):ord(x.rank)} of ${x.n}${gap!=null&&Math.abs(gap)>=0.5?` <small>(${gap>0?"+":""}${fmt(gap,1)}% vs. median)</small>`:""}</td></tr>`; }).join("");
   const names = ps.map(x => sheet ? esc(D[x].n) : `<button type="button" class="lnk" onclick="add('${x}',true)">${esc(D[x].n)}</button>`).join(", ");
   const below = st.filter(x=>x.dir!=="ctx" && x.rank > Math.ceil(x.n*2/3)).map(x=>x.lab.toLowerCase());
-  return `<div class="sec"><h3>Comparable districts <small>${MYP[g]?.length ? `your list of ${ps.length}` : `${ps.length} most similar ${esc((D[g].t||"").toLowerCase())} districts`}</small></h3>${sheet ? "" : peerEditor(g, ps)}
+  const how = MYP[g]?.length
+    ? `<p class="how"><b>How these were chosen:</b> these are the ${ps.length} districts you picked as comparables (saved in this browser). Choose “Go back to the automatic list” below to see the site’s own picks.</p>`
+    : `<p class="how"><b>How these were chosen:</b> the site compared this district with every other Illinois ${esc((D[g].t||"").toLowerCase())} district (same type, so high schools are compared with high schools) and picked the ${ps.length} most alike on:</p>
+       <ul class="how"><li><b>Size</b>: number of students enrolled</li><li><b>Property wealth</b>: taxable property (EAV) per student, the main source of local school money</li><li><b>Low-income share</b>: percent of students from low-income families</li><li><b>Same county</b>, as a stand-in for the local cost of living and labor market</li><li><b>State funding tier</b> under Evidence-Based Funding (how close the district is to adequate funding)</li></ul>
+       <p class="how">Size and property wealth count the most, then the low-income share; the county and funding tier count a little. All figures come from the Illinois Report Card and ISBE. These are the same kinds of factors mediators and fact-finders weigh: comparable districts’ pay, the district’s ability to pay, and the cost of living. Your side may argue for a different group: you can choose your own list${CONF.d?.[g]?.length ? " or use the district’s athletic conference" : ""} below.</p>`;
+  return `<div class="sec"><h3>Comparable districts <small>${MYP[g]?.length ? `your list of ${ps.length}` : `${ps.length} most similar ${esc((D[g].t||"").toLowerCase())} districts`}</small></h3>${how}${sheet ? "" : peerEditor(g, ps)}
     ${below.length?`<p style="margin:0 0 8px">Among comparable districts, this district is in the <b>bottom third</b> for ${below.join(", ")}.</p>`:""}
     <table class="trend"><thead><tr><th>Measure</th><th>This district</th><th>Comparables’ median</th><th>Rank</th></tr></thead><tbody>${rows}</tbody></table>
     ${peerDealsHtml(g, ps, sheet)}
     ${confNote(g, sheet)}
-    <p class="note">Compared with: ${names}.${MYP[g]?.length ? " <b>Your own list</b>, saved in this browser." : ""} ${MYP[g]?.length ? "The automatic list picks" : "Picked automatically as"} the same type of district closest in enrollment, property wealth, low-income share and state funding tier, nearby first — the kind of comparison group used at the table and in impasse. The school labor law (IELRA, 115 ILCS 5/12) doesn’t list factors for mediators or fact-finders outside Chicago, so they usually look at the same things: pay in comparable districts, the district’s ability to pay and the cost of living. Rank 1 = best for staff (highest pay, lowest caseload); green = top third, red = bottom third. Only districts with each figure on file are ranked.${sheet?"":` <button type="button" class="lnk" onclick="peers('${g}',5).forEach(x=>add(x,true))">Add the 5 closest to the comparison</button>`}</p></div>`;
+    <p class="note">Compared with: ${names}. The school labor law (IELRA, 115 ILCS 5/12) doesn’t list factors for mediators or fact-finders outside Chicago, so they usually look at comparable districts’ pay, ability to pay and the cost of living. Rank 1 = best for staff (highest pay, lowest caseload); green = top third, red = bottom third. Only districts with each figure on file are ranked.${sheet?"":` <button type="button" class="lnk" onclick="peers('${g}',5).forEach(x=>add(x,true))">Add the 5 closest to the comparison</button>`}</p></div>`;
 }
 
 // ---------------------------------------------------------------- what a raise costs
