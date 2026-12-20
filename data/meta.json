@@ -89,7 +89,9 @@
  "districts_with_contracts": 316,
  "dnews": "2026-12-20",
  "ebf_fy": 2027,
- "errors": [],
+ "errors": [
+  "conf: IHSA school pages aren't loading (40 failed, e.g. https://www.ihsa.org/data/school/schools/0206.htm)"
+ ],
  "finance_year": 2026,
  "foiadue": "2026-12-19",
  "history_years": [
@@ -161,6 +163,6 @@
   "sheet": "PositionCode-EmployerWorkingLoc",
   "wide": {}
  },
- "updated": "2026-12-20T09:55:25Z",
+ "updated": "2026-12-20T16:52:54Z",
  "websites": 794
 }
