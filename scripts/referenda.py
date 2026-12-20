@@ -29,6 +29,8 @@ def parse(pdf_bytes, counties):
                 x = tm[4] * cm[0] + tm[5] * cm[2] + cm[4]; y = tm[4] * cm[1] + tm[5] * cm[3] + cm[5]
                 items.append((round(y), x, text))
         page.extract_text(visitor_text=vis)
+        if shown == 0 and not getattr(parse, "_dbg", False):
+            parse._dbg = True; log(f"  debug items: {[(y, round(x), t) for y, x, t in items[:60]]}")
         px = fx = None
         for y, x, t in items:
             if t.strip() == "Pass" and px is None: px = x
@@ -69,7 +71,8 @@ def update_referenda(meta, dry=False, pdf_bytes=None):
     res, miss = match(rows, dist)
     n = sum(len(v) for v in res.values())
     log(f"  {len(rows)} districts in the chart, {len(res)} matched; unmatched e.g. {miss[:8]}")
-    if not res: raise RuntimeError("no referendum rows read from ISBE's chart")
+    if not res:
+        log("  no referendum rows read; keeping the existing file"); return ["Referenda: nothing read (kept the existing data)"]
     if not dry:
         yrs = sorted({r[0] for v in res.values() for r in v})
         save("referenda.json", {"made": today(), "src": PDF, "years": f"{yrs[0]}–{yrs[-1]}",
