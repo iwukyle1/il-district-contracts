@@ -5,3 +5,4 @@ pypdf>=4.2
 certifi>=2024.2.2
 cryptography>=43
 xlrd>=2.0
+pdfplumber>=0.11

@@ -17,43 +17,35 @@ PDF = "https://www.isbe.net/Documents/tax-bond-referendum-chart.pdf"
 ROW = re.compile(r"^\s*(?P<pre>.+?)\s+(?P<yr>(?:19|20)\d\d)\s+(?P<el>Primary|General|Consolidated|Special|Emergency|Consolidated Primary|General Primary)\b(?P<rest>.*)$", re.I)
 
 def parse(pdf_bytes, counties):
-    """Rows are rebuilt from each text piece's position on the page, so the X under "Pass" or "Fail" is read exactly."""
-    from pypdf import PdfReader
-    rd = PdfReader(io.BytesIO(pdf_bytes))
+    """Words and their positions on the page (pdfplumber), so the X under "Pass" or "Fail" is read exactly."""
+    import pdfplumber
     cn = sorted(counties, key=len, reverse=True)
     rows, shown = {}, 0
-    for page in rd.pages:
-        items = []
-        def vis(text, cm, tm, fd, fs):
-            if text and text.strip():
-                x = tm[4] * cm[0] + tm[5] * cm[2] + cm[4]; y = tm[4] * cm[1] + tm[5] * cm[3] + cm[5]
-                items.append((round(y), x, text))
-        page.extract_text(visitor_text=vis)
-        parse._n = getattr(parse, "_n", 0) + 1
-        if parse._n == 4: log(f"  debug items: {[(y, round(x), t) for y, x, t in items[:45]]}")
-        px = fx = None
-        for y, x, t in items:
-            if t.strip() == "Pass" and px is None: px = x
-            if t.strip() == "Fail" and fx is None: fx = x
-        lines = {}
-        for y, x, t in items:
-            k = next((k for k in lines if abs(k - y) <= 2), y)
-            lines.setdefault(k, []).append((x, t))
-        for y in sorted(lines, reverse=True):
-            parts = sorted(lines[y])
-            xs = [x for x, t in parts if t.strip().upper() == "X"]
-            text = re.sub(r"\s+", " ", " ".join(t.strip() for x, t in parts if t.strip().upper() != "X")).strip()
-            m = ROW.match(text)
-            if not m or not xs or px is None or fx is None: continue
-            pre = m.group("pre").strip()
-            cty = next((c for c in cn if re.search(r"\s" + re.escape(c) + r"$", pre, re.I)), None)
-            if not cty: continue
-            name = pre[: -len(cty)].strip()
-            x = xs[-1]; res = "pass" if abs(x - px) < abs(x - fx) else "fail"
-            desc = m.group("rest").strip(" -")
-            kind = "tax" if re.search(r"rate|tax|levy|limit|ptell|extension", desc, re.I) else "bond"
-            if shown < 6: log(f"  sample: {name!r} | {cty} | {m.group('yr')} {m.group('el')} | {desc!r} | {res} | x={x:.0f} pass={px:.0f} fail={fx:.0f}"); shown += 1
-            rows.setdefault((cty.lower(), name), []).append([int(m.group("yr")), m.group("el").title(), kind, desc, res])
+    with pdfplumber.open(io.BytesIO(pdf_bytes)) as pdf:
+        for page in pdf.pages:
+            words = page.extract_words(keep_blank_chars=False, use_text_flow=False)
+            px = next((w["x0"] for w in words if w["text"] == "Pass"), None)
+            fx = next((w["x0"] for w in words if w["text"] == "Fail"), None)
+            if px is None or fx is None: continue
+            lines = {}
+            for w in words:
+                k = next((k for k in lines if abs(k - w["top"]) <= 3), w["top"])
+                lines.setdefault(k, []).append(w)
+            for top in sorted(lines):
+                ws = sorted(lines[top], key=lambda w: w["x0"])
+                xs = [w["x0"] for w in ws if w["text"] == "X"]
+                text = " ".join(w["text"] for w in ws if w["text"] != "X")
+                m = ROW.match(text)
+                if not m or not xs: continue
+                pre = m.group("pre").strip()
+                cty = next((c for c in cn if re.search(r"\s" + re.escape(c) + r"$", pre, re.I)), None)
+                if not cty: continue
+                name = pre[: -len(cty)].strip()
+                x = xs[-1]; res = "pass" if abs(x - px) < abs(x - fx) else "fail"
+                desc = m.group("rest").strip(" -")
+                kind = "tax" if re.search(r"rate|tax|levy|limit|ptell|extension", desc, re.I) else "bond"
+                if shown < 6: log(f"  sample: {name!r} | {cty} | {m.group('yr')} {m.group('el')} | {desc!r} | {res} | x={x:.0f} pass={px:.0f} fail={fx:.0f}"); shown += 1
+                rows.setdefault((cty.lower(), name), []).append([int(m.group("yr")), m.group("el").title(), kind, desc, res])
     return rows
 
 def update_referenda(meta, dry=False, pdf_bytes=None):
