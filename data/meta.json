@@ -2,6 +2,7 @@
  "afr_found": 88,
  "board": "2026-12-20",
  "changes": [
+  "2026-12-21 Contracts: checked 1 districts; 316 have a contract on file (2351 documents)",
   "2026-12-21 Support staff pay (ISBE study): 356 districts, years 2027, 2026, 2025",
   "2026-12-20 Referenda: 471 school tax/bond referendums in 297 districts",
   "2026-12-20 Referenda: 471 school tax/bond referendums in 297 districts",
@@ -80,11 +81,10 @@
   "2026-12-17 Contracts: checked 1 districts; 301 have a contract on file (2291 documents)",
   "2026-12-17 Contracts: 110 new, 0 updated, 13 no longer posted",
   "2026-12-17 Contracts: checked 2 districts; 300 have a contract on file (2284 documents)",
-  "2026-12-17 Contracts: 101 new, 0 updated, 13 no longer posted",
-  "2026-12-17 Contracts: checked 2 districts; 298 have a contract on file (2275 documents)"
+  "2026-12-17 Contracts: 101 new, 0 updated, 13 no longer posted"
  ],
  "clauses": "2026-12-18",
- "contracts_checked": "2026-12-18",
+ "contracts_checked": "2026-12-21",
  "contracts_found": 2351,
  "districts_with_contracts": 316,
  "dnews": "2026-12-20",
@@ -161,6 +161,6 @@
   "sheet": "PositionCode-EmployerWorkingLoc",
   "wide": {}
  },
- "updated": "2026-12-21T01:10:40Z",
+ "updated": "2026-12-21T02:15:38Z",
  "websites": 794
 }
