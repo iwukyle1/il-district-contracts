@@ -627,9 +627,9 @@ details.panel > summary::marker{content:""}
   </details>
   <details class="panel wide" id="pn-help"><summary><h2>What should I do?</h2><span class="sumd">Common situations at work, the first steps to take, and who to contact.</span></summary>
     <p>Find the situation closest to yours. Each one lists the first steps and where to read more on this site.</p>
-    <div style="margin:6px 0 14px;padding:10px 12px;border:1px solid var(--acc);border-radius:10px"><b>Not sure? Ask for help early.</b> Contact your local or council president. They handle these situations and bring in the union’s staff when needed, and asking before a meeting or deadline is always better than after. Don’t know who that is? Ask your building representative.</div>
+    <div style="margin:6px 0 14px;padding:10px 12px;border:1px solid var(--acc);border-radius:10px"><b>Not sure? Ask for help early.</b> Members: contact your <b>council president or building representative</b> — before a meeting or deadline is always better than after. <b>Council leaders:</b> notify your <b>IFT field service director</b> (IEA: <b>UniServ director</b>) about these situations so they can advise and step in when needed.</div>
     <div id="helpOut"></div>
-    <p class="note">Plain-language guidance, not legal advice. For your own situation, talk with your local union leadership.</p>
+    <p class="note">Plain-language guidance, not legal advice. For your own situation, talk with your council president or building representative.</p>
   </details>
   <details class="panel wide" id="pn-rights"><summary><h2>Know your rights</h2><span class="sumd">Union representation in meetings, the right to information, unfair labor practices, impasse and strikes — Illinois law in plain language.</span></summary>
     <div id="rightsAll"></div>
@@ -3380,10 +3380,10 @@ function tpImg(g) {
 const LD = (k) => `openPanel('pn-lead');setTimeout(()=>leadTab('${k}'),250)`;
 const HELP = [
  ["Called into a meeting that could lead to discipline", "meeting principal administrator called office talk investigation investigatory question questioned interview discipline weingarten hr tomorrow",
-  ["Say: “Could this lead to discipline? If so, I’d like a union representative present before I answer questions.”","Call your building rep or local president right away.","Don’t sign anything except to show you received it; don’t resign or agree to anything in the meeting."],
+  ["Say: “Could this lead to discipline? If so, I’d like a union representative present before I answer questions.”","Call your building representative or council president right away.","Don’t sign anything except to show you received it; don’t resign or agree to anything in the meeting."],
   [["Investigatory meetings", LD("meet")],["Know your rights", "openPanel('pn-rights')"]]],
  ["Got a reprimand, suspension or other discipline", "reprimand discipline disciplined written warning letter suspension suspended docked pay personnel file just cause notice",
-  ["Find the grievance deadline today — check whether the contract counts calendar, working or school days.","Get a copy of everything placed in your file; write down your own account now.","Contact your local president before responding in writing."],
+  ["Find the grievance deadline today — check whether the contract counts calendar, working or school days.","Get a copy of everything placed in your file; write down your own account now.","Contact your council president or building representative before responding in writing."],
   [["Grievances", LD("griev")],["Investigatory meetings", LD("meet")]]],
  ["The district changed something without bargaining", "changed change schedule duties duty new policy without bargaining added work workload prep time taken lunch extra assignment start time calendar technology unilateral",
   ["Send a written demand to bargain the decision or its impact right away — waiting can waive the right.","If the change also breaks the contract, file a grievance too.","An unfair labor practice charge must reach the IELRB within 6 months."],
@@ -3392,10 +3392,10 @@ const HELP = [
   ["Name the article and section that was broken.","Mark the grievance deadline and file on time, even while you try to settle it informally.","Keep copies of every email and answer."],
   [["Grievances", LD("griev")]]],
  ["Punished or threatened for union activity", "retaliation retaliate punished threatened union activity organizing speaking board meeting petition anti-union transferred for union",
-  ["Write down what happened, when, and who was there; keep emails.","Contact your local president — this can be an unfair labor practice.","The charge must reach the IELRB within 6 months."],
+  ["Write down what happened, when, and who was there; keep emails.","Contact your council president or building representative — this can be an unfair labor practice.","The charge must reach the IELRB within 6 months."],
   [["Protected activity", LD("protect")],["Know your rights", "openPanel('pn-rights')"]]],
  ["Nonrenewal, layoff (RIF) or dismissal", "nonrenewal nonrenewed non-renewed fired dismissal dismissed layoff laid off rif reduction in force honorable dismissal tenure remediation contract not renewed",
-  ["Contact your local president immediately — deadlines are short and legal help may be needed.","Check the contract’s layoff, recall and evaluation articles and the School Code timelines.","Ask for written reasons and all evaluation records."],
+  ["Contact your council president or building representative immediately — deadlines are short and legal help may be needed.","Check the contract’s layoff, recall and evaluation articles and the School Code timelines.","Ask for written reasons and all evaluation records."],
   [["Grievances", LD("griev")],["Know your rights", "openPanel('pn-rights')"]]],
  ["An unfair or wrong evaluation", "evaluation evaluated observation rating unsatisfactory needs improvement remediation pera evaluator ai evaluation",
   ["Check the evaluation article and the PERA plan for timelines and required steps.","Respond in writing within the time allowed.","Since Jan. 1, 2027 evaluators may not use AI to score a teacher’s evaluation."],
@@ -3407,7 +3407,7 @@ const HELP = [
   ["Start 6–12 months before the contract expires: survey members, set priorities, request information.","Open your district page: comparables, ability to pay, answers to the board, model language.","Check who’s bargaining nearby and recent settlements."],
   [["Tips for new leaders", LD("tips")],["Model language", "openPanel('pn-ideas')"],["Recent settlements", "openPanel('pn-set')"],["Who’s bargaining", "openPanel('pn-cal')"]]],
  ["Bargaining is stuck (mediation, impasse, strike)", "impasse mediation mediator stuck stalled strike final offer fact finding no agreement expired",
-  ["Mediation must start at least 45 days before school begins (outside Chicago).","Each district page has an impasse timeline tool.","A strike is lawful only if every legal condition in Section 13 is met — plan with your local president."],
+  ["Mediation must start at least 45 days before school begins (outside Chicago).","Each district page has an impasse timeline tool.","A strike is lawful only if every legal condition in Section 13 is met — plan with your council president, who should bring in the IFT field service director (IEA: UniServ director)."],
   [["Know your rights", "openPanel('pn-rights')"]]],
  ["Emailing members about union business", "email school email work email district email teams google chat text members message communicate union business privacy",
   ["Never use school email, devices or accounts for union business — the district can read them and they can be released under FOIA.","Use personal email or a union account on a personal device.","Collect members’ personal contact information (the unit list helps)."],
@@ -3422,13 +3422,13 @@ const HELP = [
   ["Compare your board’s share and monthly costs with other districts.","Ask for claims and renewal data as part of an information request.","Check the insurance committee language in the contract."],
   [["Compare health insurance", "openPanel('pn-ins')"]]],
  ["Organizing a group without a union", "organize organizing no union support staff paraprofessionals subs substitutes custodians card check new unit",
-  ["Find groups in your area with no posted contract.","Talk with your local president about card check and the steps to certify a unit."],
+  ["Find groups in your area with no posted contract.","Talk with your council president about card check and the steps to certify a unit; council leaders should notify their IFT field service director (IEA: UniServ director)."],
   [["Organizing leads", "openPanel('pn-org')"]]],
  ["AI or new technology at work", "ai artificial intelligence chatgpt technology software monitoring cameras surveillance new program",
   ["New technology that affects workload or evaluation is at least an impact-bargaining issue.","See the AI model language and the 2027 law on AI in evaluations."],
   [["Model language", "openPanel('pn-ideas')"],["Bargaining subjects", LD("subjects")]]],
  ["Injured, unsafe or harassed at work", "injured injury hurt unsafe safety harassment harassed bullied assault threatened student violence workers comp hostile",
-  ["Get medical care and report the injury in writing right away (workers’ compensation).","Write down what happened and who saw it.","Tell your building rep and local president; check the contract’s safety and assault-leave language."],
+  ["Get medical care and report the injury in writing right away (workers’ compensation).","Write down what happened and who saw it.","Tell your building representative and council president; check the contract’s safety and assault-leave language."],
   [["Find contract language", "openPanel('pn-lib')"]]],
  ["A question about leave", "leave maternity paternity parental fmla sick days personal days bereavement sick bank medical leave",
   ["Check the contract’s leave article, and federal and state leave laws.","See how other contracts word paid parental leave and sick banks."],
