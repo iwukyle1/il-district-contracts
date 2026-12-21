@@ -2,6 +2,9 @@
  "afr_found": 91,
  "board": "2026-12-21",
  "changes": [
+  "2026-12-21 Salary schedules: read 2 new district(s); 108 in all",
+  "2026-12-21 Contracts: 117 new, 1 updated, 20 no longer posted",
+  "2026-12-21 Contracts: checked 3 districts; 321 have a contract on file (2429 documents)",
   "2026-12-21 Annual Financial Reports: 91 districts post one; figures read from 53",
   "2026-12-21 Contracts: 111 new, 1 updated, 15 no longer posted",
   "2026-12-21 Contracts: checked 1 districts; 321 have a contract on file (2428 documents)",
@@ -78,14 +81,11 @@
   "2026-12-18 Board watch: 116 of 850 districts with recent agendas, 475 flagged items (227s)",
   "2026-12-18 Board watch: 0 of 1 districts with recent agendas, 0 flagged items (0s)",
   "2026-12-18 Board watch: 0 of 1 districts with recent agendas, 0 flagged items (0s)",
-  "2026-12-18 Board watch: 4 of 5 districts with recent agendas, 12 flagged items (3s)",
-  "2026-12-18 Board watch: 10 of 26 districts with recent agendas, 44 flagged items (5s)",
-  "2026-12-18 Board watch: 3 of 20 districts with recent agendas, 27 flagged items (3s)",
-  "2026-12-18 Support staff pay: hourly rates for 63 districts"
+  "2026-12-18 Board watch: 4 of 5 districts with recent agendas, 12 flagged items (3s)"
  ],
  "clauses": "2026-12-21",
  "contracts_checked": "2026-12-21",
- "contracts_found": 2428,
+ "contracts_found": 2429,
  "districts_with_contracts": 321,
  "dnews": "2026-12-21",
  "ebf_fy": 2027,
@@ -161,6 +161,6 @@
   "sheet": "PositionCode-EmployerWorkingLoc",
   "wide": {}
  },
- "updated": "2026-12-21T13:22:52Z",
+ "updated": "2026-12-21T16:52:10Z",
  "websites": 794
 }
