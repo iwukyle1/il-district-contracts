@@ -1,4 +1,7 @@
-"""foiadue  Which districts need a FOIA request because the site can't read their website.
+"""foiadue  Which districts need a FOIA request for records the site is missing.
+
+Every district missing these records is listed (EVERYONE = True, Kyle, Dec 2026); districts whose websites the
+site cannot read come first. The daily task drafts at most 10 requests a day from this list.
 
 When a district's website refuses the site's reader (or can't be reached), the records that change every year
 have to come by Freedom of Information Act request instead. This job lists, for each such district, what is due:
@@ -29,7 +32,10 @@ def _csv(name):
     with p.open(encoding="utf-8") as f:
         return [r for r in csv.DictReader(l for l in f if not l.startswith("#"))]
 
-def update_foia_due(meta, dry=False):
+EVERYONE = True
+
+def update_foia_due(meta, dry=False, everyone=None):
+    everyone = EVERYONE if everyone is None else everyone
     now = dt.date.today()
     sy = now.year if now.month >= 7 else now.year - 1          # school year that began this July
     con = load("contracts.json", {"d": {}}).get("d", {})
@@ -55,10 +61,11 @@ def update_foia_due(meta, dry=False):
             last[k] = max(last.get(k, ""), r.get("date", ""))
 
     due = []
-    for g, c in con.items():
+    for g in dist:
+        c = con.get(g, {})
         werr = (c.get("err") or "").lower(); berr = ((board.get(g) or {}).get("err") or "").lower()
-        if not any(x in werr for x in BLOCKED) and not any(x in berr for x in BLOCKED): continue
-        if g not in dist: continue
+        blocked = any(x in werr for x in BLOCKED) or any(x in berr for x in BLOCKED)
+        if not blocked and not everyone: continue
         items, why = [], []
         docs = [d for d in c.get("docs", []) if d.get("k", "cba") == "cba"]
         if not docs:
@@ -85,9 +92,9 @@ def update_foia_due(meta, dry=False):
             keep.append(it)
         if keep:
             due.append({"g": g, "name": dist[g]["n"], "email": foia.get(g) or c.get("foia") or "",
-                        "items": keep, "why": "; ".join(w for w in why), "site": c.get("w", "")})
-    due.sort(key=lambda x: (not x["email"], x["name"]))
+                        "items": keep, "why": "; ".join(w for w in why), "site": c.get("w", ""), "blocked": blocked})
+    due.sort(key=lambda x: (not x["email"], not x["blocked"], x["name"]))
     if not dry:
         save("foia_due.json", {"made": today(), "school_year": sy, "due": due}, pretty=True)
     meta["foiadue"] = today()
-    return [f"FOIA fallback: {len(due)} districts with unreadable websites have records due ({sum(1 for x in due if x['email'])} with a FOIA address on file)"]
+    return [f"FOIA: {len(due)} districts have records due ({sum(1 for x in due if x['email'])} with a FOIA address on file)"]
