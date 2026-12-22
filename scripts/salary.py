@@ -202,6 +202,11 @@ def update_salary(meta, dry=False):
             if not t: continue
             k_ = t.find("\f[OCR]\n")
             gs = grids(t) if k_ < 0 else grids(t[:k_]) + grids(t[k_:], ocr=True)
+            dup = lambda L: len(L) - len(set(L)) + sum(1 for l in L if l.startswith("X"))
+            for x in gs:                                   # OCR-garbled headings: borrow the cleanest of the same width
+                if x.get("ocr") and dup(x["lanes"]):
+                    best = min((p for p in gs if p.get("ocr") and len(p["lanes"]) == len(x["lanes"])), key=lambda p: dup(p["lanes"]))
+                    if dup(best["lanes"]) < dup(x["lanes"]) and best["lanes"][0] == x["lanes"][0]: x["lanes"] = list(best["lanes"])
             for k, x in enumerate(gs):                     # garbled headings: borrow an earlier grid's of the same width
                 if "BA" not in x["lanes"]:
                     prev = next((p for p in reversed(gs[:k]) if "BA" in p["lanes"] and len(p["lanes"]) == len(x["lanes"])), None)
