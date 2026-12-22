@@ -177,12 +177,15 @@ def load_manual():
     if not p.exists(): return out
     for r in csv.DictReader(l for l in p.open(encoding="utf8") if l.strip() and not l.startswith("#")):
         try:
-            g = r["district"].strip(); y = int(r["school_year_start"])
+            g = r["district"].strip()
+            if (r.get("ba1") or "").strip().lower() == "none":   # no full schedule in the contract (e.g. new-hire chart only)
+                out[g] = None; continue
+            y = int(r["school_year_start"])
             s = {"yr": y, "ok": True, "manual": True, "src": r.get("source", "").strip()}
             for k in ("ba1", "ma1", "bamax", "mamax", "top", "steps"):
                 v = (r.get(k) or "").replace("$", "").replace(",", "").strip()
                 s[k] = int(float(v)) if v else None
-            out.setdefault(g, []).append(s)
+            if out.get(g, []) is not None: out.setdefault(g, []).append(s)
         except Exception:
             continue
     return out
@@ -229,6 +232,7 @@ def update_salary(meta, dry=False):
                       "s": [{k: v for k, v in s.items() if k != "ok"} for _, s in sorted(by.items())]}
             break
     for g, ss in manual.items():
+        if ss is None: res.pop(g, None); continue
         res[g] = {"u": ss[0].get("src", ""), "t": "Entered by hand (data/salary_manual.csv)", "src": "manual",
                   "s": [{k: v for k, v in s.items() if k not in ("ok", "manual", "src")} for s in sorted(ss, key=lambda s: s["yr"])]}
     for g, r in res.items():                               # the schedule in effect this year, or the latest posted
