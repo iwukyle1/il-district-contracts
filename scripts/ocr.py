@@ -16,8 +16,13 @@ import contracts
 MONEY = re.compile(r"\b\d{2,3},\d{3}\b")
 BUDGET_MIN = 45            # stop starting new documents after this many minutes
 
+ENV = {**os.environ, "OMP_THREAD_LIMIT": "1"}   # tesseract's own threads fight the page-level pool
+
 def sh(*a, **k):
-    return subprocess.run(a, capture_output=True, text=True, **k)
+    try:
+        return subprocess.run(a, capture_output=True, text=True, env=ENV, **k)
+    except subprocess.TimeoutExpired:
+        return subprocess.CompletedProcess(a, 1, "", "timeout")
 
 def page_count(pdf):
     m = re.search(r"Pages:\s+(\d+)", sh("pdfinfo", pdf).stdout)
@@ -41,7 +46,7 @@ def rotate(src, deg):
     cv2.imwrite(src, cv2.rotate(im, k))
 
 def ocr(img):
-    return sh("tesseract", img, "-", "--psm", "6", timeout=120).stdout
+    return sh("tesseract", img, "-", "--psm", "6", timeout=300).stdout
 
 def fix(t):
     """Common OCR slips in pay tables: $ or S read for 5, stray quote marks, O for 0 inside numbers."""
@@ -94,15 +99,17 @@ def update_ocr(meta, dry=False, only=None, limit=60):
     con = load("contracts.json", {"d": {}})["d"]
     sal = load("salary.json", {"d": {}})["d"]
     done = load("ocr.json", {"d": {}})
+    done["d"] = {h: r for h, r in done["d"].items() if not str(r.get("err", "")).startswith("Command")}   # retry timeouts
     start, msgs, n_new, tried = time.time(), [], 0, 0
     sess = requests.Session()
     todo = []
     for g, c in con.items():
         if only and g not in only: continue
         if not only and g in sal: continue
-        for d in c.get("docs", []):
-            if d.get("k") == "cba" and d.get("unit") == "Teachers" and not d.get("gone") and d.get("h") and d["h"] not in done["d"]:
-                todo.append((g, d))
+        docs = [d for d in c.get("docs", []) if d.get("k") == "cba" and d.get("unit") == "Teachers" and not d.get("gone") and d.get("h")]
+        docs.sort(key=lambda d: -((d.get("y") or [0, 0])[1] or 0))           # the newest contract only
+        if docs and docs[0]["h"] not in done["d"]:
+            todo.append((g, docs[0]))
     log(f"OCR: {len(todo)} teacher contracts without a readable salary schedule")
     with tempfile.TemporaryDirectory() as tmp:
         work = os.path.join(tmp, "w"); os.makedirs(work)

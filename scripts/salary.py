@@ -145,6 +145,11 @@ def summarize(g):
          "mamax": max(col(ma)) if ma is not None and col(ma) else None,
          "top": max(v for r in rows for v in r if v is not None)}
     s["ok"] = good(s, rows)
+    if not s["ok"] and len(rows) >= 10 and not g.get("alt"):   # salary rows alternating with "with TRS" rows
+        pr = [(a[0], b[0]) for a, b in zip(rows[::2], rows[1::2]) if a[0] and b[0]]
+        if pr and sum(1 for a, b in pr if 1.03 <= b / a <= 1.15) >= 0.8 * len(pr):
+            t = summarize({**g, "lanes": lanes, "rows": rows[::2], "alt": True})
+            if t["ok"]: return t
     return s
 
 def good(s, rows):
@@ -153,6 +158,7 @@ def good(s, rows):
     if not b or not 28000 <= b <= 95000: return False
     if s["ma1"] and s["ba1"] and s["ma1"] < s["ba1"]: return False
     if s["top"] < b * 1.08: return False
+    if len(rows) < 10: return False                    # a fragment, or a table of something else
     firsts = [next(v for v in r if v is not None) for r in rows if any(v is not None for v in r)]
     ups = sum(1 for a, c in zip(firsts, firsts[1:]) if c >= a)
     return ups >= 0.7 * (len(firsts) - 1)
