@@ -19,7 +19,7 @@ from common import DATA, load, save
 MONEY = re.compile(r"(?<![\d.,])\$?\s?(\d{2,3}),(\d{3})(?:\.\d{2})?(?![\d,])|(?<![\d.,$])\$?\s?(\d{5,6})(?:\.\d{2})?(?![\d,])")
 YEAR = re.compile(r"\b(20[1-3]\d)\s*[-–/]\s*(20)?([1-3]\d)\b")
 LANE_TOK = re.compile(r"(?<![\w])(B\.?\s?A\.?|B\.?\s?S\.?|Bachelor'?s?|M\.?\s?A\.?|M\.?\s?S\.?|Master'?s?|Ph\.?\s?D\.?|Ed\.?\s?D\.?|Doctorate|CAS|Ed\.?\s?S\.?|Lane\s*[A-Z0-9]+|B|M|D)"
-                      r"(\s*\+\s*\d{1,3})?(?![\w])", re.I)
+                      r"(\s*\+\s*\d{1,3}|(?<=[AS])\d{1,3})?(?![\w])", re.I)
 
 def money_vals(line):
     out = []
@@ -37,6 +37,8 @@ def canon(tok, plus):
 def lane_header(line):
     """['BA','BA+15','MA',...] when a line looks like the column headings of a salary grid."""
     if money_vals(line): return None
+    line = re.sub(r"\b8([AS]\d*)\b", r"B\1", line)                       # OCR reads B as 8
+    line = re.sub(r"\b(B[AS]\d*)\s*/\s*(M[AS]\d*)\b", r"\2", line)          # "BS36/MS": one column, the master's lane
     ms = list(LANE_TOK.finditer(line))
     short = sum(1 for m in ms if len(m.group(1)) == 1)
     if short and not (re.search(r"\bstep|\blane", line, re.I) or len(ms) >= 3): return None
@@ -61,7 +63,7 @@ def school_year(lines, i, default=None):
 def row_vals(line):
     return [v for v in money_vals(line) if 20000 <= v <= 250000]
 
-def grids(text):
+def grids(text, ocr=False):
     """Every salary grid in a contract: [{yr, lanes, rows:[[v per lane or None]]}]"""
     lines = text.replace("\f", "\n").splitlines()
     out, i = [], 0
@@ -83,7 +85,9 @@ def grids(text):
         while j < len(lines) and miss < 4 and len(rows) < 60:
             vals = row_vals(lines[j])
             if rows and lane_header(lines[j]): break
-            if rows and len(vals) == n and rows[-1][0] and vals[0] < rows[-1][0] * 0.9: break   # next year's grid
+            lastfirst = [r[0] for r in rows[-3:] if r[0]]
+            prevfirst = min(lastfirst) if ocr and lastfirst else (rows[-1][0] if rows else None)
+            if rows and len(vals) == n and prevfirst and vals[0] < prevfirst * 0.9: break   # next year's grid
             if len(vals) == n or (rows and n // 2 <= len(vals) < n):
                 rows.append([None] * (n - len(vals)) + vals); miss = 0      # short rows: the left lanes have topped out
             elif len(vals) > n and len(vals) <= n + 2:
@@ -92,14 +96,44 @@ def grids(text):
                 miss += 1
             j += 1
         if len(rows) >= 5:
-            out.append({"yr": school_year(lines, i), "lanes": lanes, "rows": rows, "line": i})
+            out.append({"yr": school_year(lines, i), "lanes": lanes, "rows": rows, "line": i, "ocr": ocr})
             i = j
         else:
             i += 1
     return out
 
+SWAP = {"8": "53", "5": "86", "3": "8", "6": "58", "0": "8", "9": "8", "1": "7", "7": "1"}
+
+def repair(rows):
+    """Fix OCR digit slips (5 read as 8 and the like): a value that breaks the rise down its column is
+    replaced by the one-digit change that fits between its neighbours, or dropped."""
+    n = len(rows[0]) if rows else 0
+    for k in range(n):
+        col = [r[k] for r in rows]
+        for i, v in enumerate(col):
+            if v is None: continue
+            p = next((col[j] for j in range(i - 1, -1, -1) if col[j] is not None), None)
+            q = next((col[j] for j in range(i + 1, len(col)) if col[j] is not None), None)
+            if p is None or q is None or p > q or p <= v <= q: continue
+            s, fixed = str(v), None
+            for d, c in enumerate(s):
+                for alt in SWAP.get(c, ""):
+                    w = int(s[:d] + alt + s[d + 1:])
+                    if p <= w <= q: fixed = w; break
+                if fixed: break
+            rows[i][k] = col[i] = fixed
+    return rows
+
 def summarize(g):
     lanes, rows = g["lanes"], g["rows"]
+    if g.get("ocr"): rows = repair(rows)
+    cut = None if not g.get("ocr") else next((k for k in range(2, len(lanes)) if lanes[k] == "BA" and any(l.startswith("MA") for l in lanes[1:k])), None)
+    if cut:                                            # a second table beside the first (e.g. "salary plus TRS")
+        lanes, rows = lanes[:cut], [r[:cut] for r in rows]
+    elif g.get("ocr") and len(lanes) >= 4 and len(lanes) % 2 == 0 and all(lanes[i] == lanes[i + 1] for i in range(0, len(lanes), 2)):
+        pairs = [(r[i], r[i + 1]) for r in rows for i in range(0, len(lanes), 2) if r[i] and r[i + 1]]
+        if pairs and all(1.03 <= b / a <= 1.15 for a, b in pairs[:20]):   # each lane followed by its TRS-grossed-up copy
+            lanes, rows = lanes[::2], [r[::2] for r in rows]
     col = lambda k: [r[k] for r in rows if r[k] is not None]
     ba = next((k for k, l in enumerate(lanes) if l == "BA"), next((k for k, l in enumerate(lanes) if l.startswith("BA")), None))
     ma = next((k for k, l in enumerate(lanes) if l == "MA"), next((k for k, l in enumerate(lanes) if l.startswith("MA")), None))
@@ -124,8 +158,12 @@ def good(s, rows):
     return ups >= 0.7 * (len(firsts) - 1)
 
 def read_text(h):
+    """The PDF's text, then any OCR of its picture pages (scripts/ocr.py)."""
     p = DATA / "text" / f"{h[:16]}.txt.gz"
-    return gzip.open(p, "rt", encoding="utf8").read() if p.exists() else ""
+    o = DATA / "text" / f"{h[:16]}.ocr.txt.gz"
+    t = gzip.open(p, "rt", encoding="utf8").read() if p.exists() else ""
+    if o.exists(): t += "\n\f[OCR]\n" + gzip.open(o, "rt", encoding="utf8").read()
+    return t
 
 def load_manual():
     p = DATA / "salary_manual.csv"
@@ -150,17 +188,23 @@ def update_salary(meta, dry=False):
     manual = load_manual()
     res, msgs = {}, []
     for g, c in con.items():
-        docs = [d for d in c.get("docs", []) if d.get("k") == "cba" and d.get("unit") == "Teachers" and not d.get("gone") and d.get("txt") and d.get("h")]
+        docs = [d for d in c.get("docs", []) if d.get("k") == "cba" and d.get("unit") == "Teachers" and not d.get("gone") and d.get("h")
+                and (d.get("txt") or (DATA / "text" / f"{d['h'][:16]}.ocr.txt.gz").exists())]
         docs.sort(key=lambda d: -((d.get("y") or [0, 0])[1] or 0))
         for d in docs:
             t = read_text(d["h"])
             if not t: continue
-            gs = grids(t)
+            k_ = t.find("\f[OCR]\n")
+            gs = grids(t) if k_ < 0 else grids(t[:k_]) + grids(t[k_:], ocr=True)
             for k, x in enumerate(gs):                     # garbled headings: borrow an earlier grid's of the same width
                 if "BA" not in x["lanes"]:
                     prev = next((p for p in reversed(gs[:k]) if "BA" in p["lanes"] and len(p["lanes"]) == len(x["lanes"])), None)
                     if prev: x["lanes"] = prev["lanes"]
             sch = [summarize(x) for x in gs]
+            for x, s_ in zip(gs, sch):                     # read from a picture: flag it, and ask for a fuller grid
+                if x.get("ocr"):
+                    s_["ocr"] = True
+                    if s_["steps"] < 10: s_["ok"] = False
             sch = [s for s in sch if s["ok"]]
             if not sch: continue
             yrs = (d.get("y") or [None, None])
@@ -404,7 +448,8 @@ def update_insurance(meta, dry=False):
     con = load("contracts.json", {"d": {}})["d"]
     res = {}
     for g, c in con.items():
-        docs = [d for d in c.get("docs", []) if d.get("k") == "cba" and not d.get("gone") and d.get("txt") and d.get("h")]
+        docs = [d for d in c.get("docs", []) if d.get("k") == "cba" and not d.get("gone") and d.get("h")
+                and (d.get("txt") or (DATA / "text" / f"{d['h'][:16]}.ocr.txt.gz").exists())]
         docs.sort(key=lambda d: (d.get("unit") != "Teachers", -((d.get("y") or [0, 0])[1] or 0)))
         r = {}
         for d in docs:

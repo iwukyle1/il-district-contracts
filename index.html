@@ -1087,7 +1087,7 @@ function salaryHtml(g) {
   const old = s.yr && s.yr < syNow - 1 ? ` <b>This is the newest schedule in the posted contract, which may be out of date.</b>` : "";
   return `<div class="sec"><h3>Teacher salary schedule <small>${syLab(s.yr)} schedule${r.src==="manual"?" · entered by hand":""}</small></h3>
     <div class="stats">${st.join("")}</div>${tbl}${realHtml(g)}
-    <p class="note">${r.src==="manual"?"Entered by hand.":"Read automatically from"} <a href="${esc(r.u)}" target="_blank" rel="noopener">${esc(r.t||"the posted contract")} ↗</a> — check the contract before quoting.${old}
+    <p class="note">${r.src==="manual"?"Entered by hand.":s.ocr?"Read by OCR from a scanned page of":"Read automatically from"} <a href="${esc(r.u)}" target="_blank" rel="noopener">${esc(r.t||"the posted contract")} ↗</a> — check the contract before quoting.${old}
     ${rs.length?" A schedule raise is the change in the same cell from one year’s schedule to the next; teachers moving a step get more. Inflation is the U.S. CPI-U used for that school year’s tax levy (December to December, the year before the levy year).":""}</p></div>`;
 }
 function calcInit(id) {
