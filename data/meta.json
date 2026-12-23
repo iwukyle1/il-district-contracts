@@ -1,7 +1,12 @@
 {
  "afr_found": 91,
- "board": "2026-12-22",
+ "board": "2026-12-23",
  "changes": [
+  "2026-12-23 District news: searched 17 districts, 123 new headlines; 207 districts have recent bargaining-related news",
+  "2026-12-23 Board watch: 163 of 850 districts with recent agendas, 722 flagged items (260s)",
+  "2026-12-23 News: searched 1 districts; kept 0 spending-problem and 0 good-news headlines; 86 districts have spending stories, 76 have good news about staff",
+  "2026-12-23 Annual Financial Reports: 91 districts post one; figures read from 53",
+  "2026-12-23 Health insurance terms: found in 190 districts' contracts",
   "2026-12-22 Salary schedules: read 1 new district(s); 151 in all",
   "2026-12-22 Contracts: 20 new, 0 updated, 0 no longer posted",
   "2026-12-22 Contracts: checked 2 districts; 324 have a contract on file (2446 documents)",
@@ -76,18 +81,13 @@
   "2026-12-20 Referenda: 471 school tax/bond referendums in 297 districts",
   "2026-12-20 Referenda: nothing read (kept the existing data)",
   "2026-12-20 Referenda: nothing read (kept the existing data)",
-  "2026-12-20 Referenda: 473 school tax/bond referendums in 299 districts (2006-2018)",
-  "2026-12-20 Athletic conferences: 58 conferences, 440 districts (120 member schools not tied to a public district)",
-  "2026-12-20 Athletic conferences: 58 conferences, 421 districts (143 member schools not tied to a public district)",
-  "2026-12-20 Athletic conferences: 42 conferences, 302 districts (93 member schools not tied to a public district)",
-  "2026-12-20 Athletic conferences: 41 conferences, 287 districts (91 member schools not tied to a public district)",
-  "2026-12-20 Athletic conferences: 42 conferences, 315 districts (199 member schools not tied to a public district)"
+  "2026-12-20 Referenda: 473 school tax/bond referendums in 299 districts (2006-2018)"
  ],
  "clauses": "2026-12-21",
  "contracts_checked": "2026-12-22",
  "contracts_found": 2446,
  "districts_with_contracts": 324,
- "dnews": "2026-12-22",
+ "dnews": "2026-12-23",
  "ebf_fy": 2027,
  "errors": [],
  "finance_year": 2026,
@@ -101,7 +101,7 @@
   "2026"
  ],
  "ideas": "2026-12-21",
- "news_checked": 0,
+ "news_checked": 1,
  "rc_columns": {
   "adminp": "% General Admin (sheet: Finance)",
   "cls": "Avg Class Size - All Grades",
@@ -161,6 +161,6 @@
   "sheet": "PositionCode-EmployerWorkingLoc",
   "wide": {}
  },
- "updated": "2026-12-22T20:14:23Z",
+ "updated": "2026-12-23T10:07:12Z",
  "websites": 794
 }
