@@ -2,6 +2,9 @@
  "afr_found": 91,
  "board": "2026-12-23",
  "changes": [
+  "2026-12-23 Salary schedules: read 1 new district(s); 153 in all",
+  "2026-12-23 Contracts: 4 new, 0 updated, 0 no longer posted",
+  "2026-12-23 Contracts: checked 1 districts; 325 have a contract on file (2450 documents)",
   "2026-12-23 Contracts: 3 new, 0 updated, 0 no longer posted",
   "2026-12-23 Contracts: checked 1 districts; 325 have a contract on file (2449 documents)",
   "2026-12-23 Salary schedules: read 1 new district(s); 152 in all",
@@ -78,14 +81,11 @@
   "2026-12-21 Websites: 794 of 865 districts on file",
   "2026-12-21 Annual Financial Reports: 89 districts post one; figures read from 53",
   "2026-12-21 Contracts: 6 new, 0 updated, 0 no longer posted",
-  "2026-12-21 Contracts: checked 1 districts; 317 have a contract on file (2358 documents)",
-  "2026-12-21 Salary schedules: read 1 new district(s); 105 in all",
-  "2026-12-21 Contracts: checked 1 districts; 316 have a contract on file (2351 documents)",
-  "2026-12-21 Support staff pay (ISBE study): 356 districts, years 2027, 2026, 2025"
+  "2026-12-21 Contracts: checked 1 districts; 317 have a contract on file (2358 documents)"
  ],
  "clauses": "2026-12-21",
  "contracts_checked": "2026-12-23",
- "contracts_found": 2449,
+ "contracts_found": 2450,
  "districts_with_contracts": 325,
  "dnews": "2026-12-23",
  "ebf_fy": 2027,
@@ -161,6 +161,6 @@
   "sheet": "PositionCode-EmployerWorkingLoc",
   "wide": {}
  },
- "updated": "2026-12-23T17:06:48Z",
+ "updated": "2026-12-23T18:13:58Z",
  "websites": 794
 }
