@@ -21,9 +21,20 @@ DUPAGE_PDF = "https://cms5.revize.com/revize/dupage/Election/Documents/Candidate
 COUNTY_RC = {"cook": "016", "dupage": "022"}
 
 
+def county_rc(dist, county):
+    """The 3-digit county code in ISBE's RCDT numbers, learned from the districts in that county."""
+    import collections
+    key = re.sub(r"[^a-z]", "", county.lower())
+    if key in COUNTY_RC: return COUNTY_RC[key]
+    c = collections.Counter((v.get("rc") or "")[2:5] for v in dist.values() if re.sub(r"[^a-z]", "", (v.get("c") or "").lower()) == key)
+    code = c.most_common(1)[0][0] if c else ""
+    COUNTY_RC[key] = code
+    return code
+
+
 def _dnum(name):
     """District number from a name: 'School District 152 1/2' -> 152.5, '84.5' -> 84.5, '201-U' -> 201."""
-    m = re.search(r"(?:District|Dist\.?|D)\s*(?:No\.?\s*)?(\d+)(?:\s*(?:1/2|½)|\.5|-5)?", name, re.I)
+    m = re.search(r"(?:District|Dist\.?|CUSD|CCSD|CHSD|USD|ESD|CSD|HSD|SD|U|D|No\.)\s*[-#]?\s*(?:No\.?\s*)?(\d+)(?:\s*(?:1/2|½)|\.5|-5)?(?![\d])", name, re.I)
     if not m: return None
     n = float(m.group(1))
     if re.search(rf"{m.group(1)}\s*(?:1/2|½)|{m.group(1)}\.5\b|{m.group(1)}-5\b", name): n += 0.5
@@ -32,8 +43,8 @@ def _dnum(name):
 
 def _kind(name, jtype=""):
     s = f"{name} {jtype}".lower()
-    if "high school" in s: return "hs"
-    if "unit" in s or "cusd" in s or re.search(r"\bcud\b", s): return "unit"
+    if "high school" in s or re.search(r"\bchsd\b|\bhsd\b|\bths\b", s): return "hs"
+    if "unit" in s or "cusd" in s or re.search(r"\bcud\b|\bu-?\d", s): return "unit"
     return "elem"
 
 
@@ -56,7 +67,7 @@ def _index(dist):
 def _match(by, dist, county, name, jtype=""):
     n = _dnum(name)
     if n is None: return None
-    c = COUNTY_RC[county]
+    c = county_rc(dist, county)
     words = set(re.findall(r"[a-z]{4,}", name.lower())) - {"school", "district", "community", "consolidated", "high", "unit", "elementary", "township"}
     ov = lambda g: len(words & set(re.findall(r"[a-z]{4,}", dist[g]["n"].lower())))
     k = _kind(name, jtype)
@@ -147,6 +158,88 @@ def dupage(by, dist, out, miss):
     return n
 
 
+OTHER_OFFICE = re.compile(r"\b(village|city of|park district|library|fire protection|township|sanitary|college|mayor|alder|clerk|"
+                          r"trustee(?!s? of school)|commissioner|collector|assessor|regional (?:board|superintendent)|forest preserve|"
+                          r"mosquito|cemetery|airport|water|museum|multi-township|road district|conservation|hospital|transit)\b", re.I)
+SCHOOLISH = re.compile(r"school|district|\bc?c?u?sd\b|\bchsd\b|\bu-?\d|\bunit\b|board of education", re.I)
+NOTNAME = re.compile(r"\b(vote|for|board|member|members|term|terms|district|school|candidates?|unexpired|full|year|years|election|page|"
+                     r"county|education|consolidated|unofficial|list|listing|updated|office|seat|seats|filed|none|no|of|the|and|ballot)\b", re.I)
+
+
+def _name_from(line):
+    """The candidate's name from a list line: the text before the street address, party tag, date or time."""
+    s = re.sub(r"\s*\((?:NP|Ind|IND|NON|Non-?Partisan)\)", "", line.strip())
+    s = re.split(r"\s{2,}|\t|\s(?=\d)|\s(?=[NSEW]\d)|,\s*(?=\d)", s)[0].strip(" ,;-*")
+    if not s or re.search(r"\d", s): return None
+    words = s.split()
+    if not 2 <= len(words) <= 6: return None
+    if NOTNAME.search(re.sub(r"\b(?:Jr|Sr|II|III|IV)\b\.?", "", s)) and not re.search(r"^[A-Z][a-z]+,\s", s): return None
+    if not all(re.match(r"^[\"'(“‘A-Z]", w) or w in ("de", "la", "van", "von", "del", "da", "di", "le", "y") for w in words): return None
+    return s
+
+
+def generic(by, dist, county, text, out, miss, show):
+    g, term, n, heads = None, 4, 0, []
+    for raw in text.splitlines():
+        line = raw.strip()
+        if not line: continue
+        if re.search(r"unexpired", line, re.I) and not _name_from(line):
+            term = 2 if re.search(r"\b2\b|two", line, re.I) else term
+        if OTHER_OFFICE.search(line) and not re.search(r"board of education|school", line, re.I):
+            g = None; continue
+        if SCHOOLISH.search(line) and _dnum(line) is not None:
+            m = _match(by, dist, county, line)
+            if m:
+                if m != g: term = 2 if re.search(r"unexpired|2[- ]year", line, re.I) else 4
+                g = m
+            elif len(heads) < 15: heads.append(line[:90])
+            continue
+        if re.search(r"vote for|full term|4[- ]year", line, re.I) and not _name_from(line):
+            if re.search(r"vote for", line, re.I) and not re.search(r"unexpired", line, re.I): term = 4
+            continue
+        if g is None: continue
+        name = _name_from(line)
+        if not name: continue
+        st = "withdrew" if re.search(r"withdr", line, re.I) else ("removed from ballot" if re.search(r"removed|stricken|disqualif", line, re.I) else
+             ("objection filed" if re.search(r"objection|challeng", line, re.I) else ""))
+        out.setdefault(g, []).append([name, "", term, st]); n += 1
+    if show:
+        log(f"  {county}: {n} candidates; sample " + "; ".join(f"{dist[k]['n']}: {[r[0] for r in v][:4]}" for k, v in list(out.items())[-4:]))
+        if heads: log(f"  {county}: school-like lines not matched to a district: {heads}")
+    return n
+
+
+def _source_text(url, kind):
+    r = get(url, timeout=120)
+    ct = r.headers.get("content-type", "").lower()
+    if kind == "pdf" or "pdf" in ct or r.content[:4] == b"%PDF":
+        return dupage_text(r.content)
+    from bs4 import BeautifulSoup
+    soup = BeautifulSoup(r.text, "html.parser")
+    for t in soup(["script", "style", "nav", "header", "footer"]): t.decompose()
+    for br in soup.find_all(["br", "p", "div", "tr", "li", "h1", "h2", "h3", "h4", "h5", "td"]): br.append("\n")
+    return soup.get_text()
+
+
+def other_counties(by, dist, out, miss, msgs):
+    import csv
+    p = DATA / "candidate_sources.csv"
+    if not p.exists(): return
+    for row in csv.DictReader(l for l in p.open(encoding="utf-8") if not l.startswith("#")):
+        county, url = row["county"].strip(), row["url"].strip()
+        if not url or county.lower() in ("cook", "dupage"): continue
+        try:
+            txt = _source_text(url, (row.get("kind") or "").strip())
+            k = generic(by, dist, county, txt, out, miss, True)
+            msgs.append(f"{county}: {k}")
+            SRC[county] = row.get("page", "").strip() or url
+        except Exception as e:
+            msgs.append(f"{county}: failed ({e})")
+
+
+SRC = {}
+
+
 def update_candidates(meta=None, dry=False):
     dist = load("districts.json", {})
     by = _index(dist)
@@ -158,6 +251,7 @@ def update_candidates(meta=None, dry=False):
         except Exception as e:
             msgs.append(f"{name}: failed ({e})")
             if meta is not None: meta.setdefault("errors", []).append(f"candidates {name}: {e}")
+    other_counties(by, dist, out, miss, msgs)
     old = load("candidates.json", {})
     if not out and old.get("d"):
         return [f"Candidates: nothing read, kept the old list ({'; '.join(msgs)})"]
@@ -167,7 +261,7 @@ def update_candidates(meta=None, dry=False):
             if r[0].lower() in seen: continue
             seen.add(r[0].lower()); rows.append(r)
         out[g] = rows
-    res = {"made": today(), "election": ELECTION, "src": {"Cook": COOK_PAGE, "DuPage": DUPAGE_PAGE}, "d": out, "miss": sorted(set(miss))}
+    res = {"made": today(), "election": ELECTION, "src": {"Cook": COOK_PAGE, "DuPage": DUPAGE_PAGE, **SRC}, "d": out, "miss": sorted(set(miss))}
     if not dry: save("candidates.json", res)
     log(f"  candidates: {len(out)} districts, {sum(len(v) for v in out.values())} candidates; unmatched {len(res['miss'])}: {res['miss'][:10]}")
     return [f"Candidates: {len(out)} districts ({'; '.join(msgs)})"]
