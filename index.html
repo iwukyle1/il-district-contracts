@@ -394,8 +394,7 @@ details.panel > summary::marker{content:""}
       <button type="button" onclick="openPanel('pn-rights')"><b>Know your rights</b><span>Weingarten, information requests, unfair labor practices, strikes</span></button>
       <button type="button" onclick="whyLang('es');openPanel('pn-why')"><b>En español</b><span>Por qué pertenecer al sindicato y tus derechos en el trabajo</span></button>
       <button type="button" onclick="openPanel('pn-why')"><b>Why belong to the union?</b><span>What your union does for you, and why it matters that you join</span></button>
-      <button type="button" onclick="openPanel('pn-lead');leadTab('griev');setTimeout(()=>document.getElementById('grvQ')?.focus(),300)"><b>Look up your grievance language</b><span>Find your district and read its contract’s grievance article: what counts, the deadlines, the steps and arbitration</span></button>
-      <button type="button" onclick="openPanel('pn-lead')"><b>New union leaders</b><span>Bargaining subjects, grievances, investigatory meetings, protected activity, first-year tips</span></button>
+      <button type="button" onclick="openPanel('pn-lead')"><b>New union leaders</b><span>Look up your contract’s grievance language, bargaining subjects, investigatory meetings, protected activity, first-year tips</span></button>
       <button type="button" onclick="openPanel('pn-org')"><b>Organizing leads</b><span>Employee groups with no posted union contract</span></button>
      </section>
      <section class="idx-g"><h3>Local 571 and updates</h3>
@@ -2640,7 +2639,7 @@ const LEAD = [
   <p class="note"><a href="https://ilga.gov/legislation/ilcs/documents/011500050K4.htm" target="_blank" rel="noopener">115 ILCS 5/4 ↗</a> · <a href="https://law.justia.com/cases/illinois/supreme-court/1992/70425-7.html" target="_blank" rel="noopener">Central City (1992) ↗</a> · <a href="https://ilga.gov/legislation/ilcs/documents/011500050K14.htm" target="_blank" rel="noopener">115 ILCS 5/14 ↗</a></p>`],
  ["griev", "Grievances", `
   <div style="margin:0 0 12px;padding:10px 12px;border:1px solid var(--line);border-radius:10px">
-   <label for="grvQ"><b>Look up your grievance procedure</b></label>
+   <label for="grvQ"><b>Look up your contract’s grievance language</b></label>
    <input id="grvQ" type="search" placeholder="District name, number or union local" autocomplete="off" oninput="grvLook()" style="width:100%;margin-top:6px">
    <div id="grvOut" style="margin-top:8px"></div></div>
   <p><b>A grievance is a formal claim that the district broke the contract</b> — or, if the contract defines it more broadly, a past practice, board policy or law. The contract’s grievance article says what counts, the steps, and the deadlines. Read it first, every time.</p>
@@ -2987,7 +2986,7 @@ function graCard(g, [u, a, b, p0, p1, url, f, txt], k) {
     <b>${esc(u||"Union")} contract${a&&b?` ${a}–${b}`:""}</b> · <a href="${esc(url)}#page=${p0}" target="_blank" rel="noopener">grievance article, page${p1>p0?`s ${p0}–${p1}`:` ${p0}`} ↗</a>
     <dl style="margin:8px 0 0;font-size:.92rem">
      <dt><b>What counts as a grievance</b></dt><dd style="margin:2px 0 8px 0">${f.def ? esc(f.def) : `<span class="note">No definition found — read the start of the article.</span>`}</dd>
-     <dt><b>How “days” are counted</b></dt><dd style="margin:2px 0 8px 0">${f.dd ? esc(f.dd) : `<span class="note">Not defined in this article. Check the contract’s definitions section; if it doesn’t say, count calendar days to be safe.</span>`}</dd>
+     <dt><b>How “days” are counted</b></dt><dd style="margin:2px 0 8px 0">${graDays(f)}</dd>
      <dt><b>Deadlines in the article</b></dt><dd style="margin:2px 0 8px 0">${days ? `<ul class="plain" style="margin:0">${days}</ul>` : `<span class="note">None found — read the full article below.</span>`}</dd>
      <dt><b>Steps and how it ends</b></dt><dd style="margin:2px 0 4px 0">${f.steps ? `${f.steps} step${f.steps>1?"s":""} or levels named in the article. ` : ""}${GRA_ARB[f.arb] || "No arbitration found in this article."}</dd>
     </dl>
@@ -2996,6 +2995,13 @@ function graCard(g, [u, a, b, p0, p1, url, f, txt], k) {
      <div id="${id}" data-raw="${esc(txt)}" style="white-space:pre-wrap;max-height:60vh;overflow:auto;padding:8px 10px;background:var(--soft);border-radius:6px;font-size:.86rem;line-height:1.5">${esc(txt)}</div>
      <p class="note" style="margin:4px 0 0">Text copied out of the posted PDF; the layout and some letters may be off. Use the page link above for the exact wording.</p>
     </details></div>`;
+}
+function graDays(f) {
+  if (f.dd) return esc(f.dd);
+  const ds = f.days || [], kinds = [...new Set(ds.filter(d => !d[1].startsWith("days")).map(d => d[1]))], plain = ds.filter(d => d[1].startsWith("days")).length;
+  if (!kinds.length) return `<span class="note">The article doesn’t say what kind of days its deadlines use. Check the contract’s definitions section; if it doesn’t say, count calendar days to be safe.</span>`;
+  const list = kinds.map(k => esc(k) + " days").join(" and ");
+  return `Each deadline says which kind of days it uses — mostly <b>${list}</b> here, so count those for that deadline.` + (plain ? ` <span class="note">${plain === 1 ? "One deadline" : plain + " deadlines"} below just ${plain === 1 ? "says" : "say"} “days.” For ${plain === 1 ? "that one" : "those"}, check the contract’s definitions section; if it doesn’t say, count calendar days to be safe, since that gives you the earliest date.</span>` : "");
 }
 function graFind(id, q) {
   const el = document.getElementById(id); if (!el) return;

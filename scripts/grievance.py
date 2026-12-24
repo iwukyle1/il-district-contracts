@@ -72,7 +72,7 @@ def _num(a, b, c):
 def _facts(seg):
     flat = re.sub(r"\s+", " ", seg.replace("\f", " "))
     df = None
-    m = re.search(r"[“\"]?grievance[”\"]?\W{1,4}(?:shall\s+)?(?:mean|be\s+defined\s+as|is\s+defined\s+as|shall\s+consist\s+of|is\s+a|is\s+any)[^.]{10,420}\.", flat, re.I) \
+    m = re.search(r"(?:\b(?:A|An|The\s+term|The\s+word)\s+)?[“\"]?grievance[”\"]?\W{1,4}(?:shall\s+)?(?:mean|be\s+defined\s+as|is\s+defined\s+as|shall\s+consist\s+of|is\s+a|is\s+any)[^.]{10,420}\.", flat, re.I) \
         or re.search(r"(?:Any|A)\s+(?:claim|complaint|dispute|alleg)[^.]{10,420}?shall\s+(?:be\s+(?:considered\s+)?a|constitute\s+a)\s+grievance[^.]{0,120}\.", flat, re.I)
     if m: df = m.group(0).strip()
     dd = re.search(r"(?:the\s+term\s+)?[“\"]?days?[”\"]?\s+(?:shall\s+mean|means|shall\s+be\s+defined\s+as|is\s+defined\s+as|shall\s+refer\s+to)[^.]{5,300}\.", flat, re.I) \
