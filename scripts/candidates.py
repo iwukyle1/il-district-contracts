@@ -35,7 +35,7 @@ def county_rc(dist, county):
 def _dnum(name):
     """District number from a name: 'School District 152 1/2' -> 152.5, '84.5' -> 84.5, '201-U' -> 201."""
     m = re.search(r"(?:District|Dist\.?|CUSD|CCSD|CHSD|USD|ESD|CSD|HSD|SD|U|D|No\.)\s*[-#]?\s*(?:No\.?\s*)?(\d+)(?:\s*(?:1/2|½)|\.5|-5)?(?![\d])", name, re.I)
-    if not m: m = re.search(r"(?:Sch|Schl|School|Dist)\.?,?\s*#\s*(\d+)(?:\s*(?:1/2|½)|\.5|-5)?(?![\d])", name, re.I)
+    if not m: m = re.search(r"(?:Sch|Schl|School|Dist|HS|Comm)\.?,?\s*#\s*(\d+)(?:\s*(?:1/2|½)|\.5|-5)?(?![\d])", name, re.I)
     if not m: return None
     n = float(m.group(1))
     if re.search(rf"{m.group(1)}\s*(?:1/2|½)|{m.group(1)}\.5\b|{m.group(1)}-5\b", name): n += 0.5
@@ -231,6 +231,35 @@ def generic(by, dist, county, text, out, miss, show):
     return n
 
 
+def blocks(by, dist, county, text, out, miss, show):
+    """Lists that give each candidate as a block, name first and office after (St. Clair's filing site):
+    NAME / Filed: date / office / district / party, status / VIEW PETITION."""
+    lines = [l.strip() for l in text.splitlines() if l.strip()]
+    n, heads = 0, []
+    for i, l in enumerate(lines):
+        if not re.match(r"^Filed:", l, re.I) or i == 0: continue
+        name = lines[i - 1]
+        if not _name_from(name) and not re.match(r"^[A-Z][A-Z .'\"()\-]+$", name): continue
+        g, st = None, ""
+        for x in lines[i + 1:i + 8]:
+            if re.match(r"^VIEW PETITION", x, re.I): break
+            if re.search(r"regional|rgb|trustee", x, re.I): g = None; break
+            if g is None and SCHOOLISH.search(x) and _dnum(x) is not None:
+                g = _match(by, dist, county, x)
+                if not g and len(heads) < 10: heads.append(x)
+            if re.search(r"objection sustained", x, re.I): st = "removed from ballot"
+            elif re.search(r"withdr", x, re.I): st = "withdrew"
+            elif re.search(r"objection", x, re.I) and not st: st = "objection filed"
+        if not g: continue
+        nm = _title(name) if name.isupper() else name
+        term = 2 if re.search(r"unexpired|2[- ]year", " ".join(lines[i + 1:i + 4]), re.I) else 4
+        out.setdefault(g, []).append([nm, "", term, st]); n += 1
+    if show:
+        log(f"  {county}: {n} candidates (block list); sample " + "; ".join(f"{dist[k]['n']}: {[r[0] for r in v][:4]}" for k, v in list(out.items())[-3:]))
+        if heads: log(f"  {county}: district lines not matched: {heads}")
+    return n
+
+
 def _source_text(url, kind):
     r = get(url, timeout=120)
     ct = r.headers.get("content-type", "").lower()
@@ -251,8 +280,9 @@ def other_counties(by, dist, out, miss, msgs):
         county, url = row["county"].strip(), row["url"].strip()
         if not url or county.lower() in ("cook", "dupage"): continue
         try:
-            txt = _source_text(url, (row.get("kind") or "").strip())
-            k = generic(by, dist, county, txt, out, miss, True)
+            kind = (row.get("kind") or "").strip()
+            txt = _source_text(url, kind)
+            k = (blocks if kind == "blocks" or re.search(r"\nFiled:", txt) else generic)(by, dist, county, txt, out, miss, True)
             msgs.append(f"{county}: {k}")
             SRC[county] = row.get("page", "").strip() or url
         except Exception as e:
