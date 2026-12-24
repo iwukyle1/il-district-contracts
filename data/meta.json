@@ -2,6 +2,7 @@
  "afr_found": 91,
  "board": "2026-12-24",
  "changes": [
+  "2026-12-24 Candidates: 284 districts (Cook: 587 rows; DuPage: 162 rows; Lake: 138; Kane: 56; St Clair: 114; LaSalle: 94)",
   "2026-12-24 Candidates: 285 districts (Cook: 587 rows; DuPage: 162 rows; Lake: 138; Kane: 56; St Clair: 114; LaSalle: 96)",
   "2026-12-24 Candidates: 284 districts (Cook: 587 rows; DuPage: 162 rows; Lake: 138; Kane: 56; St Clair: 114; LaSalle: 93)",
   "2026-12-24 Candidates: 259 districts (Cook: 587 rows; DuPage: 162 rows; Lake: 138; Kane: 56; St Clair: 114)",
@@ -80,8 +81,7 @@
   "2026-12-21 District news: searched 16 districts, 161 new headlines; 208 districts have recent bargaining-related news",
   "2026-12-21 Board watch: 163 of 850 districts with recent agendas, 716 flagged items (244s)",
   "2026-12-21 Annual Financial Reports: 90 districts post one; figures read from 53",
-  "2026-12-21 Support staff pay (ISBE study): 356 districts, years 2027, 2026, 2025",
-  "2026-12-21 Athletic conferences: 58 conferences, 440 districts (120 member schools not tied to a public district)"
+  "2026-12-21 Support staff pay (ISBE study): 356 districts, years 2027, 2026, 2025"
  ],
  "clauses": "2026-12-24",
  "contracts_checked": "2026-12-23",
@@ -162,6 +162,6 @@
   "sheet": "PositionCode-EmployerWorkingLoc",
   "wide": {}
  },
- "updated": "2026-12-24T20:29:24Z",
+ "updated": "2026-12-24T20:34:01Z",
  "websites": 794
 }
