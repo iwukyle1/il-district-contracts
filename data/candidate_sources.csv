@@ -1,6 +1,7 @@
 # School board candidate lists posted by county clerks / election commissions for the April 6, 2027 consolidated election.
-# county = county name as on the site; url = the list itself (PDF or web page); page = the clerk's page to link for people; kind = pdf or html (optional)
+# county = county name as on the site; url = the list itself (PDF or web page); page = the clerk's page to link for people; kind = pdf, html, blocks or coded (optional)
 county,url,page,kind
 Lake,https://www.lakecountyil.gov/DocumentCenter/View/13059,https://www.lakecountyil.gov/301/Candidate-Power,pdf
 Kane,https://applications.kanecountyil.gov/ElectionWebsite/en-US/Candidates/List/33/NP,https://applications.kanecountyil.gov/ElectionWebsite/en-US/Candidates/List/33/NP,html
 St Clair,https://vr.platinumvrms.com/county/rslrequest/6?t=2,https://www.stclaircountyil.gov/Departments/CountyClerk/Elections,blocks
+LaSalle,https://lasallecountyil.gov/DocumentCenter/View/4247/2027-Candidate-Filings,https://lasallecountyil.gov/828/2027-Consolidated-Election-Information,coded

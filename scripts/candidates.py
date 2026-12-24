@@ -260,6 +260,37 @@ def blocks(by, dist, county, text, out, miss, show):
     return n
 
 
+def coded(by, dist, county, text, out, miss, show):
+    """Lists that head each district with a type letter and number (LaSalle: 'U001 LELAND', 'G044 STREATOR ELEMENTARY',
+    'H140 OTTAWA HIGH TOWNSHIP') and give each seat as '4YR [UN]INCORPORATED Name' or '2YR UNEXPIRED Name'."""
+    g, n, heads = None, 0, []
+    for raw in text.splitlines():
+        line = re.sub(r"\s+", " ", raw).strip()
+        if not line: continue
+        m = re.match(r"^([UGH])(\d{3})(5)?\s+(\S.*)$", line)
+        if m:
+            kind = {"U": "unit", "G": "elem", "H": "hs"}[m.group(1)]
+            num = int(m.group(2)) + (0.5 if m.group(3) else 0)
+            label = f"{m.group(4)} {'High School' if kind == 'hs' else ('Unit' if kind == 'unit' else '')} District {m.group(2).lstrip('0') or '0'}"
+            g = _match(by, dist, county, label)
+            if not g or dist[g]["n"] and _dnum(dist[g]["n"]) not in (None, num): g = None
+            if not g and len(heads) < 15: heads.append(line[:90])
+            continue
+        r = re.match(r"^(\d)\s*YR\b\s*(UNEXPIRED)?\s*(?:UN)?(?:INCORPORATED)?\s*(.*)$", line, re.I)
+        if not r:
+            g = None; continue   # a category or other-office heading ends the district
+        if g is None: continue
+        name = r.group(3).strip(" ,;-*")
+        if not name or re.search(r"no candidate|\d", name, re.I) or len(name.split()) < 2: continue
+        term = 2 if r.group(2) or r.group(1) == "2" else 4
+        if name.isupper(): name = _title(name)
+        out.setdefault(g, []).append([name, "", term, ""]); n += 1
+    if show:
+        log(f"  {county}: {n} candidates (coded list); sample " + "; ".join(f"{dist[k]['n']}: {[r[0] for r in v][:4]}" for k, v in list(out.items())[-4:]))
+        if heads: log(f"  {county}: district lines not matched: {heads}")
+    return n
+
+
 def _source_text(url, kind):
     r = get(url, timeout=120)
     ct = r.headers.get("content-type", "").lower()
@@ -282,7 +313,7 @@ def other_counties(by, dist, out, miss, msgs):
         try:
             kind = (row.get("kind") or "").strip()
             txt = _source_text(url, kind)
-            k = (blocks if kind == "blocks" or re.search(r"\nFiled:", txt) else generic)(by, dist, county, txt, out, miss, True)
+            k = (coded if kind == "coded" else blocks if kind == "blocks" or re.search(r"\nFiled:", txt) else generic)(by, dist, county, txt, out, miss, True)
             msgs.append(f"{county}: {k}")
             SRC[county] = row.get("page", "").strip() or url
         except Exception as e:
