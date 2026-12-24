@@ -35,6 +35,7 @@ def county_rc(dist, county):
 def _dnum(name):
     """District number from a name: 'School District 152 1/2' -> 152.5, '84.5' -> 84.5, '201-U' -> 201."""
     m = re.search(r"(?:District|Dist\.?|CUSD|CCSD|CHSD|USD|ESD|CSD|HSD|SD|U|D|No\.)\s*[-#]?\s*(?:No\.?\s*)?(\d+)(?:\s*(?:1/2|½)|\.5|-5)?(?![\d])", name, re.I)
+    if not m: m = re.search(r"(?:Sch|Schl|School|Dist)\.?,?\s*#\s*(\d+)(?:\s*(?:1/2|½)|\.5|-5)?(?![\d])", name, re.I)
     if not m: return None
     n = float(m.group(1))
     if re.search(rf"{m.group(1)}\s*(?:1/2|½)|{m.group(1)}\.5\b|{m.group(1)}-5\b", name): n += 0.5
@@ -43,7 +44,7 @@ def _dnum(name):
 
 def _kind(name, jtype=""):
     s = f"{name} {jtype}".lower()
-    if "high school" in s or re.search(r"\bchsd\b|\bhsd\b|\bths\b", s): return "hs"
+    if "high school" in s or re.search(r"\bchsd\b|\bhsd\b|\bths\b|\bhs\b|high sch", s): return "hs"
     if "unit" in s or "cusd" in s or re.search(r"\bcud\b|\bu-?\d", s): return "unit"
     return "elem"
 
@@ -165,7 +166,7 @@ def dupage(by, dist, out, miss):
 OTHER_OFFICE = re.compile(r"\b(village|city of|park district|library|fire protection|township|sanitary|college|mayor|alder|clerk|"
                           r"trustee(?!s? of school)|commissioner|collector|assessor|regional (?:board|superintendent)|forest preserve|"
                           r"mosquito|cemetery|airport|water|museum|multi-township|road district|conservation|hospital|transit)\b", re.I)
-SCHOOLISH = re.compile(r"school|district|\bsch\b|\bdist\b|\b(?:c?c?u?|e|h|ch|cc|g)sd\b|\bu-?\d|\bunit\b|board of education|board member", re.I)
+SCHOOLISH = re.compile(r"school|district|\bsch\b|\bdist\b|\b(?:c?c?u?|e|h|ch|cc|g)sd\b|\bu-?\d|\bunit\b|board of education", re.I)
 NOTNAME = re.compile(r"\b(vote|for|board|member|members|term|terms|district|school|candidates?|unexpired|full|year|years|election|page|"
                      r"county|education|consolidated|unofficial|list|listing|updated|office|seat|seats|filed|none|no|of|the|and|ballot)\b", re.I)
 
@@ -209,7 +210,6 @@ def generic(by, dist, county, text, out, miss, show):
                 g = m
             elif len(heads) < 15: heads.append(line[:90])
             continue
-        if re.search(r"vote for", line, re.I) and len(heads) < 25: heads.append("VOTE-FOR LINE: " + line[:90])
         if re.search(r"vote for|full term|4[- ]year", line, re.I) and not _name_from(line):
             if re.search(r"vote for", line, re.I) and not re.search(r"unexpired", line, re.I): term = 4
             continue
