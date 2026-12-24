@@ -286,8 +286,9 @@ def coded(by, dist, county, text, out, miss, show):
         if not r:
             g = None; continue   # a category or other-office heading ends the district
         if g is None: continue
-        name = r.group(3).strip(" ,;-*")
-        if not name or re.search(r"no candidate|\d", name, re.I) or len(name.split()) < 2: continue
+        name = re.sub(r"^(?:remaining\s+)?congressional\s+townships?\b\s*", "", r.group(3).strip(), flags=re.I)
+        name = re.sub(r"\s*\([A-Za-z .]+\)$", "", name).strip(" ,;-*")   # residence area in parentheses
+        if not name or re.search(r"no candidate|\d|\b(?:township|congressional|remaining|incorporated|at large)\b", name, re.I) or len(name.split()) < 2: continue
         term = 2 if r.group(2) or r.group(1) == "2" else 4
         if name.isupper(): name = _title(name)
         out.setdefault(g, []).append([name, "", term, ""]); n += 1
