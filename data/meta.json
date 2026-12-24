@@ -2,6 +2,7 @@
  "afr_found": 91,
  "board": "2026-12-24",
  "changes": [
+  "2026-12-24 Candidates: 184 districts (Cook: 587 rows; DuPage: 162 rows)",
   "2026-12-24 District news: searched 16 districts, 160 new headlines; 206 districts have recent bargaining-related news",
   "2026-12-24 Board watch: 163 of 850 districts with recent agendas, 725 flagged items (299s)",
   "2026-12-24 Annual Financial Reports: 91 districts post one; figures read from 53",
@@ -80,8 +81,7 @@
   "2026-12-21 Contract language library: 367 contracts, 26 topics",
   "2026-12-21 Annual Financial Reports: 90 districts post one; figures read from 53",
   "2026-12-21 Legal fees: read Annual Statements of Affairs for 66 districts",
-  "2026-12-21 Administrator pay: read reports or contracts for 45 districts",
-  "2026-12-21 Health insurance terms: found in 187 districts' contracts"
+  "2026-12-21 Administrator pay: read reports or contracts for 45 districts"
  ],
  "clauses": "2026-12-24",
  "contracts_checked": "2026-12-23",
@@ -162,6 +162,6 @@
   "sheet": "PositionCode-EmployerWorkingLoc",
   "wide": {}
  },
- "updated": "2026-12-24T10:08:20Z",
+ "updated": "2026-12-24T15:03:51Z",
  "websites": 794
 }
