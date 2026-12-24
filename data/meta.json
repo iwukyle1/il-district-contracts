@@ -2,6 +2,12 @@
  "afr_found": 91,
  "board": "2026-12-23",
  "changes": [
+  "2026-12-24 Support staff pay: hourly rates for 67 districts",
+  "2026-12-24 Know your contract: summaries for 224 districts",
+  "2026-12-24 Ideas to bargain for: 228 districts, 8591 gaps found, 28 ideas",
+  "2026-12-24 Grievance articles: found in 302 of 377 contracts (195 districts)",
+  "2026-12-24 Contract language library: 377 contracts, 26 topics",
+  "2026-12-24 OCR: read 2 contract(s); pay tables found in 1",
   "2026-12-23 Salary schedules: read 1 new district(s); 153 in all",
   "2026-12-23 Contracts: 4 new, 0 updated, 0 no longer posted",
   "2026-12-23 Contracts: checked 1 districts; 325 have a contract on file (2450 documents)",
@@ -75,15 +81,9 @@
   "2026-12-21 Health insurance terms: found in 187 districts' contracts",
   "2026-12-21 Salary schedules: read 2 new district(s); 106 in all",
   "2026-12-21 FOIA contacts: looked at 693 districts; found 4 email addresses and 29 online request forms",
-  "2026-12-21 Contracts: 97 new, 1 updated, 15 no longer posted",
-  "2026-12-21 Contracts: checked 865 districts; 321 have a contract on file (2424 documents)",
-  "2026-12-21 Websites: none found for 71 districts — add them to data/websites.csv: Bond County Community Unit School District 2; Hononegah Community High School District 207; Pecatonica Community Unit School District 321; River Trails School District 26; River Forest School District 90; Brookfield Lagrange Park SD 95",
-  "2026-12-21 Websites: 794 of 865 districts on file",
-  "2026-12-21 Annual Financial Reports: 89 districts post one; figures read from 53",
-  "2026-12-21 Contracts: 6 new, 0 updated, 0 no longer posted",
-  "2026-12-21 Contracts: checked 1 districts; 317 have a contract on file (2358 documents)"
+  "2026-12-21 Contracts: 97 new, 1 updated, 15 no longer posted"
  ],
- "clauses": "2026-12-21",
+ "clauses": "2026-12-24",
  "contracts_checked": "2026-12-23",
  "contracts_found": 2450,
  "districts_with_contracts": 325,
@@ -92,6 +92,7 @@
  "errors": [],
  "finance_year": 2026,
  "foiadue": "2026-12-19",
+ "grievance": "2026-12-24",
  "history_years": [
   "2021",
   "2022",
@@ -100,7 +101,7 @@
   "2025",
   "2026"
  ],
- "ideas": "2026-12-21",
+ "ideas": "2026-12-24",
  "news_checked": 1,
  "rc_columns": {
   "adminp": "% General Admin (sheet: Finance)",
@@ -161,6 +162,6 @@
   "sheet": "PositionCode-EmployerWorkingLoc",
   "wide": {}
  },
- "updated": "2026-12-23T18:13:58Z",
+ "updated": "2026-12-24T01:28:15Z",
  "websites": 794
 }
