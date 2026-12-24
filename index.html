@@ -1463,14 +1463,39 @@ function nextBoardElection(from = new Date()) {   // consolidated election: firs
   for (let y = from.getFullYear(); ; y++) { if (y % 2 === 0) continue;
     const d = new Date(y, 3, 1); d.setDate(1 + ((2 - d.getDay() + 7) % 7)); if (d >= new Date(from.getFullYear(), from.getMonth(), from.getDate())) return d; }
 }
+let CAND = null;
+function candBox(g, e) {
+  if (CAND === null) { CAND = fetch("data/candidates.json").then(r => r.ok ? r.json() : {d:{}}).catch(() => ({d:{}})); }
+  setTimeout(async () => { const c = await CAND, el = document.querySelector(`[data-cand="${g}"]`); if (el) el.innerHTML = candHtml(g, c); }, 0);
+  return `<div data-cand="${g}"></div>`;
+}
+function candHtml(g, c) {
+  const rows = c?.d?.[g], dt = x => new Date(x+"T12:00").toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"});
+  if (!c?.election) return "";
+  if (!rows?.length) {
+    const cty = (D[g]?.c||"").toLowerCase(), covered = cty === "cook" || cty === "dupage";
+    return covered ? `<p class="note" style="margin:4px 0 8px">No school board candidates for this district are on the county clerk’s list for ${dt(c.election)}.</p>` : "";
+  }
+  const dn = D[g].n.replace(/(Community |Consolidated |Unit |Elementary |Township )/g, "").replace(/School District/, "SD"), q = s => encodeURIComponent(s);
+  const one = ([n, town, term, st]) => `<li style="margin:4px 0"><b>${esc(n)}</b>${town ? ` <span class="note">${esc(town)}</span>` : ""}${term === 2 ? ` <span class="note">· 2-year unexpired term</span>` : ""}${term === 6 ? ` <span class="note">· 6-year term</span>` : ""}${st ? ` <span class="note" style="color:var(--warn,#a15c00)">· ${esc(st)}</span>` : ""}
+     <br><span style="font-size:.85rem">Background: <a href="https://news.google.com/search?q=${q(`"${n.replace(/\s*\(.*?\)|'[^']*'|"[^"]*"/g,"").replace(/\s+/g," ").trim()}" ${dn}`)}" target="_blank" rel="noopener">news ↗</a> · <a href="https://illinoissunshine.org/search/?term=${q(n.replace(/\s*\(.*?\)|'[^']*'|"[^"]*"/g,"").replace(/\s+/g," ").trim())}" target="_blank" rel="noopener">campaign money ↗</a></span></li>`;
+  const src = Object.entries(c.src||{}).map(([k,u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(k)} County Clerk ↗</a>`).join(" · ");
+  return `<div style="margin:4px 0 10px;padding:8px 12px;border:1px solid var(--line);border-radius:8px">
+    <b>Who filed to run (${rows.length})</b> <span class="note">for ${dt(c.election)}</span>
+    <ul class="plain" style="margin:4px 0">${rows.map(one).join("")}</ul>
+    <p class="note" style="margin:4px 0 0">From the county clerk’s candidate filing list (${src}), checked ${dt(c.made)}. The list can change until the ballot is certified: candidates can withdraw, and an objection can remove a name. The “background” links search news coverage and Illinois Sunshine’s campaign-finance records for each name; they are the same for every candidate and are not endorsements.</p></div>`;
+}
 function electHtml(g) {
   const e = nextBoardElection(), f = x => x.toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"});
   const add = n => { const d = new Date(e); d.setDate(d.getDate() - n); return d; }, now = new Date();
-  const fileFrom = add(113), fileTo = add(106);
-  const filing = now > fileTo ? `Candidate petitions for that election were due between <b>${f(fileFrom)}</b> and <b>${f(fileTo)}</b>, so the ballot is set; the county clerk posts the certified candidate list.`
-    : `Candidates file their petitions with the county clerk between <b>${f(fileFrom)}</b> and <b>${f(fileTo)}</b> (113 to 106 days before the election).`;
+  // filing window from the State Board of Elections calendar (Public Acts 103-0586 and 103-0600 moved it earlier)
+  const KNOWN = {"2027": ["2026-11-16", "2026-11-23"]}, kw = KNOWN[e.getFullYear()];
+  const fileFrom = kw ? new Date(kw[0]+"T12:00") : add(141), fileTo = kw ? new Date(kw[1]+"T12:00") : add(134);
+  const filing = now > fileTo ? `Candidate petitions for that election were due between <b>${f(fileFrom)}</b> and <b>${f(fileTo)}</b>, so the list of candidates is set (objections can still remove someone).`
+    : `Candidates file their petitions with the county clerk${kw ? "" : " (check the dates on the <a href=\"https://www.elections.il.gov/\" target=\"_blank\" rel=\"noopener\">State Board of Elections</a> calendar)"} between <b>${f(fileFrom)}</b> and <b>${f(fileTo)}</b>.`;
   return `<div class="sec"><h3>School board elections <small>Illinois consolidated election</small></h3>
     <p style="margin:0 0 6px">The next school board election is <b>${f(e)}</b>. ${filing}</p>
+    ${candBox(g, e)}
     <ul class="plain"><li>Board members serve four-year terms, and about half the seats are on the ballot every two years. The board approves (or rejects) every contract, so who wins matters at the table.</li>
     <li>Find out who is on the board and when each term ends on the <a href="${esc(boardUrl(g))}" target="_blank" rel="noopener">district’s board page ↗</a>, and who is running from the <a href="https://www.elections.il.gov/ElectionOperations/CandidateList.aspx" target="_blank" rel="noopener">Illinois State Board of Elections candidate list ↗</a> or the ${esc(D[g].c||"county")} County clerk.</li>
     <li>Plan a contract campaign with the calendar in mind: a board that is about to face voters often wants a settlement — and a new board can change course after it is seated in late April or May.</li>

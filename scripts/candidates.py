@@ -96,32 +96,54 @@ def dupage_text(pdf):
 SCHOOL_HEAD = re.compile(r"(School District|High School District|Unit School District|CUSD|CHSD|SD)\s*\d", re.I)
 
 
+TOWNS = """Addison Aurora Bartlett Bensenville Bloomingdale Bolingbrook Burr Ridge Carol Stream Chicago Clarendon Hills Darien
+Downers Grove Elk Grove Village Elmhurst Glendale Heights Glendale Hts Glen Ellyn Hanover Park Hinsdale Itasca Lemont Lisle
+Lombard Medinah Naperville Oak Brook Oakbrook Terrace Plainfield Roselle Romeoville Schaumburg St. Charles St Charles
+Villa Park Warrenville Wayne West Chicago Westmont Wheaton Willowbrook Willow Springs Winfield Wood Dale Woodridge
+Indian Head Park Western Springs Northlake Hodgkins La Grange Countryside Streamwood Elgin Oswego Montgomery Downers""".split("\n")
+TOWN_RX = re.compile(r"(" + "|".join(sorted({t.strip() for l in TOWNS for t in re.split(r"(?<=[a-z])\s(?=[A-Z][a-z]+\s[A-Z])|\s{2,}", l)} |
+    {"Burr Ridge", "Carol Stream", "Clarendon Hills", "Downers Grove", "Elk Grove Village", "Glendale Heights", "Glendale Hts", "Glen Ellyn",
+     "Hanover Park", "Oak Brook", "Oakbrook Terrace", "St. Charles", "St Charles", "Villa Park", "West Chicago", "Willow Springs", "Wood Dale",
+     "Indian Head Park", "Western Springs", "La Grange", "Addison", "Aurora", "Bartlett", "Bensenville", "Bloomingdale", "Bolingbrook", "Chicago",
+     "Darien", "Elmhurst", "Hinsdale", "Itasca", "Lemont", "Lisle", "Lombard", "Medinah", "Naperville", "Plainfield", "Roselle", "Romeoville",
+     "Schaumburg", "Warrenville", "Wayne", "Westmont", "Wheaton", "Willowbrook", "Winfield", "Woodridge", "Northlake", "Countryside",
+     "Streamwood", "Elgin", "Oswego", "Montgomery"}, key=len, reverse=True)).replace(".", r"\.") + r"),\s*IL\b")
+
+
+def _town(addr):
+    m = TOWN_RX.search(addr)
+    t = m.group(1) if m else ""
+    return {"Glendale Hts": "Glendale Heights", "St Charles": "St. Charles"}.get(t, t)
+
+
 def dupage(by, dist, out, miss):
-    """The listing is grouped under a heading for each office, e.g. 'Member of Board of Education ... Elmhurst CUSD 205 ...
-    Vote for 3', followed by one candidate per line (name, then street address and town). Only names and towns are kept."""
+    """The listing is grouped under each district's name, then its office line ('... Board of Education Member Vote for 3',
+    with 'Unexpired 2 Year Term' on the next line for a short term), then one candidate per line: name, home address,
+    filing time. Only the name and the town are kept; street addresses are never stored."""
     pdf = get(DUPAGE_PDF, timeout=120).content
     txt = dupage_text(pdf)
-    (DATA / "elections").mkdir(exist_ok=True)
-    (DATA / "elections" / "dupage-2027-listing.txt").write_text(txt, encoding="utf-8")   # public listing, kept to check the reader
     g, term, n = None, 4, 0
     for line in txt.splitlines():
-        s = re.sub(r"\s{2,}", "  ", line.strip())
+        s = line.strip()
         if not s: continue
-        if re.search(r"board of education|school board|board member", s, re.I) or SCHOOL_HEAD.search(s) and not re.search(r"\d+\s+\w+.*(st|ave|rd|dr|ln|ct|blvd|way|pl)\b", s, re.I):
-            m = _match(by, dist, "dupage", s)
-            if m: g = m
-            if re.search(r"unexpired|2[- ]year", s, re.I): term = 2
-            elif re.search(r"4[- ]year|full term", s, re.I): term = 4
+        if re.search(r"^unexpired\b.*\byear", s, re.I):
+            term = 2 if re.search(r"\b2\s*year", s, re.I) else (6 if re.search(r"\b6\s*year", s, re.I) else term); continue
+        if re.search(r"board of education|board member|regional school board|educational service region", s, re.I) or (SCHOOL_HEAD.search(s) and not re.search(r",\s*IL\b", s)):
+            m = _match(by, dist, "dupage", s) if not re.search(r"regional|service region|trustee", s, re.I) else None
+            if re.search(r"regional|service region|trustee", s, re.I): g = None
+            elif m: g = m
+            if re.search(r"vote for|member", s, re.I):
+                term = 2 if re.search(r"unexpired\s*2|2\s*year", s, re.I) else 4
             continue
         if g is None: continue
-        if re.search(r"vote for|candidates?|page \d|unofficial|listing|updated|^\(?\d+\)?$", s, re.I): continue
-        parts = [p for p in s.split("  ") if p]
-        name = parts[0]
-        if not re.match(r"^[A-Z][A-Za-z.'’\- ,()\"]+$", name) or len(name.split()) < 2: continue
-        town = next((re.sub(r",?\s*(IL|Illinois)\b.*$", "", p).strip() for p in reversed(parts[1:]) if re.search(r"\bIL\b|Illinois|\d{5}", p)), "")
-        town = re.sub(r"^\d+\s+.*?\s{0,}", "", town) if re.match(r"^\d", town) else town
-        out.setdefault(g, []).append([name.strip(" ,"), town.title(), term, ""])
+        mm = re.match(r"^(.+?)\s{2,}(.+?,\s*IL\b.*)$", s)
+        if not mm: continue
+        name = mm.group(1).strip(" ,")
+        if re.search(r"no candidate|congressional township", name, re.I) or len(name.split()) < 2: continue
+        st = "withdrew" if re.search(r"withdr", s, re.I) else ("removed from ballot" if re.search(r"removed|stricken", s, re.I) else "")
+        out.setdefault(g, []).append([name, _town(mm.group(2)), term, st])
         n += 1
+    log("  DuPage sample: " + "; ".join(f"{dist[k]['n']}: {[r[0]+' / '+r[1]+' / '+str(r[2]) for r in v][:3]}" for k, v in list(out.items())[-3:]))
     return n
 
 
