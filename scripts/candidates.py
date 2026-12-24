@@ -61,6 +61,7 @@ def _index(dist):
         by.setdefault((rc[2:5], n, kind), []).append(g)
         by.setdefault((rc[2:5], n, "*"), []).append(g)
         by.setdefault(("any", n, kind), []).append(g)
+        by.setdefault(("any", n, "*"), []).append(g)
     return by
 
 
@@ -76,6 +77,9 @@ def _match(by, dist, county, name, jtype=""):
         other = [g for g in by.get(("any", n, k), []) if ov(g)]
         if other: ids = other
     if not ids: ids = by.get((c, n, "*")) or []
+    if not ids or (words and not any(ov(g) for g in ids)):   # e.g. "YORKVILLE SCHOOL DISTRICT 115" on Kane's list
+        other = [g for g in by.get(("any", n, "*"), []) if ov(g)]
+        if other: ids = other
     ids = sorted(ids, key=lambda g: -ov(g))
     return ids[0] if ids else None
 
@@ -214,6 +218,8 @@ def generic(by, dist, county, text, out, miss, show):
             continue
         name = _name_from(line)
         if not name or re.match(r"^(objection|petition|withdrawn|removed)\b", name, re.I): continue
+        tm = re.search(r"\s*\(([A-Z][A-Za-z.]+(?:\s[A-Z][A-Za-z.]+)?)\)$", name)   # Kane adds the township: "Danielle Ward (Plato)"
+        if tm and len(name.split()) > 2: name = name[:tm.start()].strip()
         if name.isupper(): name = _title(name)
         st = "withdrew" if re.search(r"withdr", line, re.I) else ("removed from ballot" if re.search(r"removed|stricken|disqualif", line, re.I) else
              ("objection filed" if re.search(r"objection|challeng", line, re.I) else ""))
