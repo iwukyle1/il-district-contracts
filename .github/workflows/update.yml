@@ -19,7 +19,7 @@ on:
   workflow_dispatch:
     inputs:
       jobs:
-        description: "What to refresh (comma-separated): reportcard, ebf, finance, history, websites, contracts, salary, cpi, insurance, unfilled, budget, admin, legal, affil, afr, foia, board (school board agendas), conf (athletic conferences)"
+        description: "What to refresh (comma-separated): reportcard, ebf, finance, history, websites, contracts, salary, cpi, insurance, unfilled, budget, admin, legal, affil, afr, foia, board (school board agendas), candidates (school board candidates), conf (athletic conferences)"
         default: "reportcard,ebf,finance,history,websites,contracts,salary,cpi,insurance,unfilled,budget,admin,legal,affil,afr"
       districts:
         description: "Optional: only check contracts for these districts (NCES ids from the site address, comma-separated)"
@@ -59,7 +59,7 @@ jobs:
           elif [ "${{ github.event.schedule }}" = "41 5 * * 1" ]; then
             echo "jobs=websites,contracts,foia,ocr,salary,insurance,admin,legal,affil,afr,ebfhist,ielrb,news,clauses,board,dnews,conf,ncss" >> "$GITHUB_OUTPUT"
           else
-            echo "jobs=reportcard,ebf,finance,history,cpi,unfilled,budget,salary,insurance,affil,afr,news,board,dnews" >> "$GITHUB_OUTPUT"
+            echo "jobs=reportcard,ebf,finance,history,cpi,unfilled,budget,salary,insurance,affil,afr,news,board,dnews,candidates" >> "$GITHUB_OUTPUT"
           fi
       - name: Install OCR tools
         if: contains(steps.pick.outputs.jobs, 'ocr')
