@@ -1,7 +1,10 @@
 {
  "afr_found": 91,
- "board": "2026-12-23",
+ "board": "2026-12-24",
  "changes": [
+  "2026-12-24 District news: searched 16 districts, 160 new headlines; 206 districts have recent bargaining-related news",
+  "2026-12-24 Board watch: 163 of 850 districts with recent agendas, 725 flagged items (299s)",
+  "2026-12-24 Annual Financial Reports: 91 districts post one; figures read from 53",
   "2026-12-24 Support staff pay: hourly rates for 67 districts",
   "2026-12-24 Know your contract: summaries for 224 districts",
   "2026-12-24 Ideas to bargain for: 228 districts, 8591 gaps found, 28 ideas",
@@ -78,16 +81,13 @@
   "2026-12-21 Annual Financial Reports: 90 districts post one; figures read from 53",
   "2026-12-21 Legal fees: read Annual Statements of Affairs for 66 districts",
   "2026-12-21 Administrator pay: read reports or contracts for 45 districts",
-  "2026-12-21 Health insurance terms: found in 187 districts' contracts",
-  "2026-12-21 Salary schedules: read 2 new district(s); 106 in all",
-  "2026-12-21 FOIA contacts: looked at 693 districts; found 4 email addresses and 29 online request forms",
-  "2026-12-21 Contracts: 97 new, 1 updated, 15 no longer posted"
+  "2026-12-21 Health insurance terms: found in 187 districts' contracts"
  ],
  "clauses": "2026-12-24",
  "contracts_checked": "2026-12-23",
  "contracts_found": 2450,
  "districts_with_contracts": 325,
- "dnews": "2026-12-23",
+ "dnews": "2026-12-24",
  "ebf_fy": 2027,
  "errors": [],
  "finance_year": 2026,
@@ -102,7 +102,7 @@
   "2026"
  ],
  "ideas": "2026-12-24",
- "news_checked": 1,
+ "news_checked": 0,
  "rc_columns": {
   "adminp": "% General Admin (sheet: Finance)",
   "cls": "Avg Class Size - All Grades",
@@ -162,6 +162,6 @@
   "sheet": "PositionCode-EmployerWorkingLoc",
   "wide": {}
  },
- "updated": "2026-12-24T01:28:15Z",
+ "updated": "2026-12-24T10:08:20Z",
  "websites": 794
 }
