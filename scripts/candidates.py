@@ -274,6 +274,11 @@ def coded(by, dist, county, text, out, miss, show):
             label = f"{m.group(4)} {'High School' if kind == 'hs' else ('Unit' if kind == 'unit' else '')} District {m.group(2).lstrip('0') or '0'}"
             g = _match(by, dist, county, label)
             if not g or dist[g]["n"] and _dnum(dist[g]["n"]) not in (None, num): g = None
+            if not g:   # a district whose RCDT code is off: match by county, number and kind from its name
+                key = re.sub(r"[^a-z]", "", county.lower())
+                cand = [k for k, v in dist.items() if re.sub(r"[^a-z]", "", (v.get("c") or "").lower()) == key
+                        and _dnum(v.get("n") or "") == num and _kind(v.get("n") or "") == kind]
+                g = cand[0] if len(cand) == 1 else None
             if not g and len(heads) < 15: heads.append(line[:90])
             continue
         r = re.match(r"^(\d)\s*YR\b\s*(UNEXPIRED)?\s*(?:UN)?(?:INCORPORATED)?\s*(.*)$", line, re.I)
