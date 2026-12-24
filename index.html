@@ -394,6 +394,7 @@ details.panel > summary::marker{content:""}
       <button type="button" onclick="openPanel('pn-rights')"><b>Know your rights</b><span>Weingarten, information requests, unfair labor practices, strikes</span></button>
       <button type="button" onclick="whyLang('es');openPanel('pn-why')"><b>En español</b><span>Por qué pertenecer al sindicato y tus derechos en el trabajo</span></button>
       <button type="button" onclick="openPanel('pn-why')"><b>Why belong to the union?</b><span>What your union does for you, and why it matters that you join</span></button>
+      <button type="button" onclick="openPanel('pn-lead');leadTab('griev');setTimeout(()=>document.getElementById('grvQ')?.focus(),300)"><b>Look up your grievance language</b><span>Find your district and read its contract’s grievance article: what counts, the deadlines, the steps and arbitration</span></button>
       <button type="button" onclick="openPanel('pn-lead')"><b>New union leaders</b><span>Bargaining subjects, grievances, investigatory meetings, protected activity, first-year tips</span></button>
       <button type="button" onclick="openPanel('pn-org')"><b>Organizing leads</b><span>Employee groups with no posted union contract</span></button>
      </section>
@@ -759,6 +760,7 @@ async function lateLoad() {
   NCSS = await j("data/ncss.json", {d:{}});
   await bwLoad(); await dnLoad(); weekRun();
   GRV = await j("data/clauses/grievance.json", {d:{}});
+  GRI = await j("data/grievance/index.json", {d:{}});
   LATE = true;
   if (sel.length) { const y = scrollY; render(); scrollTo(0, y); }
 }
@@ -2740,13 +2742,12 @@ function grvLook() {
   if (q.length < 2) { out.innerHTML = ""; return; }
   const hits = search(q).slice(0, 6);
   if (!hits.length) { out.innerHTML = `<p class="note">No district found.</p>`; return; }
-  out.innerHTML = hits.map(g => {
-    const rows = (GRV?.d?.[g] || []).slice(0, 3);
-    const docs = (CON.d?.[g]?.docs||[]).filter(d => d.k==="cba" && !d.gone);
-    return `<div style="margin:8px 0"><b>${esc(D[g].n)}</b> · <a href="#d=${g}" onclick="setTimeout(()=>{setGroup('${g}','tools');openSec('s-${g}-griev')},900)">open its grievance tools</a>
-      ${rows.length ? rows.map(([u,a,b,p,txt,url]) => `<div style="margin:6px 0;padding:8px 10px;border-left:3px solid var(--acc);background:var(--soft);border-radius:4px;font-size:.88rem"><b>${esc(u)} contract${a&&b?` ${a}–${b}`:""}</b> · <a href="${esc(url)}#page=${p}" target="_blank" rel="noopener">read the procedure, page ${p} ↗</a><br>${esc(txt)}</div>`).join("")
-        : docs.length ? `<p class="note" style="margin:4px 0">The site couldn’t find the grievance article automatically. Open the contract and look for “Grievance”: ${docs.slice(0,4).map(d => `<a href="${esc(d.u)}" target="_blank" rel="noopener">${esc(d.unit||"Contract")} ↗</a>`).join(" · ")}</p>`
-        : `<p class="note" style="margin:4px 0">No union contract is posted for this district. Ask your council president for a copy, or <a href="#d=${g}">request it</a>.</p>`}</div>`; }).join("");
+  if (hits.length > 1) { out.innerHTML = `<p class="note" style="margin:0 0 4px">Pick your district:</p>` + hits.map(g => `<button type="button" class="btn" style="margin:2px" onclick="grvPick('${g}')">${esc(D[g].n)}</button>`).join(""); return; }
+  grvPick(hits[0]);
+}
+function grvPick(g) {
+  const out = document.getElementById("grvOut"); if (!out) return;
+  out.innerHTML = `<div style="margin:8px 0"><b>${esc(D[g].n)}</b> · <a href="#d=${g}" onclick="setTimeout(()=>{setGroup('${g}','tools');openSec('s-${g}-griev')},900)">open its grievance tools and tracker</a>${graBox(g)}</div>`;
 }
 function leadTab(k) { document.querySelectorAll("[data-ld]").forEach(b => b.setAttribute("aria-selected", b.dataset.ld === k)); document.querySelectorAll(".ldp").forEach(p => p.style.display = p.id === "ld-"+k ? "" : "none"); }
 // ================================================================ union tools
@@ -2960,12 +2961,55 @@ function imRun(g) {
     <p class="note">Assumes posting is started on the first day allowed and each step takes its full time. If the board or mediator starts posting later, every later date moves back.</p>`;
 }
 // ---------------------------------------------------------------- grievances: the contract's procedure and a tracker
-let GRV = null;
+let GRV = null, GRI = null;
+const GRA = {};
+async function graGet(g) {
+  if (!GRA[g]) GRA[g] = fetch(`data/grievance/${g}.json`).then(r => r.ok ? r.json() : {d:[]}).catch(() => ({d:[]}));
+  return GRA[g];
+}
+function graBox(g) { setTimeout(() => graFill(g), 0); return `<div class="gra" data-gra="${g}"><p class="note">${GRI && !GRI.d?.[g] ? "" : "Loading the contract’s grievance article…"}</p></div>`; }
+async function graFill(g) {
+  const els = document.querySelectorAll(`[data-gra="${g}"]`); if (!els.length) return;
+  const rows = (GRI && !GRI.d?.[g]) ? [] : (await graGet(g)).d || [];
+  els.forEach(el => { el.innerHTML = rows.length ? rows.map((r,k) => graCard(g, r, k)).join("") + `<p class="note" style="margin:6px 0 0">Picked out of the posted contract automatically, so check it against the signed contract and any side letters or MOUs — the contract controls. Nothing on this website is legal advice.</p>` : graNone(g); });
+}
+function graNone(g) {
+  const old = (GRV?.d?.[g] || []).slice(0, 2), docs = (CON.d?.[g]?.docs||[]).filter(d => d.k==="cba" && !d.gone);
+  if (old.length) return `<p style="margin:0 0 6px">The site couldn’t cut out the whole grievance article, but these pages mention it:</p>${old.map(([u,a,b,p,txt,url]) => `<div style="margin:6px 0;padding:8px 10px;border-left:3px solid var(--acc);background:var(--soft);border-radius:4px;font-size:.88rem"><b>${esc(u)} contract${a&&b?` ${a}–${b}`:""}</b> · <a href="${esc(url)}#page=${p}" target="_blank" rel="noopener">page ${p} ↗</a><br>${esc(txt)}</div>`).join("")}`;
+  if (docs.length) return `<p class="note" style="margin:4px 0">The site couldn’t find the grievance article automatically. Open the contract and search for “grievance”: ${docs.slice(0,4).map(d => `<a href="${esc(d.u)}" target="_blank" rel="noopener">${esc(d.unit||"Contract")} ↗</a>`).join(" · ")}</p>`;
+  return `<p class="note" style="margin:4px 0">No union contract is posted for this district. Ask your council president for a copy, or <a href="#d=${g}">request it</a>.</p>`;
+}
+const GRA_ARB = {binding: "Binding arbitration (the arbitrator’s decision is final)", advisory: "Advisory arbitration (the board can reject the arbitrator’s decision)", yes: "Arbitration (the article doesn’t clearly say whether it is binding)"};
+function graCard(g, [u, a, b, p0, p1, url, f, txt], k) {
+  const id = `gra-${g}-${k}`;
+  const days = (f.days||[]).map(([n, kind, ctx]) => `<li><b>${n} ${kind.startsWith("days") ? "days" : esc(kind)+" days"}</b>${kind.startsWith("days") ? ` <span class="note">(kind of days not stated here)</span>` : ""} — <span style="font-size:.85rem">${esc(ctx)}</span></li>`).join("");
+  return `<div style="margin:8px 0;padding:10px 12px;border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:8px">
+    <b>${esc(u||"Union")} contract${a&&b?` ${a}–${b}`:""}</b> · <a href="${esc(url)}#page=${p0}" target="_blank" rel="noopener">grievance article, page${p1>p0?`s ${p0}–${p1}`:` ${p0}`} ↗</a>
+    <dl style="margin:8px 0 0;font-size:.92rem">
+     <dt><b>What counts as a grievance</b></dt><dd style="margin:2px 0 8px 0">${f.def ? esc(f.def) : `<span class="note">No definition found — read the start of the article.</span>`}</dd>
+     <dt><b>How “days” are counted</b></dt><dd style="margin:2px 0 8px 0">${f.dd ? esc(f.dd) : `<span class="note">Not defined in this article. Check the contract’s definitions section; if it doesn’t say, count calendar days to be safe.</span>`}</dd>
+     <dt><b>Deadlines in the article</b></dt><dd style="margin:2px 0 8px 0">${days ? `<ul class="plain" style="margin:0">${days}</ul>` : `<span class="note">None found — read the full article below.</span>`}</dd>
+     <dt><b>Steps and how it ends</b></dt><dd style="margin:2px 0 4px 0">${f.steps ? `${f.steps} step${f.steps>1?"s":""} or levels named in the article. ` : ""}${GRA_ARB[f.arb] || "No arbitration found in this article."}</dd>
+    </dl>
+    <details style="margin-top:6px"><summary><b>Read the full grievance article</b></summary>
+     <div class="acts" style="margin:6px 0"><input type="search" placeholder="Find a word in this article (e.g. days, arbitration, Step 2)" oninput="graFind('${id}', this.value)" style="flex:1;min-width:12rem"><button class="btn" type="button" onclick="graCopy('${id}', this)">Copy the text</button></div>
+     <div id="${id}" data-raw="${esc(txt)}" style="white-space:pre-wrap;max-height:60vh;overflow:auto;padding:8px 10px;background:var(--soft);border-radius:6px;font-size:.86rem;line-height:1.5">${esc(txt)}</div>
+     <p class="note" style="margin:4px 0 0">Text copied out of the posted PDF; the layout and some letters may be off. Use the page link above for the exact wording.</p>
+    </details></div>`;
+}
+function graFind(id, q) {
+  const el = document.getElementById(id); if (!el) return;
+  const raw = el.dataset.raw; q = q.trim();
+  if (q.length < 2) { el.textContent = raw; return; }
+  el.innerHTML = esc(raw).replace(new RegExp(esc(q).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi"), m => `<mark>${m}</mark>`);
+  el.querySelector("mark")?.scrollIntoView({block: "center"});
+}
+function graCopy(id, btn) { const el = document.getElementById(id); if (el) navigator.clipboard?.writeText(el.dataset.raw).then(() => { if (btn) { btn.textContent = "Copied"; setTimeout(() => btn.textContent = "Copy the text", 1500); } }).catch(()=>{}); }
 function grievHtml(g) {
-  const rows = (GRV?.d?.[g] || []).slice(0, 3);
   return `<div class="sec"><h3>Grievances <small>the contract’s procedure and a tracker</small></h3>
-    ${rows.length ? `<p style="margin:0 0 6px">Where this district’s contracts describe the grievance procedure (picked automatically — open the page to read the full steps and deadlines):</p>${rows.map(([u,a,b,p,txt,url]) => `<div style="margin:6px 0;padding:8px 10px;border-left:3px solid var(--acc);background:var(--soft);border-radius:4px;font-size:.88rem"><b>${esc(u)} contract${a&&b?` ${a}–${b}`:""}</b> · <a href="${esc(url)}#page=${p}" target="_blank" rel="noopener">page ${p} ↗</a><br>${esc(txt)}</div>`).join("")}` : `<p class="note">${GRV ? "No grievance procedure was found in this district’s posted contracts." : "Loading the contract’s grievance language…"}</p>`}
-    <p style="margin:10px 0 6px"><b>Keep every grievance on track.</b> Deadlines in a grievance procedure are strict: miss one and the grievance can be lost.</p>
+    <p style="margin:0 0 6px">This district’s contract language on grievances: what counts, the deadlines, the steps and arbitration.</p>
+    ${graBox(g)}
+<p style="margin:10px 0 6px"><b>Keep every grievance on track.</b> Deadlines in a grievance procedure are strict: miss one and the grievance can be lost.</p>
     <div class="acts" style="margin:0 0 8px"><button class="btn" type="button" onclick="grvCsv('${g}')">Download the grievance tracker (opens in Excel or Google Sheets)</button><button class="btn" type="button" onclick="grvForm('${g}')">Print a grievance form</button></div>
     <ul class="plain"><li>Write down the date the problem happened or when the member learned of it — the clock usually starts then.</li><li>Members have the right to a union representative in an investigatory meeting that could lead to discipline, but they have to ask for one (Weingarten rights).</li><li>If the board breaks labor law rather than the contract (for example, refuses to bargain or retaliates for union activity), the union can file an unfair labor practice charge with the IELRB. The Board can’t remedy conduct more than 6 months before the charge is filed.</li></ul></div>`;
 }

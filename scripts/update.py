@@ -32,7 +32,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from common import load, log, save
-import admin, afr, ocr, board, budget, conferences, dnews, ncss, referenda, foiadue, slim, clauses, contracts, esp, finance, foiafind, ideas, ielrb, know, news, reportcard, salary, staffing
+import admin, afr, ocr, board, grievance, budget, conferences, dnews, ncss, referenda, foiadue, slim, clauses, contracts, esp, finance, foiafind, ideas, ielrb, know, news, reportcard, salary, staffing
 
 def main():
     ap = argparse.ArgumentParser()
@@ -68,7 +68,7 @@ def main():
         ("ebfhist", lambda: reportcard.update_ebf_hist(meta, a.dry_run)),
         ("ielrb", lambda: ielrb.update_ielrb(meta, a.dry_run)),
         ("news", lambda: news.update_news(meta, a.dry_run)),
-        ("clauses", lambda: clauses.update_clauses(meta, a.dry_run) + ideas.update_ideas(meta, a.dry_run) + know.update_know() + esp.update_esp()),   # ideas rebuild with the library
+        ("clauses", lambda: clauses.update_clauses(meta, a.dry_run) + grievance.update_grievance(meta, a.dry_run) + ideas.update_ideas(meta, a.dry_run) + know.update_know() + esp.update_esp()),   # ideas rebuild with the library
         ("ideas", lambda: ideas.update_ideas(meta, a.dry_run)),
         ("board", lambda: board.update_board(meta, a.dry_run, only=ids, workers=a.workers)),
         ("dnews", lambda: dnews.update_dnews(meta, a.dry_run, only=ids)),
