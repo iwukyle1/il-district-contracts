@@ -277,7 +277,8 @@ def coded(by, dist, county, text, out, miss, show):
             if not g:   # a district whose RCDT code is off: match by county, number and kind from its name
                 key = re.sub(r"[^a-z]", "", county.lower())
                 cand = [k for k, v in dist.items() if re.sub(r"[^a-z]", "", (v.get("c") or "").lower()) == key
-                        and _dnum(v.get("n") or "") == num and _kind(v.get("n") or "") == kind]
+                        and _dnum(v.get("n") or "") == num
+                        and ("hs" if re.search(r"high", v.get("n") or "", re.I) else "unit" if re.search(r"\bunit\b|cusd", v.get("n") or "", re.I) else "elem") == kind]
                 g = cand[0] if len(cand) == 1 else None
             if not g and len(heads) < 15: heads.append(line[:90])
             continue
