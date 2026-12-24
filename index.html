@@ -2986,7 +2986,7 @@ function graCard(g, [u, a, b, p0, p1, url, f, txt], k) {
     <b>${esc(u||"Union")} contract${a&&b?` ${a}–${b}`:""}</b> · <a href="${esc(url)}#page=${p0}" target="_blank" rel="noopener">grievance article, page${p1>p0?`s ${p0}–${p1}`:` ${p0}`} ↗</a>
     <dl style="margin:8px 0 0;font-size:.92rem">
      <dt><b>What counts as a grievance</b></dt><dd style="margin:2px 0 8px 0">${f.def ? esc(f.def) : `<span class="note">No definition found — read the start of the article.</span>`}</dd>
-     <dt><b>How “days” are counted</b></dt><dd style="margin:2px 0 8px 0">${graDays(f)}</dd>
+     <dt><b>How “days” are counted</b></dt><dd style="margin:2px 0 8px 0">${graDays(f, url)}</dd>
      <dt><b>Deadlines in the article</b></dt><dd style="margin:2px 0 8px 0">${days ? `<ul class="plain" style="margin:0">${days}</ul>` : `<span class="note">None found — read the full article below.</span>`}</dd>
      <dt><b>Steps and how it ends</b></dt><dd style="margin:2px 0 4px 0">${f.steps ? `${f.steps} step${f.steps>1?"s":""} or levels named in the article. ` : ""}${GRA_ARB[f.arb] || "No arbitration found in this article."}</dd>
     </dl>
@@ -2996,8 +2996,8 @@ function graCard(g, [u, a, b, p0, p1, url, f, txt], k) {
      <p class="note" style="margin:4px 0 0">Text copied out of the posted PDF; the layout and some letters may be off. Use the page link above for the exact wording.</p>
     </details></div>`;
 }
-function graDays(f) {
-  if (f.dd) return esc(f.dd);
+function graDays(f, url) {
+  if (f.dd) return esc(f.dd) + (f.dp ? ` <span class="note">(from the contract’s definitions, <a href="${esc(url)}#page=${f.dp}" target="_blank" rel="noopener">page ${f.dp} ↗</a>)</span>` : "");
   const ds = f.days || [], kinds = [...new Set(ds.filter(d => !d[1].startsWith("days")).map(d => d[1]))], plain = ds.filter(d => d[1].startsWith("days")).length;
   if (!kinds.length) return `<span class="note">The article doesn’t say what kind of days its deadlines use. Check the contract’s definitions section; if it doesn’t say, count calendar days to be safe.</span>`;
   const list = kinds.map(k => esc(k) + " days").join(" and ");

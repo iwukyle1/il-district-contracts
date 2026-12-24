@@ -63,6 +63,23 @@ def _article(t):
     return best[1], best[2]
 
 
+DDEF = [
+    re.compile(r"(?:the\s+(?:term|word)\s+)?[“\"'](?:work\s*|school\s+|business\s+|calendar\s+)?days?[”\"'](?:\s*,?\s*as\s+used\s+(?:in|throughout)\s+(?:this|the)\s+(?:Article|Agreement|Section|procedure)\s*,?)?\s*(?:shall\s+mean|means|mean|shall\s+be\s+(?:defined|interpreted|construed|understood)\s+(?:as|to\s+mean)|is\s+defined\s+as|shall\s+refer\s+to|refers?\s+to)[^.]{3,300}\.", re.I),
+    re.compile(r"the\s+(?:term|word)\s+days?\s*(?:,?\s*as\s+used\s+(?:in|throughout)\s+(?:this|the)\s+(?:Article|Agreement|Section|procedure)\s*,?)?\s*(?:shall\s+mean|means|refers?\s+to|shall\s+refer\s+to)[^.]{3,300}\.", re.I),
+    re.compile(r"(?:all\s+)?references?\s+to\s+[“\"']?days?[”\"']?[^.]{0,250}\b(?:calendar|working|work|school|business|student\s+attendance)\s+days?[^.]{0,120}\.", re.I),
+    re.compile(r"[^.]{0,80}\b(?:time\s+limits?|days)\s+(?:in|under|specified\s+in|set\s+forth\s+in|referred\s+to\s+in)\s+this\s+(?:Article|section|procedure|Agreement)[^.]{0,60}\b(?:shall\s+be|are|mean|means|refer\s+to|shall\s+refer\s+to)\b[^.]{0,30}\b(?:calendar|working|work|school|business)\s+days[^.]{0,160}\.", re.I),
+    re.compile(r"[^.]{0,80}\b(?:all\s+)?(?:time\s+limits|days)\b[^.]{0,40}\b(?:refer\s+to|shall\s+be|are|mean)\s+(?:calendar|working|school|business)\s+days[^.]{0,160}\.", re.I),
+]
+
+
+def _daysdef(flat):
+    for rx in DDEF:
+        m = rx.search(flat)
+        if m and not re.search(r"\b(sick|personal|vacation|leave|bereavement|holiday)\s+days?\W{0,3}(shall\s+mean|means)", m.group(0), re.I):
+            return m
+    return None
+
+
 def _num(a, b, c):
     if c: return int(c)
     if a: return int(a)
@@ -72,11 +89,12 @@ def _num(a, b, c):
 def _facts(seg):
     flat = re.sub(r"\s+", " ", seg.replace("\f", " "))
     df = None
-    m = re.search(r"(?:\b(?:A|An|The\s+term|The\s+word)\s+)?[“\"]?grievance[”\"]?\W{1,4}(?:shall\s+)?(?:mean|be\s+defined\s+as|is\s+defined\s+as|shall\s+consist\s+of|is\s+a|is\s+any)[^.]{10,420}\.", flat, re.I) \
+    m = re.search(r"(?:\b(?:A|An|The\s+(?:term|word))\s+)?[“\"]?grievance[”\"]?(?:\s*[,(][^.]{0,60}?[,)])?[^.;:]{0,70}?\b(?:means|shall\s+mean|shall\s+be\s+(?:considered|defined\s+as|any)|is\s+defined\s+as|is\s+an?|is\s+any|refers\s+to|shall\s+consist\s+of)\b[^.]{10,420}\.", flat, re.I) \
         or re.search(r"(?:Any|A)\s+(?:claim|complaint|dispute|alleg)[^.]{10,420}?shall\s+(?:be\s+(?:considered\s+)?a|constitute\s+a)\s+grievance[^.]{0,120}\.", flat, re.I)
-    if m: df = m.group(0).strip()
-    dd = re.search(r"(?:the\s+term\s+)?[“\"]?days?[”\"]?\s+(?:shall\s+mean|means|shall\s+be\s+defined\s+as|is\s+defined\s+as|shall\s+refer\s+to)[^.]{5,300}\.", flat, re.I) \
-        or re.search(r"[^.]{0,80}\b(?:all\s+)?(?:time\s+limits|days)\b[^.]{0,40}\b(?:refer\s+to|shall\s+be|are|mean)\s+(?:calendar|working|school|business)\s+days[^.]{0,160}\.", flat, re.I)
+    if m:
+        df = m.group(0).strip()
+        if df[:1].islower(): df = df[0].upper() + df[1:]
+    dd = _daysdef(flat)
     days, seen = [], set()
     for d in DAYS.finditer(flat):
         n = _num(d.group(1), d.group(2), d.group(3))
@@ -93,10 +111,17 @@ def _facts(seg):
     steps = {re.sub(r"\W", "", s.lower()) for s in re.findall(r"\b(?:step|level|stage)\s*(\d|one|two|three|four|five|I{1,3}|IV|V)\b", flat, re.I)}
     norm = {"1": 1, "one": 1, "i": 1, "2": 2, "two": 2, "ii": 2, "3": 3, "three": 3, "iii": 3, "4": 4, "four": 4, "iv": 4, "5": 5, "five": 5, "v": 5}
     st = max([norm.get(s, 0) for s in steps] or [0])
+    ords = {"first": 1, "second": 2, "third": 3, "fourth": 4, "fifth": 5}
+    for o in re.findall(r"\b(first|second|third|fourth|fifth)\s+(?:step|level|stage)\b", flat, re.I): st = max(st, ords[o.lower()])
+    for n in re.findall(r"\b(?:step|level|stage)\s+(?:no\.?|number|#)\s*(\d)\b", flat, re.I): st = max(st, int(n))
+    lets = re.findall(r"\b(?:Step|STEP|Level|LEVEL)\s+([A-E])\b", flat)
+    if lets: st = max(st, max(ord(x) - 64 for x in lets))
     arb = "binding" if re.search(r"(final\s+and\s+)?binding[^.]{0,60}arbitrat|arbitrat[^.]{0,200}(final\s+and\s+binding|shall\s+be\s+binding|binding\s+on)", flat, re.I) \
         else ("advisory" if re.search(r"advisory\s+arbitrat|arbitrat[^.]{0,120}advisory", flat, re.I)
               else ("yes" if re.search(r"arbitrat", flat, re.I) else ""))
-    return {"def": df[:600] if df else "", "dd": dd.group(0).strip()[:400] if dd else "", "days": days, "steps": st, "arb": arb}
+    ddt = dd.group(0).strip()[:400] if dd else ""
+    if ddt[:1].islower(): ddt = ddt[0].upper() + ddt[1:]
+    return {"def": df[:600] if df else "", "dd": ddt, "days": days, "steps": st, "arb": arb}
 
 
 def _clean(seg, page0):
@@ -129,7 +154,17 @@ def update_grievance(meta=None, dry=False):
             i, j = a
             p0, p1 = t.count("\f", 0, i) + 1, t.count("\f", 0, j) + 1
             y = d.get("y") or [None, None]
-            out.setdefault(g, []).append([d.get("unit") or "", y[0], y[1], p0, p1, d["u"], _facts(t[i:j]), _clean(t[i:j], p0)])
+            f = _facts(t[i:j])
+            if not f["dd"]:                          # "days" is often defined once, at the front of the contract
+                tf = t.replace("\f", " ").replace("\n", " ")
+                dm = _daysdef(tf)
+                if dm and not re.search(r"definition|grievance|time\s+limit", tf[max(0, dm.start() - 700):dm.start()], re.I): dm = None
+                if dm and re.search(r"hours|leave|absence", dm.group(0), re.I): dm = None
+                if dm:
+                    f["dd"] = re.sub(r"\s+", " ", dm.group(0)).strip()[:400]
+                    f["dd"] = f["dd"][:1].upper() + f["dd"][1:]
+                    f["dp"] = t[:dm.start()].count("\f") + 1   # same length after the replace, so the offset holds
+            out.setdefault(g, []).append([d.get("unit") or "", y[0], y[1], p0, p1, d["u"], f, _clean(t[i:j], p0)])
             n_found += 1
     made = dt.date.today().isoformat()
     if not dry:
