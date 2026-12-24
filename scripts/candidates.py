@@ -178,6 +178,17 @@ def _name_from(line):
     return s
 
 
+def _title(s):
+    keep = {"II", "III", "IV", "JR", "SR"}
+    def w(x):
+        u = x.upper().strip(".,")
+        if u in ("II", "III", "IV"): return x.upper()
+        if u in ("JR", "SR"): return x.capitalize()
+        return re.sub(r"(^|[-'(\"“])([a-z])", lambda m: m.group(1) + m.group(2).upper(), x.lower())
+    t = " ".join(w(x) for x in s.split())
+    return re.sub(r"\bMc([a-z])", lambda m: "Mc" + m.group(1).upper(), t)
+
+
 def generic(by, dist, county, text, out, miss, show):
     g, term, n, heads = None, 4, 0, []
     for raw in text.splitlines():
@@ -198,8 +209,12 @@ def generic(by, dist, county, text, out, miss, show):
             if re.search(r"vote for", line, re.I) and not re.search(r"unexpired", line, re.I): term = 4
             continue
         if g is None: continue
+        if re.match(r"^(objection|petition)\s+(sustained|overruled|denied|granted|withdrawn)", line, re.I) and out.get(g):
+            out[g][-1][3] = "removed from ballot" if re.search(r"sustained|granted", line, re.I) else "objection overruled"
+            continue
         name = _name_from(line)
-        if not name: continue
+        if not name or re.match(r"^(objection|petition|withdrawn|removed)\b", name, re.I): continue
+        if name.isupper(): name = _title(name)
         st = "withdrew" if re.search(r"withdr", line, re.I) else ("removed from ballot" if re.search(r"removed|stricken|disqualif", line, re.I) else
              ("objection filed" if re.search(r"objection|challeng", line, re.I) else ""))
         out.setdefault(g, []).append([name, "", term, st]); n += 1

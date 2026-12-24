@@ -1474,12 +1474,15 @@ function candHtml(g, c) {
   if (!c?.election) return "";
   if (!rows?.length) {
     const cty = (D[g]?.c||"").toLowerCase(), covered = cty === "cook" || cty === "dupage";
-    return covered ? `<p class="note" style="margin:4px 0 8px">No school board candidates for this district are on the county clerk’s list for ${dt(c.election)}.</p>` : "";
+    const norm = x => (x||"").toLowerCase().replace(/[^a-z]/g, ""), have = Object.keys(c.src||{}).some(k => norm(k) === cty.replace(/[^a-z]/g, ""));
+    return covered || have ? `<p class="note" style="margin:4px 0 8px">No school board candidates for this district are on the county clerk’s list for ${dt(c.election)}.</p>`
+      : `<p class="note" style="margin:4px 0 8px">The site doesn’t have ${esc(D[g].c)} County’s candidate list yet. The county clerk has the list of who filed.</p>`;
   }
   const dn = D[g].n.replace(/(Community |Consolidated |Unit |Elementary |Township )/g, "").replace(/School District/, "SD"), q = s => encodeURIComponent(s);
   const one = ([n, town, term, st]) => `<li style="margin:4px 0"><b>${esc(n)}</b>${town ? ` <span class="note">${esc(town)}</span>` : ""}${term === 2 ? ` <span class="note">· 2-year unexpired term</span>` : ""}${term === 6 ? ` <span class="note">· 6-year term</span>` : ""}${st ? ` <span class="note" style="color:var(--warn,#a15c00)">· ${esc(st)}</span>` : ""}
      <br><span style="font-size:.85rem">Background: <a href="https://news.google.com/search?q=${q(`"${n.replace(/\s*\(.*?\)|'[^']*'|"[^"]*"/g,"").replace(/\s+/g," ").trim()}" ${dn}`)}" target="_blank" rel="noopener">news ↗</a> · <a href="https://illinoissunshine.org/search/?term=${q(n.replace(/\s*\(.*?\)|'[^']*'|"[^"]*"/g,"").replace(/\s+/g," ").trim())}" target="_blank" rel="noopener">campaign money ↗</a></span></li>`;
-  const src = Object.entries(c.src||{}).map(([k,u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(k)} County Clerk ↗</a>`).join(" · ");
+  const norm = x => (x||"").toLowerCase().replace(/[^a-z]/g, ""), mine = Object.entries(c.src||{}).filter(([k]) => norm(k) === norm(D[g].c));
+  const src = (mine.length ? mine : Object.entries(c.src||{})).map(([k,u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(k)} County Clerk ↗</a>`).join(" · ");
   return `<div style="margin:4px 0 10px;padding:8px 12px;border:1px solid var(--line);border-radius:8px">
     <b>Who filed to run (${rows.length})</b> <span class="note">for ${dt(c.election)}</span>
     <ul class="plain" style="margin:4px 0">${rows.map(one).join("")}</ul>
