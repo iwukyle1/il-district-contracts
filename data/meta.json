@@ -2,6 +2,15 @@
  "afr_found": 91,
  "board": "2026-12-24",
  "changes": [
+  "2026-12-25 Support staff pay: hourly rates for 67 districts",
+  "2026-12-25 Know your contract: summaries for 225 districts",
+  "2026-12-25 Ideas to bargain for: 229 districts, 8661 gaps found, 28 ideas",
+  "2026-12-25 Grievance articles: found in 304 of 380 contracts (196 districts)",
+  "2026-12-25 Contract language library: 380 contracts, 26 topics",
+  "2026-12-24 Health insurance terms: found in 191 districts' contracts",
+  "2026-12-24 Salary schedules: read 1 new district(s); 154 in all",
+  "2026-12-24 Contracts: 4 new, 0 updated, 0 no longer posted",
+  "2026-12-24 Contracts: checked 1 districts; 326 have a contract on file (2454 documents)",
   "2026-12-24 Candidates: 284 districts (Cook: 587 rows; DuPage: 162 rows; Lake: 138; Kane: 56; St Clair: 114; LaSalle: 94)",
   "2026-12-24 Candidates: 285 districts (Cook: 587 rows; DuPage: 162 rows; Lake: 138; Kane: 56; St Clair: 114; LaSalle: 96)",
   "2026-12-24 Candidates: 284 districts (Cook: 587 rows; DuPage: 162 rows; Lake: 138; Kane: 56; St Clair: 114; LaSalle: 93)",
@@ -72,21 +81,12 @@
   "2026-12-22 OCR: read 27 contract(s); pay tables found in 0",
   "2026-12-21 Salary schedules: read 2 new district(s); 108 in all",
   "2026-12-21 Contracts: 117 new, 1 updated, 20 no longer posted",
-  "2026-12-21 Contracts: checked 3 districts; 321 have a contract on file (2429 documents)",
-  "2026-12-21 Annual Financial Reports: 91 districts post one; figures read from 53",
-  "2026-12-21 Contracts: 111 new, 1 updated, 15 no longer posted",
-  "2026-12-21 Contracts: checked 1 districts; 321 have a contract on file (2428 documents)",
-  "2026-12-21 Contracts: 109 new, 1 updated, 15 no longer posted",
-  "2026-12-21 Contracts: checked 2 districts; 321 have a contract on file (2425 documents)",
-  "2026-12-21 District news: searched 16 districts, 161 new headlines; 208 districts have recent bargaining-related news",
-  "2026-12-21 Board watch: 163 of 850 districts with recent agendas, 716 flagged items (244s)",
-  "2026-12-21 Annual Financial Reports: 90 districts post one; figures read from 53",
-  "2026-12-21 Support staff pay (ISBE study): 356 districts, years 2027, 2026, 2025"
+  "2026-12-21 Contracts: checked 3 districts; 321 have a contract on file (2429 documents)"
  ],
  "clauses": "2026-12-24",
- "contracts_checked": "2026-12-23",
- "contracts_found": 2450,
- "districts_with_contracts": 325,
+ "contracts_checked": "2026-12-24",
+ "contracts_found": 2454,
+ "districts_with_contracts": 326,
  "dnews": "2026-12-24",
  "ebf_fy": 2027,
  "errors": [],
@@ -101,7 +101,7 @@
   "2025",
   "2026"
  ],
- "ideas": "2026-12-24",
+ "ideas": "2026-12-25",
  "news_checked": 0,
  "rc_columns": {
   "adminp": "% General Admin (sheet: Finance)",
@@ -162,6 +162,6 @@
   "sheet": "PositionCode-EmployerWorkingLoc",
   "wide": {}
  },
- "updated": "2026-12-24T20:34:01Z",
+ "updated": "2026-12-25T00:00:35Z",
  "websites": 794
 }
