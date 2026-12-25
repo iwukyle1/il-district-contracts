@@ -1,7 +1,11 @@
 {
  "afr_found": 91,
- "board": "2026-12-24",
+ "board": "2026-12-25",
  "changes": [
+  "2026-12-25 Candidates: 284 districts (Cook: 587 rows; DuPage: 162 rows; Lake: 138; Kane: 56; St Clair: 114; LaSalle: 94)",
+  "2026-12-25 District news: searched 357 districts, 303 new headlines; 217 districts have recent bargaining-related news",
+  "2026-12-25 Board watch: 163 of 850 districts with recent agendas, 725 flagged items (283s)",
+  "2026-12-25 Annual Financial Reports: 91 districts post one; figures read from 53",
   "2026-12-25 Support staff pay: hourly rates for 67 districts",
   "2026-12-25 Know your contract: summaries for 225 districts",
   "2026-12-25 Ideas to bargain for: 229 districts, 8661 gaps found, 28 ideas",
@@ -77,17 +81,13 @@
   "2026-12-22 OCR: read 60 contract(s); pay tables found in 26",
   "2026-12-22 Salary schedules: read 20 new district(s); 129 in all",
   "2026-12-22 OCR: read 60 contract(s); pay tables found in 22",
-  "2026-12-22 Salary schedules: read 3 new district(s); 111 in all",
-  "2026-12-22 OCR: read 27 contract(s); pay tables found in 0",
-  "2026-12-21 Salary schedules: read 2 new district(s); 108 in all",
-  "2026-12-21 Contracts: 117 new, 1 updated, 20 no longer posted",
-  "2026-12-21 Contracts: checked 3 districts; 321 have a contract on file (2429 documents)"
+  "2026-12-22 Salary schedules: read 3 new district(s); 111 in all"
  ],
  "clauses": "2026-12-24",
  "contracts_checked": "2026-12-24",
  "contracts_found": 2454,
  "districts_with_contracts": 326,
- "dnews": "2026-12-24",
+ "dnews": "2026-12-25",
  "ebf_fy": 2027,
  "errors": [],
  "finance_year": 2026,
@@ -162,6 +162,6 @@
   "sheet": "PositionCode-EmployerWorkingLoc",
   "wide": {}
  },
- "updated": "2026-12-25T00:00:35Z",
+ "updated": "2026-12-25T10:24:44Z",
  "websites": 794
 }
