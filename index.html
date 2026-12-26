@@ -4570,7 +4570,7 @@ function flyerRows(g, o, es) {
     return null; })();
   if (insPlansList) rows.push([L.ins, insPlansList]); else
 rows.push([L.ins, fam != null || sin != null ? [sin != null ? `${es ? "la junta paga" : "board pays"} ${fmt(sin, 0)}% ${es ? "individual" : "single"}` : "", fam != null ? `${fmt(fam, 0)}% ${es ? "familiar" : "family"}` : "", cf ? `${es ? "familia desde" : "family from"} ${m$(cf.employee)}/${es ? "mes" : "mo"}` : ""].filter(Boolean).join(", ") : (f.insurance || NF)]);
-  [["sick", L.sick], ["personal", L.personal], ["bereave", L.bereave], ["day", L.day]].forEach(([k2, l]) => rows.push([l, f[k2] || NF, det[k2]]));
+  [["sick", L.sick], ["personal", L.personal], ["bereave", L.bereave]].forEach(([k2, l]) => rows.push([l, f[k2] || NF, det[k2]]));
   if (tch) rows.push([L.prep, f.prep || NF]);
   let gv = f.grievance;
   if (!gv) { const gr = (GRA[g]?.d || []).find(r => r[5] === o.url) || (GRA[g]?.d || []).find(r => unitKey(r[0]) === unitKey(o.unit));
