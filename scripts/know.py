@@ -136,6 +136,14 @@ def build():
                 if t in rec and rec[t][0]: continue
                 f, fq = fact(t, txt); q = fq or sentence(txt, RULES.get(t, (t,))[0])
                 if t not in rec or (f and not rec[t][0]): rec[t] = [f, pg, q[:240]]
+    import csv   # lines checked by hand win over what was read automatically
+    mp = DATA / "know_manual.csv"
+    if mp.exists():
+        for r in csv.reader(l for l in mp.read_text().splitlines() if l.strip() and not l.startswith("#")):
+            if len(r) < 6: continue
+            g, url, t, f, pg, q = r[:6]
+            for key, rec in per.get(g, {}).items():
+                if key[3] == url: rec[t] = [f, int(pg) if pg.isdigit() else pg, q[:240]]
     out_dir = DATA / "know"; out_dir.mkdir(exist_ok=True)
     for p in out_dir.glob("*.json"): p.unlink()
     for g, cons in per.items():
