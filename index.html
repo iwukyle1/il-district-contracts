@@ -772,6 +772,7 @@ async function boot() {
   const my = myGet();   // open the saved "my district" on a fresh visit to the home page
   if (!sel.length && my && D[my] && !sessionStorage.getItem("sawHome")) { sel = [my]; history.replaceState(null,"","#d="+my); }
   try { sessionStorage.setItem("sawHome", "1"); } catch (e) {}
+  if (sel.length === 1) setTimeout(() => grpAsk(sel[0]), 800);   // a link to one district: ask which contract unless already picked
   document.getElementById("rightsAll").innerHTML = rightsCards();
   document.getElementById("leadAll").innerHTML = leadersHtml();
   flwBadge();
@@ -861,21 +862,24 @@ function grpSet(g, u) { GRP[g] = u; try { localStorage.setItem("grp", JSON.strin
   const y = scrollY; render(); scrollTo(0, y); }
 async function grpAsk(g, force) {
   if (!(g in KNOW)) KNOW[g] = await j(`data/know/${g}.json`, null);
+  if (!CON.d?.[g]) { for (let i = 0; i < 20 && !CON.d?.[g] && !LATE; i++) await new Promise(r => setTimeout(r, 500)); }   // wait for the contract list on a slow first load
   const us = bsvUnits(g); if (us.length <= 1) { if (us.length === 1 && !cgOf(g)) GRP[g] = us[0]; return; }
   if (cgOf(g) && !force) return;
+  const cur = cgOf(g), yrs = u => { const o = flyerOpts(g).filter(x => sameGrp(x.unit, u)).sort((a, b) => (b.b || 0) - (a.b || 0))[0];
+    return o && o.a && o.b ? `${o.a}–${o.b} contract` : o && o.b ? `contract through ${o.b}` : "contract"; };
   let d = document.getElementById("grpdlg");
   if (!d) { d = document.createElement("dialog"); d.id = "grpdlg"; d.style.cssText = "max-width:520px;width:92vw;border:1px solid var(--line);border-radius:12px;padding:16px 18px;background:var(--card);color:var(--ink)";
     d.addEventListener("click", e => { if (e.target === d) d.close(); }); document.body.appendChild(d); }
   d.innerHTML = `<h3 style="margin:0 0 4px">Which contract do you want to look up?</h3>
     <p class="note" style="margin:0 0 10px">${esc(D[g].n)} has a separate union contract for each group. Pick yours, and the page shows that contract first: its rules, flyer, survey and what to bargain for.</p>
-    <div style="display:flex;flex-direction:column;gap:8px">${us.map((u, i) => `<button type="button" class="btn" style="text-align:left;padding:10px 12px" onclick="document.getElementById('grpdlg').close();grpSet('${g}',bsvUnits('${g}')[${i}])"><b>${esc(bsvLab(u))}</b></button>`).join("")}
+    <div style="display:flex;flex-direction:column;gap:8px">${us.map((u, i) => `<button type="button" class="btn" style="text-align:left;padding:10px 12px" onclick="document.getElementById('grpdlg').close();grpSet('${g}',bsvUnits('${g}')[${i}])"><b>${esc(bsvLab(u))}</b> <small style="color:var(--mute)">${esc(yrs(u))}${sameGrp(u, cur) ? " · your last choice" : ""}</small></button>`).join("")}
     <button type="button" class="btn" style="text-align:left;padding:10px 12px" onclick="document.getElementById('grpdlg').close();grpSet('${g}','')">All groups</button></div>`;
-  d.showModal();
+  d.showModal(); d.querySelector("button")?.focus();
 }
 function grpBar(g) { const us = (g in KNOW) ? bsvUnits(g) : []; if (us.length <= 1) return "";
   const u = cgOf(g);
   return `<p style="margin:6px 0 8px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--soft)">Contract: <b>${u ? esc(bsvLab(u)) : "all groups"}</b> · <a href="#" onclick="grpAsk('${g}',true);return false">${u ? "change" : "pick your group"}</a></p>`; }
-function add(g, quiet) { if (!sel.includes(g)) sel.push(g); if(!quiet){ q.value=""; sug.hidden=true; q.focus(); } sync(); if (!quiet) setTimeout(() => grpAsk(g), 300); }
+function add(g, quiet) { if (!sel.includes(g)) sel.push(g); if(!quiet){ q.value=""; sug.hidden=true; q.focus(); } sync(); if (!quiet) setTimeout(() => grpAsk(g, true), 300); }
 function remove(g) { sel = sel.filter(x=>x!==g); sync(); }
 function sync() { history.replaceState(null,"",sel.length?"#d="+sel.join(","):location.pathname+location.search); render(); }
 function fromHash() { const m = location.hash.match(/d=([\w,]+)/); sel = m ? m[1].split(",").filter(g=>D[g]) : []; }
