@@ -1001,7 +1001,7 @@ function card(g) {
       ${w?`<a class="btn" href="${esc(w)}" target="_blank" rel="noopener">District website ↗</a>`:""}
       <button class="btn" type="button" onclick="foiaOpen('${g}')">Request missing records (FOIA)</button>
       <button class="btn" type="button" onclick="factSheet('${g}')">Bargaining packet (print or save as PDF)</button>
-      <button class="btn" type="button" onclick="flyer('${g}','en')">Break-room flyer</button> <button class="btn" type="button" onclick="flyer('${g}','es')">Volante en español</button>
+      <button class="btn" type="button" onclick="flyerPick('${g}','en')">Break-room flyer</button> <button class="btn" type="button" onclick="flyerPick('${g}','es')">Volante en español</button>
       <a class="btn" href="${esc(boardUrl(g))}" target="_blank" rel="noopener">School board agendas ↗</a>${myBtn(g)}</div>
     </header>
     ${glanceHtml(g)}
@@ -4087,10 +4087,26 @@ function siteFlyer(lang) {
    </body></html>`);
   w.document.close();
 }
-async function flyer(g, lang) {
+// Break-room flyer: members first choose which contract (teachers, support staff/PSRPs, custodial ...) it is for.
+const UNIT_ES = {"Teachers": "Maestros", "Support staff": "Personal de apoyo (PSRP)", "Paraprofessionals": "Paraprofesionales", "Custodial & maintenance": "Custodia y mantenimiento", "Secretarial & clerical": "Secretarias y oficina", "Food service": "Servicio de comida", "Transportation": "Transporte", "Nurses": "Enfermeras", "Other / not sure": "Otro"};
+async function flyerPick(g, lang) {
+  const es = lang === "es";
+  if (!(g in KNOW)) KNOW[g] = await j(`data/know/${g}.json`, null);
+  const cs = KNOW[g]?.c || [];
+  if (cs.length <= 1) return flyer(g, lang, 0);
+  let d = document.getElementById("flydlg");
+  if (!d) { d = document.createElement("dialog"); d.id = "flydlg"; d.style.cssText = "max-width:520px;width:92vw;border:1px solid var(--line);border-radius:12px;padding:16px 18px;background:var(--card);color:var(--ink)"; document.body.appendChild(d);
+    d.addEventListener("click", e => { if (e.target === d) d.close(); }); }
+  const lab = u => es ? (UNIT_ES[u] || u) : (u === "Support staff" ? "Support staff (PSRPs)" : u);
+  d.innerHTML = `<div style="display:flex;justify-content:space-between;gap:8px;align-items:start"><h3 style="margin:0">${es ? "¿Para qué contrato es el volante?" : "Which contract is this flyer for?"}</h3><button class="btn" type="button" onclick="document.getElementById('flydlg').close()" aria-label="Close">✕</button></div>
+    <p class="note" style="margin:6px 0 10px">${esc(D[g]?.n || "")} — ${es ? "cada grupo tiene su propio contrato con sus propias reglas." : "each group has its own contract with its own rules."}</p>
+    <div style="display:flex;flex-direction:column;gap:8px">${cs.map((c, i) => `<button type="button" class="btn" style="text-align:left;padding:10px 12px" onclick="document.getElementById('flydlg').close();flyer('${g}','${lang}',${i})"><b>${esc(lab(c[0]))}</b>${c[1] && c[2] ? ` · ${c[1]}–${c[2]}` : ""} <small class="note">· ${(c[4]||[]).filter(t => t[1]).length} ${es ? "reglas" : "rules found"}</small></button>`).join("")}</div>`;
+  d.showModal();
+}
+async function flyer(g, lang, idx) {
   const es = lang === "es", url = `${location.origin}${location.pathname}#d=${g}`;
   if (!(g in KNOW)) KNOW[g] = await j(`data/know/${g}.json`, null);
-  const k = KNOW[g], c = k?.c?.find(x => x[0] === "Teachers") || k?.c?.[0];
+  const k = KNOW[g], c = (idx != null ? k?.c?.[idx] : null) || k?.c?.find(x => x[0] === "Teachers") || k?.c?.[0];
   const ES = {sick: "Días de enfermedad", personal: "Días personales", bereave: "Licencia por duelo", parental: "Licencia parental", bank: "Banco de días de enfermedad", prep: "Tiempo de planificación", day: "Jornada de trabajo", class: "Tamaño de las clases", grievance: "Plazo para una queja formal", coverage: "Pago por cubrir clases"};
   const facts = (c?.[4] || []).filter(t => t[1] && t[0] in ES).sort((a, b) => KNOW_ORDER.indexOf(a[0]) - KNOW_ORDER.indexOf(b[0])).slice(0, 7)
     .map(t => `<li><b>${esc(es ? ES[t[0]] : (k.names?.[t[0]] || t[0]))}:</b> ${esc(t[1])}</li>`).join("");
@@ -4102,7 +4118,7 @@ async function flyer(g, lang) {
    <style>body{font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:7.5in;margin:.3in auto;color:#111}h1{font-size:30px;margin:0 0 4px}h2{font-size:19px;margin:16px 0 4px;border-bottom:2px solid #111}ul{margin:4px 0;padding-left:1.2em}li{margin:3px 0}.box{border:3px solid #7a1f1f;border-radius:10px;padding:10px 14px;margin:12px 0}.q{display:flex;gap:16px;align-items:center;margin-top:14px}#qr img,#qr canvas{width:150px;height:150px}.u{font-size:12px;word-break:break-all;color:#444}@page{margin:.4in}@media print{.np{display:none}}</style></head><body>
    <p class="np"><button onclick="print()">Print</button></p>
    <h1>${T.h}</h1><p style="margin:0;font-size:18px"><b>${esc(D[g].n)}</b></p>${council}
-   ${facts ? `<h2>${T.k}${c ? ` <small>(${esc(c[0])}${c[1] && c[2] ? ` ${c[1]}–${c[2]}` : ""})</small>` : ""}</h2><ul>${facts}</ul>` : ""}
+   ${facts ? `<h2>${T.k}${c ? ` <small>(${esc(es ? (UNIT_ES[c[0]] || c[0]) : (c[0] === "Support staff" ? "Support staff (PSRPs)" : c[0]))}${c[1] && c[2] ? ` ${c[1]}–${c[2]}` : ""})</small>` : ""}</h2><ul>${facts}</ul>` : ""}
    <div class="box"><b>${T.w}</b><br>${T.wt}</div>
    <h2>${T.j}</h2><p>${T.jt}</p><p><b>${T.n}</b></p>
    <div class="q"><div id="qr"></div><div><b>${T.q}</b><div class="u">${esc(url)}</div></div></div>
