@@ -755,6 +755,7 @@ async function lateLoad() {
     j("data/ebf_hist.json",{y:{}}), j("data/ielrb.json",{d:{}}), j("data/news.json",{d:{}}),
     j("data/budget.json",{b:{},a:{}}), j("data/afr.json",{d:{}}), j("data/tss.json",{d:{},med:{}})]);
   CONF = await j("data/conferences.json", {c:{}, d:{}});
+  GEO = await j("data/geo.json", {d:{}});
   REFD = await j("data/referenda.json", {d:{}});
   NCSS = await j("data/ncss.json", {d:{}});
   await bwLoad(); await dnLoad(); weekRun();
@@ -1978,7 +1979,33 @@ function feed() {
 // Same type of district (elementary / high school / unit), closest in enrollment, property wealth, low-income share and
 // state funding tier, same county first. Illinois public-sector interest arbitration weighs pay in comparable
 // communities, ability to pay and the cost of living; the IELRA (115 ILCS 5/12) lists no factors outside Chicago, so neutrals use these by custom.
-function peers(g, n=10) { const m = (MYP[g]||[]).filter(x => D[x] && x !== g); return m.length ? (n < 10 ? m.slice(0, n) : m) : peersAuto(g, n); }
+// Three ready-made comparison groups the user can switch between, plus their own list:
+// "auto" = most similar districts (the default), "local" = nearest districts of the same type, "conf" = athletic conference.
+let PMODE = {}; try { PMODE = JSON.parse(localStorage.getItem("peerMode") || "{}"); } catch(e) {}
+function peerModeOf(g) { const m = PMODE[g] || "auto"; return m === "conf" && !confMates(g).length ? "auto" : m; }
+function peerModeSet(g, m) { if (m === "auto") delete PMODE[g]; else PMODE[g] = m; try { localStorage.setItem("peerMode", JSON.stringify(PMODE)); } catch(e) {}
+  if (MYP[g]?.length) { delete MYP[g]; try { localStorage.setItem("myPeers", JSON.stringify(MYP)); } catch(e) {} }
+  render(); setTimeout(() => { const el = document.getElementById(`s-${g}-peers`); if (el) { secToggle(el, true); el.scrollIntoView({block:"start"}); } }, 60); }
+function peersLocal(g, n=10) {
+  const me = GEO.d?.[g], b = D[g]; if (!me || !b) return [];
+  const km = ([la, lo]) => Math.hypot((la - me[0]) * 111, (lo - me[1]) * 111 * Math.cos(me[0] * Math.PI / 180));
+  return Object.keys(D).filter(x => x !== g && D[x].t === b.t && GEO.d?.[x]).sort((x, y) => km(GEO.d[x]) - km(GEO.d[y])).slice(0, n);
+}
+function peerKm(g, x) { const a = GEO.d?.[g], c = GEO.d?.[x]; return a && c ? Math.hypot((c[0]-a[0])*111, (c[1]-a[1])*111*Math.cos(a[0]*Math.PI/180)) : null; }
+function peers(g, n=10) { const m = (MYP[g]||[]).filter(x => D[x] && x !== g); if (m.length) return n < 10 ? m.slice(0, n) : m;
+  const mode = peerModeOf(g);
+  if (mode === "local") { const l = peersLocal(g, n); if (l.length) return l; }
+  if (mode === "conf") { const c = confMates(g); if (c.length) return n < 10 ? c.slice(0, n) : c; }
+  return peersAuto(g, n); }
+function peerModeBar(g) {
+  const own = !!MYP[g]?.length, mode = own ? "own" : peerModeOf(g), hasConf = confMates(g).length > 0, hasGeo = !!GEO.d?.[g];
+  const b = (k, t, on) => `<button type="button" class="btn" aria-pressed="${mode===k}" style="${mode===k?"background:var(--ink);color:var(--card)":""}" ${on===false?"disabled":""} onclick="peerModeSet('${g}','${k}')">${t}</button>`;
+  return `<div class="acts" role="group" aria-label="Choose the comparison group" style="margin:4px 0 8px;flex-wrap:wrap">
+    <span style="align-self:center;font-weight:600">Compare with:</span>
+    ${b("auto", "Preselected (most similar)")}${b("local", "Local (nearest districts)", hasGeo)}${b("conf", "Athletic conference", hasConf)}
+    ${own ? `<button type="button" class="btn" aria-pressed="true" style="background:var(--ink);color:var(--card)">Your own list</button>` : ""}</div>
+    ${!hasConf && D[g]?.t !== "Elementary" ? `<p class="note" style="margin:-4px 0 6px">No athletic conference on file for this district.</p>` : ""}`;
+}
 function peersAuto(g, n=10) {
   const b = D[g]; if (!b) return [];
   const be = rc(g,"eav"), bl = rc(g,"li"), bt = EBF.d?.[g]?.[5];
@@ -2021,12 +2048,16 @@ function peerHtml(g, sheet) {
     return `<tr><td>${x.lab}</td><td class="num"><b>${x.f(x.v)}</b></td><td class="num">${x.f(x.med)}</td><td class="num ${bad?"dn":good?"up":""}">${x.dir==="ctx"?(x.rank===1?"highest":x.rank===x.n?"lowest":ord(x.rank)+" highest"):ord(x.rank)} of ${x.n}${gap!=null&&Math.abs(gap)>=0.5?` <small>(${gap>0?"+":""}${fmt(gap,1)}% vs. median)</small>`:""}</td></tr>`; }).join("");
   const names = ps.map(x => sheet ? esc(D[x].n) : `<button type="button" class="lnk" onclick="add('${x}',true)">${esc(D[x].n)}</button>`).join(", ");
   const below = st.filter(x=>x.dir!=="ctx" && x.rank > Math.ceil(x.n*2/3)).map(x=>x.lab.toLowerCase());
-  const how = MYP[g]?.length
-    ? `<p class="how"><b>How these were chosen:</b> these are the ${ps.length} districts you picked as comparables (saved in this browser). Choose “Go back to the automatic list” below to see the site’s own picks.</p>`
+  const mode = MYP[g]?.length ? "own" : peerModeOf(g);
+  const how = mode === "own"
+    ? `<p class="how"><b>How these were chosen:</b> these are the ${ps.length} districts you picked as comparables (saved in this browser). Pick one of the ready-made groups above to switch back.</p>`
+    : mode === "local" ? `<p class="how"><b>How these were chosen:</b> the ${ps.length} nearest Illinois ${esc((D[g].t||"").toLowerCase())} districts, measured center to center (${ps.map(x => `${esc(D[x].n)} ${fmt(peerKm(g,x)*0.621,0)} mi`).join("; ")}). Nearby districts compete for the same staff and share a local cost of living and labor market.</p>`
+    : mode === "conf" ? `<p class="how"><b>How these were chosen:</b> the other members of this district’s athletic conference (${(CONF.d?.[g]||[]).map(esc).join(", ")}). Boards and unions often name their conference as the comparison group because the districts are similar and nearby.</p>`
     : `<p class="how"><b>How these were chosen:</b> the site compared this district with every other Illinois ${esc((D[g].t||"").toLowerCase())} district (same type, so high schools are compared with high schools) and picked the ${ps.length} most alike on:</p>
        <ul class="how"><li><b>Size</b>: number of students enrolled</li><li><b>Property wealth</b>: taxable property (EAV) per student, the main source of local school money</li><li><b>Low-income share</b>: percent of students from low-income families</li><li><b>Same county</b>, as a stand-in for the local cost of living and labor market</li><li><b>State funding tier</b> under Evidence-Based Funding (how close the district is to adequate funding)</li></ul>
        <p class="how">Size and property wealth count the most, then the low-income share; the county and funding tier count a little. All figures come from the Illinois Report Card and ISBE. These are the same kinds of factors mediators and fact-finders weigh: comparable districts’ pay, the district’s ability to pay, and the cost of living. Your side may argue for a different group: you can choose your own list${CONF.d?.[g]?.length ? " or use the district’s athletic conference" : ""} below.</p>`;
-  return `<div class="sec"><h3>Comparable districts <small>${MYP[g]?.length ? `your list of ${ps.length}` : `${ps.length} most similar ${esc((D[g].t||"").toLowerCase())} districts`}</small></h3>${how}${sheet ? "" : peerEditor(g, ps)}
+  const sub = mode === "own" ? `your list of ${ps.length}` : mode === "local" ? `${ps.length} nearest ${esc((D[g].t||"").toLowerCase())} districts` : mode === "conf" ? `athletic conference, ${ps.length} districts` : `${ps.length} most similar ${esc((D[g].t||"").toLowerCase())} districts`;
+  return `<div class="sec"><h3>Comparable districts <small>${sub}</small></h3>${sheet ? "" : peerModeBar(g)}${how}${sheet ? "" : peerEditor(g, ps)}
     ${below.length?`<p style="margin:0 0 8px">Among comparable districts, this district is in the <b>bottom third</b> for ${below.join(", ")}.</p>`:""}
     <table class="trend"><thead><tr><th>Measure</th><th>This district</th><th>Comparables’ median</th><th>Rank</th></tr></thead><tbody>${rows}</tbody></table>
     ${peerDealsHtml(g, ps, sheet)}
@@ -3597,7 +3628,7 @@ function notesHtml(g) {
 }
 // ---------------------------------------------------------------- bargaining tools: proposals, ability to pay, own comparables, real wages, talking points
 // Your own comparable districts, saved in this browser only.
-let CONF = {c:{}, d:{}}, REFD = {d:{}}, NCSS = {d:{}};
+let CONF = {c:{}, d:{}}, REFD = {d:{}}, NCSS = {d:{}}, GEO = {d:{}};
 // ---------------------------------------------------------------- support staff pay and benefits (ISBE Noncertified Staff Salary Study)
 function ncssRate(v, basis) { return v==null ? "" : basis==="hourly" ? "$"+v.toFixed(2)+"/hr" : basis==="yearly" ? money(v)+"/yr" : "$"+fmt(v,2)+" "+esc(basis||""); }
 function ncssHtml(g) {
