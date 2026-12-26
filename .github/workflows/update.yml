@@ -59,7 +59,7 @@ jobs:
           elif [ "${{ github.event.schedule }}" = "41 5 * * 1" ]; then
             echo "jobs=websites,contracts,foia,ocr,fullocr,salary,insurance,admin,legal,affil,afr,ebfhist,ielrb,news,clauses,board,dnews,conf,ncss" >> "$GITHUB_OUTPUT"
           else
-            echo "jobs=reportcard,ebf,finance,history,cpi,unfilled,budget,salary,insurance,affil,afr,news,board,dnews,candidates,fullocr,clauses" >> "$GITHUB_OUTPUT"
+            echo "jobs=reportcard,ebf,finance,history,cpi,unfilled,budget,salary,insurance,affil,afr,news,board,dnews,candidates,fullocr,clauses,lawwatch" >> "$GITHUB_OUTPUT"
           fi
       - name: Install OCR tools
         if: contains(steps.pick.outputs.jobs, 'ocr')

@@ -787,9 +787,9 @@ async function lateLoad() {
   [HIST, ADM, LEG, EBH, IEL, NEWS, BUD, AFR, TSS] = await Promise.all([j("data/rc_history.json",{k:[],y:{}}), j("data/admin.json",{d:{}}), j("data/legal.json",{d:{}}),
     j("data/ebf_hist.json",{y:{}}), j("data/ielrb.json",{d:{}}), j("data/news.json",{d:{}}),
     j("data/budget.json",{b:{},a:{}}), j("data/afr.json",{d:{}}), j("data/tss.json",{d:{},med:{}})]);
-  [CONF, GEO, REFD, NCSS, GRV, GRI] = await Promise.all([j("data/conferences.json", {c:{}, d:{}}), j("data/geo.json", {d:{}}),
-    j("data/referenda.json", {d:{}}), j("data/ncss.json", {d:{}}), j("data/clauses/grievance.json", {d:{}}), j("data/grievance/index.json", {d:{}}), bwLoad(), dnLoad()]);
-  weekRun();
+  [CONF, GEO, REFD, NCSS, GRV, GRI, SPEDLAW] = await Promise.all([j("data/conferences.json", {c:{}, d:{}}), j("data/geo.json", {d:{}}),
+    j("data/referenda.json", {d:{}}), j("data/ncss.json", {d:{}}), j("data/clauses/grievance.json", {d:{}}), j("data/grievance/index.json", {d:{}}), j("data/law/sped.json", null), bwLoad(), dnLoad()]);
+  weekRun(); spedFill();
   LATE = true;
   if (sel.length) { const y = scrollY; render(); scrollTo(0, y); }
 }
@@ -2940,6 +2940,9 @@ cc: [IFT field service director]</pre>
    <li><b>Rank the results:</b> on your district’s page, the <i>Member survey</i> tool turns the percent who picked each issue into a ranked priority list.</li>
   </ul>
   <p class="note">General guidance, not legal advice. Your field service director (IEA: UniServ director) can help design and analyze the survey.</p>`],
+  ["sped", "Special ed caseloads", `<p>Special education teachers, social workers, psychologists and speech-language pathologists often carry caseloads too large to serve every student’s IEP. Illinois rules set class sizes for special education classes and require every district to set work load limits — with the union, where there is one.</p>
+  <div class="spedlaw"><p class="note">Loading…</p></div>
+  <p style="margin:8px 0 0">Model contract language for caseload limits is under <a href="#" onclick="openPanel('pn-ideas');return false">What to bargain for → Special education caseload limits</a>, and each district’s page shows whether its contract already has it.</p>`],
   ["endorse", "Candidate questionnaire", `<p>The school board approves every contract. Many unions screen school board candidates and recommend some to members. A questionnaire sent to <b>every</b> candidate, the same way and with the same deadline, keeps the process fair and gives members something concrete to judge.</p>
   ${cqTools(null)}
   <h4 style="margin:12px 0 4px">Running the endorsement process</h4>
@@ -3145,7 +3148,7 @@ function grvPick(g) {
   const out = document.getElementById("grvOut"); if (!out) return;
   out.innerHTML = `<div style="margin:8px 0"><b>${esc(D[g].n)}</b> · <a href="#d=${g}" onclick="setTimeout(()=>{setGroup('${g}','tools');openSec('s-${g}-griev')},900)">open its grievance tools and tracker</a>${graBox(g)}</div>`;
 }
-function leadTab(k) { document.querySelectorAll("[data-ld]").forEach(b => b.setAttribute("aria-selected", b.dataset.ld === k)); document.querySelectorAll(".ldp").forEach(p => p.style.display = p.id === "ld-"+k ? "" : "none"); }
+function leadTab(k) { if (k === "sped") spedFill(); document.querySelectorAll("[data-ld]").forEach(b => b.setAttribute("aria-selected", b.dataset.ld === k)); document.querySelectorAll(".ldp").forEach(p => p.style.display = p.id === "ld-"+k ? "" : "none"); }
 // ================================================================ union tools
 // ---------------------------------------------------------------- answers to the board's usual arguments, from this district's own numbers
 function answersHtml(g) {
@@ -3805,6 +3808,18 @@ function ideaRec(id) { const r = IDEA_REC[id]; if (!r) return "";
   return `<div style="margin:8px 0;padding:10px 12px;border:2px solid #9a5b13;border-radius:10px;background:var(--soft)"><b>⭐ ${esc(r.t)}</b><p style="margin:6px 0">${esc(r.d)}</p>
     <details><summary style="cursor:pointer"><b>Sample contract language</b> (drafted from the law — fill in the bracketed numbers and adapt it with your field service director)</summary><pre id="rec-${id}" style="white-space:pre-wrap;font:inherit;font-size:.9rem;margin:6px 0">${esc(r.s)}</pre>
     <button class="btn" type="button" onclick="navigator.clipboard.writeText(document.getElementById('rec-${id}').textContent).then(()=>this.textContent='Copied ✓')">Copy</button></details></div>`; }
+// What Illinois rules say about special education class size and caseloads, from data/law/sped.json.
+// The rule text is watched every day (scripts/lawwatch.py); if ISBE changes it, a notice shows until the summary is re-checked.
+function spedLawHtml() { const L = SPEDLAW; if (!L) return `<p class="note">Loading what Illinois rules say…</p>`;
+  const dt = x => x ? new Date(x + "T12:00").toLocaleDateString("en-US", {month: "long", day: "numeric", year: "numeric"}) : "";
+  const ch = Object.entries(L.changed || {});
+  return `<div class="spedlawbox" style="margin:8px 0;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card)">
+    <p style="margin:0 0 6px"><b>⚖️ ${esc(L.title)}</b></p>
+    ${ch.length ? `<p style="margin:0 0 8px;padding:6px 8px;border-left:4px solid #b00020;background:#fdecea;color:#5c0011">⚠️ The official text of ${ch.map(([id, d]) => `Section ${esc(id)} changed on ${dt(d)}`).join(" and ")}. This summary may be out of date until it is re-checked; read the official rule (links below).</p>` : ""}
+    ${(L.rules || []).map(r => `<p style="margin:8px 0 2px"><b>${esc(r.name)}</b> — <a href="${esc(r.url)}" target="_blank" rel="noopener">23 Ill. Adm. Code ${esc(r.id)} ↗</a></p><ul style="margin:0 0 0 18px;padding:0">${r.points.map(x => `<li style="margin:2px 0">${esc(x)}</li>`).join("")}</ul>`).join("")}
+    ${(L.union || []).length ? `<p style="margin:8px 0 2px"><b>What this means for your union</b></p><ul style="margin:0 0 0 18px;padding:0">${L.union.map(x => `<li style="margin:2px 0">${esc(x)}</li>`).join("")}</ul>` : ""}
+    <p class="note" style="margin:8px 0 0">Summary checked against the official rules on ${dt(L.checked)}. The site checks the official text ${L.watched ? `daily (last checked ${dt(L.watched)})` : "daily"} and flags any change here. Not legal advice; ask your field service director (IEA: UniServ director) about your district.</p></div>`; }
+function spedFill() { document.querySelectorAll(".spedlaw").forEach(el => el.innerHTML = spedLawHtml()); }
 function ideaCard(it, g, open, withWho) {
   const yrs = (a,b) => a&&b ? `${a}–${String(b).slice(-2)}` : a||b||"";
   const pg = (u,p) => esc(u) + (p && !/#/.test(u) ? `#page=${p}` : "");
@@ -3819,6 +3834,7 @@ function ideaCard(it, g, open, withWho) {
   return `<details style="margin:8px 0"${open?" open":""}><summary style="cursor:pointer"><b>${esc(it.t)}</b>${scopeTag(it.id)}${withWho&&it.n?` <small class="note">· in ${it.n} district${it.n===1?"":"s"}</small>`:""}</summary>
     <p style="margin:6px 0">${esc(it.why)}${!withWho&&it.n?` <span class="note">Found in ${it.n} Illinois district${it.n===1?"":"s"}’ contracts.</span>`:""}</p>
     ${scopeTag(it.id, true)}
+    ${it.id === "caseload" ? `<div class="spedlaw">${spedLawHtml()}</div>` : ""}
     ${ideaRec(it.id)}
     ${(it.law||[]).length ? `<div style="margin:8px 0;padding:8px 10px;border:1px solid var(--line);border-radius:4px"><b style="font-size:.9rem">What Illinois law already says</b>${it.law.map(([t,u,n])=>`<p style="margin:6px 0;font-size:.88rem"><a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)} ↗</a>${n?`<br>${esc(n)}`:""}</p>`).join("")}</div>` : ""}
     ${ms.length ? `<p class="note" style="margin:4px 0">Model language from ${g?"other ":""}Illinois contracts (strongest current examples, picked automatically):</p>${ms.map(model).join("")}` : ""}
@@ -3922,6 +3938,7 @@ function notesHtml(g) {
 // ---------------------------------------------------------------- bargaining tools: proposals, ability to pay, own comparables, real wages, talking points
 // Your own comparable districts, saved in this browser only.
 let CONF = {c:{}, d:{}}, REFD = {d:{}}, NCSS = {d:{}}, GEO = {d:{}};
+var SPEDLAW = null;
 // ---------------------------------------------------------------- support staff pay and benefits (ISBE Noncertified Staff Salary Study)
 function ncssRate(v, basis) { return v==null ? "" : basis==="hourly" ? "$"+v.toFixed(2)+"/hr" : basis==="yearly" ? money(v)+"/yr" : "$"+fmt(v,2)+" "+esc(basis||""); }
 function ncssHtml(g) {
