@@ -9,7 +9,8 @@ W = {"one":1,"two":2,"three":3,"four":4,"five":5,"six":6,"seven":7,"eight":8,"ni
      "forty":40,"forty-five":45,"fifty":50,"sixty":60,"ninety":90}
 _WORDS = "|".join(sorted(W, key=len, reverse=True))
 # a number as contracts write it: "15", "fifteen", "twenty-one", "fifteen (15)", "three hundred fifty-five (355)"
-NUM = r"(\d{1,3}(?:\s*\(\d{1,3}\))?|[a-z]+(?:[- ][a-z]+){0,3}\s*\(\d{1,3}\)|(?:" + _WORDS + r")(?:-(?:one|two|three|four|five|six|seven|eight|nine))?)(?!\s*\(\d)"
+_NW = r"(?:" + _WORDS + r"|hundred|and)"
+NUM = r"(\d{1,3}(?:\s*\(\d{1,3}\))?|(?<![a-z])" + _NW + r"(?:[- ]" + _NW + r"){0,4}\s*\(\d{1,3}\)|(?:" + _WORDS + r")(?:-(?:one|two|three|four|five|six|seven|eight|nine))?)(?!\s*\(\d)"
 def n(x):
     x = x.lower().strip(); m = re.search(r"\((\d{1,3})\)", x)
     if m: return int(m.group(1))
@@ -22,7 +23,8 @@ def sentence(t, kw):
     c = [s for s in ss if re.search(kw, s, re.I) and 40 < len(s) < 260 and re.search(r"shall|will|\d|entitled|may", s, re.I) and not re.search(r"iVisions|portal|software", s, re.I)]
     return min(c, key=len) if c else ""
 RULES = {
- "sick": (r"sick", [(r"sick\s*leave\s*of\s*" + NUM + r"\s*days?\s*(?:per|each|a|every)\s*(?:school\s*|fiscal\s*)?year", lambda m: f"{n(m.group(1))} sick days a year"),
+ "sick": (r"sick", [(r"(?:accrue|be\s*credited\s*with|credited\s*with|allowed\s*up\s*to|be\s*allowed|be\s*entitled\s*to|entitled\s*to|be\s*granted|granted|receive)\s*" + NUM + r"\s*(?:\w+\s){0,3}?(?:sick\s*(?:leave\s*)?)?days?(?:\s*of\s*(?:paid\s*)?sick\s*leave)?(?:\s*(?:at|with|without)\s*(?:full\s*)?(?:pay|loss\s*of\s*pay))?\s*(?:per|each|a|every|in\s*each)\s*(?:school\s*|fiscal\s*|work\s*|contract\s*)?(?:year|term)", lambda m: f"{n(m.group(1))} sick days a year"),
+          (r"sick\s*leave\s*of\s*" + NUM + r"\s*days?\s*(?:per|each|a|every)\s*(?:school\s*|fiscal\s*)?year", lambda m: f"{n(m.group(1))} sick days a year"),
           (r"(?:shall|will)\s*(?:receive|be\s*granted|earn)\s*" + NUM + r"\s*days?\s*(?:each|per|a|every)\s*(?:school\s*|fiscal\s*)?year", lambda m: f"{n(m.group(1))} sick days a year"),
           (r"annual\s*sick\s*leave[\s\S]{0,200}?less\s*than\s*\d+\s+(\d{1,2})\b[\s\S]{0,120}?(?:and\s*more|or\s*more|and\s*over)\s+(\d{1,2})\b", lambda m: f"{m.group(1)} to {m.group(2)} sick days a year, depending on days already saved" if 5 <= int(m.group(1)) < int(m.group(2)) <= 30 else ""),
           (NUM + r"\s*(?:\w+\s){0,2}days?\s*(?:of\s*)?(?:paid\s*)?sick", lambda m: f"{n(m.group(1))} sick days a year"),
@@ -30,7 +32,11 @@ RULES = {
           (r"accumulat\w*\s*(?:up\s*)?to\s*[a-z\- ]{3,40}\((\d{2,3})\)\s*(?:sick\s*)?days", lambda m: f"sick leave builds up to {m.group(1)} days"),
           (r"accumulat\w*\s*(?:up\s*)?to\s*" + NUM + r"\s*days", lambda m: f"sick leave builds up to {n(m.group(1))} days"),
           (r"unlimited accumulation", lambda m: "sick leave builds up without limit")]),
- "personal": (r"personal", [(NUM + r"\s*(?:paid\s*)?days?\s*(?:per|each|a)\s*(?:school\s*)?year\s*for\s*personal", lambda m: f"{n(m.group(1))} personal days a year"),
+ "personal": (r"personal", [(r"(?:use|utilize)\s*(?:up\s*to\s*)?" + NUM + r"\s*(?:\w+\s){0,4}?(?:paid\s*)?sick\s*(?:leave\s*)?days?[^.]{0,80}?personal", lambda m: f"up to {n(m.group(1))} of the sick days may be used as personal days" if 1 <= (n(m.group(1)) or 0) <= 5 else ""),
+          (r"(?:not\s*more\s*than|up\s*to)\s*" + NUM + r"\s*(?:\w+\s){0,3}?days?[^.]{0,80}?personal\s*business", lambda m: f"{n(m.group(1))} personal days a year"),
+          (r"eligible\s*for\s*" + NUM + r"\s*days?\s*(?:of\s*)?personal", lambda m: f"{n(m.group(1))} personal days a year"),
+          (r"(?:allocated|granted|entitled\s*to|receive|allowed)\s*(?:up\s*to\s*)?" + NUM + r"\s*(?:\w+\s){0,3}?(?:emergency\s*/\s*)?(?:personal|business)\s*(?:business\s*)?(?:leave\s*)?(?:/\s*emergency\s*)?days?", lambda m: f"{n(m.group(1))} personal days a year"),
+          (NUM + r"\s*(?:paid\s*)?days?\s*(?:per|each|a)\s*(?:school\s*)?year\s*for\s*personal", lambda m: f"{n(m.group(1))} personal days a year"),
           (r"use\s*(?:one|1|a)\s*(?:\(1\)\s*)?sick\s*(?:leave\s*)?day\s*as\s*a\s*third\s*personal", lambda m: "2 personal days a year (a third can come from sick leave with approval)"),
           (NUM + r"\s*(?:\w+\s){0,2}days?\s*of\s*(?:paid\s*)?personal", lambda m: f"{n(m.group(1))} personal days a year"),(NUM + r"\s*(?:\w+\s){0,2}personal\s*(?:business\s*)?(?:leave\s*)?days?", lambda m: f"{n(m.group(1))} personal days a year"),
           (r"personal\s*(?:business\s*)?(?:leave\s*)?days?.{0,40}?" + NUM + r"\s*days", lambda m: f"{n(m.group(1))} personal days a year")]),
@@ -73,9 +79,50 @@ def sick_years(t):
             x = n(m.group(1))
             if x: out.append(x)
     return out
+TIER_ROW = re.compile(r"(\d{1,3}\s*(?:-|–|to)\s*\d{1,3}|less\s*than\s*\d{1,3}|\d{1,3}\s*(?:\+|or\s*more|and\s*more|and\s*over|days\s*or\s*less|or\s*less))\s*(?:days?\s*|years?\s*)?[:=–-]?\s*(\d{1,2})(?:\s*days)?\b", re.I)
+def tier_table(t):
+    """A sick-leave chart flattened into text: pairs of (days saved or years) and days granted."""
+    best = None
+    for m in re.finditer(r"sick", t, re.I):
+        w = t[max(0, m.start() - 450):m.start() + 700]
+        rows = [(a, int(b)) for a, b in TIER_ROW.findall(w) if 5 <= int(b) <= 30]
+        if len(rows) >= 2 and rows[0][1] >= 8 and re.search(r"accumulat|years?|service|experience", w, re.I) and re.search(r"granted|entitled|receive|allocat|schedule|chart|per\s*(?:school\s*)?year|annual", w, re.I):
+            vals = [b for _, b in rows]
+            if vals == sorted(vals) and vals[-1] > vals[0]:
+                by = "years of service" if re.search(r"years?|service|experience", w[:400], re.I) and not re.search(r"accumulat", w[:300], re.I) else "days already saved"
+                best = (f"{vals[0]} to {vals[-1]} sick days a year, depending on {by}", w[:500]); break
+    return best
+
+# Last resort for the yearly grant, sentence by sentence: "Each teacher shall be entitled to three (3) full days or six
+# (6) half days per year for personal business", "sick leave in the amount of fourteen (14) days at full pay in each
+# school term", "12 days for each year of this agreement". Strict guards keep caps, notice rules and payouts out.
+GEN_TOPIC = {"sick": (r"sick", 5, 30, "sick days a year"), "personal": (r"personal|business|emergency", 1, 6, "personal days a year")}
+GEN_BAD = re.compile(r"pool|immediate\s*family|family\s*illness|accumulat|maximum|exceed|more\s*than|beyond|carr(?:y|ied)|roll|consecutive|notice|advance|prior|"
+                     r"\blast\b|within|birth|adopt|foster|bereave|death|funeral|FMLA|retire|convert|\bsell|payment|\$|bank|donat|"
+                     r"half\s*days?|reduced|semester|probation|part[- ]time|vacation|holiday|jury|workers|after\s*(?:the\s*)?\w+\s*years?", re.I)
+def generic(topic, t):
+    kw, lo, hi, label = GEN_TOPIC[topic]
+    for sent in re.split(r"(?<=[.;])\s+", t):
+        if not re.search(kw, sent, re.I): continue
+        yearly = re.search(r"year|term|annual", sent, re.I)
+        if topic == "personal" and re.search(r"sick\s*(?:leave\s*)?days?\s*(?:may|shall|can)", sent, re.I) and not re.search(r"personal\s*(?:business\s*)?(?:leave\s*)?days", sent, re.I): continue
+        for m in re.finditer(NUM + r"\s*(?:full\s*|paid\s*|working\s*|work\s*|school\s*)*(?:" + (r"personal\s*|business\s*|emergency\s*|leave\s*|/\s*)*" if topic == "personal" else r"sick\s*(?:leave\s*)?)?") + r"days?\b", sent, re.I):
+            v = n(m.group(1))
+            if v is None or not lo <= v <= hi: continue
+            pre = sent[max(0, m.start() - 60):m.start()]; post = sent[m.end():m.end() + 90]
+            if GEN_BAD.search(pre) or re.search(r"\d\s*\.\s*$", pre): continue
+            if not (topic == "personal" and re.match(r"\s*(?:of\s*)?(?:paid\s*)?(?:leave\s*)?for\s*(?:the\s*purpose\s*of\s*)?personal", post, re.I)) and not re.search(r"(?:per|each|a|every|for\s*each|in\s*each|in\s*any\s*one)\s*(?:\(\d\)\s*)?(?:school\s*|fiscal\s*|work\s*|contract\s*|calendar\s*)?(?:year|term)|annual|of\s*this\s*agreement", post + " " + pre, re.I): continue
+            if topic == "sick" and not re.search(r"sick", pre + m.group(0) + post, re.I): continue
+            if topic == "personal" and (not re.search(r"personal", pre + m.group(0) + post, re.I) or re.search(r"union|released|association", sent, re.I)): continue
+            return re.sub(r"^1 (\w+ )?days", r"1 \1day", f"{v} {label}"), sent[:240]
+    return None
+
 def fact(topic, text):
     kw, pats = RULES.get(topic, (r".", []))
     t = clean(text); need, avoid = GUARD.get(topic, (None, None))
+    if topic == "sick":
+        tt = tier_table(t)
+        if tt: return tt
     for rx, f in pats:
         for m in re.finditer(rx, t, re.I):
             try:
@@ -92,13 +139,14 @@ def fact(topic, text):
                 if topic == "personal" and out.endswith("personal days a year"):   # a yearly allowance, not a carry-over, cap on use or notice rule
                     v = int(re.match(r"\d+", out).group())
                     st = max(t.rfind(". ", 0, m.start()), t.rfind("; ", 0, m.start())); pre = t[st+1 if st >= 0 else 0:m.start()] + " " + m.group(0)
+                    pre = re.sub(r"not\s*more\s*than", " ", pre, flags=re.I)
                     pre = re.sub(r"(?:out\s*of|from|deducted\s*from|charged\s*(?:to|against))\s*(?:their\s*|the\s*)?(?:accumulated\s*)?sick\s*leave", " ", pre, flags=re.I)
                     post = t[m.end():m.end()+40]
                     if not 1 <= v <= 6 or re.search(r"unused|carr(?:y|ied)|accumulat|exceed|beyond|convert|credited\s*to|in\s*excess|more\s*than|consecutive|roll", pre, re.I): continue
                     if re.search(r"notice|consecutive|or\s*more|advance|prior", m.group(0) + post, re.I): continue
-                    sent = pre + post
-                    if re.search(r"\bonly\b|restrict|conjunction|additional|discretionary|both|exhaust|newly|less\s*than", sent, re.I): continue
-                    if v == 1 and re.search(r"part[- ]time|probation|non-?tenured|first|carry|over\b", sent, re.I): continue
+                    chk = pre + post
+                    if re.search(r"\bonly\b|restrict|conjunction|additional|discretionary|both|exhaust|newly|less\s*than", chk, re.I): continue
+                    if v == 1 and re.search(r"part[- ]time|probation|non-?tenured|first|carry|over\b", chk, re.I): continue
                     if re.search(r"maximum|up\s*to", pre, re.I) and not re.search(r"per\s*(?:school\s*|fiscal\s*|work\s*)?(?:year|term)|annual|each\s*(?:school\s*)?year", post, re.I): continue
                 if topic in ("bereave", "prep", "grievance", "parental"):
                     st = max(t.rfind(". ", 0, m.start()), t.rfind("; ", 0, m.start())); pre = t[st+1 if st >= 0 else 0:m.start()]
@@ -121,6 +169,9 @@ def fact(topic, text):
                 out = re.sub(r"\b1 (day|week|personal day|sick day|minute)s\b", r"1 \1", out)
                 return out, sent[:240]
             except Exception: pass
+    if topic in GEN_TOPIC:
+        g = generic(topic, t)
+        if g: return g
     return "", ""
 # Leave that depends on days saved, years of service, tenure or job (a table or "after 10 years ..." wording):
 # keep the contract's own words so the flyer can print them under the summary.
@@ -137,6 +188,14 @@ def tiers(topic, txt, q, f):
     j = max(w.rfind(". ", 0, 520), 280)            # end on a sentence
     return w[:j + 1].strip()
 
+def _full_text(h):
+    import gzip
+    p = DATA / "text" / f"{h[:16]}.txt.gz"
+    if not p.exists(): return ""
+    raw = p.read_bytes()
+    try: return gzip.decompress(raw).decode("utf-8", "replace")
+    except OSError: return raw.decode("utf-8", "replace")
+
 def build():
     idx = json.loads((DATA / "clauses" / "index.json").read_text())
     topics = [t[0] for t in idx["topics"]]
@@ -152,6 +211,34 @@ def build():
                 if t in rec and rec[t][0]: continue
                 f, fq = fact(t, txt); q = fq or sentence(txt, RULES.get(t, (t,))[0])
                 if t not in rec or (f and not rec[t][0]): rec[t] = [f, pg, q[:240], tiers(t, txt, q, f)]
+    # The clause library keeps only two short passages per topic, and the yearly grant is often elsewhere in the
+    # leave article: when a line is still blank, search the whole contract for it.
+    try:
+        con = json.loads((DATA / "contracts.json").read_text())["d"]
+        h_of = {d["u"]: d["h"] for v in con.values() for d in v.get("docs", []) if d.get("h")}
+    except Exception: h_of = {}
+    KW = {"sick": r"sick", "personal": r"personal|business\s*(?:leave|days?)|emergency\s*(?:leave|days?)", "bereave": r"bereave|funeral|death"}
+    for g, cons in per.items():
+        for (u, a, b, url), rec in cons.items():
+            gaps = [t for t in KW if not (rec.get(t) and rec[t][0]) or (t == "sick" and rec[t][0].startswith("sick leave builds"))]
+            if not gaps or url not in h_of: continue
+            full = _full_text(h_of[url])
+            if not full: continue
+            pages = full.split("\f")
+            for t in gaps:
+                hit = None
+                for i, pg_txt in enumerate(pages):
+                    if re.search(r"\.{6,}|…{3,}", pg_txt) and len(re.findall(r"\.{6,}", pg_txt)) > 4: continue   # table of contents
+                    c = clean(pg_txt)
+                    for m in re.finditer(KW[t], c, re.I):
+                        w = c[max(0, m.start() - 350):m.start() + 650]
+                        f, fq = fact(t, w)
+                        if f: hit = [f, i + 1, (fq or "")[:240], tiers(t, w, fq, f)]; break
+                    if hit: break
+                if hit:
+                    if t == "sick" and rec.get(t) and rec[t][0].startswith("sick leave builds") and "builds" not in hit[0]:
+                        hit[0] += "; " + rec[t][0].replace("sick leave builds", "builds")
+                    rec[t] = hit
     import csv   # lines checked by hand win over what was read automatically
     mp = DATA / "know_manual.csv"
     if mp.exists():
