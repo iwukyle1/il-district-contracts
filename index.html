@@ -3062,12 +3062,54 @@ function bsvTools(g) { const a = g ? `'${g}'` : "null";
       <button class="btn" type="button" onclick="bsvCopy(bsvText(${a}),this)">SurveyMonkey or other sites: copy the questions</button>
       <button class="btn" type="button" onclick="bsvDownload('bargaining-survey-questions.csv', bsvCsv(${a}), 'text/csv')">Download the questions (spreadsheet)</button>
     </div>
-    <ul style="margin:4px 0 0 18px;padding:0;font-size:.92em">
-      <li><b>Google Forms:</b> copy the script, go to script.google.com → New project, paste, and click Run. It builds the whole form in your Drive and gives you the link to share.</li>
-      <li><b>Microsoft Forms:</b> save the survey as a PDF (or Word file) from the print window, then in Forms choose <i>Quick import</i> and upload it. Forms turns it into questions you can edit.</li>
-      <li><b>SurveyMonkey, Qualtrics, Zoho and others:</b> paste the copied questions into the site’s import or “paste questions” option, or build from the spreadsheet.</li>
-      <li>Send the link to personal emails or by text, not district email; members answer more freely, and union business stays off district systems.</li>
-    </ul></div>`; }
+    <p style="margin:8px 0 4px"><b>Step by step</b> (tap a site to open its steps):</p>
+    ${bsvSteps().map(([t, steps, note]) => `<details style="margin:4px 0;border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:var(--card)"><summary style="cursor:pointer"><b>${t}</b></summary><ol style="margin:6px 0 4px 18px;padding:0">${steps.map(x => `<li style="margin:3px 0">${x}</li>`).join("")}</ol>${note ? `<p class="note" style="margin:4px 0">${note}</p>` : ""}</details>`).join("")}
+    <p class="note" style="margin:6px 0 0">Whatever site you use: send the link to members’ personal emails or by text, not district email. Members answer more freely, and union business stays off district systems.</p></div>`; }
+function bsvSteps() { return [
+  ["Google Forms (builds the whole form for you)", [
+    "Use a computer, signed in to a <b>personal</b> Google account (not a district account).",
+    "On this page, click <b>Google Forms: copy the builder script</b>.",
+    "Open <a href=\"https://script.google.com\" target=\"_blank\" rel=\"noopener\">script.google.com</a> and click <b>New project</b>.",
+    "Click in the code box, select everything that is there (Ctrl+A, or ⌘A on a Mac), and paste the script (Ctrl+V or ⌘V).",
+    "Click the <b>Save</b> (disk) icon. Give the project any name, like “Bargaining survey.”",
+    "Check that the menu next to <b>Run</b> says <b>createBargainingSurvey</b>, then click <b>Run</b>.",
+    "Google asks for permission the first time: click <b>Review permissions</b> → choose your account → if you see “Google hasn’t verified this app,” click <b>Advanced</b> → <b>Go to Bargaining survey</b> → <b>Allow</b>. This is your own script making a form in your own Drive.",
+    "When the log at the bottom says <b>Execution completed</b>, it shows two links: one to <b>share with members</b> and one to <b>edit the form</b>.",
+    "Open the edit link and review the questions. Change wording or add questions if you like.",
+    "In the form’s <b>Settings → Responses</b>, leave <b>Collect email addresses</b> off so answers stay anonymous.",
+    "Click <b>Send</b> (or use the share link) to send it to members. Results appear under <b>Responses</b>; click <b>Link to Sheets</b> to put them in a spreadsheet."],
+    "The script only creates a form; it doesn’t read your email or files. You can delete the project afterward."],
+  ["Microsoft Forms", [
+    "On this page, click <b>Microsoft Forms or paper: print / save as PDF</b>.",
+    "In the window that opens, click <b>Print or save as PDF</b> and choose <b>Save as PDF</b> as the printer (or click <b>Download Word</b>). Save the file.",
+    "Go to <a href=\"https://forms.office.com\" target=\"_blank\" rel=\"noopener\">forms.office.com</a> and sign in with a personal Microsoft account.",
+    "Click <b>Quick import</b> (on the start page, or in the arrow menu next to <b>New Form</b>).",
+    "Upload the PDF or Word file, and choose <b>Form</b> (not Quiz) when asked.",
+    "Review each question. Make sure the “importance” question became a <b>Likert</b> question, and that “pick up to three” allows <b>multiple answers</b> (add “choose up to three” to the question text, since Forms can’t enforce the limit). Turn on <b>Required</b> for questions marked with *.",
+    "Open <b>… → Settings</b>: choose <b>Anyone can respond</b>, and leave <b>Record name</b> off.",
+    "Click <b>Collect responses</b> (or <b>Share</b>) and copy the link to send to members.",
+    "Results appear under <b>Responses</b>; click <b>Open in Excel</b> for a spreadsheet."],
+    "If you don’t see Quick import, your account may not have it. Click <b>Download the questions (spreadsheet)</b> on this page and build the form from that list."],
+  ["SurveyMonkey", [
+    "On this page, click <b>SurveyMonkey or other sites: copy the questions</b>.",
+    "Sign in at <a href=\"https://www.surveymonkey.com\" target=\"_blank\" rel=\"noopener\">surveymonkey.com</a>, click <b>Create survey</b>, and start from scratch.",
+    "Look for <b>Import questions</b> (or “paste your questions”), paste the copied text, and import it.",
+    "Review each question’s type: use <b>Multiple choice</b> for one answer, <b>Checkboxes</b> for several, and <b>Matrix / rating scale</b> for the “how important is each issue” question.",
+    "For “pick up to three,” set the checkbox question’s answer limit to 3 if your plan allows it; otherwise keep “choose up to three” in the question text.",
+    "Turn off anything that collects names or email addresses so answers stay anonymous.",
+    "Click <b>Collect responses → Web link</b>, copy the link, and send it to members."],
+    "Free SurveyMonkey plans limit how many questions and responses a survey can have, and this survey is about 25 questions. Check the plan’s limits before you send it; Google Forms and Microsoft Forms are free without those limits."],
+  ["Other sites (Qualtrics, Zoho Survey, Jotform, and others)", [
+    "Click <b>Download the questions (spreadsheet)</b>. It lists every question with its type, answer choices and whether it is required.",
+    "Or click <b>copy the questions</b> if the site has a “paste” or “import text” option.",
+    "Build the survey from the list, matching each question’s type: one answer, several answers, a grid, short answer or long answer.",
+    "Turn off anything that collects names or email addresses, then share the link with members."]],
+  ["Paper copies", [
+    "Click <b>Microsoft Forms or paper: print / save as PDF</b>, then <b>Print or save as PDF</b> and print copies.",
+    "Hand them out at a meeting or through building representatives, with an envelope or a sealed box so answers stay private.",
+    "Have two people count the results together. For each issue, count how many members picked it in their top three.",
+    "Enter the percent for each issue in the <b>Member survey</b> tool on your district’s page to get a ranked list of priorities."]],
+]; }
 function surveyItems(g) {
   const rows = IDEA.d?.[g]||[], r = rows.find(x => x[0]==="Teachers") || rows[0], BY = Object.fromEntries((IDEA.ideas||[]).map(i=>[i.id,i]));
   const extra = (r?.[4]||[]).slice(0,6).map(id => BY[id]).filter(Boolean).map(it => [`i_${it.id}`, it.t, "ideas", it.id]);
