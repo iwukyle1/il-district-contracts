@@ -22,7 +22,8 @@ def sentence(t, kw):
     c = [s for s in ss if re.search(kw, s, re.I) and 40 < len(s) < 260 and re.search(r"shall|will|\d|entitled|may", s, re.I) and not re.search(r"iVisions|portal|software", s, re.I)]
     return min(c, key=len) if c else ""
 RULES = {
- "sick": (r"sick", [(r"annual\s*sick\s*leave[\s\S]{0,200}?less\s*than\s*\d+\s+(\d{1,2})\b[\s\S]{0,120}?(?:and\s*more|or\s*more|and\s*over)\s+(\d{1,2})\b", lambda m: f"{m.group(1)} to {m.group(2)} sick days a year, depending on days already saved"),
+ "sick": (r"sick", [(r"(?:shall|will)\s*(?:receive|be\s*granted|earn)\s*" + NUM + r"\s*days?\s*(?:each|per|a|every)\s*(?:school\s*|fiscal\s*)?year", lambda m: f"{n(m.group(1))} sick days a year"),
+          (r"annual\s*sick\s*leave[\s\S]{0,200}?less\s*than\s*\d+\s+(\d{1,2})\b[\s\S]{0,120}?(?:and\s*more|or\s*more|and\s*over)\s+(\d{1,2})\b", lambda m: f"{m.group(1)} to {m.group(2)} sick days a year, depending on days already saved"),
           (NUM + r"\s*(?:\w+\s){0,2}days?\s*(?:of\s*)?(?:paid\s*)?sick", lambda m: f"{n(m.group(1))} sick days a year"),
           (NUM + r"\s*(?:paid\s*)?sick\s*(?:leave\s*)?days", lambda m: f"{n(m.group(1))} sick days a year"),
           (r"accumulat\w*\s*(?:up\s*)?to\s*[a-z\- ]{3,40}\((\d{2,3})\)\s*(?:sick\s*)?days", lambda m: f"sick leave builds up to {m.group(1)} days"),
@@ -62,7 +63,8 @@ def sick_years(t):
     out = []
     t = re.sub(r"\b[a-z]+(?:[- ][a-z]+){0,3}\s*\((\d{1,3})\)", r"\1", t, flags=re.I)   # "twenty-one (21)" -> "21"
     for rx in (NUM + r"\s*(?:paid\s*)?sick\s*(?:leave\s*)?days?\s*(?:each|per|a|every)\s*(?:school\s*|fiscal\s*|work\s*|contract\s*)?(?:year|term)",
-               NUM + r"\s*(?:\w+\s){0,2}days?\s*(?:of\s*)?(?:paid\s*)?sick\s*leave\s*(?:each|per|a|every)\s*(?:school\s*|fiscal\s*|work\s*|contract\s*)?(?:year|term)"):
+               NUM + r"\s*(?:\w+\s){0,2}days?\s*(?:of\s*)?(?:paid\s*)?sick\s*leave\s*(?:each|per|a|every)\s*(?:school\s*|fiscal\s*|work\s*|contract\s*)?(?:year|term)",
+               r"(?<=receive\s)" + NUM + r"\s*days?\s*(?:each|per|a|every)\s*(?:school\s*|fiscal\s*)?year"):
         for m in re.finditer(rx, t, re.I):
             pre = t[max(0, m.start()-70):m.start()]
             if re.search(r"limited\s*to|accumulat|maximum|up\s*to|exceed|beyond|more\s*than|consecutive|used?\b|excess|in\s*lieu|convert|retire|part[- ]time|job\s*share", pre, re.I): continue
@@ -83,7 +85,7 @@ def fact(topic, text):
                     v = int(re.match(r"\d+", out).group()); pre = t[max(0, m.start()-70):m.start()]
                     if not 5 <= v <= 30 or re.search(r"\d\.\s*$", pre) or re.search(r"limited\s*to|accumulat|maximum|up\s*to|exceed|beyond|more\s*than|after|first|consecutive|absen|used?\b|excess|over\b|in\s*lieu|convert|retire", pre, re.I): continue
                     vals = sorted({x for x in sick_years(t) if 5 <= x <= 30} | {v})
-                    if len(vals) > 1: out = f"{vals[0]} to {vals[-1]} sick days a year, depending on tenure or years of service"
+                    if len(vals) > 1: out = f"{vals[0]} to {vals[-1]} sick days a year, depending on the job, tenure or years of service"
                 if topic in ("personal", "sick") and re.search(r"\d\s*\.\s*$", t[max(0, m.start()-6):m.start()]): continue   # "6.5 Personal Days" is a section number
                 if topic == "personal" and out.endswith("personal days a year"):   # a yearly allowance, not a carry-over, cap on use or notice rule
                     v = int(re.match(r"\d+", out).group())
