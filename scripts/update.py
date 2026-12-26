@@ -32,7 +32,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from common import load, log, save
-import admin, afr, ocr, board, grievance, candidates, budget, conferences, dnews, ncss, referenda, foiadue, slim, clauses, contracts, esp, finance, foiafind, ideas, ielrb, know, news, reportcard, salary, staffing
+import admin, afr, ocr, fullocr, board, grievance, candidates, budget, conferences, dnews, ncss, referenda, foiadue, slim, clauses, contracts, esp, finance, foiafind, ideas, ielrb, know, news, reportcard, salary, staffing
 
 def main():
     ap = argparse.ArgumentParser()
@@ -56,6 +56,7 @@ def main():
         ("contracts", lambda: contracts.update_contracts(meta, a.dry_run, only=ids, workers=a.workers)),
         ("foia", lambda: foiafind.update_foia(meta, a.dry_run, only=ids, workers=a.workers)),
         ("ocr", lambda: ocr.update_ocr(meta, a.dry_run, only=ids)),
+        ("fullocr", lambda: fullocr.update_fullocr(meta, a.dry_run, only=ids)),
         ("salary", lambda: salary.update_salary(meta, a.dry_run)),
         ("cpi", lambda: salary.update_cpi(meta, a.dry_run)),
         ("insurance", lambda: salary.update_insurance(meta, a.dry_run)),
