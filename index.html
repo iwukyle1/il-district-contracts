@@ -289,7 +289,7 @@ body:not(.pageview) #intro > details.panel,body:not(.pageview) #calcA{display:no
 @media (max-width:640px){.mast-nav{gap:12px;font-size:14px}.idx{gap:22px}}
 details.panel > summary::marker{content:""}
 #calcA{overflow-x:auto}#bwFeed,#dnFeed,.glance{overflow-wrap:anywhere}
-.disclaim{margin:-4px 0 14px;font-size:14px;color:var(--mute)}.legal{color:var(--ink)!important;border-left:4px solid var(--acc);padding-left:10px}
+.disclaim{margin:-4px 0 14px;font-size:14px;color:var(--mute)}.disclaim.protect{color:var(--ink);border-left:4px solid var(--acc);padding:4px 0 4px 10px}.legal{color:var(--ink)!important;border-left:4px solid var(--acc);padding-left:10px}
 .skip{position:absolute;left:-9999px;top:8px;z-index:100;background:var(--card);color:var(--ink);padding:8px 12px;border:2px solid var(--acc);border-radius:6px}
 .skip:focus{left:12px}
 :where(a,button,summary,[tabindex]):focus-visible{outline:3px solid var(--acc);outline-offset:2px}
@@ -318,6 +318,7 @@ details.panel > summary::marker{content:""}
 <h1>District Contract Finder</h1>
 <p class="sub">Look up any Illinois public school district to see its union contracts, pay, health insurance and finances — and how it compares with similar districts. Built for union members and bargaining teams; everything comes from public records.</p>
 <p class="disclaim">Nothing on this website is legal advice.</p>
+<p class="disclaim protect" role="note">🔒 <b>Protect yourself:</b> never do union work on district Wi-Fi, a district computer or phone, district email, or on district time (unless your contract gives union release time). Districts can monitor their networks, devices and email, and those records can be requested under FOIA. Use your own phone or computer, your own internet (home or cell data) and a personal email, on your own time.</p>
 
 <div class="find">
   <label for="q">Search for a school district</label>
@@ -379,6 +380,7 @@ details.panel > summary::marker{content:""}
       <button type="button" onclick="quickPick('flyer')"><b>🖨️ Break-room flyer</b><span>One page on what your contract says, for the break room</span></button>
       <button type="button" onclick="quickPick('survey')"><b>📋 Bargaining survey</b><span>Ask members what they want in the next contract (Google Forms, Microsoft Forms, paper)</span></button>
       <button type="button" onclick="quickPick('ideas')"><b>✊ What to bargain for</b><span>What your contract is missing, with model language</span></button>
+      <button type="button" onclick="wCard('en')"><b>🪪 Weingarten rights card</b><span>Wallet card: your right to a union representative in a discipline meeting. English and Spanish.</span></button>
     </div>
   </div>
   <div class="panel wide week" id="week" hidden></div>
@@ -390,7 +392,7 @@ details.panel > summary::marker{content:""}
       <button type="button" onclick="openPanel('pn-eval')"><b>Evaluate my contract</b><span>Find your district: see your contract’s strengths and what to strengthen or add, with model language</span></button>
       <button type="button" onclick="openPanel('pn-ins')"><b>Compare health insurance</b><span>Board share, plans and monthly costs</span></button>
       <button type="button" onclick="openPanel('pn-lib')"><b>Find contract language</b><span>How other contracts word class size, leave, layoffs…</span></button>
-      <button type="button" onclick="openPanel('pn-esp')"><b>Support staff pay</b><span>Hourly rates for paras, secretaries, custodians, drivers and food service</span></button>
+      <button type="button" onclick="openPanel('pn-esp')"><b>Support staff pay and raise costs</b><span>Hourly rates for paras, secretaries, custodians, drivers and food service, and what a raise costs</span></button>
       <button type="button" onclick="openPanel('calcA')"><b>Raises vs. inflation</b><span>Did pay keep up with prices?</span></button>
       <button type="button" onclick="openPanel('pn-career')"><b>Career pay and pension estimator</b><span>A rough estimate of lifetime earnings vs. nearby districts and your TRS pension</span></button>
      </section>
@@ -550,6 +552,20 @@ details.panel > summary::marker{content:""}
      <select id="esS" aria-label="Sort by" onchange="espRun()"><option value="lo">Sort: starting rate, high to low</option><option value="hi">Sort: top rate, high to low</option><option value="n">Sort: district name</option></select>
     </div>
     <div id="esOut"><p class="note">Loading…</p></div>
+    <h3 style="margin:18px 0 6px">What a support staff raise costs</h3>
+    <p style="margin:0 0 6px">Support staff are usually paid by the hour, so this costs a raise from hourly rates. Add a row for each job group (or each rate), enter the raise for each year, and see the cost to the district, including the employer’s share of IMRF, Social Security and Medicare.</p>
+    <div class="tblwrap"><table class="trend" id="shT"><thead><tr><th>Job group</th><th>People</th><th>Hourly rate</th><th>Hours a day</th><th>Days a year</th><th></th></tr></thead><tbody></tbody></table></div>
+    <div class="acts" style="margin:6px 0"><button class="btn" type="button" onclick="shAdd()">Add a job group</button></div>
+    <div class="calc" style="display:flex;flex-wrap:wrap;gap:10px;align-items:end">
+     <label>Year 1 raise % <input id="shR0" type="number" step="0.1" value="4" style="width:70px" oninput="shRun()"></label>
+     <label>Year 2 % <input id="shR1" type="number" step="0.1" value="4" style="width:70px" oninput="shRun()"></label>
+     <label>Year 3 % <input id="shR2" type="number" step="0.1" value="" style="width:70px" oninput="shRun()"></label>
+     <label>Year 4 % <input id="shR3" type="number" step="0.1" value="" style="width:70px" oninput="shRun()"></label>
+     <label>Or cents an hour in year 1 <input id="shC" type="number" step="0.05" value="" placeholder="e.g. 1.50" style="width:90px" oninput="shRun()"></label>
+     <label>District’s IMRF employer rate % <input id="shI" type="number" step="0.01" value="" placeholder="from IMRF" style="width:90px" oninput="shRun()"></label>
+    </div>
+    <div id="shOut" style="margin-top:8px"></div>
+    <p class="note">Social Security (6.2%) and Medicare (1.45%) are added for every employee; IMRF only if you enter the district’s rate (each district has its own rate, set by IMRF each year: ask the district or find it in its budget). Members under 1,000 hours a year (about 600 for some employers) may not be in IMRF. Step increases, longevity and overtime are not included. A rough estimate to check the district’s numbers, not a replacement for them.</p>
    </div>
   </details>
   <details class="panel wide" id="pn-law"><summary><h2>Labor board decisions</h2><span class="sumd">Search Illinois Educational Labor Relations Board decisions and arbitration awards by topic — bargaining, retaliation, discipline, information requests and more.</span></summary>
@@ -687,6 +703,7 @@ details.panel > summary::marker{content:""}
   <p id="asof"></p>
   <p>Contracts are found automatically and may be missed or mislabeled; always read the posted document itself.</p>
   <p class="legal"><b>Nothing on this website is legal advice.</b> It summarizes public records and general information about labor law in plain language. Laws, contracts and decisions change, and every situation is different, so talk with your local union leadership about your own situation and don’t rely on this site alone.</p>
+  <p class="legal"><b>Protect yourself:</b> never do union work on district Wi-Fi, a district computer or phone, district email, or on district time (unless your contract gives union release time). Districts can monitor their networks, devices and email, and those records can be requested under FOIA. Use your own phone or computer, your own internet (home or cell data) and a personal email, on your own time.</p>
   <p class="credit">Created by <b>Kyle Stern</b>, President of West Suburban Teachers Union, Local 571.</p>
 </footer>
 </div>
@@ -769,13 +786,9 @@ async function lateLoad() {
   [HIST, ADM, LEG, EBH, IEL, NEWS, BUD, AFR, TSS] = await Promise.all([j("data/rc_history.json",{k:[],y:{}}), j("data/admin.json",{d:{}}), j("data/legal.json",{d:{}}),
     j("data/ebf_hist.json",{y:{}}), j("data/ielrb.json",{d:{}}), j("data/news.json",{d:{}}),
     j("data/budget.json",{b:{},a:{}}), j("data/afr.json",{d:{}}), j("data/tss.json",{d:{},med:{}})]);
-  CONF = await j("data/conferences.json", {c:{}, d:{}});
-  GEO = await j("data/geo.json", {d:{}});
-  REFD = await j("data/referenda.json", {d:{}});
-  NCSS = await j("data/ncss.json", {d:{}});
-  await bwLoad(); await dnLoad(); weekRun();
-  GRV = await j("data/clauses/grievance.json", {d:{}});
-  GRI = await j("data/grievance/index.json", {d:{}});
+  [CONF, GEO, REFD, NCSS, GRV, GRI] = await Promise.all([j("data/conferences.json", {c:{}, d:{}}), j("data/geo.json", {d:{}}),
+    j("data/referenda.json", {d:{}}), j("data/ncss.json", {d:{}}), j("data/clauses/grievance.json", {d:{}}), j("data/grievance/index.json", {d:{}}), bwLoad(), dnLoad()]);
+  weekRun();
   LATE = true;
   if (sel.length) { const y = scrollY; render(); scrollTo(0, y); }
 }
@@ -871,7 +884,7 @@ function render() {
   if (!sel.length) return;
   $("#cards").innerHTML = sel.map(card).join("");
   enhanceCards();
-  sel.forEach(g => { knowLoad(g); extraLoad(g); });
+  sel.forEach(g => { knowLoad(g); extraLoad(g); peerLeave(g); });
   compare();
   if (!$("#p-lang").hidden) langChips();
   if (!$("#p-terms").hidden) keyTerms();
@@ -2081,6 +2094,7 @@ function peerHtml(g, sheet) {
     ${below.length?`<p style="margin:0 0 8px">Among comparable districts, this district is in the <b>bottom third</b> for ${below.join(", ")}.</p>`:""}
     <table class="trend"><thead><tr><th>Measure</th><th>This district</th><th>Comparables’ median</th><th>Rank</th></tr></thead><tbody>${rows}</tbody></table>
     ${peerDealsHtml(g, ps, sheet)}
+    <div id="pleave-${g}" class="pleave"><p class="note">Loading leave and workday comparison…</p></div>
     ${confNote(g, sheet)}
     <p class="note">Compared with: ${names}. The school labor law (IELRA, 115 ILCS 5/12) doesn’t list factors for mediators or fact-finders outside Chicago, so they usually look at comparable districts’ pay, ability to pay and the cost of living. Rank 1 = best for staff (highest pay, lowest caseload); green = top third, red = bottom third. Only districts with each figure on file are ranked.${sheet?"":` <button type="button" class="lnk" onclick="peers('${g}',5).forEach(x=>add(x,true))">Add the 5 closest to the comparison</button>`}</p></div>`;
 }
@@ -3106,6 +3120,7 @@ function bsvPrint(g) { const w = window.open("", "_blank"); if (!w) return alert
   w.document.close(); addSaveBar(w, BSV_TITLE(g ? D[g].n : "")); }
 function bsvTools(g) { const a = g ? `'${g}'` : "null";
   return `<div style="margin:8px 0;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--soft)">
+    <p class="note" style="margin:0 0 6px">🔒 Build and send the survey from a personal account on your own device and time, and send it to members’ <b>personal</b> email or phone numbers, never district email. Don’t open or fill it out on district Wi-Fi or district devices.</p>
     <p style="margin:0 0 6px"><b>Model member bargaining survey</b> — about 25 questions: who members are, their top three priorities, pay and benefits, working conditions, what they would do to support the bargaining team, and their own words.${g ? " This version adds the protections this district’s contract is missing." : ""}</p>
     <div class="acts" style="margin:0 0 6px;flex-wrap:wrap">
       <button class="btn" type="button" onclick="bsvCopy(bsvScript(${a}),this)">Google Forms: copy the builder script</button>
@@ -3128,7 +3143,7 @@ function bsvSteps() { return [
     "When the log at the bottom says <b>Execution completed</b>, it shows two links: one to <b>share with members</b> and one to <b>edit the form</b>.",
     "Open the edit link and review the questions. Change wording or add questions if you like.",
     "In the form’s <b>Settings → Responses</b>, leave <b>Collect email addresses</b> off so answers stay anonymous.",
-    "Click <b>Send</b> (or use the share link) to send it to members. Results appear under <b>Responses</b>; click <b>Link to Sheets</b> to put them in a spreadsheet."],
+    "Click <b>Send</b> (or use the share link) to send it to members’ <b>personal</b> email or phones, never district email. Results appear under <b>Responses</b>; click <b>Link to Sheets</b> to put them in a spreadsheet."],
     "The script only creates a form; it doesn’t read your email or files. You can delete the project afterward."],
   ["Microsoft Forms", [
     "On this page, click <b>Microsoft Forms or paper: print / save as PDF</b>.",
@@ -3138,7 +3153,7 @@ function bsvSteps() { return [
     "Upload the PDF or Word file, and choose <b>Form</b> (not Quiz) when asked.",
     "Review each question. Make sure the “importance” question became a <b>Likert</b> question, and that “pick up to three” allows <b>multiple answers</b> (add “choose up to three” to the question text, since Forms can’t enforce the limit). Turn on <b>Required</b> for questions marked with *.",
     "Open <b>… → Settings</b>: choose <b>Anyone can respond</b>, and leave <b>Record name</b> off.",
-    "Click <b>Collect responses</b> (or <b>Share</b>) and copy the link to send to members.",
+    "Click <b>Collect responses</b> (or <b>Share</b>) and copy the link to send to members’ <b>personal</b> email or phones, never district email.",
     "Results appear under <b>Responses</b>; click <b>Open in Excel</b> for a spreadsheet."],
     "If you don’t see Quick import, your account may not have it. Click <b>Download the questions (spreadsheet)</b> on this page and build the form from that list."],
   ["SurveyMonkey", [
@@ -4065,6 +4080,91 @@ async function knowLoad(g) {
     <p class="note">Read automatically from the posted contract: each line shows the passage it came from, so check the page before relying on it, and read the whole article — exceptions and conditions are often in the next paragraph. Questions? Ask your building rep or council president.</p>`;
 }
 
+// Weingarten rights wallet card (right to a union representative in an investigatory meeting)
+const WCARD = {
+  en: {t: "Your right to a union representative", lead: "Read this out loud before any meeting that could lead to discipline:",
+    say: "“If this discussion could in any way lead to my being disciplined, I ask that my union representative be present. Until my representative is here, I choose not to answer questions.”",
+    pts: ["You have to ask for a representative. The district doesn’t have to offer one.", "You can ask before or at any point during the meeting.", "You can talk privately with your representative first, and you may ask what the meeting is about.", "Don’t sign anything about discipline until your representative has read it.", "This applies to investigatory meetings, not to ordinary work conversations or routine evaluation conferences."],
+    back: "Union representative:", phone: "Phone:", cp: "Call your building representative or council president.", foot: "Not legal advice. Based on NLRB v. J. Weingarten (1975) and the Illinois Educational Labor Relations Act."},
+  es: {t: "Su derecho a un representante sindical", lead: "Lea esto en voz alta antes de cualquier reunión que pueda llevar a una sanción:",
+    say: "“Si esta conversación pudiera de alguna manera llevar a una sanción disciplinaria, pido que mi representante sindical esté presente. Hasta que llegue mi representante, prefiero no contestar preguntas.”",
+    pts: ["Usted tiene que pedir un representante. El distrito no tiene que ofrecerlo.", "Puede pedirlo antes o en cualquier momento de la reunión.", "Puede hablar en privado con su representante primero y preguntar de qué se trata la reunión.", "No firme nada sobre una sanción hasta que su representante lo haya leído.", "Se aplica a reuniones de investigación, no a conversaciones normales de trabajo ni a conferencias rutinarias de evaluación."],
+    back: "Representante sindical:", phone: "Teléfono:", cp: "Llame a su representante del edificio o al presidente del consejo.", foot: "No es asesoría legal. Basado en NLRB v. J. Weingarten (1975) y la Ley de Relaciones Laborales Educativas de Illinois."}
+};
+function wCard(lang) {
+  const L = WCARD.en, w = window.open("", "_blank"); if (!w) return alert("Allow pop-ups for this site, then try again.");
+  const front = L => `<div class="c"><h2>${L.t}</h2><p class="lead">${L.lead}</p><p class="say">${L.say}</p><ul>${L.pts.slice(0,3).map(x => `<li>${x}</li>`).join("")}</ul></div>`;
+  const back = L => `<div class="c bk"><ul>${L.pts.slice(3).map(x => `<li>${x}</li>`).join("")}</ul><p>${L.back} <span class="ln"></span></p><p>${L.phone} <span class="ln"></span></p><p class="cp">${L.cp}</p><p class="ft">${L.foot}</p></div>`;
+  w.document.write(`<!DOCTYPE html><html lang="${lang}"><head><meta charset="utf-8"><title>${L.t}</title><style>
+    body{font:9.5pt/1.3 Arial,Helvetica,sans-serif;margin:.4in;color:#000}
+    .g{display:grid;grid-template-columns:3.5in 3.5in;gap:.15in}
+    .c{width:3.5in;height:2in;box-sizing:border-box;border:1px dashed #888;padding:.09in .12in;overflow:hidden}
+    h2{font-size:10pt;margin:0 0 2px;color:#7a1f1f}.lead{margin:0 0 1px;font-size:8pt}.say{margin:0 0 3px;font-weight:700;font-size:8.6pt}
+    ul{margin:0;padding-left:13px;font-size:7.3pt}li{margin:0}.bk p{margin:4px 0}.bk .cp{font-size:8pt}.ln{display:inline-block;border-bottom:1px solid #000;width:1.9in}.ft{font-size:7pt;color:#444}
+    .h{margin:0 0 .15in;font-size:9pt}@media print{.h{display:none}}</style></head><body>
+    <p class="h">Two English and two Spanish cards. Print on card stock, cut on the dashed lines, and fold or glue each front (left) to its back (right).</p>
+    <div class="g">${[WCARD.en, WCARD.en, WCARD.es, WCARD.es].map(x => front(x) + back(x)).join("")}</div></body></html>`);
+  w.document.close(); addSaveBar(w, "Weingarten rights card");
+}
+
+// Support staff (hourly) raise costing
+let SH = [["Paraprofessionals",20,18.50,6.5,180],["Custodians",8,21.00,8,260]];
+function shDraw() {
+  const tb = document.querySelector("#shT tbody"); if (!tb) return;
+  tb.innerHTML = SH.map((r, i) => `<tr><td><input value="${esc(r[0])}" aria-label="Job group" oninput="SH[${i}][0]=this.value" style="width:140px"></td>${[1,2,3,4].map(k => `<td><input type="number" step="${k===2?"0.01":k===3?"0.25":"1"}" value="${r[k]}" aria-label="${["","People","Hourly rate","Hours a day","Days a year"][k]}" oninput="SH[${i}][${k}]=parseFloat(this.value)||0;shRun()" style="width:80px"></td>`).join("")}<td><button type="button" class="lnk" onclick="SH.splice(${i},1);shDraw()">remove</button></td></tr>`).join("");
+  shRun();
+}
+function shAdd() { SH.push(["New group",1,18,7,180]); shDraw(); }
+function shRun() {
+  const out = document.getElementById("shOut"); if (!out) return;
+  const R = [0,1,2,3].map(i => parseFloat(document.getElementById("shR"+i).value)), cents = parseFloat(document.getElementById("shC").value);
+  const imrf = (parseFloat(document.getElementById("shI").value) || 0) / 100, on = 0.062 + 0.0145 + imrf;
+  const hrs = r => r[1] * r[3] * r[4], base = SH.reduce((a, r) => a + hrs(r) * r[2], 0);
+  if (!base) { out.innerHTML = `<p class="note">Enter at least one job group.</p>`; return; }
+  const yrs = []; let rate = SH.map(r => r[2]);
+  for (let y = 0; y < 4; y++) {
+    if (y === 0 && !isNaN(cents) && cents) rate = rate.map(v => v + cents);
+    else if (!isNaN(R[y])) rate = rate.map(v => v * (1 + R[y] / 100));
+    else break;
+    const pay = SH.reduce((a, r, i) => a + hrs(r) * rate[i], 0);
+    yrs.push({y: y + 1, pay, add: (pay - base) * (1 + on), avg: SH.reduce((a, r, i) => a + r[1] * rate[i], 0) / SH.reduce((a, r) => a + r[1], 0)});
+  }
+  const people = SH.reduce((a, r) => a + r[1], 0);
+  out.innerHTML = yrs.length ? `<table class="trend"><thead><tr><th>Year</th><th>Average hourly rate</th><th>Yearly wages</th><th>Added cost vs. today (with employer taxes${imrf ? " and IMRF" : ""})</th><th>Per person</th></tr></thead><tbody>
+    <tr><td>Today</td><td class="num">${money2(SH.reduce((a, r) => a + r[1] * r[2], 0) / people)}</td><td class="num">${money(base)}</td><td></td><td></td></tr>
+    ${yrs.map(r => `<tr><td>Year ${r.y}</td><td class="num">${money2(r.avg)}</td><td class="num">${money(r.pay)}</td><td class="num"><b>${money(r.add)}</b></td><td class="num">${money(r.add / people)}</td></tr>`).join("")}</tbody></table>
+    <p style="margin:6px 0 0">Over ${yrs.length} year${yrs.length > 1 ? "s" : ""}, the raises add <b>${money(yrs.reduce((a, r) => a + r.add, 0))}</b> in total for ${people} employees.</p>` : `<p class="note">Enter a raise for year 1.</p>`;
+}
+const money2 = v => "$" + (v || 0).toFixed(2);
+
+// Leave and workday side by side with the comparable districts, for one employee group at a time
+const PL_TOP = [["sick","Sick leave"],["personal","Personal days"],["bereave","Bereavement"],["bank","Sick leave bank"],["day","Workday"],["prep","Planning time"],["parental","Paid parental leave"]];
+async function peerLeave(g, unit) {
+  const el = document.getElementById("pleave-" + g); if (!el) return;
+  const ps = peers(g), all = [g, ...ps];
+  await Promise.all(all.filter(x => !(x in KNOW)).map(async x => { KNOW[x] = await j(`data/know/${x}.json`, null); }));
+  const mine = KNOW[g]?.c || []; if (!mine.length) { el.innerHTML = ""; return; }
+  const units = [...new Set(mine.map(c => c[0]))];
+  unit = unit || el.dataset.u || (units.includes("Teachers") ? "Teachers" : units[0]); el.dataset.u = unit;
+  const pick = x => (KNOW[x]?.c || []).find(c => c[0] === unit);
+  const val = (c, t) => { const f = c && c[4].find(r => r[0] === t); return f && f[1] ? f[1] : ""; };
+  const rowsD = all.map(x => ({x, c: pick(x)})), have = rowsD.filter(r => r.c).length - (pick(g) ? 1 : 0);
+  const topics = PL_TOP.filter(([t]) => rowsD.some(r => val(r.c, t)));
+  const num = (t, v) => { if (!v || /^no /.test(v) || /\d+\s*(to|–|-)\s*\d+/.test(v)) return null; const m = t === "prep" ? v.match(/(\d+)\s*minutes/) : v.match(/(\d+(?:\.\d+)?)/); return m ? +m[1] : null; };
+  const med = t => { const a = rowsD.filter(r => r.x !== g).map(r => num(t, val(r.c, t))).filter(v => v != null).sort((a,b)=>a-b); return a.length >= 3 ? a[Math.floor(a.length/2)] : null; };
+  const behind = ["sick","personal","bereave"].filter(t => { const m = med(t), v = num(t, val(pick(g), t)); return m != null && v != null && v < m; });
+  const cell = (c, t) => { const v = val(c, t); return v ? esc(v.charAt(0).toUpperCase() + v.slice(1)) : `<span class="note">—</span>`; };
+  el.innerHTML = `<h4 style="margin:14px 0 6px">Leave and workday compared with these districts</h4>
+    ${units.length > 1 ? `<div class="gtabs" style="margin:0 0 8px">${units.map(u => `<button type="button" aria-selected="${u===unit}" onclick="peerLeave('${g}','${esc(u)}')">${esc(u)}</button>`).join("")}</div>` : ""}
+    ${behind.length ? `<p style="margin:0 0 6px">This district’s ${esc(unit.toLowerCase())} contract gives <b>fewer ${behind.map(t => ({sick:"sick days",personal:"personal days",bereave:"bereavement days"})[t]).join(", ")}</b> than the comparables’ middle (median).</p>` : ""}
+    ${have ? `<div class="tblwrap"><table class="trend"><thead><tr><th>District</th>${topics.map(([,l]) => `<th>${l}</th>`).join("")}</tr></thead><tbody>${rowsD.filter(r => r.c || r.x === g).map(r =>
+      `<tr${r.x===g?' style="font-weight:600;background:var(--soft,rgba(0,0,0,.04))"':""}><td>${r.x===g?"This district":`<a href="#d=${r.x}">${esc(D[r.x].n)}</a>`}${r.c ? ` <small class="note">${r.c[1]&&r.c[2]?`${r.c[1]}–${r.c[2]}`:""}</small>` : ""}</td>${topics.map(([t]) => `<td style="font-size:13px">${r.c ? cell(r.c, t) : ""}</td>`).join("")}</tr>`).join("")}
+      ${topics.some(([t]) => med(t) != null) ? `<tr><td><i>Comparables’ median</i></td>${topics.map(([t]) => { const m = med(t); return `<td><i>${m == null ? "" : t === "prep" ? `${m} minutes` : `${m} days`}</i></td>`; }).join("")}</tr>` : ""}
+      </tbody></table></div>
+      <p class="note">${have} of ${ps.length} comparables have a posted ${esc(unit.toLowerCase())} contract the site could read. Each line is read from the contract (some checked by hand); open the district’s “Know your contract” section for the page and exact wording before using a figure at the table.</p>`
+      : `<p class="note">None of the comparables has a posted ${esc(unit.toLowerCase())} contract the site could read yet.</p>`}`;
+}
+
 // Evaluate my contract: strengths found in the contract, and what to strengthen or add (with model language)
 function evSearch() {
   const q = document.getElementById("evQ").value, el = document.getElementById("evSug");
@@ -4177,6 +4277,7 @@ function crRun() {
 // ---- Support staff pay ----
 let ESPD = null;
 async function espRun() {
+  if (!document.querySelector("#shT tbody tr")) shDraw();
   const out = document.getElementById("esOut"); if (!out) return;
   if (!ESPD) { try { ESPD = await (await fetch("data/esp.json", {cache: "no-cache"})).json(); } catch (e) { out.innerHTML = `<p class="note">Couldn’t load support staff pay.</p>`; return; }
     const us = [...new Set(Object.values(ESPD.d).flat().map(r => r[0]))].sort();
