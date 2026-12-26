@@ -2154,8 +2154,8 @@ function factSheet(g) {
   w.document.write(`<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Bargaining packet — ${esc(v.n)}</title>${css}
     <style>body{background:#fff;font-size:12.5px}.wrap{max-width:860px;padding:18px}.sec{break-inside:avoid;margin-top:14px}.sec h3{font-size:14px}
     .stats{grid-template-columns:repeat(3,1fr)}.stat .v{font-size:17px}.deflink small,.btn,.calc,.lnk,.rep,details.why,.peered,input,select,textarea,button,.gtabs,.tblwrap .hint{display:none!important}.sec{display:block!important}.col > :not(h3){display:block!important}.glance a{color:inherit;text-decoration:none}@page{margin:.5in}</style></head>
-    <body><div class="wrap">${body}</div><script>setTimeout(function(){window.print()},500)<\/script></body></html>`);
-  w.document.close();
+    <body><div class="wrap">${body}</div></body></html>`);
+  w.document.close(); addSaveBar(w, `Bargaining packet - ${v.n}`);
 }
 
 // ---------------------------------------------------------------- who's bargaining: recent settlements
@@ -2982,8 +2982,36 @@ function surveyHtml(g) {
     <p class="note">Results are saved in this browser only. The survey has no tracking; collect answers with your own form tool.</p></div>`;
 }
 function survCopy(g, b) { const t = surveyText(g); (navigator.clipboard?.writeText(t) || Promise.reject()).then(() => { const o = b.textContent; b.textContent = "Copied ✓"; setTimeout(()=>b.textContent=o, 1800); }, () => prompt("Copy the survey:", t)); }
+// Every printout (flyers, bargaining packet, forms) gets a bar to save it as PDF, Word or Google Doc.
+function addSaveBar(w, name, es) {
+  const d = w.document; if (!d || !d.body || d.getElementById("savebar")) return;
+  const st = d.createElement("style"); st.textContent = "#savebar{position:sticky;top:0;z-index:9;display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#f3efe6;border:1px solid #ccc;border-radius:8px;padding:8px 10px;margin:0 0 14px;font:14px system-ui,sans-serif}#savebar a{display:inline-block;padding:6px 12px;border:1px solid #444;border-radius:6px;background:#fff;color:#111;text-decoration:none;cursor:pointer;font-weight:600}#savebar small{color:#444}@media print{#savebar{display:none!important}}";
+  d.head.appendChild(st);
+  const bar = d.createElement("div"); bar.id = "savebar";
+  const T = es ? ["Imprimir o guardar como PDF", "Descargar Word", "Abrir en Google Docs", "Para PDF: elige “Guardar como PDF” en la ventana de impresión."]
+               : ["Print or save as PDF", "Download Word", "Open in Google Docs", "For a PDF, choose “Save as PDF” in the print window."];
+  bar.innerHTML = `<a data-k="pdf">${T[0]}</a><a data-k="doc">${T[1]}</a><a data-k="gdoc">${T[2]}</a><small>${T[3]}</small>`;
+  d.body.insertBefore(bar, d.body.firstChild);
+  const clean = () => { const c = d.body.cloneNode(true); c.querySelectorAll("#savebar,script,.np,button").forEach(x => x.remove());
+    c.querySelectorAll("canvas").forEach(cv => { try { const im = d.createElement("img"); im.src = cv.toDataURL(); cv.replaceWith(im); } catch (e) {} }); return c.innerHTML; };
+  const styles = () => [...d.querySelectorAll("style")].filter(x => x !== st).map(x => x.outerHTML).join("");
+  const fname = (name || d.title || "printout").replace(/[^\w\- ]+/g, "").replace(/\s+/g, " ").trim().slice(0, 80) || "printout";
+  bar.addEventListener("click", async e => { const a = e.target.closest("a[data-k]"); if (!a) return; e.preventDefault();
+    const k = a.dataset.k;
+    if (k === "pdf") { w.focus(); w.print(); return; }
+    const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>${esc(d.title)}</title>${styles()}</head><body>${clean()}</body></html>`;
+    if (k === "doc") { const url = URL.createObjectURL(new Blob(["\ufeff", html], {type: "application/msword"}));
+      const l = d.createElement("a"); l.href = url; l.download = fname + ".doc"; d.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000); return; }
+    if (k === "gdoc") {   // Google Docs keeps formatting when rich text is pasted into a new doc
+      let ok = false;
+      try { await w.navigator.clipboard.write([new w.ClipboardItem({"text/html": new Blob([html], {type: "text/html"}), "text/plain": new Blob([d.body.innerText], {type: "text/plain"})})]); ok = true; } catch (er) {}
+      w.open("https://docs.new", "_blank");
+      w.alert(ok ? (es ? "Copiado. En el nuevo documento de Google, pega (Ctrl+V o ⌘V)." : "Copied. In the new Google Doc, paste (Ctrl+V or ⌘V).")
+                 : (es ? "No se pudo copiar automáticamente. Usa “Descargar Word” y súbelo a Google Drive; se abre como documento de Google." : "Couldn’t copy automatically. Use “Download Word”, then upload it to Google Drive and open it with Google Docs."));
+    } });
+}
 function survPrint(g) { const w = window.open("", "_blank"); if (!w) return alert("Allow pop-ups for this site, then try again.");
-  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Member survey — ${esc(D[g].n)}</title><style>body{font:14px/1.6 system-ui,sans-serif;max-width:720px;margin:24px auto;white-space:pre-wrap}</style></head><body>${esc(surveyText(g))}<script>setTimeout(function(){print()},400)<\/script></body></html>`); w.document.close(); }
+  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Member survey — ${esc(D[g].n)}</title><style>body{font:14px/1.6 system-ui,sans-serif;max-width:720px;margin:24px auto;white-space:pre-wrap}</style></head><body>${esc(surveyText(g))}<script>setTimeout(function(){print()},400)<\/script></body></html>`); w.document.close(); addSaveBar(w, `Member survey - ${D[g].n}`); }
 function survRun(g) {
   const it = surveyItems(g), vals = {}; it.forEach(([k]) => { const v = parseFloat(document.getElementById(`sv-${g}-${k}`)?.value); if (!isNaN(v)) vals[k] = v; });
   try { localStorage.setItem("surv_"+g, JSON.stringify(vals)); } catch(e) {}
@@ -3054,7 +3082,7 @@ ${un}`;
 }
 function irCopy(g, b) { const t = document.getElementById(`ir-l-${g}`).value; (navigator.clipboard?.writeText(t) || Promise.reject()).then(() => { const o = b.textContent; b.textContent = "Copied ✓"; setTimeout(()=>b.textContent=o, 1800); }, () => prompt("Copy the letter:", t)); }
 function irPrint(g) { const t = document.getElementById(`ir-l-${g}`).value, w = window.open("", "_blank"); if (!w) return alert("Allow pop-ups for this site, then try again.");
-  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Information request</title><style>body{font:14px/1.6 Georgia,serif;max-width:680px;margin:40px auto;white-space:pre-wrap}</style></head><body>${esc(t)}<script>setTimeout(function(){print()},400)<\/script></body></html>`); w.document.close(); }
+  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Information request</title><style>body{font:14px/1.6 Georgia,serif;max-width:680px;margin:40px auto;white-space:pre-wrap}</style></head><body>${esc(t)}<script>setTimeout(function(){print()},400)<\/script></body></html>`); w.document.close(); addSaveBar(w, "Information request"); }
 // ---------------------------------------------------------------- impasse and strike timeline (outside Chicago: 115 ILCS 5/12(a), (a-5) and 5/13(b))
 function impasseHtml(g) {
   const docs = (CON.d?.[g]?.docs||[]).filter(d => d.k==="cba" && !d.gone && d.y), t = docs.find(d => d.unit==="Teachers") || docs[0];
@@ -3156,7 +3184,7 @@ function grvForm(g) { const w = window.open("", "_blank"); if (!w) return alert(
   const L = (t,h=1) => `<p><b>${t}</b></p>${'<div style="border-bottom:1px solid #999;height:26px"></div>'.repeat(h)}`;
   w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Grievance form</title><style>body{font:14px/1.4 system-ui,sans-serif;max-width:720px;margin:28px auto}h1{font-size:20px}</style></head><body>
   <h1>Grievance — ${esc(D[g].n)}</h1>${L("Union / local")}${L("Member(s) filing (name, position, building)",2)}${L("Date of the problem, or date the member learned of it")}${L("Contract article(s) and section(s) violated")}${L("What happened",5)}${L("Remedy sought",3)}${L("Step filed at, and to whom")}${L("Union representative and signature")}${L("Member signature and date")}${L("Received by (district) and date")}
-  <script>setTimeout(function(){print()},400)<\/script></body></html>`); w.document.close(); }
+</body></html>`); w.document.close(); addSaveBar(w, "Grievance form"); }
 // ---------------------------------------------------------------- organizing: employee groups with no posted contract
 const ORGG = [["Teachers", /^Teachers$/], ["Paraprofessionals or support staff", /Paraprofessional|Support staff|Secretarial|Other/], ["Custodial and maintenance", /Custodial|Support staff/], ["Transportation", /Transportation|Support staff/], ["Food service", /Food|Support staff/]];
 function orgGaps(g) { const units = (CON.d?.[g]?.docs||[]).filter(d => d.k==="cba" && !d.gone).map(d => d.unit||"");
@@ -4078,14 +4106,13 @@ function siteFlyer(lang) {
   const w = window.open("", "_blank"); if (!w) { alert(es ? "Permite las ventanas emergentes para imprimir el volante." : "Please allow pop-ups to print the flyer."); return; }
   w.document.write(`<!doctype html><html lang="${es?"es":"en"}"><head><meta charset="utf-8"><title>${es?"Volante":"Flyer"} — District Contract Finder</title>
    <style>body{font:17px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:7.5in;margin:.4in auto;color:#111}h1{font:700 34px/1.1 Georgia,serif;margin:0 0 10px;border-top:8px solid #a3341f;padding-top:14px}ul{padding-left:1.2em}li{margin:6px 0}.q{display:flex;gap:20px;align-items:center;margin-top:22px}#qr img{width:190px;height:190px}.u{font-size:13px;word-break:break-all;color:#444}.f{margin-top:18px;color:#444;font-size:14px}@page{margin:.4in}@media print{.np{display:none}}</style></head><body>
-   <p class="np"><button onclick="print()">${es?"Imprimir":"Print"}</button></p>
    <h1>${T.h}</h1><p><b>${T.p}</b></p><ul>${T.li.map(x=>`<li>${x}</li>`).join("")}</ul>
    <div class="q"><div id="qr"></div><div><b style="font-size:20px">${T.q}</b><div class="u">${esc(url)}</div></div></div>
    <p class="f">${T.f}</p>
    <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"><\/script>
    <script>try{var q=qrcode(0,'M');q.addData(${JSON.stringify(url)});q.make();document.getElementById('qr').innerHTML=q.createImgTag(6,0);}catch(e){}<\/script>
    </body></html>`);
-  w.document.close();
+  w.document.close(); addSaveBar(w, es ? "Volante" : "Flyer", es);
 }
 // Break-room flyer: members first choose which contract (teachers, support staff/PSRPs, custodial ...) it is for.
 const UNIT_ES = {"Teachers": "Maestros", "Support staff": "Personal de apoyo (PSRP)", "Paraprofessionals": "Paraprofesionales", "Custodial & maintenance": "Custodia y mantenimiento", "Secretarial & clerical": "Secretarias y oficina", "Food service": "Servicio de comida", "Transportation": "Transporte", "Nurses": "Enfermeras", "Other / not sure": "Otro"};
@@ -4159,7 +4186,6 @@ async function flyer(g, lang, idx) {
   const w = window.open("", "_blank"); if (!w) { alert("Please allow pop-ups to print the flyer."); return; }
   w.document.write(`<!doctype html><html lang="${es ? "es" : "en"}"><head><meta charset="utf-8"><title>${esc(D[g].n)} — ${es ? "volante" : "flyer"}</title>
    <style>body{font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:7.5in;margin:.3in auto;color:#111}h1{font-size:30px;margin:0 0 4px}h2{font-size:19px;margin:16px 0 4px;border-bottom:2px solid #111}ul{margin:4px 0;padding-left:1.2em}li{margin:3px 0}.box{border:3px solid #7a1f1f;border-radius:10px;padding:10px 14px;margin:12px 0}.q{display:flex;gap:16px;align-items:center;margin-top:14px}#qr img,#qr canvas{width:150px;height:150px}.u{font-size:12px;word-break:break-all;color:#444}@page{margin:.4in}@media print{.np{display:none}}</style></head><body>
-   <p class="np"><button onclick="print()">Print</button></p>
    <h1>${T.h}</h1><p style="margin:0;font-size:18px"><b>${esc(D[g].n)}</b></p>${council}
    ${facts ? `<h2>${T.k}${c ? ` <small>(${esc(unitLab(c[0], es))}${c[1] && c[2] ? ` ${c[1]}–${c[2]}` : ""})</small>` : ""}</h2><ul>${facts}</ul><p style="font-size:12px;color:#555;margin:2px 0">${es ? "Leído automáticamente del contrato publicado; confirma en el contrato o con tu representante." : "Read automatically from the posted contract; confirm in the contract or with your building rep."}</p>` : ""}
    <div class="box"><b>${T.w}</b><br>${T.wt}</div>
@@ -4168,7 +4194,7 @@ async function flyer(g, lang, idx) {
    <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"><\/script>
    <script>try{var q=qrcode(0,'M');q.addData(${JSON.stringify(url)});q.make();document.getElementById('qr').innerHTML=q.createImgTag(5,0);}catch(e){}<\/script>
    </body></html>`);
-  w.document.close();
+  w.document.close(); addSaveBar(w, `${D[g].n} - ${c ? c[0] + " " : ""}${es ? "volante" : "flyer"}`, es);
 }
 
 function whyLang(l) { const es = l === "es", a = document.getElementById("whyEs"), b = document.getElementById("whyEn"), t = document.getElementById("whyBtn"); if (!a) return;
