@@ -2090,7 +2090,7 @@ function factSheet(g) {
     ${evidHtml(g)}
     ${(()=>{ const rows = IDEA.d?.[g]||[], BY = Object.fromEntries((IDEA.ideas||[]).map(i=>[i.id,i]));
       const li = rows.map(([u,a,b,url,m]) => m.length ? `<li><b>${esc(u)} contract${a&&b?` ${a}–${b}`:""}:</b> ${m.slice(0,5).map(id => { const it = BY[id]; if (!it) return ""; const x = (it.m||[]).find(y=>y[0]!==g);
-        return `${esc(it.t)}${x?` (model: ${esc(D[x[0]]?.n||x[0])}, <a href="${esc(x[6])}#page=${x[4]}">p. ${x[4]}</a>)`:""}`; }).filter(Boolean).join("; ")}</li>` : "").join("");
+        return `${esc(it.t)}${scopeTag(id)}${x?` (model: ${esc(D[x[0]]?.n||x[0])}, <a href="${esc(x[6])}#page=${x[4]}">p. ${x[4]}</a>)`:""}`; }).filter(Boolean).join("; ")}</li>` : "").join("");
       return li ? `<div class="sec"><h3>Ideas to bargain for <small>protections other Illinois unions have won</small></h3><ul class="plain">${li}</ul></div>` : ""; })()}
     ${nl(good, "In the news: staff recognized")}${nl(news, "In the news: spending problems")}
     <p class="note">Sources: ISBE Illinois Report Card ${RC.y||""}, Evidence-Based Funding FY ${EBF.fy||""}, School District Financial Profile ${FIN.y||""}, the district’s audited Annual Financial Reports and posted contracts, U.S. Bureau of Labor Statistics CPI-U. Figures read automatically — check the source documents before quoting. Illinois School District Contract Finder · ${esc(location.origin+location.pathname)}#d=${g}</p>`;
@@ -3168,6 +3168,41 @@ C. Overload. When a caseload exceeds a cap for more than ten (10) school days, t
 D. Paperwork and meeting time. Each special educator shall receive at least [two (2)] paid days per semester, with substitute coverage, for IEP writing, progress reporting and evaluations, in addition to regular planning time. IEP meetings held outside the work day shall be paid at the employee's hourly rate.
 E. Joint committee and data. A joint Union-District special education work load committee shall meet at least quarterly. By October 1 and February 1 the District shall give the Union each special educator's caseload and assignment.
 F. Grievance. A violation of this Article is subject to the grievance procedure.`}};
+// Whether each idea is a mandatory or permissive subject of bargaining under the IELRA (Central City balancing test). General guidance only, not legal advice.
+const IDEA_SCOPE = {
+  ai: ["mixed", "How AI is used in evaluations, discipline and workload is mandatory; the decision to buy or adopt a tool is a management right, but its impact on staff must be bargained on request."],
+  tier2: ["mandatory", "Board contributions and supplements are compensation. The pension itself is set by state law and can't be changed at the table."],
+  match: ["mandatory", "Retirement contributions are compensation and benefits."],
+  paidpar: ["mandatory", "Paid leave is a term and condition of employment."],
+  loss: ["mandatory", "Paid leave is a term and condition of employment."],
+  subs: ["mixed", "Pay and benefits for substitutes already in the unit are mandatory. Adding them to the unit is decided by the IELRB (a unit petition or voluntary recognition), not something either side can insist on at the table."],
+  bank: ["mandatory", "Sick leave is a term and condition of employment."],
+  wellness: ["mandatory", "Paid leave is a term and condition of employment."],
+  loan: ["mandatory", "Board payments toward loans are compensation."],
+  retireehealth: ["mandatory", "Benefits current employees will receive when they retire are mandatory. Changing benefits for people already retired is permissive, because retirees are no longer employees."],
+  class: ["mixed", "A hybrid subject: class size affects workload, but staffing levels are also a management decision, so the IELRB balances the two. Overload pay, aides or relief when a class goes over are the strongest ground (in Chicago, class size is permissive by statute)."],
+  caseload: ["mandatory", "Workload is a condition of employment, and state rules (23 Ill. Adm. Code 226.735) already require special education work load limits developed with the union."],
+  coverage: ["mandatory", "Pay and lost planning time are wages and hours."],
+  acadfree: ["mixed", "Choosing the curriculum is a management right; protection from discipline for teaching it in good faith is mandatory."],
+  safety: ["mandatory", "Staff safety, assault leave and reporting are working conditions. Student discipline decisions themselves are largely management's, so frame removal language around staff safety."],
+  heat: ["mandatory", "Safe working temperatures and what happens on extreme-temperature days are working conditions. Building and capital spending decisions are management's."],
+  monitor: ["mixed", "Installing cameras for security is a management decision; when footage or monitoring can be used against staff in discipline or evaluation is mandatory."],
+  elearn: ["mixed", "Whether to use e-learning days is a management decision; pay, hours and duties on those days must be bargained."],
+  community: ["permissive", "Programs and partnerships are management policy. Staff duties, pay and time for coordinators who are in the unit are mandatory."],
+  support: ["permissive", "Staffing levels and ratios are generally a management decision. The workload of counselors, nurses, social workers and psychologists in the unit is mandatory."],
+  immig: ["permissive", "How the district responds to agents and protects student records is policy. Protections for staff (no duty to assist enforcement, discipline protections) are mandatory."],
+  restore: ["mixed", "The discipline program is management policy; training time, pay and added duties for staff are mandatory."],
+  healthy: ["mixed", "Building repairs are management decisions; staff health and safety, notice of hazards, and testing results that affect working conditions are mandatory."],
+  library: ["permissive", "Whether to staff each library is a staffing decision. Librarians' duties, schedules and workload are mandatory."],
+  bilingual: ["mixed", "Program and staffing levels are management decisions; pay and time for the extra work of serving English learners are mandatory."],
+  testing: ["mixed", "Choosing assessments is a management decision; the time and workload testing adds is mandatory."],
+  climate: ["permissive", "Energy and building plans are management decisions. What happens to staff on extreme-weather days is mandatory."],
+  families: ["permissive", "Student services are management policy. Pay and time for staff who do this work are mandatory."]};
+const SCOPE_TXT = {mandatory: ["Mandatory", "#1f6f3f"], permissive: ["Permissive", "#8a5a00"], mixed: ["Mixed", "#2b5a8a"]};
+function scopeTag(id, long) { const s = IDEA_SCOPE[id]; if (!s) return ""; const [lab, col] = SCOPE_TXT[s[0]];
+  return long ? `<p style="margin:6px 0;font-size:.88rem"><span style="display:inline-block;padding:1px 8px;border-radius:10px;border:1px solid ${col};color:${col};font-weight:600">${lab} subject of bargaining</span> ${esc(s[1])}</p>`
+    : ` <small style="color:${col};font-weight:600">· ${lab.toLowerCase()}</small>`; }
+const SCOPE_KEY = `<p class="note" style="margin:6px 0">Each idea is marked by scope of bargaining under the Illinois Educational Labor Relations Act: <b style="color:#1f6f3f">mandatory</b> (the board must bargain and the union can press it to impasse), <b style="color:#8a5a00">permissive</b> (the union can propose it and the board can agree, but neither side can insist on it to impasse or a strike), or <b style="color:#2b5a8a">mixed</b> (the decision is management's, but its effect on wages, hours and working conditions must be bargained on request). Courts use the Illinois Supreme Court's <i>Central City</i> balancing test, and the answer can turn on how a proposal is written. General guidance only, not legal advice; check with your IFT field service director (IEA: UniServ director).</p>`;
 function ideaRec(id) { const r = IDEA_REC[id]; if (!r) return "";
   return `<div style="margin:8px 0;padding:10px 12px;border:2px solid #9a5b13;border-radius:10px;background:var(--soft)"><b>⭐ ${esc(r.t)}</b><p style="margin:6px 0">${esc(r.d)}</p>
     <details><summary style="cursor:pointer"><b>Sample contract language</b> (drafted from the law — fill in the bracketed numbers and adapt it with your field service director)</summary><pre id="rec-${id}" style="white-space:pre-wrap;font:inherit;font-size:.9rem;margin:6px 0">${esc(r.s)}</pre>
@@ -3183,8 +3218,9 @@ function ideaCard(it, g, open, withWho) {
   let who = "";
   if (withWho) { const ds = Object.entries(IDEA.d||{}).filter(([d,rows]) => rows.some(r => r[5].some(f => f[0] === it.id))).map(([d]) => d).filter(d => D[d]).sort((a,b) => D[a].n.localeCompare(D[b].n));
     if (ds.length) who = `<details style="margin:6px 0"><summary class="note" style="cursor:pointer">Districts whose contracts have this (${ds.length})</summary><p style="font-size:.85rem;line-height:1.6">${ds.map(d => `<a href="#d=${d}">${esc(D[d].n)}</a>`).join(" · ")}</p></details>`; }
-  return `<details style="margin:8px 0"${open?" open":""}><summary style="cursor:pointer"><b>${esc(it.t)}</b>${withWho&&it.n?` <small class="note">· in ${it.n} district${it.n===1?"":"s"}</small>`:""}</summary>
+  return `<details style="margin:8px 0"${open?" open":""}><summary style="cursor:pointer"><b>${esc(it.t)}</b>${scopeTag(it.id)}${withWho&&it.n?` <small class="note">· in ${it.n} district${it.n===1?"":"s"}</small>`:""}</summary>
     <p style="margin:6px 0">${esc(it.why)}${!withWho&&it.n?` <span class="note">Found in ${it.n} Illinois district${it.n===1?"":"s"}’ contracts.</span>`:""}</p>
+    ${scopeTag(it.id, true)}
     ${ideaRec(it.id)}
     ${(it.law||[]).length ? `<div style="margin:8px 0;padding:8px 10px;border:1px solid var(--line);border-radius:4px"><b style="font-size:.9rem">What Illinois law already says</b>${it.law.map(([t,u,n])=>`<p style="margin:6px 0;font-size:.88rem"><a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)} ↗</a>${n?`<br>${esc(n)}`:""}</p>`).join("")}</div>` : ""}
     ${ms.length ? `<p class="note" style="margin:4px 0">Model language from ${g?"other ":""}Illinois contracts (strongest current examples, picked automatically):</p>${ms.map(model).join("")}` : ""}
@@ -3201,7 +3237,7 @@ function ideasAll() {
   const el = document.getElementById("ideasAll"); if (!el) return;
   const I = IDEA.ideas || []; if (!I.length) { el.innerHTML = `<p class="note">Not available yet.</p>`; return; }
   const part = k => I.filter(it => (it.cat || "bb") === k);
-  el.innerHTML = `<p class="note" style="margin:0 0 8px">${I.length} protections in two groups, checked against ${fmt(Object.keys(IDEA.d||{}).length)} districts’ posted contracts${IDEA.made?` on ${dateFmt(IDEA.made)}`:""}. Open one to see the law, research and the best language to borrow. To see what one district’s contract is missing, use <a href="#" onclick="openPanel('pn-eval');return false">Evaluate my contract</a>.</p>
+  el.innerHTML = `<p class="note" style="margin:0 0 8px">${I.length} protections in two groups, checked against ${fmt(Object.keys(IDEA.d||{}).length)} districts’ posted contracts${IDEA.made?` on ${dateFmt(IDEA.made)}`:""}. Open one to see the law, research and the best language to borrow. To see what one district’s contract is missing, use <a href="#" onclick="openPanel('pn-eval');return false">Evaluate my contract</a>.</p>${SCOPE_KEY}
     <div class="gtabs ijump" style="margin:6px 0"><button type="button" class="bb" onclick="document.getElementById('ideaSec-bb').scrollIntoView({behavior:'smooth'})">🍞 Bread and butter</button><button type="button" class="cg" onclick="document.getElementById('ideaSec-cg').scrollIntoView({behavior:'smooth'})">🤝 Bargaining for the common good</button></div>
     ${["bb","cg"].map(k => `<div id="ideaSec-${k}">${ideaSecHead(k, part(k).length)}<div class="iwrap ${k}">${part(k).map(it => ideaCard(it, "", false, true)).join("")}</div></div>`).join("")}`;
 }
@@ -3212,7 +3248,7 @@ function ideasHtml(g) {
   const yrs = (a,b) => a&&b ? `${a}–${String(b).slice(-2)}` : a||b||"";
   const pg = (u,p) => esc(u) + (p && !/#/.test(u) ? `#page=${p}` : "");
   const card = (it, open) => ideaCard(it, g, open);
-  const foot = `<p class="note">Found by searching the text of each group’s newest posted contract (and older agreements and side letters for the same group). A clause worded in an unusual way can be missed, so check the contract before proposing. Rebuilt from the posted contracts every time this site updates. Add a model contract or a law by adding a row to <a href="https://github.com/${REPO}/blob/main/data/ideas_models.csv" target="_blank" rel="noopener">data/ideas_models.csv</a> or <a href="https://github.com/${REPO}/blob/main/data/ideas_law.csv" target="_blank" rel="noopener">data/ideas_law.csv</a>.</p>`;
+  const foot = SCOPE_KEY + `<p class="note">Found by searching the text of each group’s newest posted contract (and older agreements and side letters for the same group). A clause worded in an unusual way can be missed, so check the contract before proposing. Rebuilt from the posted contracts every time this site updates. Add a model contract or a law by adding a row to <a href="https://github.com/${REPO}/blob/main/data/ideas_models.csv" target="_blank" rel="noopener">data/ideas_models.csv</a> or <a href="https://github.com/${REPO}/blob/main/data/ideas_law.csv" target="_blank" rel="noopener">data/ideas_law.csv</a>.</p>`;
   const head = `<h3>Model language and ideas <small>${IDEA.made?`checked ${dateFmt(IDEA.made)}`:""}</small></h3>`;
   if (!rows.length) return `<div class="sec">${head}<p class="note">We can’t check this district’s contracts yet: the site needs a posted contract it can read as text. Here is what other Illinois unions have won.</p>${I.map(it=>card(it,false)).join("")}${foot}</div>`;
   const order = rows.map((r,i) => i).sort((a,b) => (UNIT_ORDER.indexOf(rows[a][0])+99)%99 - (UNIT_ORDER.indexOf(rows[b][0])+99)%99);
