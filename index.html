@@ -3825,6 +3825,13 @@ function evShow(g, i) {
   document.getElementById("evSug").innerHTML = ""; document.getElementById("evQ").value = D[g].n;
   const rows = IDEA.d?.[g] || [], BY = Object.fromEntries((IDEA.ideas||[]).map(x => [x.id, x])), out = document.getElementById("evOut");
   if (!rows.length) { out.innerHTML = `<p>We couldn’t read the text of ${esc(D[g].n)}’s contracts yet (they may be scanned images). <a href="#d=${g}">Open the district page</a> for the contracts themselves.</p>`; return; }
+  if (i == null && rows.length > 1) {   // ask which contract first
+    const read = new Set(rows.map(r => r[3]));
+    const other = (CON.d?.[g]?.docs||[]).filter(d => d.k === "cba" && !d.gone && !read.has(d.u) && !/salary schedule|schedule only|calendar/i.test(d.t||""));
+    out.innerHTML = `<h3 style="margin:10px 0 2px">${esc(D[g].n)}</h3><p style="margin:4px 0 8px"><b>Which contract do you want to evaluate?</b> This district has ${rows.length} contracts the site can read.</p>
+      <div style="display:flex;flex-direction:column;gap:8px;max-width:560px">${rows.map((r, k) => `<button type="button" class="btn" style="text-align:left;padding:10px 12px" onclick="evShow('${g}',${k})"><b>${esc(r[0])}</b>${r[1]&&r[2]?` · ${r[1]}–${r[2]}`:""} <small class="note">· ${r[4].length} idea${r[4].length===1?"":"s"} to add</small></button>`).join("")}</div>
+      ${other.length ? `<p class="note" style="margin:10px 0 2px">Also posted, but the site can’t read the text yet (scanned or not a full contract):</p><ul class="plain">${other.map(d => `<li><a href="${esc(d.u)}" target="_blank" rel="noopener">${esc(d.t||"Contract")} ↗</a></li>`).join("")}</ul>` : ""}`;
+    return; }
   i = i || 0; const [unit, a, b, url, missing, found] = rows[i];
   const pg = p => esc(url) + (p && !/#/.test(url) ? `#page=${p}` : "");
   const tabs = rows.length > 1 ? `<div class="gtabs" style="margin:8px 0">${rows.map((r, k) => `<button type="button" aria-selected="${k===i}" onclick="evShow('${g}',${k})">${esc(r[0])}${r[1]&&r[2]?` ${r[1]}–${r[2]}`:""}</button>`).join("")}</div>` : "";
@@ -3840,7 +3847,7 @@ function evShow(g, i) {
   if (fam != null && fam < 80) weak.push(`<li>⚠️ <b>The board pays ${fmt(fam,0)}% of family health coverage.</b> Compare boards near you on the <a href="#" onclick="openPanel('pn-ins');return false">health insurance page</a>.</li>`);
   const adds = missing.map(id => BY[id]).filter(Boolean);
   out.innerHTML = `<h3 style="margin:10px 0 2px">${esc(D[g].n)}</h3>${tabs}
-    <p style="margin:4px 0"><b>${esc(unit)} contract${a&&b?` ${a}–${b}`:""}</b> · <a href="${esc(url)}" target="_blank" rel="noopener">open it ↗</a>${b && b <= syEnd ? ` · <span class="tag due">Bargaining year</span>` : ""}</p>
+    <p style="margin:4px 0"><b>${esc(unit)} contract${a&&b?` ${a}–${b}`:""}</b> · <a href="${esc(url)}" target="_blank" rel="noopener">open it ↗</a>${rows.length > 1 ? ` · <a href="#" onclick="evShow('${g}');return false">pick a different contract</a>` : ""}${b && b <= syEnd ? ` · <span class="tag due">Bargaining year</span>` : ""}</p>
     <h3 style="margin:14px 0 4px">What your contract does well</h3>
     ${strengths.length ? `<ul class="plain">${strengths.join("")}</ul>` : `<p class="note">None of the protections we check for were found — that makes the list below your opportunity list.</p>`}
     ${weak.length ? `<h3 style="margin:14px 0 4px">What to strengthen</h3><ul class="plain">${weak.join("")}</ul>` : ""}
