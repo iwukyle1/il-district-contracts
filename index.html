@@ -1593,6 +1593,7 @@ function electHtml(g) {
   return `<div class="sec"><h3>School board elections <small>Illinois consolidated election</small></h3>
     <p style="margin:0 0 6px">The next school board election is <b>${f(e)}</b>. ${filing}</p>
     ${candBox(g, e)}
+    ${cqTools(g)}
     <ul class="plain"><li>Board members serve four-year terms, and about half the seats are on the ballot every two years. The board approves (or rejects) every contract, so who wins matters at the table.</li>
     <li>Find out who is on the board and when each term ends on the <a href="${esc(boardUrl(g))}" target="_blank" rel="noopener">district’s board page ↗</a>, and who is running from the <a href="https://www.elections.il.gov/ElectionOperations/CandidateList.aspx" target="_blank" rel="noopener">Illinois State Board of Elections candidate list ↗</a> or the ${esc(D[g].c||"county")} County clerk.</li>
     <li>Plan a contract campaign with the calendar in mind: a board that is about to face voters often wants a settlement — and a new board can change course after it is seated in late April or May.</li>
@@ -2938,7 +2939,121 @@ cc: [IFT field service director]</pre>
    <li><b>Rank the results:</b> on your district’s page, the <i>Member survey</i> tool turns the percent who picked each issue into a ranked priority list.</li>
   </ul>
   <p class="note">General guidance, not legal advice. Your field service director (IEA: UniServ director) can help design and analyze the survey.</p>`],
+  ["endorse", "Candidate questionnaire", `<p>The school board approves every contract. Many unions screen school board candidates and recommend some to members. A questionnaire sent to <b>every</b> candidate, the same way and with the same deadline, keeps the process fair and gives members something concrete to judge.</p>
+  ${cqTools(null)}
+  <h4 style="margin:12px 0 4px">Running the endorsement process</h4>
+  <ol style="margin:0 0 0 18px;padding:0">
+   <li><b>Check your rules first.</b> Follow your union’s bylaws and political action rules (who may endorse, whether members vote, and whether your state federation or national union has its own process), and talk with your field service director (IEA: UniServ director) before you start.</li>
+   <li><b>Pick a screening committee</b> of members from different buildings and job groups. Members who are related to a candidate, or working on a campaign, should step aside.</li>
+   <li><b>Get the candidate list</b> from the county clerk (your district’s page on this site shows who filed, where available) and send the questionnaire to every candidate on the same day, with a deadline about two weeks out. Use addresses from the candidates’ filings or campaign sites, from a personal email account.</li>
+   <li><b>Interview</b> the candidates who return it, with the same questions and time for each.</li>
+   <li><b>Score</b> each candidate with the score sheet, using only their answers, interview and public record.</li>
+   <li><b>Recommend</b> to members or your executive board as your rules require. “No recommendation” is a fine outcome when no candidate earns support.</li>
+   <li><b>Tell members</b> through union channels and personal email, on your own time. Keep the questionnaires on file.</li>
+  </ol>
+  <p class="note">General guidance, not legal advice. Election and campaign finance rules apply to union spending on candidates; ask your field service director (IEA: UniServ director).</p>`],
 ];
+// ================================================================ model school board candidate questionnaire (for a union's endorsement process)
+function cqQuestions() {
+  const YN = ["Yes", "No", "Undecided"];
+  return [
+    {sec: "About you", d: "Please answer every question in your own words. Answers may be shared with union members."},
+    {q: "Your full name, as it appears on the ballot", t: "text", r: 1},
+    {q: "Phone and email where the union can reach you", t: "text", r: 1},
+    {q: "Which seat or term are you running for (4-year or 2-year unexpired term)? Are you an incumbent?", t: "text"},
+    {q: "Your occupation and any past public service, school volunteering or board experience", t: "para"},
+    {q: "Why are you running for the school board? What are your top three goals?", t: "para", r: 1},
+    {q: "What is your connection to the district’s schools (for example, children in the schools, alumni, former employee)?", t: "para"},
+    {sec: "Working with employees and their union"},
+    {q: "Do you support the right of teachers and support staff to organize and bargain collectively under the Illinois Educational Labor Relations Act?", t: "choice", c: YN, r: 1},
+    {q: "How would you approach contract negotiations? What does bargaining in good faith mean to you?", t: "para", r: 1},
+    {q: "Will you meet regularly with union leaders to talk about problems before they become grievances?", t: "choice", c: YN},
+    {q: "Do you support employees having a real voice in decisions that affect their work, such as schedules, curriculum and safety plans? Give an example.", t: "para"},
+    {q: "Would you support contracting out (privatizing) work now done by district employees, such as custodial, food service, transportation or substitute staffing?", t: "choice", c: ["Yes", "No", "Only in some cases (explain below)"], r: 1},
+    {q: "Please explain your answer about contracting out.", t: "para"},
+    {sec: "Pay, benefits and staffing"},
+    {q: "Schools across Illinois have trouble hiring teachers, substitutes, paraprofessionals and bus drivers. What would you do about shortages in this district?", t: "para", r: 1},
+    {q: "Do you support pay and benefits that keep this district competitive with nearby districts?", t: "choice", c: YN},
+    {q: "Do you support a living wage for every district employee, including part-time support staff?", t: "choice", c: YN},
+    {q: "How should the district handle rising health insurance costs?", t: "para"},
+    {q: "How large a fund balance (reserves) should the district keep, and when should reserves be used for students and staff?", t: "para"},
+    {q: "How should raises for administrators compare with raises for teachers and support staff?", t: "para"},
+    {sec: "Students and working conditions"},
+    {q: "Do you support limits on class size and special education caseloads?", t: "choice", c: YN, r: 1},
+    {q: "What would you do to keep students and staff safe and to support students’ behavior and mental health (for example, counselors, social workers, nurses and psychologists)?", t: "para"},
+    {q: "How should decisions about curriculum and library materials be made, and what role should teachers and librarians play?", t: "para"},
+    {q: "How should the district use artificial intelligence and technology, and what protections should students and staff have?", t: "para"},
+    {q: "Do you support fair evaluations and due process before an employee is disciplined or dismissed?", t: "choice", c: YN},
+    {sec: "School funding and how the board works"},
+    {q: "Will you ask state legislators to fully fund the Evidence-Based Funding formula?", t: "choice", c: YN},
+    {q: "Do you support using public money or state tax credits to pay for private school tuition?", t: "choice", c: ["Yes", "No", "Undecided"], r: 1},
+    {q: "How would you make the board more open to employees and the public (for example, board packets, public comment, budget hearings)?", t: "para"},
+    {q: "Name a recent board decision you agree with and one you disagree with, and why.", t: "para"},
+    {sec: "Your campaign"},
+    {q: "Which organizations have endorsed you or contributed to your campaign? Please list them.", t: "para", r: 1},
+    {q: "Would you meet with the union’s screening committee for an interview?", t: "choice", c: ["Yes", "No"], r: 1},
+    {q: "Is there anything else you want union members to know?", t: "para"},
+    {q: "I confirm that these answers are my own. (Type your name and the date.)", t: "text", r: 1},
+  ];
+}
+function cqTitle(g) { return `${g ? D[g].n + " — " : ""}School board candidate questionnaire`; }
+const CQ_DESC = "This questionnaire is sent to every candidate for the school board. Your answers help union members decide whom to endorse. Please return it by the deadline in the cover letter.";
+function cqText(g) {
+  let n = 0;
+  return `${cqTitle(g)}\n\n${CQ_DESC}\n` + cqQuestions().map(x => {
+    if (x.sec) return `\n${x.sec.toUpperCase()}${x.d ? "\n" + x.d : ""}`;
+    n++; let o = `\n${n}. ${x.q}${x.r ? " *" : ""}`;
+    if (x.t === "choice") o += "\n" + x.c.map(c => `   ( ) ${c}`).join("\n") + "\n   Comments: ____________________________";
+    if (x.t === "text") o += "\n   ____________________________";
+    if (x.t === "para") o += "\n   ____________________________\n   ____________________________\n   ____________________________";
+    return o; }).join("\n") + "\n\n* Please answer\n";
+}
+function cqScript(g) {
+  const J = v => JSON.stringify(v), Q = cqQuestions();
+  const lines = Q.map((x, i) => {
+    if (x.sec && i === 0) return `  form.addSectionHeaderItem().setTitle(${J(x.sec)})${x.d ? `.setHelpText(${J(x.d)})` : ""};`;
+    if (x.sec) return `  form.addPageBreakItem().setTitle(${J(x.sec)})${x.d ? `.setHelpText(${J(x.d)})` : ""};`;
+    if (x.t === "choice") return `  form.addMultipleChoiceItem().setTitle(${J(x.q)}).setChoiceValues(${J(x.c)}).showOtherOption(false).setRequired(${!!x.r});\n  form.addParagraphTextItem().setTitle("Comments (optional)");`;
+    if (x.t === "text") return `  form.addTextItem().setTitle(${J(x.q)}).setRequired(${!!x.r});`;
+    return `  form.addParagraphTextItem().setTitle(${J(x.q)}).setRequired(${!!x.r});`;
+  });
+  return `// Builds the school board candidate questionnaire as a Google Form in your own (personal) Google Drive.
+// 1. Go to script.google.com and choose "New project".  2. Delete what is there and paste all of this.
+// 3. Click Run and allow access when Google asks.  4. Open the link printed in the log and send it to each candidate.
+function createCandidateQuestionnaire() {
+  var form = FormApp.create(${J(cqTitle(g))});
+  form.setDescription(${J(CQ_DESC)});
+  form.setCollectEmail(true);
+${lines.join("\n")}
+  Logger.log("Send this link to candidates: " + form.getPublishedUrl());
+  Logger.log("Edit the form: " + form.getEditUrl());
+}`;
+}
+function cqRubric(g) {
+  const rows = [["Working with employees and their union", "Supports bargaining rights, good-faith bargaining, regular meetings with union leaders, employee voice"],
+    ["Pay, benefits and staffing", "Plans for shortages; competitive pay; living wage; fair handling of insurance costs and reserves"],
+    ["Students and working conditions", "Class size and caseload limits; safety and student supports; educators’ role in curriculum; fair evaluations"],
+    ["School funding and how the board works", "Advocates for state funding; position on public money for private tuition; openness"],
+    ["Interview", "Specific, consistent answers; listens; follows up"],
+    ["Record", "Votes, public statements and actions on the board or in the community, from public sources"]];
+  return `${cqTitle(g).replace("questionnaire", "screening score sheet")}\n\nCandidate: ______________________   Screener: ______________________   Date: __________\nScore each area 0 (opposes) to 3 (strong support). Base scores only on the candidate's answers, interview and public record.\n\n` +
+    rows.map(([a, b]) => `${a}\n   Looks for: ${b}\n   Score (0-3): ____   Notes: ________________________________________`).join("\n\n") +
+    `\n\nTotal (out of 18): ____\nRecommendation to members: ( ) Endorse  ( ) Do not endorse  ( ) No recommendation\nReasons: ________________________________________________\n`;
+}
+function cqPrint(g, which) { const w = window.open("", "_blank"); if (!w) return alert("Allow pop-ups for this site, then try again.");
+  const t = which === "rubric" ? cqRubric(g) : cqText(g), title = which === "rubric" ? cqTitle(g).replace("questionnaire", "screening score sheet") : cqTitle(g);
+  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${esc(title)}</title><style>body{font:14px/1.55 system-ui,sans-serif;max-width:740px;margin:24px auto;white-space:pre-wrap}</style></head><body>${esc(t)}</body></html>`);
+  w.document.close(); addSaveBar(w, title); }
+function cqTools(g) { const a = g ? `'${g}'` : "null";
+  return `<div style="margin:8px 0;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--soft)">
+    <p style="margin:0 0 6px"><b>Model school board candidate questionnaire</b> — about 30 questions on bargaining rights, pay and staffing, students and working conditions, school funding and the candidate’s campaign, plus a screening score sheet. Send the same questionnaire to every candidate on the ballot.</p>
+    <p class="note" style="margin:0 0 6px">🔒 Union political work happens on your own time, with personal email and devices, never district time, email, buildings or equipment. Illinois law bars using public funds to urge a vote for or against a candidate (10 ILCS 5/9-25.1), and public employees may not do political work while on duty (50 ILCS 135/10).</p>
+    <div class="acts" style="margin:0 0 6px;flex-wrap:wrap">
+      <button class="btn" type="button" onclick="cqPrint(${a})">Print or save the questionnaire (PDF, Word, Google Docs)</button>
+      <button class="btn" type="button" onclick="bsvCopy(cqText(${a}),this)">Copy the questions</button>
+      <button class="btn" type="button" onclick="bsvCopy(cqScript(${a}),this)">Google Forms: copy the builder script</button>
+      <button class="btn" type="button" onclick="cqPrint(${a},'rubric')">Print the screening score sheet</button>
+    </div></div>`; }
 function leadersHtml() {
   return `<div class="gtabs" role="tablist" aria-label="New union leaders" style="margin:0 0 10px">${LEAD.map(([k,t],i) => `<button type="button" role="tab" data-ld="${k}" aria-selected="${i===0}" onclick="leadTab('${k}')">${esc(t)}</button>`).join("")}</div>
     ${LEAD.map(([k,,h],i) => `<div class="ldp" id="ld-${k}" style="${i?"display:none":""};line-height:1.55">${h}</div>`).join("")}`;
