@@ -7,9 +7,15 @@ DATA = Path(__file__).resolve().parent.parent / "data"
 W = {"one":1,"two":2,"three":3,"four":4,"five":5,"six":6,"seven":7,"eight":8,"nine":9,"ten":10,"eleven":11,"twelve":12,
      "thirteen":13,"fourteen":14,"fifteen":15,"sixteen":16,"seventeen":17,"eighteen":18,"nineteen":19,"twenty":20,"thirty":30,
      "forty":40,"forty-five":45,"fifty":50,"sixty":60,"ninety":90}
-NUM = r"(\d{1,3}|" + "|".join(sorted(W, key=len, reverse=True)) + r")(?:\s*\(\d{1,3}\))?"
+_WORDS = "|".join(sorted(W, key=len, reverse=True))
+# a number as contracts write it: "15", "fifteen", "twenty-one", "fifteen (15)", "three hundred fifty-five (355)"
+NUM = r"(\d{1,3}(?:\s*\(\d{1,3}\))?|[a-z]+(?:[- ][a-z]+){0,3}\s*\(\d{1,3}\)|(?:" + _WORDS + r")(?:-(?:one|two|three|four|five|six|seven|eight|nine))?)(?!\s*\(\d)"
 def n(x):
-    x = x.lower(); return int(x) if x.isdigit() else W.get(x)
+    x = x.lower().strip(); m = re.search(r"\((\d{1,3})\)", x)
+    if m: return int(m.group(1))
+    if x.isdigit(): return int(x)
+    parts = re.split(r"[- ]", x); v = [W.get(p) for p in parts]
+    return sum(v) if v and all(v) else None
 def clean(t): return re.sub(r"\s+", " ", t or "").strip(" …")
 def sentence(t, kw):
     ss = re.split(r"(?<=[.;])\s+", clean(t))
@@ -21,13 +27,14 @@ RULES = {
           (r"accumulat\w*\s*(?:up\s*)?to\s*[a-z\- ]{3,40}\((\d{2,3})\)\s*(?:sick\s*)?days", lambda m: f"sick leave builds up to {m.group(1)} days"),
           (r"accumulat\w*\s*(?:up\s*)?to\s*" + NUM + r"\s*days", lambda m: f"sick leave builds up to {n(m.group(1))} days"),
           (r"unlimited accumulation", lambda m: "sick leave builds up without limit")]),
- "personal": (r"personal", [(NUM + r"\s*(?:\w+\s){0,2}days?\s*of\s*(?:paid\s*)?personal", lambda m: f"{n(m.group(1))} personal days a year"),(NUM + r"\s*(?:\w+\s){0,2}personal\s*(?:business\s*|leave\s*)?days?", lambda m: f"{n(m.group(1))} personal days a year"),
-          (r"personal\s*(?:business\s*|leave\s*)?days?.{0,40}?" + NUM + r"\s*days", lambda m: f"{n(m.group(1))} personal days a year")]),
+ "personal": (r"personal", [(NUM + r"\s*(?:\w+\s){0,2}days?\s*of\s*(?:paid\s*)?personal", lambda m: f"{n(m.group(1))} personal days a year"),(NUM + r"\s*(?:\w+\s){0,2}personal\s*(?:business\s*)?(?:leave\s*)?days?", lambda m: f"{n(m.group(1))} personal days a year"),
+          (r"personal\s*(?:business\s*)?(?:leave\s*)?days?.{0,40}?" + NUM + r"\s*days", lambda m: f"{n(m.group(1))} personal days a year")]),
  "bereave": (r"bereave|death|funeral", [(NUM + r"\s*(?:\w+\s){0,3}days?.{0,60}(?:bereave|death|funeral)", lambda m: f"up to {n(m.group(1))} days of bereavement leave"),
           (r"(?:bereave\w*|funeral)\s*leave.{0,80}?" + NUM + r"\s*(?:\w+\s){0,2}days", lambda m: f"up to {n(m.group(1))} days of bereavement leave")]),
- "prep": (r"plan|prep", [(r"(\d{2,3})\s*(?:\(\d+\)\s*)?minutes?.{0,80}?(?:plan|prep)", lambda m: f"{m.group(1)} minutes of planning time"),
-          (r"(?:plan\w*|prep\w*)\s*(?:time|period)s?.{0,80}?(\d{2,3})\s*minutes", lambda m: f"{m.group(1)} minutes of planning time")]),
- "day": (r"work\s*day|workday|day\s*shall", [(r"(?:work\s*day|workday|day)\s*(?:\w+\s){0,4}(?:of|be|is)\s*(?:\w+\s){0,2}([4-9]|four|five|six|seven|eight)\s*(?:\(\d\)\s*)?hours?(?:\s*and\s*(\d{1,2})\s*(?:\(\d+\)\s*)?minutes)?", lambda m: f"{n(m.group(1))} hours{' ' + m.group(2) + ' minutes' if m.group(2) else ''} workday")]),
+ "prep": (r"plan|prep", [(r"(\d{2,3})\s*(?:\(\d+\)\s*)?minutes?\s*(?:of\s*)?(?:\w+\s*){0,3}?(?:plan\w*|prep\w*)[^.]{0,60}?(?:per|each|a|every)\s*(day|week)", lambda m: f"{m.group(1)} minutes of planning time a {m.group(2).lower()}"),
+          (r"(\d{2,3})\s*(?:\(\d+\)\s*)?minutes?\s*(daily|weekly|per\s*day|per\s*week|each\s*day|each\s*week|a\s*day|a\s*week)[^.]{0,40}?(?:plan\w*|prep\w*)", lambda m: f"{m.group(1)} minutes of planning time a {'week' if 'week' in m.group(2).lower() else 'day'}"),
+          (r"(?:plan\w*|prep\w*)\s*(?:time|period)s?[^.]{0,80}?(\d{2,3})\s*minutes?\s*(?:per|each|a|every)\s*(day|week)", lambda m: f"{m.group(1)} minutes of planning time a {m.group(2).lower()}")]),
+ "day": (r"work\s*day|workday|day\s*shall", [(r"(?:work\s*day|workday|teacher\s*day|day)\s*(?:\w+\s){0,4}(?:of|be|is)\s*(?:\w+\s){0,2}" + NUM + r"\s*hours?(?:,?\s*(?:and\s*)?" + NUM + r"\s*minutes)?", lambda m: f"{n(m.group(1))} hours{' ' + str(n(m.group(2))) + ' minutes' if m.group(2) else ''} workday" if 4 <= (n(m.group(1)) or 0) <= 9 else "")]),
  "class": (r"class|caseload|students", [(r"(?:not\s*exceed|maximum\s*of|no\s*more\s*than|cap\s*of)\s*(\d{2})\s*students", lambda m: f"class size limit of {m.group(1)} students")]),
  "grievance": (r"grievance", [(r"(?:fil\w*|submit\w*|present\w*|initiat\w*|rais\w*|reduc\w*\s*to\s*writing)[^.]{0,80}?within\s*" + NUM + r"\s*(calendar|working|school|business|work)?\s*days", lambda m: f"file within {n(m.group(1))} {(m.group(2)+' ') if m.group(2) else ''}days")]),
  "parental": (r"parent|matern|patern|child", [(NUM + r"\s*(?:\w+\s){0,2}weeks?.{0,60}(?:paid|leave)", lambda m: f"{n(m.group(1))} weeks of parental leave"),
@@ -37,7 +44,7 @@ RULES = {
  "tuition": (r"tuition|credit\s*hour|reimburs", [(r"\$\s?([\d,]{2,6})(?:\.\d\d)?\s*(?:per|a)\s*(credit\s*hour|semester\s*hour|hour|course|year)", lambda m: f"tuition reimbursement of ${m.group(1)} per {m.group(2)}")]),
  "coverage": (r"cover|sub", [(r"\$\s?([\d.]{2,6})\s*(?:per|an|a)\s*(period|class|hour|day)", lambda m: f"${m.group(1)} per {m.group(2)} for covering a class")]),
  "longevity": (r"longevity", [(r"\$\s?([\d,]{3,6})", lambda m: f"longevity pay of ${m.group(1)}")]),
- "bank": (r"bank", [(r"(?:donate|contribute)\s*" + NUM + r"\s*(?:sick\s*)?days?", lambda m: f"sick bank: members give {n(m.group(1))} days to join")]),
+ "bank": (r"bank", [(r"(?:donate|contribute)\s*" + NUM + r"\s*(?:sick\s*)?days?", lambda m: f"sick bank: members give {n(m.group(1))} day{'' if n(m.group(1)) == 1 else 's'} to the bank")]),
  "rif": (r"reduction|layoff|honorable|recall", []),
  "eval": (r"evaluat", []), "discipline": (r"disciplin|just cause", []), "seniority": (r"seniority", []), "transfer": (r"transfer|vacanc", []),
  "union": (r"dues|union|association", []), "raises": (r"increase|raise|%", []), "stipend": (r"stipend|extra\s*duty", []), "retire": (r"retire", []),
@@ -48,6 +55,18 @@ TOPIC_NAMES = {}
 # personal-leave paragraph is not a sick-leave cap. (must match, must not match unless the "must" word is there)
 GUARD = {"sick": (r"sick", r"personal|business|vacation|bereave"), "personal": (r"personal|business", None),
          "bereave": (r"bereave|death|funeral", None)}
+def sick_years(t):
+    """Every yearly sick-day grant in a passage ("sixteen (16) sick leave days each year", "21 days of sick leave per year")."""
+    out = []
+    t = re.sub(r"\b[a-z]+(?:[- ][a-z]+){0,3}\s*\((\d{1,3})\)", r"\1", t, flags=re.I)   # "twenty-one (21)" -> "21"
+    for rx in (NUM + r"\s*(?:paid\s*)?sick\s*(?:leave\s*)?days?\s*(?:each|per|a|every)\s*(?:school\s*|fiscal\s*|work\s*|contract\s*)?(?:year|term)",
+               NUM + r"\s*(?:\w+\s){0,2}days?\s*(?:of\s*)?(?:paid\s*)?sick\s*leave\s*(?:each|per|a|every)\s*(?:school\s*|fiscal\s*|work\s*|contract\s*)?(?:year|term)"):
+        for m in re.finditer(rx, t, re.I):
+            pre = t[max(0, m.start()-70):m.start()]
+            if re.search(r"limited\s*to|accumulat|maximum|up\s*to|exceed|beyond|more\s*than|consecutive|used?\b|excess|in\s*lieu|convert|retire|part[- ]time|job\s*share", pre, re.I): continue
+            x = n(m.group(1))
+            if x: out.append(x)
+    return out
 def fact(topic, text):
     kw, pats = RULES.get(topic, (r".", []))
     t = clean(text); need, avoid = GUARD.get(topic, (None, None))
@@ -61,10 +80,13 @@ def fact(topic, text):
                 if topic == "sick" and out.endswith("sick days a year"):   # a yearly allowance is 5-30 days, not a cap or a count of days used
                     v = int(re.match(r"\d+", out).group()); pre = t[max(0, m.start()-70):m.start()]
                     if not 5 <= v <= 30 or re.search(r"\d\.\s*$", pre) or re.search(r"limited\s*to|accumulat|maximum|up\s*to|exceed|beyond|more\s*than|after|first|consecutive|absen|used?\b|excess|over\b|in\s*lieu|convert|retire", pre, re.I): continue
+                    vals = sorted({x for x in sick_years(t) if 5 <= x <= 30} | {v})
+                    if len(vals) > 1: out = f"{vals[0]} to {vals[-1]} sick days a year, depending on tenure or years of service"
                 if topic in ("personal", "sick") and re.search(r"\d\s*\.\s*$", t[max(0, m.start()-6):m.start()]): continue   # "6.5 Personal Days" is a section number
                 if topic == "personal" and out.endswith("personal days a year"):   # a yearly allowance, not a carry-over, cap on use or notice rule
                     v = int(re.match(r"\d+", out).group())
                     st = max(t.rfind(". ", 0, m.start()), t.rfind("; ", 0, m.start())); pre = t[st+1 if st >= 0 else 0:m.start()] + " " + m.group(0)
+                    pre = re.sub(r"(?:out\s*of|from|deducted\s*from|charged\s*(?:to|against))\s*(?:their\s*|the\s*)?(?:accumulated\s*)?sick\s*leave", " ", pre, flags=re.I)
                     post = t[m.end():m.end()+40]
                     if not 1 <= v <= 6 or re.search(r"unused|carr(?:y|ied)|accumulat|exceed|beyond|convert|credited\s*to|in\s*excess|more\s*than|consecutive|roll", pre, re.I): continue
                     if re.search(r"notice|consecutive|or\s*more|advance|prior", m.group(0) + post, re.I): continue
@@ -72,9 +94,25 @@ def fact(topic, text):
                     if re.search(r"\bonly\b|restrict|conjunction|additional|discretionary|both|exhaust|newly|less\s*than", sent, re.I): continue
                     if v == 1 and re.search(r"part[- ]time|probation|non-?tenured|first|carry|over\b", sent, re.I): continue
                     if re.search(r"maximum|up\s*to", pre, re.I) and not re.search(r"per\s*(?:school\s*|fiscal\s*|work\s*)?(?:year|term)|annual|each\s*(?:school\s*)?year", post, re.I): continue
+                if topic in ("bereave", "prep", "grievance", "parental"):
+                    st = max(t.rfind(". ", 0, m.start()), t.rfind("; ", 0, m.start())); pre = t[st+1 if st >= 0 else 0:m.start()]
+                    v = int((re.search(r"\d+", out) or re.search(r"0", "0")).group())
+                    if topic == "bereave" and (not 1 <= v <= 10 or re.search(r"additional|accumulat|beyond|deduct|exceed|sick\s*leave\s*days?\s*$", pre + m.group(0), re.I)): continue
+                    if topic == "bereave" and (not re.search(r"bereave|funeral|death", sent, re.I) or re.search(r"advance|notice|absence\s*of|mental|behavioral|consecutive", sent, re.I)): continue
+                    if topic == "parental" and "weeks" in out and v < 2: continue
+                    if topic == "bereave" and re.search(r"unpaid|bereavement\s*leave\s*act|aunt|uncle|niece|nephew|cousin|friend|co-?worker|not\s*(?:part\s*of\s*|in\s*)?the\s*immediate|other\s*relative|non-?immediate", sent, re.I): continue
+                    if topic == "parental" and not re.search(r"parent|matern|patern|birth|adopt|child", pre + m.group(0) + t[m.end():m.end()+60], re.I): continue
+                    if topic == "prep" and (v < 20 or ("a day" in out and v > 150) or ("a week" in out and v > 700) or re.search(r"lunch|duty[- ]free|substitut|cover|in\s*lieu|pay", sent, re.I)): continue
+                    if topic == "grievance" and (not re.search(r"grievan", sent, re.I) or re.search(r"arbitrat|step\s*(?:2|3|4|ii|iii|iv|two|three|four)|response|decision|appeal|answer|meet|inform|hearing|reply|notif", sent, re.I)): continue
+                    if topic == "parental" and (not re.search(r"\bpaid\b|with\s*pay|full\s*pay", sent, re.I) or re.search(r"FMLA|family\s*(?:and\s*)?medical|unpaid|without\s*pay|sick\s*leave|disabilit|extend|return|beyond", sent, re.I)): continue
+                if topic == "bank" and not 1 <= int(re.search(r"\d+", out).group()) <= 5: continue
+                if topic == "day" and re.search(r"professional|institute|in-?service|early\s*(?:dismissal|release)|half|improvement|collaborat|summer|student\s*day|bell", sent, re.I): continue
+                if topic == "insurance" and re.search(r"dental|vision|life\s*insurance|disability", sent, re.I): continue
+                if topic == "longevity" and (int(re.sub(r"\D", "", out) or 0) > 10000 or not re.search(r"longevity", sent, re.I)): continue
                 big = topic == "sick" and "builds up" in out and max([int(x) for x in re.findall(r"\d+", out)] or [0]) >= 30   # personal-leave caps are never this large
                 if need and not big and not re.search(need, sent, re.I): continue
                 if avoid and not big and re.search(avoid, sent, re.I) and not re.search(r"sick\s*(leave|days?)", sent, re.I): continue
+                out = re.sub(r"\b1 (day|week|personal day|sick day|minute)s\b", r"1 \1", out)
                 return out, sent[:240]
             except Exception: pass
     return "", ""
