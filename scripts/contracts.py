@@ -155,6 +155,7 @@ def unit_of(title, text):
         if "Teachers" in hits and not support: return "Teachers"
         if "Teachers" in hits and src is title: return "Teachers"
         if len(support) == 1: return support[0]
+        if set(support) <= {"Custodial & maintenance", "Transportation"}: return "Custodial & maintenance"   # custodians, maintenance and bus drivers
         if support: return "Support staff"
     return "Other / not sure"
 
