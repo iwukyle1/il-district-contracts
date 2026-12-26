@@ -121,6 +121,21 @@ def fact(topic, text):
                 return out, sent[:240]
             except Exception: pass
     return "", ""
+# Leave that depends on days saved, years of service, tenure or job (a table or "after 10 years ..." wording):
+# keep the contract's own words so the flyer can print them under the summary.
+TIER_TOPICS = {"sick", "personal", "bereave", "bank", "parental"}
+TIER_RX = re.compile(r"less\s*than\s*\d+|\b\d+\s*(?:or|and)\s*(?:more|over|above)\b|\b\d+\s*-\s*\d+\s*(?:years|yrs|days)?\b(?!\.)|years?\s*of\s*(?:service|experience|employment)|"
+                     r"\bnon-?tenured|\btenured|month\s*employees?|(?:after|beginning\s*with|upon\s*completion\s*of|more\s*than)\s*(?:the\s*)?\w+(?:\s*\(\d+\))?\s*(?:full\s*)?(?:consecutive\s*)?years|extended\s*family", re.I)
+def tiers(topic, txt, q, f):
+    if topic not in TIER_TOPICS: return ""
+    t = clean(txt); i = t.find(q[:60]) if q else -1
+    if i < 0: i = max(0, t.lower().find(topic[:4]))
+    w = t[i:i + 520]
+    hits = {h.lower() for h in TIER_RX.findall(w)}
+    if not f or not (re.search(r"\d+ to \d+", f) or len(hits) >= 2): return ""
+    j = max(w.rfind(". ", 0, 520), 280)            # end on a sentence
+    return w[:j + 1].strip()
+
 def build():
     idx = json.loads((DATA / "clauses" / "index.json").read_text())
     topics = [t[0] for t in idx["topics"]]
@@ -135,7 +150,7 @@ def build():
                 rec = per.setdefault(g, {}).setdefault(key, {})
                 if t in rec and rec[t][0]: continue
                 f, fq = fact(t, txt); q = fq or sentence(txt, RULES.get(t, (t,))[0])
-                if t not in rec or (f and not rec[t][0]): rec[t] = [f, pg, q[:240]]
+                if t not in rec or (f and not rec[t][0]): rec[t] = [f, pg, q[:240], tiers(t, txt, q, f)]
     import csv   # lines checked by hand win over what was read automatically
     mp = DATA / "know_manual.csv"
     if mp.exists():
@@ -143,7 +158,7 @@ def build():
             if len(r) < 6: continue
             g, url, t, f, pg, q = r[:6]
             for key, rec in per.get(g, {}).items():
-                if key[3] == url: rec[t] = [f, int(pg) if pg.isdigit() else pg, q[:240]]
+                if key[3] == url: rec[t] = [f, int(pg) if pg.isdigit() else pg, q[:240], q]
     out_dir = DATA / "know"; out_dir.mkdir(exist_ok=True)
     for p in out_dir.glob("*.json"): p.unlink()
     for g, cons in per.items():

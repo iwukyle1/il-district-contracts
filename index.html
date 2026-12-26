@@ -4125,7 +4125,7 @@ async function flyerPick(g, lang) {
 function unitLab(u, es) { return es ? (UNIT_ES[u] || u) : (u === "Support staff" ? "Support staff (PSRPs)" : u); }
 // The same highlights, in the same order, on every flyer; "not found" when the site couldn't read it.
 function flyerRows(g, o, es) {
-  const f = {}; (o.c?.[4] || []).forEach(t => { if (t[1] && !f[t[0]]) f[t[0]] = t[1]; });
+  const f = {}, det = {}; (o.c?.[4] || []).forEach(t => { if (t[1] && !f[t[0]]) { f[t[0]] = t[1]; if (t[4]) det[t[0]] = [t[2], t[4]]; } });
   const NF = es ? "No se encontró automáticamente — revisa el contrato" : "Not found automatically — check the contract";
   const L = es ? {term: "Vigencia del contrato", pay: "Salario", ins: "Seguro médico", sick: "Días de enfermedad", personal: "Días personales", bereave: "Licencia por duelo", day: "Jornada de trabajo", prep: "Tiempo de planificación", griev: "Plazo para una queja", bank: "Banco de días de enfermedad"}
     : {term: "Contract term", pay: "Pay", ins: "Health insurance", sick: "Sick days", personal: "Personal days", bereave: "Bereavement leave", day: "Workday", prep: "Planning time", griev: "Grievance deadline", bank: "Sick leave bank"};
@@ -4135,13 +4135,13 @@ function flyerRows(g, o, es) {
   if (tch) rows.push([L.pay, sv?.ba1 ? `${es ? "inicial (licenciatura)" : "starting (bachelor’s)"} ${money(sv.ba1)}${sv.top ? `; ${es ? "máximo" : "top of schedule"} ${money(sv.top)}` : ""} (${sv.yr}–${String(sv.yr + 1).slice(-2)})` : NF]);
   const iu = INS.d?.[g]?.[o.unit] ? o.unit : null, fam = iu ? ins(g, iu, "family") : null, sin = iu ? ins(g, iu, "single") : null, cf = iu ? cheapest(g, iu, "Family") : null;
   rows.push([L.ins, fam != null || sin != null ? [sin != null ? `${es ? "la junta paga" : "board pays"} ${fmt(sin, 0)}% ${es ? "individual" : "single"}` : "", fam != null ? `${fmt(fam, 0)}% ${es ? "familiar" : "family"}` : "", cf ? `${es ? "familia desde" : "family from"} ${m$(cf.employee)}/${es ? "mes" : "mo"}` : ""].filter(Boolean).join(", ") : (f.insurance || NF)]);
-  [["sick", L.sick], ["personal", L.personal], ["bereave", L.bereave], ["day", L.day]].forEach(([k2, l]) => rows.push([l, f[k2] || NF]));
+  [["sick", L.sick], ["personal", L.personal], ["bereave", L.bereave], ["day", L.day]].forEach(([k2, l]) => rows.push([l, f[k2] || NF, det[k2]]));
   if (tch) rows.push([L.prep, f.prep || NF]);
   let gv = f.grievance;
   if (!gv) { const gr = (GRA[g]?.d || []).find(r => r[5] === o.url) || (GRA[g]?.d || []).find(r => unitKey(r[0]) === unitKey(o.unit));
     const ds = gr?.[6]?.days || []; if (ds.length) gv = (es ? "plazos en el artículo de quejas: " : "deadlines in the grievance article: ") + [...new Set(ds.map(d => `${d[0]} ${d[1] || ""} ${es ? "días" : "days"}`.replace(/\s+/g, " ")))].slice(0, 3).join(", "); }
   rows.push([L.griev, gv || NF]);
-  rows.push([L.bank, f.bank || NF]);
+  rows.push([L.bank, f.bank || NF, det.bank]);
   return rows;
 }
 async function flyer(g, lang, idx) {
@@ -4151,7 +4151,8 @@ async function flyer(g, lang, idx) {
   GRA[g] = await GRA[g];
   const opts = FLYOPTS[g] || (FLYOPTS[g] = flyerOpts(g)), o = opts[idx || 0] || {unit: "Teachers"}, k = KNOW[g], c = o.c ? [o.unit, o.a, o.b2 || o.b] : (o.a ? [o.unit, o.a, o.b2 || o.b] : null);
   const ES = {sick: "Días de enfermedad", personal: "Días personales", bereave: "Licencia por duelo", parental: "Licencia parental", bank: "Banco de días de enfermedad", prep: "Tiempo de planificación", day: "Jornada de trabajo", class: "Tamaño de las clases", grievance: "Plazo para una queja formal", coverage: "Pago por cubrir clases"};
-  const facts = flyerRows(g, o, es).map(([l, v]) => `<li><b>${esc(l)}:</b> ${esc(v)}</li>`).join("");
+  // when leave depends on days saved, years of service, tenure or job, print the contract's own words (or table) under the line
+  const facts = flyerRows(g, o, es).map(([l, v, dt]) => `<li><b>${esc(l)}:</b> ${esc(v)}${dt ? `<div style="font-size:12px;line-height:1.35;margin:3px 0 4px;padding:4px 7px;border-left:3px solid #999;background:#f4f4f4">${es ? "Lo que dice el contrato" : "What the contract says"}${dt[0] ? ` (p. ${esc(String(dt[0]))})` : ""}: “${esc(dt[1])}”</div>` : ""}</li>`).join("");
   const council = WSTU[g] ? `<p style="margin:0;color:#7a1f1f;font-weight:700">${esc(WSTU[g][0].join(" · "))} — WSTU Local 571, IFT-AFT</p>` : "";
   const T = es ? {h: "Tu sindicato. Tu contrato. Tus derechos.", k: "Lo que dice tu contrato", w: "Si te llaman a una reunión que podría llevar a disciplina", wt: "Tienes derecho a un representante sindical. Di: <i>“Quiero un representante sindical antes de contestar preguntas.”</i> Luego espera.", j: "¿Por qué pertenecer al sindicato?", jt: "Tu salario, tu seguro médico, tus días de enfermedad y tu derecho a un trato justo existen porque los empleados se unieron y negociaron. Mientras más miembros, más fuerza en la mesa de negociación. Solo los miembros votan el contrato y eligen a sus líderes.", q: "Escanea para ver tu contrato, comparar tu salario y saber qué hacer en el trabajo:", n: "Habla con tu representante sindical del edificio o con el presidente de tu consejo."}
     : {h: "Your union. Your contract. Your rights.", k: "What your contract says", w: "Called to a meeting that could lead to discipline?", wt: "You have the right to a union representative. Say: <i>“I’d like a union representative before I answer any questions.”</i> Then wait.", j: "Why belong?", jt: "Your pay, your health insurance, your sick days and your right to fair treatment exist because employees stood together and bargained for them. More members means more strength at the table — and only members vote on the contract and elect their leaders.", q: "Scan to see your contract, compare your pay and find out what to do at work:", n: "Talk to your building representative or council president."};
