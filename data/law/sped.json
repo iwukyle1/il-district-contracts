@@ -1,29 +1,44 @@
 {
-  "title": "Special education class size and caseloads: what Illinois rules say",
-  "checked": "2026-12-26",
-  "summary_of": "23 Ill. Adm. Code 226.730 (amended through 2016) and 226.735 (added 2007, amended 2016)",
-  "rules": [
-    {"id": "226.730", "name": "Class size", "url": "https://www.ilga.gov/ftp/JCAR/AdminCode/023/023002260H07300R.html",
-     "points": [
-       "Applies to classes made up only of students with IEPs, taught by a special education teacher.",
-       "Students in special education 20% of the school day or less: 1 teacher for every 15 students (up to 17 with a paraprofessional for the whole class).",
-       "More than 20% and up to 60% of the day: 1 teacher for every 10 students (up to 15 with a full-class paraprofessional).",
-       "More than 60% of the day: 1 teacher for every 8 students (up to 13 with a full-class paraprofessional).",
-       "Ages 3 to 5: 1 teacher for every 5 students (up to 10 with a full-class paraprofessional).",
-       "Even below these numbers, class size must be limited so each student's IEP services can be delivered.",
-       "A general education class that serves students with IEPs must be at least 70% students without IEPs.",
-       "Districts may set lower limits than these."]},
-    {"id": "226.735", "name": "Work load for special educators", "url": "https://www.ilga.gov/ftp/JCAR/AdminCode/023/023002260H07350R.html",
-     "points": [
-       "There is no single statewide caseload number for special education teachers. Instead, every district (or cooperative) must set and keep limits on special educators' work load so all IEP services can be delivered.",
-       "Where there is a union, the limits are developed with the employees in accordance with the Illinois Educational Labor Relations Act, so they go through bargaining.",
-       "The limits must be based on an analysis of the work, covering at least: instruction, consultation and collaboration with other staff, IEP meetings and other conferences, and paperwork and reporting.",
-       "The limits must be in place in time for the start of the school year.",
-       "Speech-language pathologists: caseloads depend on students' needs, but may never be more than 60 students."]}
-  ],
-  "union": [
-    "Ask the district for its written special education work load limits and how they were developed. If they were set without bargaining, raise it with your field service director (IEA: UniServ director).",
-    "Work load limits can be written into the contract, with a way to enforce them through the grievance procedure.",
-    "Track caseloads and class sizes each fall and compare them with the limits."],
-  "hash": {}
+ "title": "Special education class size and caseloads: what Illinois rules say",
+ "checked": "2026-12-26",
+ "summary_of": "23 Ill. Adm. Code 226.730 (amended through 2016) and 226.735 (added 2007, amended 2016)",
+ "rules": [
+  {
+   "id": "226.730",
+   "name": "Class size",
+   "url": "https://www.ilga.gov/ftp/JCAR/AdminCode/023/023002260H07300R.html",
+   "points": [
+    "Applies to classes made up only of students with IEPs, taught by a special education teacher.",
+    "Students in special education 20% of the school day or less: 1 teacher for every 15 students (up to 17 with a paraprofessional for the whole class).",
+    "More than 20% and up to 60% of the day: 1 teacher for every 10 students (up to 15 with a full-class paraprofessional).",
+    "More than 60% of the day: 1 teacher for every 8 students (up to 13 with a full-class paraprofessional).",
+    "Ages 3 to 5: 1 teacher for every 5 students (up to 10 with a full-class paraprofessional).",
+    "Even below these numbers, class size must be limited so each student's IEP services can be delivered.",
+    "A general education class that serves students with IEPs must be at least 70% students without IEPs.",
+    "Districts may set lower limits than these."
+   ]
+  },
+  {
+   "id": "226.735",
+   "name": "Work load for special educators",
+   "url": "https://www.ilga.gov/ftp/JCAR/AdminCode/023/023002260H07350R.html",
+   "points": [
+    "There is no single statewide caseload number for special education teachers. Instead, every district (or cooperative) must set and keep limits on special educators' work load so all IEP services can be delivered.",
+    "Where there is a union, the limits are developed with the employees in accordance with the Illinois Educational Labor Relations Act, so they go through bargaining.",
+    "The limits must be based on an analysis of the work, covering at least: instruction, consultation and collaboration with other staff, IEP meetings and other conferences, and paperwork and reporting.",
+    "The limits must be in place in time for the start of the school year.",
+    "Speech-language pathologists: caseloads depend on students' needs, but may never be more than 60 students."
+   ]
+  }
+ ],
+ "union": [
+  "Ask the district for its written special education work load limits and how they were developed. If they were set without bargaining, raise it with your field service director (IEA: UniServ director).",
+  "Work load limits can be written into the contract, with a way to enforce them through the grievance procedure.",
+  "Track caseloads and class sizes each fall and compare them with the limits."
+ ],
+ "hash": {
+  "226.730": "24f8d4fd77e6f3b4",
+  "226.735": "206b66881ef3b429"
+ },
+ "watched": "2026-12-26"
 }
