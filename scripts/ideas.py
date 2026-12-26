@@ -13,6 +13,7 @@ Writes data/ideas.json:
    "d": {district: [[unit, start, end, url, [missing ids], [[id, page], ...found]], ...]}}
 No network use: it only reads files already in the repository.
 """
+import clauses
 import csv, datetime as dt, gzip, re
 
 from common import DATA, load, log, save
@@ -210,7 +211,7 @@ def update_ideas(meta, dry=False):
         newest = {}                                   # newest contract per employee group
         for d in docs:
             u = d.get("unit") or "Other"
-            if u not in newest or (d.get("y") or [0, 0])[1] > (newest[u].get("y") or [0, 0])[1]: newest[u] = d
+            if u not in newest or clauses.rank(d) > clauses.rank(newest[u]): newest[u] = d
         texts = {d["h"]: _text(d["h"]) for d in docs}
         rows = []
         for u, d in newest.items():

@@ -22,12 +22,14 @@ def sentence(t, kw):
     c = [s for s in ss if re.search(kw, s, re.I) and 40 < len(s) < 260 and re.search(r"shall|will|\d|entitled|may", s, re.I) and not re.search(r"iVisions|portal|software", s, re.I)]
     return min(c, key=len) if c else ""
 RULES = {
- "sick": (r"sick", [(NUM + r"\s*(?:\w+\s){0,2}days?\s*(?:of\s*)?(?:paid\s*)?sick", lambda m: f"{n(m.group(1))} sick days a year"),
+ "sick": (r"sick", [(r"annual\s*sick\s*leave[\s\S]{0,200}?less\s*than\s*\d+\s+(\d{1,2})\b[\s\S]{0,120}?(?:and\s*more|or\s*more|and\s*over)\s+(\d{1,2})\b", lambda m: f"{m.group(1)} to {m.group(2)} sick days a year, depending on days already saved"),
+          (NUM + r"\s*(?:\w+\s){0,2}days?\s*(?:of\s*)?(?:paid\s*)?sick", lambda m: f"{n(m.group(1))} sick days a year"),
           (NUM + r"\s*(?:paid\s*)?sick\s*(?:leave\s*)?days", lambda m: f"{n(m.group(1))} sick days a year"),
           (r"accumulat\w*\s*(?:up\s*)?to\s*[a-z\- ]{3,40}\((\d{2,3})\)\s*(?:sick\s*)?days", lambda m: f"sick leave builds up to {m.group(1)} days"),
           (r"accumulat\w*\s*(?:up\s*)?to\s*" + NUM + r"\s*days", lambda m: f"sick leave builds up to {n(m.group(1))} days"),
           (r"unlimited accumulation", lambda m: "sick leave builds up without limit")]),
- "personal": (r"personal", [(NUM + r"\s*(?:\w+\s){0,2}days?\s*of\s*(?:paid\s*)?personal", lambda m: f"{n(m.group(1))} personal days a year"),(NUM + r"\s*(?:\w+\s){0,2}personal\s*(?:business\s*)?(?:leave\s*)?days?", lambda m: f"{n(m.group(1))} personal days a year"),
+ "personal": (r"personal", [(r"use\s*(?:one|1|a)\s*(?:\(1\)\s*)?sick\s*(?:leave\s*)?day\s*as\s*a\s*third\s*personal", lambda m: "2 personal days a year (a third can come from sick leave with approval)"),
+          (NUM + r"\s*(?:\w+\s){0,2}days?\s*of\s*(?:paid\s*)?personal", lambda m: f"{n(m.group(1))} personal days a year"),(NUM + r"\s*(?:\w+\s){0,2}personal\s*(?:business\s*)?(?:leave\s*)?days?", lambda m: f"{n(m.group(1))} personal days a year"),
           (r"personal\s*(?:business\s*)?(?:leave\s*)?days?.{0,40}?" + NUM + r"\s*days", lambda m: f"{n(m.group(1))} personal days a year")]),
  "bereave": (r"bereave|death|funeral", [(NUM + r"\s*(?:\w+\s){0,3}days?.{0,60}(?:bereave|death|funeral)", lambda m: f"up to {n(m.group(1))} days of bereavement leave"),
           (r"(?:bereave\w*|funeral)\s*leave.{0,80}?" + NUM + r"\s*(?:\w+\s){0,2}days", lambda m: f"up to {n(m.group(1))} days of bereavement leave")]),

@@ -10,6 +10,7 @@ No network use: it only reads files already in the repository.
 """
 import datetime as dt, re
 
+import clauses
 from clauses import _text
 from common import DATA, load, save
 
@@ -144,7 +145,7 @@ def update_grievance(meta=None, dry=False):
         for d in c.get("docs", []):
             if d.get("k") != "cba" or d.get("gone") or not d.get("txt") or not d.get("h"): continue
             u = d.get("unit") or "Other"
-            if u not in best or (d.get("y") or [0, 0])[1] > (best[u].get("y") or [0, 0])[1]: best[u] = d
+            if u not in best or clauses.rank(d) > clauses.rank(best[u]): best[u] = d
         for d in best.values():
             n_docs += 1
             t = _text(d["h"])

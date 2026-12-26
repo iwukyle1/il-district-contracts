@@ -42,6 +42,12 @@ TOPICS = [
 ]
 CAP = 2        # passages per contract
 
+def rank(d):
+    """Which posted document is "the contract" for a group: a full agreement beats an MOU, extension or side letter
+    (those change a few sections and would hide the rest), then the newest end year."""
+    amend = bool(re.search(r"MOU|memorand|extension|side\s*letter|addendum|amendment|tentative", d.get("t", ""), re.I)) or 0 < (d.get("pg") or 0) <= 6
+    return (not amend, (d.get("y") or [0, 0])[1] or 0)
+
 def _text(h):
     p = DATA / "text" / f"{h[:16]}.txt.gz"
     if not p.exists(): return None
@@ -85,7 +91,7 @@ def update_clauses(meta, dry=False):
         for d in c.get("docs", []):
             if d.get("k") != "cba" or d.get("gone") or not d.get("txt") or not d.get("h"): continue
             u = d.get("unit") or "Other"
-            if u not in best or (d.get("y") or [0, 0])[1] > (best[u].get("y") or [0, 0])[1]: best[u] = d
+            if u not in best or rank(d) > rank(best[u]): best[u] = d
         picks += [(g, d) for d in best.values()]
     texts = {}
     out = {tid: {} for tid, *_ in TOPICS}
