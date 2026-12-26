@@ -2947,9 +2947,10 @@ cc: [IFT field service director]</pre>
    <li><b>Pick a screening committee</b> of members from different buildings and job groups. Members who are related to a candidate, or working on a campaign, should step aside.</li>
    <li><b>Get the candidate list</b> from the county clerk (your district’s page on this site shows who filed, where available) and send the questionnaire to every candidate on the same day, with a deadline about two weeks out. Use addresses from the candidates’ filings or campaign sites, from a personal email account.</li>
    <li><b>Interview</b> the candidates who return it, with the same questions and time for each.</li>
+   <li><b>Check the evidence.</b> Look up incumbents’ votes in board minutes and verify the examples and references candidates give. Past support counts more than promises.</li>
    <li><b>Score</b> each candidate with the score sheet, using only their answers, interview and public record.</li>
    <li><b>Recommend</b> to members or your executive board as your rules require. “No recommendation” is a fine outcome when no candidate earns support.</li>
-   <li><b>Tell members</b> through union channels and personal email, on your own time. Keep the questionnaires on file.</li>
+   <li><b>Tell members</b> through union channels and personal email, on your own time. Keep the questionnaires on file, and keep candidates’ cell numbers and personal emails within the committee.</li>
   </ol>
   <p class="note">General guidance, not legal advice. Election and campaign finance rules apply to union spending on candidates; ask your field service director (IEA: UniServ director).</p>`],
 ];
@@ -2959,11 +2960,17 @@ function cqQuestions() {
   return [
     {sec: "About you", d: "Please answer every question in your own words. Answers may be shared with union members."},
     {q: "Your full name, as it appears on the ballot", t: "text", r: 1},
-    {q: "Phone and email where the union can reach you", t: "text", r: 1},
+    {q: "Your cell phone number", t: "text", r: 1},
+    {q: "Your personal email address (not a school district or work email)", t: "text", r: 1},
     {q: "Which seat or term are you running for (4-year or 2-year unexpired term)? Are you an incumbent?", t: "text"},
     {q: "Your occupation and any past public service, school volunteering or board experience", t: "para"},
     {q: "Why are you running for the school board? What are your top three goals?", t: "para", r: 1},
     {q: "What is your connection to the district’s schools (for example, children in the schools, alumni, former employee)?", t: "para"},
+    {sec: "Your record of support", d: "We look for candidates who have supported school employees and will keep doing so. Please give specific examples: dates, votes, actions."},
+    {q: "Give specific examples of times you have supported teachers, support staff or their union (for example, votes, public statements, speaking at board meetings, volunteering, signing petitions, walking a picket line).", t: "para", r: 1},
+    {q: "If you are on the board now or have served before: how did you vote on employee contracts, budgets, staffing cuts and contracting out? List the votes you are proudest of.", t: "para"},
+    {q: "Have you ever been a union member, or has someone in your family? Tell us about it.", t: "para"},
+    {q: "Name people (union members, educators, parents) who can speak to your support for school employees.", t: "para"},
     {sec: "Working with employees and their union"},
     {q: "Do you support the right of teachers and support staff to organize and bargain collectively under the Illinois Educational Labor Relations Act?", t: "choice", c: YN, r: 1},
     {q: "How would you approach contract negotiations? What does bargaining in good faith mean to you?", t: "para", r: 1},
@@ -2991,6 +2998,7 @@ function cqQuestions() {
     {q: "Name a recent board decision you agree with and one you disagree with, and why.", t: "para"},
     {sec: "Your campaign"},
     {q: "Which organizations have endorsed you or contributed to your campaign? Please list them.", t: "para", r: 1},
+    {q: "If elected, what specific commitments will you make to the district’s employees during your term?", t: "para", r: 1},
     {q: "Would you meet with the union’s screening committee for an interview?", t: "choice", c: ["Yes", "No"], r: 1},
     {q: "Is there anything else you want union members to know?", t: "para"},
     {q: "I confirm that these answers are my own. (Type your name and the date.)", t: "text", r: 1},
@@ -3030,15 +3038,17 @@ ${lines.join("\n")}
 }`;
 }
 function cqRubric(g) {
-  const rows = [["Working with employees and their union", "Supports bargaining rights, good-faith bargaining, regular meetings with union leaders, employee voice"],
+  const rows = [["Record of support", "Specific, checkable examples of standing with school employees: votes, public statements, actions, references"],
+    ["Commitments", "Clear, specific promises to employees for the coming term"],
+    ["Working with employees and their union", "Supports bargaining rights, good-faith bargaining, regular meetings with union leaders, employee voice"],
     ["Pay, benefits and staffing", "Plans for shortages; competitive pay; living wage; fair handling of insurance costs and reserves"],
     ["Students and working conditions", "Class size and caseload limits; safety and student supports; educators’ role in curriculum; fair evaluations"],
     ["School funding and how the board works", "Advocates for state funding; position on public money for private tuition; openness"],
     ["Interview", "Specific, consistent answers; listens; follows up"],
     ["Record", "Votes, public statements and actions on the board or in the community, from public sources"]];
-  return `${cqTitle(g).replace("questionnaire", "screening score sheet")}\n\nCandidate: ______________________   Screener: ______________________   Date: __________\nScore each area 0 (opposes) to 3 (strong support). Base scores only on the candidate's answers, interview and public record.\n\n` +
+  return `${cqTitle(g).replace("questionnaire", "screening score sheet")}\n\nCandidate: ______________________   Screener: ______________________   Date: __________\nScore each area 0 (opposes) to 3 (strong support). Base scores only on the candidate's answers, interview and public record. Weigh evidence of past support most: promises without a record count for less.\n\n` +
     rows.map(([a, b]) => `${a}\n   Looks for: ${b}\n   Score (0-3): ____   Notes: ________________________________________`).join("\n\n") +
-    `\n\nTotal (out of 18): ____\nRecommendation to members: ( ) Endorse  ( ) Do not endorse  ( ) No recommendation\nReasons: ________________________________________________\n`;
+    `\n\nTotal (out of 24): ____\nRecommendation to members: ( ) Endorse  ( ) Do not endorse  ( ) No recommendation\nReasons: ________________________________________________\n`;
 }
 function cqPrint(g, which) { const w = window.open("", "_blank"); if (!w) return alert("Allow pop-ups for this site, then try again.");
   const t = which === "rubric" ? cqRubric(g) : cqText(g), title = which === "rubric" ? cqTitle(g).replace("questionnaire", "screening score sheet") : cqTitle(g);
@@ -3046,7 +3056,7 @@ function cqPrint(g, which) { const w = window.open("", "_blank"); if (!w) return
   w.document.close(); addSaveBar(w, title); }
 function cqTools(g) { const a = g ? `'${g}'` : "null";
   return `<div style="margin:8px 0;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--soft)">
-    <p style="margin:0 0 6px"><b>Model school board candidate questionnaire</b> — about 30 questions on bargaining rights, pay and staffing, students and working conditions, school funding and the candidate’s campaign, plus a screening score sheet. Send the same questionnaire to every candidate on the ballot.</p>
+    <p style="margin:0 0 6px"><b>Model school board candidate questionnaire</b> — about 35 questions: the candidate’s record of supporting school employees and their commitments, bargaining rights, pay and staffing, students and working conditions, school funding and the candidate’s campaign, plus a screening score sheet. Send the same questionnaire to every candidate on the ballot.</p>
     <p class="note" style="margin:0 0 6px">🔒 Union political work happens on your own time, with personal email and devices, never district time, email, buildings or equipment. Illinois law bars using public funds to urge a vote for or against a candidate (10 ILCS 5/9-25.1), and public employees may not do political work while on duty (50 ILCS 135/10).</p>
     <div class="acts" style="margin:0 0 6px;flex-wrap:wrap">
       <button class="btn" type="button" onclick="cqPrint(${a})">Print or save the questionnaire (PDF, Word, Google Docs)</button>
