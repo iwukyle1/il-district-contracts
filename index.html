@@ -1165,7 +1165,7 @@ function budgetHtml(g) {
     return (BUD.deficit_only?.[k]||[]).includes(y) && BUD[k]?.[y] ? "none" : null; };
   let any = false;
   const rows = yrs.map(y => { const b = cell("b", y), a = cell("a", y); if (b!=null && b!=="none" || a!=null && a!=="none") any = true;
-    const show = v => v==="none" ? `<span class="est">no deficit</span>` : v==null ? "—" : `<span class="${v<0?"dn":"up"}">${$m(v)}</span>`;
+    const show = v => v==="none" ? `<span class="est">no deficit</span>` : v==null ? "—" : v<0 ? defLink(g,`<span class="dn">${$m(v)}</span>`) : `<span class="up">${$m(v)}</span>`;
     const diff = typeof b==="number" && typeof a==="number" ? a-b : typeof b==="number" && a==="none" ? null : null;
     const note = typeof b==="number" && a==="none" ? `<b>budgeted a deficit; ended without one</b>` : diff!=null ? `${diff>=0?"better":"worse"} than budgeted by ${$m(Math.abs(diff))}` : "";
     if (b==null && a==null) return "";
@@ -1365,6 +1365,66 @@ function ptell() {
   return null;
 }
 const $M = v => v==null ? "—" : (v<0?"−":"") + "$" + (Math.abs(v)>=1e6 ? fmt(Math.abs(v)/1e6,1)+"M" : fmt(Math.abs(v)));
+// ---------------------------------------------------------------- why is there a deficit? (click any deficit)
+function defLink(g, html) { return `<a href="#" class="deflink" title="Why is there a deficit?" onclick="openDeficit('${g}');return false" style="color:inherit;text-decoration:underline dotted">${html} <small>ⓘ why?</small></a>`; }
+function deficitWhy(g) {
+  const v = D[g] || {}, a = AFR.d?.[g], f = FIN.d?.[g], eb = EBF.d?.[g], out = [], ask = [];
+  const pct = (x, y) => y ? fmt(x / y * 100, 1) + "%" : "";
+  const H = Object.entries(a?.h || {}).filter(([y, h]) => typeof h.net === "number").sort((p, q) => p[0] - q[0]);
+  if (a && typeof a.net === "number" && !H.some(([y]) => +y === a.fy)) H.push([String(a.fy), a]);
+  const by = [...new Set([...Object.keys(BUD.a || {})])].sort().map(y => [y, BUD.a[y]?.[g]]).filter(x => x[1]);
+  // 1. how big and how often
+  if (H.length) { const neg = H.filter(([, h]) => h.net < 0), last = H[H.length - 1][1];
+    out.push(`<p><b>How big.</b> In FY ${H[H.length-1][0]} operating revenue was ${$M(last.rev)} and spending ${$M(last.exp)}, a ${last.net < 0 ? "deficit" : "surplus"} of ${$M(Math.abs(last.net))} (${pct(Math.abs(last.net), last.rev)} of revenue). Spending ran ahead of revenue in <b>${neg.length} of ${H.length}</b> audited years shown (FY ${H[0][0]}–${H[H.length-1][0]}).</p>`);
+    if (neg.length === 1 && H.length > 2) out.push(`<p>A deficit in only one year usually points to a <b>one-time cost</b> (a building project, a big repair, a timing difference in state or tax payments) rather than a structural problem.</p>`);
+    else if (neg.length >= 3 && neg.length === H.length) out.push(`<p>Deficits every year point to a <b>structural gap</b>: spending is growing faster than revenue, or the board is deliberately spending down reserves.</p>`);
+  } else if (by.length) { const neg = by.filter(([, r]) => r[4] < 0);
+    out.push(`<p><b>How big.</b> ISBE’s audited results show a deficit in ${neg.length} of ${by.length} year${by.length === 1 ? "" : "s"} on file${neg.length ? `, most recently ${$M(neg[neg.length-1][1][4])} in FY ${neg[neg.length-1][0]}` : ""}.</p>`); }
+  // 2. which fund
+  const lastNeg = [...by].reverse().find(([, r]) => r[4] < 0);
+  if (lastNeg) { const [y, r] = lastNeg, names = ["Education", "Operations & Maintenance", "Transportation", "Working Cash"];
+    const why = ["salaries, benefits, instruction, special education and administration", "building upkeep, utilities, repairs and often one-time capital work paid from this fund", "bus contracts and fuel; the state reimburses part of the cost a year late and has prorated those payments", "a reserve fund; a deficit here usually means money was moved out to other funds"];
+    const parts = r.slice(0, 4).map((x, i) => [i, x]).filter(([, x]) => x < 0).sort((p, q) => p[1] - q[1]);
+    if (parts.length) out.push(`<p><b>Where.</b> In FY ${y} the shortfall came from ${parts.map(([i, x]) => `the <b>${names[i]} Fund</b> (${$M(x)}: ${why[i]})`).join("; ")}${r.slice(0,4).some(x => x > 0) ? `, partly offset by surpluses in ${r.slice(0,4).map((x,i)=>[i,x]).filter(([,x])=>x>0).map(([i])=>names[i]).join(" and ")}` : ""}.</p>`);
+    if (parts.some(([i]) => i === 1)) ask.push("Was the Operations & Maintenance deficit caused by one-time repairs or construction, and will it repeat?");
+    if (parts.some(([i]) => i === 2)) ask.push("How much state transportation reimbursement is still owed to the district?");
+  }
+  // 3. what grew
+  if (H.length >= 2) { const [y0, h0] = H[0], [y1, h1] = H[H.length - 1], n = y1 - y0 || 1;
+    const g_ = (x0, x1) => x0 && x1 ? ((x1 / x0) ** (1 / n) - 1) * 100 : null, gr = g_(h0.rev, h1.rev), ge = g_(h0.exp, h1.exp);
+    if (gr != null && ge != null) out.push(`<p><b>What grew.</b> From FY ${y0} to FY ${y1}, revenue grew about <b>${fmt(gr,1)}% a year</b> and spending about <b>${fmt(ge,1)}% a year</b>. ${ge > gr + 0.5 ? "Spending outpaced revenue." : ge < gr - 0.5 ? "Revenue actually grew faster than spending, so the gap is narrowing or came from one-time items." : "The two grew at about the same pace."}</p>`);
+    const parts = [["Education Fund salaries", "sal"], ["benefits (mostly health insurance)", "ben"], ["purchased services (contractors, consultants, outside placements)", "ps"]]
+      .map(([t, k]) => [t, h0[k], h1[k]]).filter(([, x0, x1]) => x0 && x1);
+    const dexp = h1.exp - h0.exp;
+    if (parts.length && dexp > 0) out.push(`<p>Of the ${$M(dexp)} rise in spending: ${parts.map(([t, x0, x1]) => `${t} ${x1 >= x0 ? "+" : "−"}${$M(Math.abs(x1 - x0))} (${fmt(((x1/x0)**(1/n)-1)*100,1)}% a year)`).join("; ")}${(() => { const k = dexp - parts.reduce((s2, [, x0, x1]) => s2 + x1 - x0, 0); return Math.abs(k) > 0.05 * dexp ? `; everything else ${k >= 0 ? "+" : "−"}${$M(Math.abs(k))} (supplies, utilities, transportation, capital outlay and other costs)` : ""; })()}.</p>`);
+    const bp = parts.find(x => x[0].startsWith("benefits")); if (bp && ((bp[2]/bp[1])**(1/n)-1) > 0.07) ask.push("What has the district's health insurance cost done, and has it shopped its plans or broker?");
+    const pp = parts.find(x => x[0].startsWith("purchased")); if (pp && ((pp[2]/pp[1])**(1/n)-1) > 0.07) ask.push("Which contracts and consultants drove the growth in purchased services?");
+  }
+  // 4. revenue side
+  const rv = []; if (a?.rev && a.loc) rv.push(`about ${pct(a.loc, a.rev)} of operating revenue is local property tax`);
+  if (a?.ptell) rv.push(`the district is under the tax cap (PTELL), so its levy can grow only by inflation (at most 5%) plus new construction`);
+  if (a?.fed && a?.rev) rv.push(`${pct(a.fed, a.rev)} came from federal money; pandemic relief (ESSER) ended in 2024, and costs it paid for may have moved to the district's own budget`);
+  if (eb && eb[3] != null) rv.push(eb[3] >= 1 ? `the state rates it at ${Math.round(eb[3]*100)}% of its adequacy target (Tier ${eb[5]}), so it gets little new state money each year` : `it is funded at only ${Math.round(eb[3]*100)}% of what the state says it needs (Tier ${eb[5]}, ${bigMoney(eb[4])} short), so state underfunding is part of the story`);
+  if (rv.length) out.push(`<p><b>The revenue side.</b> ${rv.map(x => x[0].toUpperCase() + x.slice(1)).join(". ")}.</p>`);
+  // 5. reserves and whether it is a choice
+  if (a?.fb != null && a.exp) { const mo = a.fb / (a.exp / 12);
+    out.push(`<p><b>Reserves.</b> The operating funds held ${$M(a.fb)} at year end, about <b>${fmt(mo,1)} months</b> of spending${a.dcoh ? ` (${fmt(a.dcoh,0)} days of cash on hand)` : ""}. ${mo >= 4 ? "With reserves this size, a deficit can be a choice to spend down savings (for example on raises, staff or buildings) rather than a sign the district can’t afford a fair contract." : mo < 2 ? "Reserves this low make repeated deficits a real concern; ask how the board plans to close the gap." : "Reserves are moderate."}${f ? ` The state’s financial profile score is ${f[5].toFixed(2)} of 4 (“${DESIG(f[5])[0]}”).` : ""}</p>`); }
+  // 6. budgets vs reality
+  const bb = Object.keys(BUD.b || {}).sort().map(y => [y, BUD.b[y]?.[g]?.[4], BUD.a?.[y]?.[g]?.[4]]).filter(x => typeof x[1] === "number");
+  const over = bb.filter(([, b2, a2]) => typeof a2 === "number" && a2 > b2);
+  if (over.length) out.push(`<p><b>Budgets vs. audits.</b> In ${over.length} of ${bb.length} year${bb.length === 1 ? "" : "s"}, the audited result came out better than the board budgeted (for example FY ${over[over.length-1][0]}: budgeted ${$M(over[over.length-1][1])}, actual ${$M(over[over.length-1][2])}). Projected deficits that don’t happen are common; ask for the year-end numbers, not just the budget.</p>`);
+  if (!out.length) return `<p>The site doesn’t have enough of this district’s financial detail to explain the deficit. Ask the district for its audited Annual Financial Report and the budget presentation from its last budget hearing.</p>`;
+  ask.push("Is the deficit planned (spending down reserves) or unplanned?", "Does the deficit include transfers to building or capital projects that won’t repeat?", "What does the board’s multi-year forecast assume about revenue and enrollment?");
+  return out.join("") + `<p><b>Questions to ask the district</b></p><ul>${ask.map(q => `<li>${esc(q)}</li>`).join("")}</ul>
+    <p class="note">Computed from the district’s audited Annual Financial Reports, ISBE’s deficit-spending reports, Evidence-Based Funding and the state financial profile. These show what changed, not the board’s reasons; the district’s budget hearing presentation and auditor’s letter explain its side.</p>`;
+}
+function openDeficit(g) {
+  let d = document.getElementById("defdlg");
+  if (!d) { d = document.createElement("dialog"); d.id = "defdlg"; d.style.cssText = "max-width:680px;width:92vw;border:1px solid var(--line);border-radius:12px;padding:16px 18px;background:var(--card);color:var(--ink)"; document.body.appendChild(d);
+    d.addEventListener("click", e => { if (e.target === d) d.close(); }); }
+  d.innerHTML = `<div style="display:flex;justify-content:space-between;gap:8px;align-items:start"><h3 style="margin:0">Why does ${esc(D[g]?.n || "this district")} have a deficit?</h3><button class="btn" type="button" onclick="document.getElementById('defdlg').close()" aria-label="Close">✕</button></div><div style="line-height:1.5">${deficitWhy(g)}</div>`;
+  d.showModal();
+}
 function afrHtml(g) {
   const r = AFR.d?.[g], w = CON.d?.[g]?.w;
   if (!r) return CON.d?.[g]?.chk ? `<div class="sec"><h3>Annual Financial Report</h3><div class="empty">No audited Annual Financial Report was found on the district’s website. Districts file it with ISBE every fall; ask for it with the FOIA button above${w?`, or look on the <a href="${esc(w)}" target="_blank" rel="noopener">district website ↗</a>`:""}.</div></div>` : "";
@@ -1374,7 +1434,7 @@ function afrHtml(g) {
     <p style="margin:0">${link}</p><p class="note">This report isn’t in ISBE’s standard AFR layout (or is a scanned image), so its figures aren’t read automatically.${more?` Earlier: ${more}.`:""}</p></div>`;
   const st = [], pc = (a,b) => a!=null&&b ? fmt(a/b*100,0)+"%" : null;
   st.push(stat("Operating revenue", $M(r.rev), "Education, O&amp;M, Transportation, Working Cash funds"));
-  st.push(stat("Operating spending", $M(r.exp), r.net!=null?`<span class="${r.net<0?"dn":"up"}">${r.net<0?"deficit":"surplus"} of ${$M(Math.abs(r.net))}</span>`:""));
+  st.push(stat("Operating spending", $M(r.exp), r.net!=null?(r.net<0?defLink(g,`<span class="dn">deficit of ${$M(Math.abs(r.net))}</span>`):`<span class="up">surplus of ${$M(Math.abs(r.net))}</span>`):""));
   st.push(stat("Operating fund balance (reserves)", $M(r.fb), [pc(r.fb, r.exp)&&`${pc(r.fb, r.exp)} of a year’s spending`, r.exp&&r.fb!=null&&`about ${fmt(r.fb/(r.exp/12),1)} months`].filter(Boolean).join(" · ")));
   if (r.dcoh!=null) st.push(stat("Days of cash on hand", fmt(r.dcoh,0), r.cash!=null?`${$M(r.cash)} in cash &amp; investments`:""));
   if (r.sal!=null) st.push(stat("Education Fund salaries + benefits", $M(r.sal+(r.ben||0)), `${pc(r.sal+(r.ben||0), r.edexp2||r.edexp)} of Education Fund spending · salaries ${$M(r.sal)}, benefits ${$M(r.ben)}`));
@@ -2093,7 +2153,7 @@ function factSheet(g) {
     <p class="note">Sources: ISBE Illinois Report Card ${RC.y||""}, Evidence-Based Funding FY ${EBF.fy||""}, School District Financial Profile ${FIN.y||""}, the district’s audited Annual Financial Reports and posted contracts, U.S. Bureau of Labor Statistics CPI-U. Figures read automatically — check the source documents before quoting. Illinois School District Contract Finder · ${esc(location.origin+location.pathname)}#d=${g}</p>`;
   w.document.write(`<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Bargaining packet — ${esc(v.n)}</title>${css}
     <style>body{background:#fff;font-size:12.5px}.wrap{max-width:860px;padding:18px}.sec{break-inside:avoid;margin-top:14px}.sec h3{font-size:14px}
-    .stats{grid-template-columns:repeat(3,1fr)}.stat .v{font-size:17px}.btn,.calc,.lnk,.rep,details.why,.peered,input,select,textarea,button,.gtabs,.tblwrap .hint{display:none!important}.sec{display:block!important}.col > :not(h3){display:block!important}.glance a{color:inherit;text-decoration:none}@page{margin:.5in}</style></head>
+    .stats{grid-template-columns:repeat(3,1fr)}.stat .v{font-size:17px}.deflink small,.btn,.calc,.lnk,.rep,details.why,.peered,input,select,textarea,button,.gtabs,.tblwrap .hint{display:none!important}.sec{display:block!important}.col > :not(h3){display:block!important}.glance a{color:inherit;text-decoration:none}@page{margin:.5in}</style></head>
     <body><div class="wrap">${body}</div><script>setTimeout(function(){window.print()},500)<\/script></body></html>`);
   w.document.close();
 }
@@ -2540,7 +2600,7 @@ function keyNumbers(g) {
   if (cf) t.push(stat("Family health coverage", `${m$(cf.employee)}/mo`, `teacher’s cost; the board pays ${fmt(bshare(cf),0)}%`));
   else if (typeof fam === "number") t.push(stat("Board’s share of family premium", `${fmt(fam,0)}%`, "for teachers"));
   const c = costParts(g), f = FIN.d?.[g];
-  if (c.sur != null) t.push(stat(c.sur >= 0 ? "Average yearly surplus" : "Average yearly deficit", $M(Math.abs(c.sur)), f ? `state finance score ${f[5].toFixed(2)} of 4` : (c.surN > 1 ? `over ${c.surN} years` : "")));
+  if (c.sur != null) t.push(stat(c.sur >= 0 ? "Average yearly surplus" : "Average yearly deficit", c.sur >= 0 ? $M(c.sur) : defLink(g, $M(-c.sur)), f ? `state finance score ${f[5].toFixed(2)} of 4` : (c.surN > 1 ? `over ${c.surN} years` : "")));
   else if (f) t.push(stat("State finance score", `${f[5].toFixed(2)} of 4`, DESIG(f[5])[0]));
   const eb = EBF.d?.[g];
   if (eb && eb[3] != null) t.push(stat("State funding level", Math.round(eb[3]*100)+"%", `of its state adequacy target · Tier ${eb[5]}${eb[4]>0?` · ${bigMoney(eb[4])} short`:" · fully funded"}`));
@@ -2578,7 +2638,7 @@ function glanceHtml(g) {
   { const e = EBF.d?.[g]; if (e && e[3] != null && !keyNumbers(g)) out.push(link(ebfHistHtml(g) ? "ebf" : "money", `The state funds the district at <b>${Math.round(e[3]*100)}% of its adequacy target</b> (Tier ${e[5]})${e[4]>0?`, <b>${bigMoney(e[4])} short</b>`:""}.`)); }
   // ability to pay
   const c = costParts(g), f = FIN.d?.[g];
-  if (c.sur != null) out.push(link("pay", c.sur > 0 ? `The district ran an average operating <b>surplus of ${$M(c.sur)}</b> a year${c.surN>1?` over ${c.surN} years`:""}${f?`; the state rates its finances “${DESIG(f[5])[0]}”`:""}.` : `The district averaged an operating deficit of ${$M(-c.sur)} a year.`));
+  if (c.sur != null) out.push(link("pay", c.sur > 0 ? `The district ran an average operating <b>surplus of ${$M(c.sur)}</b> a year${c.surN>1?` over ${c.surN} years`:""}${f?`; the state rates its finances “${DESIG(f[5])[0]}”`:""}.` : `The district averaged an operating deficit of ${$M(-c.sur)} a year.`) + " " + defLink(g, "Why?"));
   else if (f) out.push(link("pay", `The state rates the district’s finances “<b>${DESIG(f[5])[0]}</b>” (${f[5].toFixed(2)} of 4).`));
   if (c.pay && !keyNumbers(g)) out.push(link("cost", `Each 1% raise for teachers costs about <b>${$M(c.pay*(1+ONCOST)/100)}</b> a year${c.sur>0?` — the average yearly surplus alone would pay for about a <b>${fmt(c.sur/(c.pay*(1+ONCOST)/100),1)}%</b> raise`:""}.`));
   // insurance
