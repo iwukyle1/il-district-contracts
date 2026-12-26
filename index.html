@@ -2956,7 +2956,23 @@ cc: [IFT field service director]</pre>
   <p class="note">General guidance, not legal advice. Election and campaign finance rules apply to union spending on candidates; ask your field service director (IEA: UniServ director).</p>`],
 ];
 // ================================================================ model school board candidate questionnaire (for a union's endorsement process)
-function cqQuestions() {
+// The staffing question, written with this district's own numbers when the site has them
+function cqShortQ(g) {
+  const base = "Schools across Illinois have trouble hiring teachers, substitutes, paraprofessionals and bus drivers. What would you do about shortages in this district?";
+  if (!g || !D[g]) return base;
+  const n = D[g].n, f = [], u = UNF.d?.[g], rt = rc(g, "ret"), sal = rc(g, "salt");
+  if (rt != null) f.push(`kept ${fmt(rt, 1)}% of its teachers from the year before${MED.ret ? ` (Illinois median: ${fmt(MED.ret, 1)}%)` : ""}`);
+  if (u) { const bits = [];
+    if (u.t) bits.push(`${fmt(u.t, 1)} unfilled teaching position${u.t === 1 ? "" : "s"}${u.sp ? ` (${fmt(u.sp, 1)} in special education)` : ""}`);
+    if (u.p) bits.push(`${fmt(u.p, 1)} unfilled paraprofessional position${u.p === 1 ? "" : "s"}`);
+    if (u.s) bits.push(`${fmt(u.s, 1)} unfilled student-support position${u.s === 1 ? "" : "s"} (counselors, nurses, social workers, psychologists)`);
+    f.push(bits.length ? `reported ${bits.length > 1 ? bits.slice(0, -1).join(", ") + " and " + bits.slice(-1) : bits[0]} to ISBE in ${UNF.sy || "its latest count"}` : `reported no unfilled teaching or paraprofessional positions to ISBE in ${UNF.sy || "its latest count"}`); }
+  if (sal && MED.salt) f.push(`paid teachers an average of ${money(sal)} (Illinois median: ${money(MED.salt)})`);
+  if (!f.length) return base;
+  const and = a => a.length > 1 ? a.slice(0, -1).join("; ") + "; and " + a.slice(-1) : a[0];
+  return `According to the Illinois Report Card${u ? " and ISBE’s unfilled positions report" : ""}, ${n} ${and(f)}. What would you do to hire and keep teachers, substitutes, paraprofessionals, bus drivers and other staff in this district?`;
+}
+function cqQuestions(g) {
   const YN = ["Yes", "No", "Undecided"];
   return [
     {sec: "About you", d: "Please answer every question in your own words. Answers may be shared with union members."},
@@ -2980,9 +2996,9 @@ function cqQuestions() {
     {q: "Would you support contracting out (privatizing) work now done by district employees, such as custodial, food service, transportation or substitute staffing?", t: "choice", c: ["Yes", "No", "Only in some cases (explain below)"], r: 1},
     {q: "Please explain your answer about contracting out.", t: "para"},
     {sec: "Pay, benefits and staffing"},
-    {q: "Schools across Illinois have trouble hiring teachers, substitutes, paraprofessionals and bus drivers. What would you do about shortages in this district?", t: "para", r: 1},
+    {q: cqShortQ(g), t: "para", r: 1},
     {q: "Do you support pay and benefits that keep this district competitive with nearby districts?", t: "choice", c: YN},
-    {q: "Do you support a living wage for every district employee, including part-time support staff?", t: "choice", c: YN},
+    {q: "Do you support a living wage for every district employee, including support staff?", t: "choice", c: YN},
     {q: "How should the district handle rising health insurance costs?", t: "para"},
     {q: "How large a fund balance (reserves) should the district keep, and when should reserves be used for students and staff?", t: "para"},
     {q: "How should raises for administrators compare with raises for teachers and support staff?", t: "para"},
@@ -3009,7 +3025,7 @@ function cqTitle(g) { return `${g ? D[g].n + " — " : ""}School board candidate
 const CQ_DESC = "This questionnaire is sent to every candidate for the school board. Your answers help union members decide whom to endorse. Please return it by the deadline in the cover letter.";
 function cqText(g) {
   let n = 0;
-  return `${cqTitle(g)}\n\n${CQ_DESC}\n` + cqQuestions().map(x => {
+  return `${cqTitle(g)}\n\n${CQ_DESC}\n` + cqQuestions(g).map(x => {
     if (x.sec) return `\n${x.sec.toUpperCase()}${x.d ? "\n" + x.d : ""}`;
     n++; let o = `\n${n}. ${x.q}${x.r ? " *" : ""}`;
     if (x.t === "choice") o += "\n" + x.c.map(c => `   ( ) ${c}`).join("\n") + "\n   Comments: ____________________________";
@@ -3018,7 +3034,7 @@ function cqText(g) {
     return o; }).join("\n") + "\n\n* Please answer\n";
 }
 function cqScript(g) {
-  const J = v => JSON.stringify(v), Q = cqQuestions();
+  const J = v => JSON.stringify(v), Q = cqQuestions(g);
   const lines = Q.map((x, i) => {
     if (x.sec && i === 0) return `  form.addSectionHeaderItem().setTitle(${J(x.sec)})${x.d ? `.setHelpText(${J(x.d)})` : ""};`;
     if (x.sec) return `  form.addPageBreakItem().setTitle(${J(x.sec)})${x.d ? `.setHelpText(${J(x.d)})` : ""};`;
@@ -3057,7 +3073,7 @@ function cqPrint(g, which) { const w = window.open("", "_blank"); if (!w) return
   w.document.close(); addSaveBar(w, title); }
 function cqCsv(g) {
   const T = {choice: "Multiple choice (one answer) + comments", text: "Short answer", para: "Long answer"}, q = v => `"${String(v ?? "").replace(/"/g, '""')}"`; let sec = "", n = 0;
-  return "Number,Section,Question,Type,Choices (separated by |),Required\n" + cqQuestions().map(x => { if (x.sec) { sec = x.sec; return null; }
+  return "Number,Section,Question,Type,Choices (separated by |),Required\n" + cqQuestions(g).map(x => { if (x.sec) { sec = x.sec; return null; }
     n++; return [n, sec, x.q, T[x.t], (x.c || []).join(" | "), x.r ? "Yes" : "No"].map(q).join(","); }).filter(Boolean).join("\n");
 }
 function cqSteps() { return [
