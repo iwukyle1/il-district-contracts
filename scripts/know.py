@@ -17,6 +17,8 @@ def sentence(t, kw):
     return min(c, key=len) if c else ""
 RULES = {
  "sick": (r"sick", [(NUM + r"\s*(?:\w+\s){0,2}days?\s*(?:of\s*)?(?:paid\s*)?sick", lambda m: f"{n(m.group(1))} sick days a year"),
+          (NUM + r"\s*(?:paid\s*)?sick\s*(?:leave\s*)?days", lambda m: f"{n(m.group(1))} sick days a year"),
+          (r"accumulat\w*\s*(?:up\s*)?to\s*[a-z\- ]{3,40}\((\d{2,3})\)\s*(?:sick\s*)?days", lambda m: f"sick leave builds up to {m.group(1)} days"),
           (r"accumulat\w*\s*(?:up\s*)?to\s*" + NUM + r"\s*days", lambda m: f"sick leave builds up to {n(m.group(1))} days"),
           (r"unlimited accumulation", lambda m: "sick leave builds up without limit")]),
  "personal": (r"personal", [(NUM + r"\s*(?:\w+\s){0,2}personal\s*(?:business\s*|leave\s*)?days?", lambda m: f"{n(m.group(1))} personal days a year"),
@@ -42,17 +44,27 @@ RULES = {
  "overtime": (r"overtime", []), "safety": (r"safety|assault", []),
 }
 TOPIC_NAMES = {}
+# The sentence a number comes from must be about the topic: "such leave shall accumulate to four days" in a
+# personal-leave paragraph is not a sick-leave cap. (must match, must not match unless the "must" word is there)
+GUARD = {"sick": (r"sick", r"personal|business|vacation|bereave"), "personal": (r"personal|business", None),
+         "bereave": (r"bereave|death|funeral", None)}
 def fact(topic, text):
     kw, pats = RULES.get(topic, (r".", []))
-    t = clean(text)
+    t = clean(text); need, avoid = GUARD.get(topic, (None, None))
     for rx, f in pats:
-        m = re.search(rx, t, re.I)
-        if m:
+        for m in re.finditer(rx, t, re.I):
             try:
                 out = f(m)
-                if out and "None" not in out:
-                    a = max(t.rfind(". ", 0, m.start()), t.rfind("; ", 0, m.start())); b = t.find(". ", m.end())
-                    return out, t[a+2 if a >= 0 else 0: b+1 if b >= 0 else len(t)][:240]
+                if not out or "None" in out: continue
+                a = max(t.rfind(". ", 0, m.start()), t.rfind("; ", 0, m.start())); b = t.find(". ", m.end())
+                sent = t[a+2 if a >= 0 else 0: b+1 if b >= 0 else len(t)]
+                if topic == "sick" and out.endswith("sick days a year"):   # a yearly allowance is 5-30 days, not a cap or a count of days used
+                    v = int(re.match(r"\d+", out).group()); pre = t[max(0, m.start()-70):m.start()]
+                    if not 5 <= v <= 30 or re.search(r"\d\.\s*$", pre) or re.search(r"limited\s*to|accumulat|maximum|up\s*to|exceed|beyond|more\s*than|after|first|consecutive|absen|used?\b|excess|over\b|in\s*lieu|convert|retire", pre, re.I): continue
+                big = topic == "sick" and "builds up" in out and max([int(x) for x in re.findall(r"\d+", out)] or [0]) >= 30   # personal-leave caps are never this large
+                if need and not big and not re.search(need, sent, re.I): continue
+                if avoid and not big and re.search(avoid, sent, re.I) and not re.search(r"sick\s*(leave|days?)", sent, re.I): continue
+                return out, sent[:240]
             except Exception: pass
     return "", ""
 def build():
