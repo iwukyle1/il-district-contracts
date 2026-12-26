@@ -4894,6 +4894,7 @@ function showPage() {
   if (id === "pn-follow") flwRun();
   if (id === "pn-eval") setTimeout(() => document.getElementById("evQ")?.focus(), 50);
   if (id === "pn-esp") espRun();
+  { const t = location.hash.match(/[&?]t=(\w+)/); if (id === "pn-lead" && t) setTimeout(() => leadTab(t[1]), 150); }
   if (id === "pn-law") lawRun();
   if (id === "pn-wstu") document.getElementById("wstuAll").innerHTML = wstuHtml();
   if (id === "pn-find") { findInit(); setTimeout(() => document.getElementById("q")?.focus(), 50); }
