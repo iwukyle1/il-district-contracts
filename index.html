@@ -380,6 +380,7 @@ details.panel > summary::marker{content:""}
       <button type="button" onclick="quickPick('flyer')"><b>🖨️ Break-room flyer</b><span>One page on what your contract says, for the break room</span></button>
       <button type="button" onclick="quickPick('survey')"><b>📋 Bargaining survey</b><span>Ask members what they want in the next contract (Google Forms, Microsoft Forms, paper)</span></button>
       <button type="button" onclick="quickPick('ideas')"><b>✊ What to bargain for</b><span>What your contract is missing, with model language</span></button>
+      <button type="button" onclick="openPanel('pn-lead');setTimeout(()=>leadTab('endorse'),250)"><b>🗳️ School board candidate questionnaire</b><span>Screen candidates before endorsing: questions, score sheet, PDF and Google or Microsoft Forms</span></button>
       <button type="button" onclick="wCard('en')"><b>🪪 Weingarten rights card</b><span>Wallet card: your right to a union representative in a discipline meeting. English and Spanish.</span></button>
     </div>
   </div>
@@ -3054,6 +3055,49 @@ function cqPrint(g, which) { const w = window.open("", "_blank"); if (!w) return
   const t = which === "rubric" ? cqRubric(g) : cqText(g), title = which === "rubric" ? cqTitle(g).replace("questionnaire", "screening score sheet") : cqTitle(g);
   w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${esc(title)}</title><style>body{font:14px/1.55 system-ui,sans-serif;max-width:740px;margin:24px auto;white-space:pre-wrap}</style></head><body>${esc(t)}</body></html>`);
   w.document.close(); addSaveBar(w, title); }
+function cqCsv(g) {
+  const T = {choice: "Multiple choice (one answer) + comments", text: "Short answer", para: "Long answer"}, q = v => `"${String(v ?? "").replace(/"/g, '""')}"`; let sec = "", n = 0;
+  return "Number,Section,Question,Type,Choices (separated by |),Required\n" + cqQuestions().map(x => { if (x.sec) { sec = x.sec; return null; }
+    n++; return [n, sec, x.q, T[x.t], (x.c || []).join(" | "), x.r ? "Yes" : "No"].map(q).join(","); }).filter(Boolean).join("\n");
+}
+function cqSteps() { return [
+  ["Email a PDF or Word copy (simplest)", [
+    "Click <b>Print or save the questionnaire</b>, then <b>Download Word</b> (so candidates can type their answers) and <b>Print or save as PDF</b>.",
+    "From a <b>personal</b> email account, send both files to every candidate on the same day, with a short cover letter: who is screening, the deadline (about two weeks), and that answers may be shared with members.",
+    "Candidates return the filled-in Word file or a scanned copy by email.",
+    "Print the <b>screening score sheet</b> for each committee member."]],
+  ["Google Forms (builds the whole form for you)", [
+    "Use a computer, signed in to a <b>personal</b> Google account (not a district account).",
+    "On this page, click <b>Google Forms: copy the builder script</b>.",
+    "Open <a href=\"https://script.google.com\" target=\"_blank\" rel=\"noopener\">script.google.com</a> and click <b>New project</b>.",
+    "Click in the code box, select everything (Ctrl+A, or ⌘A on a Mac), and paste the script (Ctrl+V or ⌘V).",
+    "Click the <b>Save</b> (disk) icon and name the project, like “Candidate questionnaire.”",
+    "Check that the menu next to <b>Run</b> says <b>createCandidateQuestionnaire</b>, then click <b>Run</b>.",
+    "The first time, Google asks for permission: <b>Review permissions</b> → your account → if you see “Google hasn’t verified this app,” click <b>Advanced</b> → <b>Go to Candidate questionnaire</b> → <b>Allow</b>. It is your own script making a form in your own Drive.",
+    "When the log says <b>Execution completed</b>, it shows a link to <b>send to candidates</b> and a link to <b>edit the form</b>.",
+    "Open the edit link and review the questions. Under <b>Settings → Responses</b>, keep <b>Collect email addresses</b> on so you know who answered, and turn on <b>Allow response editing</b> if candidates may need to finish later.",
+    "Email the send link to each candidate from your personal account. Answers appear under <b>Responses</b>; click <b>Link to Sheets</b> to put them side by side."],
+    "The script only creates a form; it doesn’t read your email or files."],
+  ["Microsoft Forms", [
+    "Click <b>Print or save the questionnaire</b>, then <b>Print or save as PDF</b> (choose <b>Save as PDF</b>) or <b>Download Word</b>.",
+    "Go to <a href=\"https://forms.office.com\" target=\"_blank\" rel=\"noopener\">forms.office.com</a> and sign in with a <b>personal</b> Microsoft account.",
+    "Click <b>Quick import</b> (on the start page, or in the arrow menu next to <b>New Form</b>), upload the file, and choose <b>Form</b> (not Quiz).",
+    "Review each question: yes/no questions should be <b>Choice</b> questions, and the rest <b>Text</b> with <b>Long answer</b> turned on. Turn on <b>Required</b> for questions marked with *.",
+    "Open <b>… → Settings</b> and choose <b>Anyone can respond</b>. Because the form asks for each candidate’s name and personal email, you’ll know who answered.",
+    "Click <b>Collect responses</b>, copy the link, and email it to each candidate. Results appear under <b>Responses</b>; click <b>Open in Excel</b>."],
+    "No Quick import? Click <b>Download the questions (spreadsheet)</b> and build the form from that list."],
+  ["SurveyMonkey", [
+    "Click <b>Copy the questions</b>.",
+    "Sign in at <a href=\"https://www.surveymonkey.com\" target=\"_blank\" rel=\"noopener\">surveymonkey.com</a>, click <b>Create survey</b>, and start from scratch.",
+    "Use <b>Import questions</b> (or “paste your questions”), paste the text, and import it.",
+    "Check each question’s type: <b>Multiple choice</b> for yes/no questions (add a comment box), <b>Single textbox</b> for name, phone and email, and <b>Comment box</b> for the longer answers.",
+    "Click <b>Collect responses → Web link</b>, copy the link, and email it to each candidate."],
+    "Free SurveyMonkey plans limit how many questions a survey can have, and this one has about 35. Check the plan first; Google Forms and Microsoft Forms are free without that limit."],
+  ["Other sites (Jotform, Zoho Survey, Qualtrics and others)", [
+    "Click <b>Download the questions (spreadsheet)</b>: it lists every question with its type, choices and whether it is required.",
+    "Or click <b>Copy the questions</b> if the site can import pasted text.",
+    "Build the form from the list, then email the link to each candidate."]],
+]; }
 function cqTools(g) { const a = g ? `'${g}'` : "null";
   return `<div style="margin:8px 0;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--soft)">
     <p style="margin:0 0 6px"><b>Model school board candidate questionnaire</b> — about 35 questions: the candidate’s record of supporting school employees and their commitments, bargaining rights, pay and staffing, students and working conditions, school funding and the candidate’s campaign, plus a screening score sheet. Send the same questionnaire to every candidate on the ballot.</p>
@@ -3062,8 +3106,13 @@ function cqTools(g) { const a = g ? `'${g}'` : "null";
       <button class="btn" type="button" onclick="cqPrint(${a})">Print or save the questionnaire (PDF, Word, Google Docs)</button>
       <button class="btn" type="button" onclick="bsvCopy(cqText(${a}),this)">Copy the questions</button>
       <button class="btn" type="button" onclick="bsvCopy(cqScript(${a}),this)">Google Forms: copy the builder script</button>
+      <button class="btn" type="button" onclick="bsvDownload('candidate-questionnaire.csv', cqCsv(${a}), 'text/csv')">Download the questions (spreadsheet)</button>
       <button class="btn" type="button" onclick="cqPrint(${a},'rubric')">Print the screening score sheet</button>
-    </div></div>`; }
+      <a class="btn" href="data/leaders/candidate-questionnaire.pdf" target="_blank" rel="noopener">Open the ready-made PDF</a>
+    </div>
+    <p style="margin:8px 0 4px"><b>Step by step</b> (tap a way to send it):</p>
+    ${cqSteps().map(([t, steps, note]) => `<details style="margin:4px 0;border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:var(--card)"><summary style="cursor:pointer"><b>${t}</b></summary><ol style="margin:6px 0 4px 18px;padding:0">${steps.map(x => `<li style="margin:3px 0">${x}</li>`).join("")}</ol>${note ? `<p class="note" style="margin:4px 0">${note}</p>` : ""}</details>`).join("")}
+    </div>`; }
 function leadersHtml() {
   return `<div class="gtabs" role="tablist" aria-label="New union leaders" style="margin:0 0 10px">${LEAD.map(([k,t],i) => `<button type="button" role="tab" data-ld="${k}" aria-selected="${i===0}" onclick="leadTab('${k}')">${esc(t)}</button>`).join("")}</div>
     ${LEAD.map(([k,,h],i) => `<div class="ldp" id="ld-${k}" style="${i?"display:none":""};line-height:1.55">${h}</div>`).join("")}`;
