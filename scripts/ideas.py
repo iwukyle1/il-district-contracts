@@ -59,7 +59,7 @@ IDEAS = [
      r"unit|recogni|include|represent|pay|rate|benefit",
      r"exclud|not includ|shall not|except|other than"),
     ("bank", "Sick leave bank",
-     "A shared bank lets members donate days to a colleague facing a long illness after their own days run out.",
+     "A union sick leave bank lets union members donate days to a fellow member facing a long illness after their own days run out. Keep it a benefit of union membership: only union members give to it and draw from it, and the union runs it.",
      "a", r"sick (leave )?bank|catastrophic (sick |illness )?(leave|bank)|leave (bank|donation)|donat\w* (of )?sick",
      r"donat|contribut|eligib|days"),
     ("wellness", "Mental health or wellness days",
@@ -229,6 +229,8 @@ def update_ideas(meta, dry=False):
                     found.append([iid, hit[1]])
                     end = y[1] or 0
                     score = hit[0] + (3 if end >= year else 0) + (2 if d.get("aff") == "IFT" else 0)
+                    if iid == "bank":   # model language for a members-only bank: union members give and draw, the union runs it
+                        score += 8 if re.search(r"union\s*members?|members?\s*of\s*the\s*(?:union|association|federation)|association\s*members?|council\s*members?|dues[- ]paying", hit[2], re.I) else -4
                     if hit[0] >= MIN or iid in ZONED: cand[iid].append((score, end, g, u, y[0], y[1], hit[1], hit[2][:700], d["u"], d.get("aff") or ""))
                 elif not any(_find(o, rx, pref, neg, _zones(o) if iid in ZONED else None) for o in others):   # covered in an MOU or older agreement still counts
                     miss.append(iid)
