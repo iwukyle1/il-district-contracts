@@ -45,7 +45,7 @@ RULES = {
  "prep": (r"plan|prep", [(r"(\d{2,3})\s*(?:\(\d+\)\s*)?minutes?\s*(?:of\s*)?(?:\w+\s*){0,3}?(?:plan\w*|prep\w*)[^.]{0,60}?(?:per|each|a|every)\s*(day|week)", lambda m: f"{m.group(1)} minutes of planning time a {m.group(2).lower()}"),
           (r"(\d{2,3})\s*(?:\(\d+\)\s*)?minutes?\s*(daily|weekly|per\s*day|per\s*week|each\s*day|each\s*week|a\s*day|a\s*week)[^.]{0,40}?(?:plan\w*|prep\w*)", lambda m: f"{m.group(1)} minutes of planning time a {'week' if 'week' in m.group(2).lower() else 'day'}"),
           (r"(?:plan\w*|prep\w*)\s*(?:time|period)s?[^.]{0,80}?(\d{2,3})\s*minutes?\s*(?:per|each|a|every)\s*(day|week)", lambda m: f"{m.group(1)} minutes of planning time a {m.group(2).lower()}")]),
- "day": (r"work\s*day|workday|day\s*shall", [(r"(?:work\s*day|workday|teacher\s*day|day)\s*(?:\w+\s){0,4}(?:of|be|is)\s*(?:\w+\s){0,2}" + NUM + r"\s*hours?(?:,?\s*(?:and\s*)?" + NUM + r"\s*minutes)?", lambda m: f"{n(m.group(1))} hours{' ' + str(n(m.group(2))) + ' minutes' if m.group(2) else ''} workday" if 4 <= (n(m.group(1)) or 0) <= 9 else "")]),
+ "day": (r"work\s*day|workday|day\s*shall", [(r"(?:work\s*day|workday|teacher\s*day|day)\s*(?:\w+\s){0,4}(?:of|be|is)\s*(?:\w+\s){0,2}" + NUM + r"\s*hours?(?:,?\s*(?:and\s*)?" + NUM + r"\s*minutes)?", lambda m: f"{n(m.group(1))} hours{' ' + str(n(m.group(2))) + ' minutes' if m.group(2) else ''} workday" if 5 <= (n(m.group(1)) or 0) <= 9 else "")]),
  "class": (r"class|caseload|students", [(r"(?:not\s*exceed|maximum\s*of|no\s*more\s*than|cap\s*of)\s*(\d{2})\s*students", lambda m: f"class size limit of {m.group(1)} students")]),
  "grievance": (r"grievance", [(r"(?:fil\w*|submit\w*|present\w*|initiat\w*|rais\w*|reduc\w*\s*to\s*writing)[^.]{0,80}?within\s*" + NUM + r"\s*(calendar|working|school|business|work)?\s*days", lambda m: f"file within {n(m.group(1))} {(m.group(2)+' ') if m.group(2) else ''}days")]),
  "parental": (r"parent|matern|patern|child", [(NUM + r"\s*(?:\w+\s){0,2}weeks?.{0,60}(?:paid|leave)", lambda m: f"{n(m.group(1))} weeks of parental leave"),
@@ -117,12 +117,46 @@ def generic(topic, t):
             return re.sub(r"^1 (\w+ )?days", r"1 \1day", f"{v} {label}"), sent[:240]
     return None
 
+TIME = r"(\d{1,2})(?::(\d{2}))?\s*(a\.?\s*m\.?|p\.?\s*m\.?)?"
+def workday_times(t):
+    """'7:30 a.m. to 3:15 p.m.' in a sentence about the workday -> start, end and length."""
+    t = re.sub(r"\b([apAP])\.\s?[mM]\.?", r"\1m", t)
+    for sent in re.split(r"(?<=[.;])\s+", t):
+        if not re.search(r"work\s*day|workday|teacher\s*day|day\s*(?:shall|will)|report|hours\s*of\s*work|duty|work\s*hours|shift", sent, re.I): continue
+        if re.search(r"student|bell|institute|early\s*(?:dismissal|release)|half|summer|conference|in-?service|late\s*start|overtime|part[- ]time|example|vacation|thanksgiving|winter|spring", sent, re.I): continue
+        for m in re.finditer(TIME + r"\s*(?:to|until|through|-|–)\s*" + TIME, sent, re.I):
+            h1, m1, a1, h2, m2, a2 = m.groups()
+            if not (m1 or a1) or not (m2 or a2): continue
+            h1, h2 = int(h1), int(h2); m1, m2 = int(m1 or 0), int(m2 or 0)
+            if h1 > 12 or h2 > 12: continue
+            if a1 and a1[0].lower() == "p" and h1 != 12: h1 += 12
+            if (a2 and a2[0].lower() == "p" and h2 != 12) or (not a2 and h2 < h1): h2 += 12
+            mins = (h2 * 60 + m2) - (h1 * 60 + m1)
+            if not 330 <= mins <= 600: continue
+            fmt = lambda h, mm: f"{(h - 1) % 12 + 1}:{mm:02d} {'a.m.' if h < 12 else 'p.m.'}"
+            return f"{fmt(h1, m1)} to {fmt(h2, m2)} ({mins // 60} hours{f' {mins % 60} minutes' if mins % 60 else ''})", sent[:240]
+    return None
+def prep_generic(t):
+    for sent in re.split(r"(?<=[.;])\s+", t):
+        if not re.search(r"plan\w*|prep\w*", sent, re.I) or re.search(r"lunch|duty[- ]free|substitut|cover|in\s*lieu|\bpay\b|stipend|IEP|meeting", sent, re.I): continue
+        m = re.search(r"(\d{2,3})\s*(?:\(\d+\)\s*)?(?:consecutive\s*|uninterrupted\s*|continuous\s*)*minutes?[^.]{0,80}?(?:per|each|a|every)\s*(day|week)", sent, re.I) or \
+            re.search(r"(?:per|each|a|every)\s*(day|week)[^.]{0,60}?(\d{2,3})\s*minutes", sent, re.I)
+        if not m: continue
+        a, b = (m.group(1), m.group(2)) if m.group(1).isdigit() else (m.group(2), m.group(1))
+        v, per = int(a), b.lower()
+        if (per == "day" and 20 <= v <= 150) or (per == "week" and 60 <= v <= 700):
+            return f"{v} minutes of planning time a {per}", sent[:240]
+    return None
+
 def fact(topic, text):
     kw, pats = RULES.get(topic, (r".", []))
     t = clean(text); need, avoid = GUARD.get(topic, (None, None))
     if topic == "sick":
         tt = tier_table(t)
         if tt: return tt
+    if topic == "day":
+        w = workday_times(t)
+        if w: return w
     for rx, f in pats:
         for m in re.finditer(rx, t, re.I):
             try:
@@ -172,6 +206,9 @@ def fact(topic, text):
     if topic in GEN_TOPIC:
         g = generic(topic, t)
         if g: return g
+    if topic == "prep":
+        g = prep_generic(t)
+        if g: return g
     return "", ""
 # Leave that depends on days saved, years of service, tenure or job (a table or "after 10 years ..." wording):
 # keep the contract's own words so the flyer can print them under the summary.
@@ -217,7 +254,9 @@ def build():
         con = json.loads((DATA / "contracts.json").read_text())["d"]
         h_of = {d["u"]: d["h"] for v in con.values() for d in v.get("docs", []) if d.get("h")}
     except Exception: h_of = {}
-    KW = {"sick": r"sick", "personal": r"personal|business\s*(?:leave|days?)|emergency\s*(?:leave|days?)", "bereave": r"bereave|funeral|death"}
+    KW = {"sick": r"sick", "personal": r"personal|business\s*(?:leave|days?)|emergency\s*(?:leave|days?)", "bereave": r"bereave|funeral|death",
+          "day": r"work\s*day|workday|teacher\s*day|hours\s*of\s*work|work\s*hours|report\s*(?:to|for)\s*work|shift", "prep": r"plan\w*\s*(?:time|period)|prep\w*\s*(?:time|period)",
+          "bank": r"sick\s*(?:leave\s*)?bank|leave\s*bank|sick\s*day\s*pool|donat"}
     for g, cons in per.items():
         for (u, a, b, url), rec in cons.items():
             gaps = [t for t in KW if not (rec.get(t) and rec[t][0]) or (t == "sick" and rec[t][0].startswith("sick leave builds"))]
@@ -235,6 +274,8 @@ def build():
                         f, fq = fact(t, w)
                         if f: hit = [f, i + 1, (fq or "")[:240], tiers(t, w, fq, f)]; break
                     if hit: break
+                if not hit and t == "bank" and not re.search(r"sick\s*(?:leave\s*)?bank|leave\s*bank|day\s*pool|donat\w*\s*(?:sick|days?)", full, re.I):
+                    hit = ["no sick leave bank found in this contract", "", "", ""]
                 if hit:
                     if t == "sick" and rec.get(t) and rec[t][0].startswith("sick leave builds") and "builds" not in hit[0]:
                         hit[0] += "; " + rec[t][0].replace("sick leave builds", "builds")
