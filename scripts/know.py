@@ -55,7 +55,7 @@ RULES = {
  "tuition": (r"tuition|credit\s*hour|reimburs", [(r"\$\s?([\d,]{2,6})(?:\.\d\d)?\s*(?:per|a)\s*(credit\s*hour|semester\s*hour|hour|course|year)", lambda m: f"tuition reimbursement of ${m.group(1)} per {m.group(2)}")]),
  "coverage": (r"cover|sub", [(r"\$\s?([\d.]{2,6})\s*(?:per|an|a)\s*(period|class|hour|day)", lambda m: f"${m.group(1)} per {m.group(2)} for covering a class")]),
  "longevity": (r"longevity", [(r"\$\s?([\d,]{3,6})", lambda m: f"longevity pay of ${m.group(1)}")]),
- "bank": (r"bank", [(r"(?:donate|contribute)\s*" + NUM + r"\s*(?:sick\s*)?days?", lambda m: f"sick bank: members give {n(m.group(1))} day{'' if n(m.group(1)) == 1 else 's'} to the bank")]),
+ "bank": (r"bank", [(r"(?:donate|contribute)\s*(?:up\s*to\s*|at\s*least\s*)?" + NUM + r"\s*(?:\w+\s){0,2}?(?:sick\s*)?days?", lambda m: f"sick bank: members give {n(m.group(1))} day{'' if n(m.group(1)) == 1 else 's'} to the bank")]),
  "rif": (r"reduction|layoff|honorable|recall", []),
  "eval": (r"evaluat", []), "discipline": (r"disciplin|just cause", []), "seniority": (r"seniority", []), "transfer": (r"transfer|vacanc", []),
  "union": (r"dues|union|association", []), "raises": (r"increase|raise|%", []), "stipend": (r"stipend|extra\s*duty", []), "retire": (r"retire", []),
