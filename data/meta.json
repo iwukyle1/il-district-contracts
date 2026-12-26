@@ -2,6 +2,13 @@
  "afr_found": 91,
  "board": "2026-12-26",
  "changes": [
+  "2026-12-26 Support staff pay: hourly rates for 88 districts",
+  "2026-12-26 Know your contract: summaries for 308 districts",
+  "2026-12-26 Ideas to bargain for: 309 districts, 12924 gaps found, 28 ideas",
+  "2026-12-26 Grievance articles: found in 473 of 572 contracts (277 districts)",
+  "2026-12-26 Contract language library: 572 contracts, 26 topics",
+  "2026-12-26 Contracts: 7 new, 0 updated, 1 no longer posted",
+  "2026-12-26 Contracts: checked 3 districts; 327 have a contract on file (2461 documents)",
   "2026-12-26 Ideas to bargain for: 308 districts, 12899 gaps found, 28 ideas",
   "2026-12-26 Support staff pay: hourly rates for 88 districts",
   "2026-12-26 Know your contract: summaries for 307 districts",
@@ -74,18 +81,11 @@
   "2026-12-24 Contracts: 4 new, 0 updated, 0 no longer posted",
   "2026-12-24 Contracts: checked 1 districts; 326 have a contract on file (2454 documents)",
   "2026-12-24 Candidates: 284 districts (Cook: 587 rows; DuPage: 162 rows; Lake: 138; Kane: 56; St Clair: 114; LaSalle: 94)",
-  "2026-12-24 Candidates: 285 districts (Cook: 587 rows; DuPage: 162 rows; Lake: 138; Kane: 56; St Clair: 114; LaSalle: 96)",
-  "2026-12-24 Candidates: 284 districts (Cook: 587 rows; DuPage: 162 rows; Lake: 138; Kane: 56; St Clair: 114; LaSalle: 93)",
-  "2026-12-24 Candidates: 259 districts (Cook: 587 rows; DuPage: 162 rows; Lake: 138; Kane: 56; St Clair: 114)",
-  "2026-12-24 Candidates: 259 districts (Cook: 587 rows; DuPage: 162 rows; Lake: 138; Kane: 56; St Clair: 115)",
-  "2026-12-24 Candidates: 245 districts (Cook: 587 rows; DuPage: 162 rows; Lake: 138; Kane: 56; St Clair: 115)",
-  "2026-12-24 Candidates: 229 districts (Cook: 587 rows; DuPage: 162 rows; Lake: 138; Kane: 56; St Clair: 134)",
-  "2026-12-24 Candidates: 225 districts (Cook: 587 rows; DuPage: 162 rows; Lake: 138; Kane: 56; St Clair: 134)",
-  "2026-12-24 Candidates: 217 districts (Cook: 587 rows; DuPage: 162 rows; Lake: 138; Kane: failed (GET failed after 4 tries: https://applications.kanecountyil.gov/ElectionWebsite/en-us/Candidates/PrintableList/33/NP (404 Client Error: Not Found for url: https://applications.kanecountyil.gov/ElectionWebsite/en-us/Candidates/PrintableList/33/NP)); St Clair: 138)"
+  "2026-12-24 Candidates: 285 districts (Cook: 587 rows; DuPage: 162 rows; Lake: 138; Kane: 56; St Clair: 114; LaSalle: 96)"
  ],
  "clauses": "2026-12-26",
  "contracts_checked": "2026-12-26",
- "contracts_found": 2460,
+ "contracts_found": 2461,
  "districts_with_contracts": 327,
  "dnews": "2026-12-26",
  "ebf_fy": 2027,
@@ -162,6 +162,6 @@
   "sheet": "PositionCode-EmployerWorkingLoc",
   "wide": {}
  },
- "updated": "2026-12-26T16:15:00Z",
+ "updated": "2026-12-26T16:23:27Z",
  "websites": 794
 }
