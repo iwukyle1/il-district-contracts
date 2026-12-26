@@ -2528,7 +2528,7 @@ function openSec(id) { const el = document.getElementById(id); if (!el) return;
 function setGroup(g, grp) {
   const card = document.querySelector(`article.card[data-g="${g}"]`); if (!card) return; GSEL[g] = grp;
   card.querySelectorAll(":scope > .sec").forEach(s => s.classList.toggle("gh", grp !== "all" && s.dataset.grp !== grp));
-  card.querySelectorAll(".gtabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.grp === grp));
+  card.querySelectorAll(".gtabs button[data-grp]").forEach(b => b.setAttribute("aria-selected", b.dataset.grp === grp));
   card.querySelectorAll(".gsecs a").forEach(a => a.hidden = grp !== "all" && a.dataset.grp !== grp);
   whereNow();
 }
@@ -3032,28 +3032,77 @@ const BSV_ISSUES = ["Salary increases", "Step and lane movement", "Health insura
   "Fair evaluations", "Tuition reimbursement and professional growth", "Class coverage and substitutes", "Job security, layoff and recall",
   "Respect and a voice in decisions", "Building conditions (heat, air, cleanliness)", "Technology and AI in the workplace", "Work hours and schedule"];
 const AGREE = ["Strongly agree", "Agree", "Neutral", "Disagree", "Strongly disagree"];
-function bsvQuestions(extra) {
-  const issues = [...BSV_ISSUES, ...(extra || []).filter(x => !BSV_ISSUES.includes(x))];
+// Which kind of employee group a contract covers, so each group gets its own survey
+function bsvKind(u) { if (!u) return ""; return /teach|certif|licensed|faculty/i.test(u) ? "t" : /custod|mainten|ground|trades|building serv|engineer/i.test(u) ? "c"
+  : /transport|bus|driver/i.test(u) ? "tr" : /food|cafeteria|lunch|nutrition/i.test(u) ? "f" : /secret|clerical|office/i.test(u) ? "o" : /para|aide|instructional assist/i.test(u) ? "p"
+  : /nurse/i.test(u) ? "n" : /sub/i.test(u) ? "sub" : "s"; }
+var BSV_ROLES = {
+  t: ["Classroom teacher", "Special education teacher", "Counselor, social worker or psychologist", "Speech, OT/PT or other specialist", "Librarian / media specialist", "Nurse or other licensed staff", "Other"],
+  s: ["Paraprofessional / aide", "Secretary / clerical", "Custodial / maintenance", "Food service", "Transportation", "Technology", "Interpreter / health aide", "Other"],
+  p: ["Classroom paraprofessional", "Special education paraprofessional / aide", "One-on-one aide", "Lunch or recess supervisor", "Other"],
+  c: ["Custodian", "Maintenance / trades", "Grounds", "Lead / head custodian", "Other"],
+  o: ["Building secretary", "District office / clerical", "Registrar / attendance", "Bookkeeper / payroll", "Other"],
+  tr: ["Bus driver", "Bus aide / monitor", "Mechanic", "Dispatcher", "Other"],
+  f: ["Cook", "Food service worker", "Cashier", "Manager / lead", "Other"],
+  n: ["School nurse", "Health aide", "Other"],
+  sub: ["Day-to-day substitute", "Long-term substitute", "Other"],
+  "": ["Teacher / licensed staff", "Paraprofessional / PSRP", "Secretary / clerical", "Custodial / maintenance", "Food service", "Transportation", "Nurse / health staff", "Other"]};
+function bsvIssues(k) {
+  const T = k === "t", ALL = !k;
+  const L = [
+    "Salary increases",
+    T || ALL ? "Step and lane movement" : "Hourly wage and step increases",
+    "Health insurance cost",
+    T ? "Retirement (TRS) and retiree benefits" : ALL ? "Retirement (TRS/IMRF) and retiree benefits" : "Retirement (IMRF) and retiree benefits",
+    T || ALL ? "Class size and caseloads" : k === "p" ? "Caseloads and student-to-aide ratios" : "Staffing levels (enough people to do the work)",
+    ...(T || ALL ? ["Planning time"] : []),
+    T || ALL ? "Workload, paperwork and meetings" : "Workload and extra duties",
+    "Student behavior and staff safety",
+    "Sick, personal and bereavement leave",
+    "Paid parental leave",
+    ...(T || ALL ? ["Fair evaluations"] : ["Fair evaluations and discipline"]),
+    T || ALL ? "Tuition reimbursement and professional growth" : "Paid training and chances to move up",
+    T || ALL ? "Class coverage and substitutes" : "Being pulled to cover other jobs",
+    "Job security, layoff and recall",
+    "Respect and a voice in decisions",
+    "Building conditions (heat, air, cleanliness)",
+    "Technology and AI in the workplace",
+    T || ALL ? "Work hours and schedule" : "Hours, overtime and schedule"];
+  if (!T && !ALL) L.push("Enough hours to qualify for insurance and IMRF", "Summer and full-year work");
+  if (k === "c" || k === "tr" || k === "f") L.push("Uniforms, tools and safety equipment");
+  if (k === "c") L.push("Call-backs, snow removal and overtime pay");
+  if (k === "tr") L.push("Split shifts, field trips and route pay");
+  return L;
+}
+function bsvQuestions(extra, unit) {
+  const k = bsvKind(unit), base = bsvIssues(k), T = k === "t", ALL = !k;
+  const issues = [...base, ...(extra || []).filter(x => !base.includes(x) && !(/artificial intelligence|\bAI\b/i.test(x) && base.some(b => /\bAI\b/.test(b))))];
   return [
     {sec: "About you", d: "These questions help the bargaining team see how priorities differ across the unit. Your name is not asked for."},
-    {q: "Which group are you in?", t: "choice", c: ["Teacher / licensed staff", "Paraprofessional / PSRP", "Secretary / clerical", "Custodial / maintenance", "Food service", "Transportation", "Nurse / health staff", "Other"], r: 1},
+    {q: ALL ? "Which group are you in?" : "What is your job?", t: "choice", c: BSV_ROLES[k] || BSV_ROLES.s, r: 1},
     {q: "Which building or department do you work in?", t: "text"},
     {q: "How many years have you worked in the district?", t: "choice", c: ["Less than 2", "2–5", "6–10", "11–20", "More than 20"], r: 1},
     {q: "Do you work full-time or part-time?", t: "choice", c: ["Full-time", "Part-time"]},
+    ...(T || ALL ? [] : [{q: "Do you work all year or only the school year?", t: "choice", c: ["All year (12 months)", "School year only", "Not sure"]}]),
     {q: "How many years until you plan to retire?", t: "choice", c: ["Less than 5", "5–10", "More than 10", "Not sure"]},
     {sec: "Your priorities"},
     {q: "Pick up to THREE issues that matter most to you in the next contract.", t: "check", c: [...issues, "Other"], max: 3, r: 1},
     {q: "How important is each issue to you?", t: "grid", rows: issues, c: ["Very important", "Important", "Somewhat", "Not important"]},
     {sec: "Pay and benefits"},
     {q: "My pay is fair for the work I do.", t: "choice", c: AGREE},
-    {q: "If there is a limited amount of money, I would rather see it go to:", t: "choice", c: ["Raises for everyone (same percent)", "Fixing the salary schedule (steps, lanes, top steps)", "Lowering health insurance costs", "Better retirement benefits", "A mix"]},
+    {q: "If there is a limited amount of money, I would rather see it go to:", t: "choice", c: T || ALL
+      ? ["Raises for everyone (same percent)", "Fixing the salary schedule (steps, lanes, top steps)", "Lowering health insurance costs", "Better retirement benefits", "A mix"]
+      : ["Raises for everyone (same percent)", "The same cents-an-hour raise for everyone", "Fixing the wage scale (steps and top rates)", "Lowering health insurance costs", "More hours or full-year work", "A mix"]},
     {q: "What I pay each month for health insurance is a hardship for me or my family.", t: "choice", c: AGREE},
     {q: "Which health insurance coverage do you have through the district?", t: "choice", c: ["Employee only", "Employee + spouse", "Employee + children", "Family", "I don't take district insurance"]},
+    ...(T || ALL ? [] : [{q: "Do you have to work a second job to make ends meet?", t: "choice", c: ["Yes", "Sometimes", "No"]}]),
     {sec: "Working conditions"},
-    {q: "My workload is manageable during my contracted hours.", t: "choice", c: AGREE},
-    {q: "I have enough time to plan and prepare.", t: "choice", c: AGREE},
+    {q: "My workload is manageable during my scheduled hours.", t: "choice", c: AGREE},
+    ...(T || ALL ? [{q: "I have enough time to plan and prepare.", t: "choice", c: AGREE}] : [{q: "I get my breaks and a duty-free lunch.", t: "choice", c: AGREE}]),
     {q: "I feel safe at work.", t: "choice", c: AGREE},
-    {q: "Class sizes or caseloads where I work are reasonable.", t: "choice", c: AGREE},
+    ...(T || ALL || k === "p" ? [{q: T || ALL ? "Class sizes or caseloads where I work are reasonable." : "The number of students I support is reasonable.", t: "choice", c: AGREE}]
+      : [{q: "There are enough staff to do the work without cutting corners.", t: "choice", c: AGREE}]),
+    ...(k === "c" || k === "tr" || k === "f" ? [{q: "I have the tools, equipment and safety gear I need.", t: "choice", c: AGREE}] : []),
     {q: "I have enough sick and personal days.", t: "choice", c: AGREE},
     {q: "Administration treats employees with respect and follows the contract.", t: "choice", c: AGREE},
     {sec: "Standing together", d: "Contracts are won when members act together. Your answers help plan the campaign; individual answers are kept confidential by the union."},
@@ -3066,12 +3115,26 @@ function bsvQuestions(extra) {
   ];
 }
 const BSV_TITLE = n => `${n ? n + " — " : ""}Member bargaining survey`;
+// The employee groups with their own contract in a district (one survey each), and the group picked
+var BSVU;
+function bsvUnits(g) { if (!g) return ["", "Teachers", "Support staff", "Custodial & maintenance"];
+  if (!(g in KNOW)) { j(`data/know/${g}.json`, null).then(x => { KNOW[g] = x; const el = document.getElementById("bsv-" + g); if (el) el.outerHTML = bsvTools(g); }); }
+  const seen = new Set(), out = [];
+  for (const o of flyerOpts(g)) { const u = o.unit; if (/^(contract|agreement|collective bargaining|cba|master)$|^other\b/i.test(u.trim())) continue;   // not a group name
+    const key = bsvKind(u) + "|" + (bsvKind(u) === "s" ? u.toLowerCase() : ""); if (seen.has(key)) continue; seen.add(key); out.push(u); }
+  const ord = {t: 0, s: 1, p: 2, o: 3, c: 4, tr: 5, f: 6, n: 7, sub: 8};
+  return out.sort((a, b) => (ord[bsvKind(a)] ?? 9) - (ord[bsvKind(b)] ?? 9)); }
+function bsvUnit(g) { if (!BSVU) BSVU = {}; const us = bsvUnits(g), k = g || "_"; if (!(k in BSVU) || !us.includes(BSVU[k])) BSVU[k] = g ? (us.find(u => bsvKind(u) === "t") || us[0] || "") : ""; return BSVU[k] || ""; }
+function bsvLab(u) { return !u ? "All employees" : u === "Support staff" ? "Support staff (PSRPs)" : u; }
+function bsvName(g) { const u = bsvUnit(g); return [g ? D[g].n : "", u ? bsvLab(u) : ""].filter(Boolean).join(", "); }
+function bsvPick(g, i) { const us = bsvUnits(g); bsvUnit(g); BSVU[g || "_"] = us[i] ?? ""; const el = document.getElementById("bsv-" + (g || "gen")); if (el) el.outerHTML = bsvTools(g); }
 const BSV_DESC = "Your answers help the bargaining team decide what to fight for in the next contract. The survey takes about 10 minutes. Please use a personal device and personal email, not district accounts. Individual answers are kept confidential by the union.";
-function bsvExtra(g) { const rows = IDEA.d?.[g] || [], r = rows.find(x => x[0] === "Teachers") || rows[0], BY = Object.fromEntries((IDEA.ideas || []).map(i => [i.id, i]));
+function bsvExtra(g) { const u = bsvUnit(g), rows = IDEA.d?.[g] || [], BY = Object.fromEntries((IDEA.ideas || []).map(i => [i.id, i]));
+  const r = rows.find(x => x[0] === u) || rows.find(x => bsvKind(x[0]) === bsvKind(u) && bsvKind(u) !== "s") || (!u || bsvKind(u) === "t" ? rows.find(x => x[0] === "Teachers") : null);
   return g ? (r?.[4] || []).slice(0, 4).map(id => BY[id]?.t).filter(Boolean) : []; }
 function bsvText(g) {
-  const Q = bsvQuestions(bsvExtra(g)); let n = 0;
-  return `${BSV_TITLE(g ? D[g].n : "")}\n\n${BSV_DESC}\n` + Q.map(x => {
+  const Q = bsvQuestions(bsvExtra(g), bsvUnit(g)); let n = 0;
+  return `${BSV_TITLE(bsvName(g))}\n\n${BSV_DESC}\n` + Q.map(x => {
     if (x.sec) return `\n${x.sec.toUpperCase()}${x.d ? "\n" + x.d : ""}`;
     n++; let o = `\n${n}. ${x.q}${x.r ? " *" : ""}`;
     if (x.t === "choice") o += "\n" + x.c.map(c => `   ( ) ${c}`).join("\n");
@@ -3082,13 +3145,13 @@ function bsvText(g) {
     return o; }).join("\n") + "\n\n* Required\n";
 }
 function bsvCsv(g) {
-  const Q = bsvQuestions(bsvExtra(g)), T = {choice: "Multiple choice (one answer)", check: "Checkboxes (several answers)", grid: "Grid / matrix", text: "Short answer", para: "Long answer"};
+  const Q = bsvQuestions(bsvExtra(g), bsvUnit(g)), T = {choice: "Multiple choice (one answer)", check: "Checkboxes (several answers)", grid: "Grid / matrix", text: "Short answer", para: "Long answer"};
   const q = v => `"${String(v ?? "").replace(/"/g, '""')}"`; let sec = "", n = 0;
   return "Number,Section,Question,Type,Choices (separated by |),Rows for a grid (separated by |),Required\n" + Q.map(x => { if (x.sec) { sec = x.sec; return null; }
     n++; return [n, sec, x.q + (x.max ? ` (choose up to ${x.max})` : ""), T[x.t], (x.c || []).join(" | "), (x.rows || []).join(" | "), x.r ? "Yes" : "No"].map(q).join(","); }).filter(Boolean).join("\n");
 }
 function bsvScript(g) {
-  const Q = bsvQuestions(bsvExtra(g)), J = v => JSON.stringify(v);
+  const Q = bsvQuestions(bsvExtra(g), bsvUnit(g)), J = v => JSON.stringify(v);
   const lines = Q.map((x, i) => {
     if (x.sec && i === 0) return `  form.addSectionHeaderItem().setTitle(${J(x.sec)})${x.d ? `.setHelpText(${J(x.d)})` : ""};`;
     if (x.sec) return `  form.addPageBreakItem().setTitle(${J(x.sec)})${x.d ? `.setHelpText(${J(x.d)})` : ""};`;
@@ -3102,7 +3165,7 @@ function bsvScript(g) {
 // 1. Go to script.google.com and choose "New project".  2. Delete what is there and paste all of this.
 // 3. Click Run (the play button) and allow access when Google asks.  4. Open the link printed in the log.
 function createBargainingSurvey() {
-  var form = FormApp.create(${J(BSV_TITLE(g ? D[g].n : ""))});
+  var form = FormApp.create(${J(BSV_TITLE(bsvName(g)))});
   form.setDescription(${J(BSV_DESC)});
   form.setCollectEmail(false);
   form.setLimitOneResponsePerUser(false);
@@ -3116,17 +3179,19 @@ ${lines.join("\n")}
 function bsvDownload(name, text, type) { const u = URL.createObjectURL(new Blob(["\ufeff", text], {type})), a = document.createElement("a"); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); }
 function bsvCopy(text, b) { (navigator.clipboard?.writeText(text) || Promise.reject()).then(() => { const o = b.textContent; b.textContent = "Copied ✓"; setTimeout(() => b.textContent = o, 1800); }, () => prompt("Copy:", text)); }
 function bsvPrint(g) { const w = window.open("", "_blank"); if (!w) return alert("Allow pop-ups for this site, then try again.");
-  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${esc(BSV_TITLE(g ? D[g].n : ""))}</title><style>body{font:14px/1.55 system-ui,sans-serif;max-width:740px;margin:24px auto;white-space:pre-wrap}</style></head><body>${esc(bsvText(g))}</body></html>`);
-  w.document.close(); addSaveBar(w, BSV_TITLE(g ? D[g].n : "")); }
-function bsvTools(g) { const a = g ? `'${g}'` : "null";
-  return `<div style="margin:8px 0;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--soft)">
+  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${esc(BSV_TITLE(bsvName(g)))}</title><style>body{font:14px/1.55 system-ui,sans-serif;max-width:740px;margin:24px auto;white-space:pre-wrap}</style></head><body>${esc(bsvText(g))}</body></html>`);
+  w.document.close(); addSaveBar(w, BSV_TITLE(bsvName(g))); }
+function bsvTools(g) { const a = g ? `'${g}'` : "null", us = bsvUnits(g), cur = bsvUnit(g);
+  const pick = us.length > 1 ? `<p style="margin:0 0 4px"><b>${g ? "Each group with its own contract gets its own survey. Which group is this survey for?" : "Which group is this survey for?"}</b></p>
+    <div class="gtabs" role="group" aria-label="Survey group" style="margin:0 0 8px;flex-wrap:wrap">${us.map((u, i) => `<button type="button" aria-pressed="${u === cur}" aria-selected="${u === cur}" onclick="bsvPick(${a},${i})">${esc(bsvLab(u))}</button>`).join("")}</div>` : "";
+  return `<div id="bsv-${g || "gen"}" style="margin:8px 0;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--soft)">${pick}
     <p class="note" style="margin:0 0 6px">🔒 Build and send the survey from a personal account on your own device and time, and send it to members’ <b>personal</b> email or phone numbers, never district email. Don’t open or fill it out on district Wi-Fi or district devices.</p>
-    <p style="margin:0 0 6px"><b>Model member bargaining survey</b> — about 25 questions: who members are, their top three priorities, pay and benefits, working conditions, what they would do to support the bargaining team, and their own words.${g ? " This version adds the protections this district’s contract is missing." : ""}</p>
+    <p style="margin:0 0 6px"><b>Model member bargaining survey</b> — about 25 questions: who members are, their top three priorities, pay and benefits, working conditions, what they would do to support the bargaining team, and their own words.${cur ? ` Written for <b>${esc(bsvLab(cur))}</b>: the job choices, issues and working-conditions questions fit this group.` : ""}${g ? ` It adds the protections this group’s contract is missing.` : ""}</p>
     <div class="acts" style="margin:0 0 6px;flex-wrap:wrap">
       <button class="btn" type="button" onclick="bsvCopy(bsvScript(${a}),this)">Google Forms: copy the builder script</button>
       <button class="btn" type="button" onclick="bsvPrint(${a})">Microsoft Forms or paper: print / save as PDF</button>
       <button class="btn" type="button" onclick="bsvCopy(bsvText(${a}),this)">SurveyMonkey or other sites: copy the questions</button>
-      <button class="btn" type="button" onclick="bsvDownload('bargaining-survey-questions.csv', bsvCsv(${a}), 'text/csv')">Download the questions (spreadsheet)</button>
+      <button class="btn" type="button" onclick="bsvDownload('bargaining-survey-${(cur || "all").toLowerCase().replace(/[^a-z0-9]+/g, "-")}.csv', bsvCsv(${a}), 'text/csv')">Download the questions (spreadsheet)</button>
     </div>
     <p style="margin:8px 0 4px"><b>Step by step</b> (tap a site to open its steps):</p>
     ${bsvSteps().map(([t, steps, note]) => `<details style="margin:4px 0;border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:var(--card)"><summary style="cursor:pointer"><b>${t}</b></summary><ol style="margin:6px 0 4px 18px;padding:0">${steps.map(x => `<li style="margin:3px 0">${x}</li>`).join("")}</ol>${note ? `<p class="note" style="margin:4px 0">${note}</p>` : ""}</details>`).join("")}
