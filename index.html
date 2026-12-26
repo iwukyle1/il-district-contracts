@@ -298,7 +298,15 @@ details.panel > summary::marker{content:""}
   font:15px/1.4 "Public Sans",system-ui,sans-serif;color:var(--ink);background:var(--card);border:1px solid light-dark(#b9bec5,#3d434c);border-radius:6px;padding:8px 10px;min-height:40px}
 .panel select{padding-right:28px}
 .panel input:focus-visible,.panel select:focus-visible,.panel textarea:focus-visible{outline:3px solid var(--acc);outline-offset:1px;border-color:var(--acc)}
-.how{margin:0 0 6px}ul.how{margin:0 0 6px 1.2em;padding:0}ul.how li{margin:2px 0}tr.me td{font-weight:700;background:var(--soft)}</style>
+.how{margin:0 0 6px}ul.how{margin:0 0 6px 1.2em;padding:0}ul.how li{margin:2px 0}tr.me td{font-weight:700;background:var(--soft)}
+.qtools{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:0 0 16px}
+.qtools button{text-align:left;padding:14px 16px;border:2px solid var(--ink);border-radius:10px;background:var(--card);color:var(--ink);cursor:pointer;font:inherit}
+.qtools button b{display:block;font-size:1.08rem}
+.qtools button span{display:block;font-size:.88rem;margin-top:4px;opacity:.85}
+.qtools button:hover,.qtools button:focus-visible{background:var(--ink);color:var(--card)}
+.qtools.small{margin:8px 0 10px}.qtools.small button{padding:10px 12px}
+@media print{.qtools{display:none}}
+</style>
 </head>
 <body>
 <a class="skip" href="#q">Skip to district search</a>
@@ -366,6 +374,13 @@ details.panel > summary::marker{content:""}
 </div>
 
 <div class="intro" id="intro">
+  <div class="panel wide" style="background:none;border:0;padding:0;margin-bottom:0"><h2 class="idx-h">Most-used union tools</h2>
+    <div class="qtools" role="group" aria-label="Most-used union tools">
+      <button type="button" onclick="quickPick('flyer')"><b>🖨️ Break-room flyer</b><span>One page on what your contract says, for the break room</span></button>
+      <button type="button" onclick="quickPick('survey')"><b>📋 Bargaining survey</b><span>Ask members what they want in the next contract (Google Forms, Microsoft Forms, paper)</span></button>
+      <button type="button" onclick="quickPick('ideas')"><b>✊ What to bargain for</b><span>What your contract is missing, with model language</span></button>
+    </div>
+  </div>
   <div class="panel wide week" id="week" hidden></div>
   <div class="panel wide" style="background:none;border:0;padding:0">
     <h2 class="idx-h">What do you want to do?</h2>
@@ -997,6 +1012,11 @@ function card(g) {
       ${WSTU[g]?`<p class="meta">${WSTU_TAG} ${esc(WSTU[g][0].join(" · "))}</p>`:""}
       <p class="meta">${esc([v.t, v.g?`Grades ${v.g}`:"", v.c?`${v.c} County`:"", v.e?`${fmt(v.e)} students`:""].filter(Boolean).join(" · "))}</p>
       ${demo?`<p class="meta">${esc(demo)}</p>`:""}
+      <div class="qtools small" role="group" aria-label="Most-used union tools for this district">
+        <button type="button" onclick="flyerPick('${g}','en')"><b>🖨️ Break-room flyer</b></button>
+        <button type="button" onclick="quickGo('${g}','survey')"><b>📋 Bargaining survey</b></button>
+        <button type="button" onclick="quickGo('${g}','ideas')"><b>✊ What to bargain for</b></button>
+      </div>
       <div class="links"><a class="btn pri keep" href="https://www.illinoisreportcard.com/District.aspx?districtid=${encodeURIComponent(rcdt)}" target="_blank" rel="noopener">Illinois Report Card ↗</a>
       <a class="btn" href="https://www.illinoisreportcard.com/District.aspx?source=environment&source2=perstudentspending&Districtid=${encodeURIComponent(rcdt)}" target="_blank" rel="noopener">Spending page ↗</a>
       ${w?`<a class="btn" href="${esc(w)}" target="_blank" rel="noopener">District website ↗</a>`:""}
@@ -4432,6 +4452,30 @@ function staffCase(g) {
 }
 // home page: open a panel from the shortcuts
 // Each home-page button opens its own page (#p=<panel id>); the phone's back button returns home
+// Most-used tools: break-room flyer, bargaining survey, what to bargain for
+function quickGo(g, key) {
+  if (!sel.includes(g)) { sel = [g]; sync(); }
+  setTimeout(() => { const id = `s-${g}-${key}`, el = document.getElementById(id); if (!el) return;
+    try { setGroup(g, el.dataset.grp); } catch(e) {} openSec(id); }, sel.length && document.getElementById(`s-${g}-${key}`) ? 0 : 700);
+}
+function quickPick(kind) {
+  peerDL(); const dlg = document.getElementById("qpick"), my = myGet();
+  const T = {flyer: ["Break-room flyer", "Pick your district. Next you’ll choose which contract (teachers, support staff…)."],
+    survey: ["Bargaining survey", "Pick your district to get a ready-made survey that includes what its contract is missing. Or open the general survey."],
+    ideas: ["What to bargain for", "Pick your district to see what its contract is missing, with model language. Or browse every idea."]}[kind];
+  dlg.dataset.kind = kind; $("#qpT").textContent = T[0]; $("#qpD").textContent = T[1];
+  const inp = $("#qpIn"); inp.value = my && D[my] ? peerLabel(my) : ""; inp.setCustomValidity("");
+  $("#qpAll").hidden = kind === "flyer"; $("#qpAll").textContent = kind === "survey" ? "Open the general survey instead" : "Browse every idea instead";
+  dlg.showModal(); setTimeout(() => inp.focus(), 50);
+}
+function quickRun(all) {
+  const dlg = document.getElementById("qpick"), kind = dlg.dataset.kind;
+  if (all) { dlg.close(); if (kind === "ideas") openPanel("pn-ideas"); else { openPanel("pn-lead"); setTimeout(() => leadTab("survey"), 250); } return; }
+  const v = $("#qpIn").value.trim(), g = Object.keys(D).find(k => peerLabel(k) === v) || Object.keys(D).find(k => D[k].n.toLowerCase() === v.toLowerCase());
+  if (!g) { $("#qpIn").setCustomValidity("Pick a district from the list"); $("#qpIn").reportValidity(); return; }
+  dlg.close();
+  if (kind === "flyer") flyerPick(g, "en"); else quickGo(g, kind);
+}
 function openPanel(id) {
   const el = document.getElementById(id); if (!el) return;
   if (el.closest("#intro")) { if (location.hash !== "#p=" + id) { PGPUSH = true; location.hash = "p=" + id; } else showPage(); return; }
@@ -4465,6 +4509,11 @@ addEventListener("hashchange", showPage);
   addEventListener("scroll", () => { b.hidden = scrollY < 900; }, {passive:true}); })();
 boot();
 </script>
+<dialog class="foia" id="qpick" aria-labelledby="qpT"><form method="dialog" class="in" onsubmit="quickRun(false);return false">
+  <h2 id="qpT" style="margin-top:0">Pick your district</h2><p id="qpD" class="note"></p>
+  <label>District <input id="qpIn" list="peerList" placeholder="Type your district’s name" oninput="this.setCustomValidity('')" style="min-width:280px"></label>
+  <div class="acts" style="margin-top:12px"><button class="btn pri" type="submit">Go</button> <button class="btn" type="button" id="qpAll" onclick="quickRun(true)"></button> <button class="btn" type="button" onclick="this.closest('dialog').close()">Cancel</button></div>
+</form></dialog>
 <dialog class="foia" id="foia" aria-labelledby="fTitle"><form method="dialog" class="in" onsubmit="return false">
   <h2 id="fTitle">Freedom of Information Act request</h2>
   <p class="note" id="fSub" style="margin:0"></p>
