@@ -2,6 +2,14 @@
  "afr_found": 91,
  "board": "2026-12-25",
  "changes": [
+  "2026-12-26 Support staff pay: hourly rates for 67 districts",
+  "2026-12-26 Know your contract: summaries for 225 districts",
+  "2026-12-26 Ideas to bargain for: 229 districts, 8661 gaps found, 28 ideas",
+  "2026-12-26 Grievance articles: found in 304 of 380 contracts (196 districts)",
+  "2026-12-26 Contract language library: 380 contracts, 26 topics",
+  "2026-12-26 OCR: read 0 contract(s); pay tables found in 0",
+  "2026-12-26 Contracts: 2 new, 0 updated, 0 no longer posted",
+  "2026-12-26 Contracts: checked 1 districts; 326 have a contract on file (2456 documents)",
   "2026-12-25 Candidates: 284 districts (Cook: 587 rows; DuPage: 162 rows; Lake: 138; Kane: 56; St Clair: 114; LaSalle: 94)",
   "2026-12-25 District news: searched 357 districts, 303 new headlines; 217 districts have recent bargaining-related news",
   "2026-12-25 Board watch: 163 of 850 districts with recent agendas, 725 flagged items (283s)",
@@ -73,26 +81,18 @@
   "2026-12-22 Contracts: 8 new, 0 updated, 0 no longer posted",
   "2026-12-22 Contracts: checked 1 districts; 322 have a contract on file (2437 documents)",
   "2026-12-22 District news: searched 16 districts, 165 new headlines; 208 districts have recent bargaining-related news",
-  "2026-12-22 Board watch: 163 of 850 districts with recent agendas, 720 flagged items (259s)",
-  "2026-12-22 Annual Financial Reports: 91 districts post one; figures read from 53",
-  "2026-12-22 Salary schedules: read 4 new district(s); 148 in all",
-  "2026-12-22 OCR: read 7 contract(s); pay tables found in 4",
-  "2026-12-22 Salary schedules: read 15 new district(s); 144 in all",
-  "2026-12-22 OCR: read 60 contract(s); pay tables found in 26",
-  "2026-12-22 Salary schedules: read 20 new district(s); 129 in all",
-  "2026-12-22 OCR: read 60 contract(s); pay tables found in 22",
-  "2026-12-22 Salary schedules: read 3 new district(s); 111 in all"
+  "2026-12-22 Board watch: 163 of 850 districts with recent agendas, 720 flagged items (259s)"
  ],
- "clauses": "2026-12-24",
- "contracts_checked": "2026-12-24",
- "contracts_found": 2454,
+ "clauses": "2026-12-26",
+ "contracts_checked": "2026-12-26",
+ "contracts_found": 2456,
  "districts_with_contracts": 326,
  "dnews": "2026-12-25",
  "ebf_fy": 2027,
  "errors": [],
  "finance_year": 2026,
  "foiadue": "2026-12-19",
- "grievance": "2026-12-24",
+ "grievance": "2026-12-26",
  "history_years": [
   "2021",
   "2022",
@@ -101,7 +101,7 @@
   "2025",
   "2026"
  ],
- "ideas": "2026-12-25",
+ "ideas": "2026-12-26",
  "news_checked": 0,
  "rc_columns": {
   "adminp": "% General Admin (sheet: Finance)",
@@ -162,6 +162,6 @@
   "sheet": "PositionCode-EmployerWorkingLoc",
   "wide": {}
  },
- "updated": "2026-12-25T10:24:44Z",
+ "updated": "2026-12-26T00:49:33Z",
  "websites": 794
 }
