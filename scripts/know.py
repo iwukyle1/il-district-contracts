@@ -22,7 +22,8 @@ def sentence(t, kw):
     c = [s for s in ss if re.search(kw, s, re.I) and 40 < len(s) < 260 and re.search(r"shall|will|\d|entitled|may", s, re.I) and not re.search(r"iVisions|portal|software", s, re.I)]
     return min(c, key=len) if c else ""
 RULES = {
- "sick": (r"sick", [(r"(?:shall|will)\s*(?:receive|be\s*granted|earn)\s*" + NUM + r"\s*days?\s*(?:each|per|a|every)\s*(?:school\s*|fiscal\s*)?year", lambda m: f"{n(m.group(1))} sick days a year"),
+ "sick": (r"sick", [(r"sick\s*leave\s*of\s*" + NUM + r"\s*days?\s*(?:per|each|a|every)\s*(?:school\s*|fiscal\s*)?year", lambda m: f"{n(m.group(1))} sick days a year"),
+          (r"(?:shall|will)\s*(?:receive|be\s*granted|earn)\s*" + NUM + r"\s*days?\s*(?:each|per|a|every)\s*(?:school\s*|fiscal\s*)?year", lambda m: f"{n(m.group(1))} sick days a year"),
           (r"annual\s*sick\s*leave[\s\S]{0,200}?less\s*than\s*\d+\s+(\d{1,2})\b[\s\S]{0,120}?(?:and\s*more|or\s*more|and\s*over)\s+(\d{1,2})\b", lambda m: f"{m.group(1)} to {m.group(2)} sick days a year, depending on days already saved" if 5 <= int(m.group(1)) < int(m.group(2)) <= 30 else ""),
           (NUM + r"\s*(?:\w+\s){0,2}days?\s*(?:of\s*)?(?:paid\s*)?sick", lambda m: f"{n(m.group(1))} sick days a year"),
           (NUM + r"\s*(?:paid\s*)?sick\s*(?:leave\s*)?days", lambda m: f"{n(m.group(1))} sick days a year"),
