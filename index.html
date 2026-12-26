@@ -2859,6 +2859,18 @@ cc: [IFT field service director]</pre>
   </ul>
   <div style="margin:12px 0;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--soft)"><b>Handouts</b><ul class="plain" style="margin:6px 0 0"><li><a href="data/leaders/aft-constitution-bylaws-2024.pdf" target="_blank" rel="noopener">AFT Constitution and Bylaws, 2024 (PDF)</a> — the rules every AFT local and council operates under.</li><li><a href="data/leaders/ift-constitution-bylaws-2025-2028.pdf" target="_blank" rel="noopener">IFT Constitution and Bylaws, 2025–2028 (PDF)</a></li><li><a href="data/leaders/grievance-template-wstu.pdf" target="_blank" rel="noopener">Grievance template (PDF)</a></li></ul></div>
   <p class="note">General guidance. Your council and local bylaws come first; ask your field service director (IEA: UniServ director) when they are unclear.</p>`],
+  ["survey", "Bargaining survey", `<p>Before bargaining, survey every member so the team’s proposals rest on what members actually want, and so members see their priorities reflected at the table. A survey is also the first step of a contract campaign: it starts conversations and shows who is willing to help.</p>
+  ${bsvTools(null)}
+  <h4 style="margin:12px 0 4px">Running the survey</h4>
+  <ul style="margin:0 0 0 18px;padding:0">
+   <li><b>Timing:</b> 6 to 9 months before the contract expires, before the team writes proposals. Leave it open about two weeks.</li>
+   <li><b>Reach everyone:</b> building representatives follow up one-on-one with members who haven’t answered. Aim for at least two-thirds of the unit. Offer paper copies for members who prefer them.</li>
+   <li><b>Separate groups:</b> if the council covers more than one bargaining unit, look at results by group (the first question) so each unit’s priorities are clear.</li>
+   <li><b>Report back:</b> share the top priorities with members within a few weeks; it builds trust and support for the team.</li>
+   <li><b>Confidentiality:</b> keep individual answers within the bargaining team, and don’t ask for names except for volunteers.</li>
+   <li><b>Rank the results:</b> on your district’s page, the <i>Member survey</i> tool turns the percent who picked each issue into a ranked priority list.</li>
+  </ul>
+  <p class="note">General guidance, not legal advice. Your field service director (IEA: UniServ director) can help design and analyze the survey.</p>`],
 ];
 function leadersHtml() {
   return `<div class="gtabs" role="tablist" aria-label="New union leaders" style="margin:0 0 10px">${LEAD.map(([k,t],i) => `<button type="button" role="tab" data-ld="${k}" aria-selected="${i===0}" onclick="leadTab('${k}')">${esc(t)}</button>`).join("")}</div>
@@ -2948,6 +2960,114 @@ function adminRaiseHtml(g) {
 }
 // ---------------------------------------------------------------- member survey and bargaining priorities
 const SURV = [["raise","Raises on the salary schedule","salary"],["steps","Step and lane movement","salary"],["ins","Health insurance cost","insurance"],["class","Class size and caseloads","ratios"],["prep","Planning time","contracts"],["work","Workload, meetings and paperwork","contracts"],["safety","Student behavior and staff safety","contracts"],["cover","Covering classes and the sub shortage","staffing"],["leave","Sick, personal and family leave","contracts"],["retire","Retirement (incentives, Tier 2, retiree health)","contracts"],["staff","Hiring more staff (aides, counselors, nurses)","ratios"]];
+
+// ================================================================ model bargaining survey (Google Forms, Microsoft Forms, SurveyMonkey, paper)
+const BSV_ISSUES = ["Salary increases", "Step and lane movement", "Health insurance cost", "Retirement (TRS/IMRF) and retiree benefits", "Class size and caseloads",
+  "Planning time", "Workload, paperwork and meetings", "Student behavior and staff safety", "Sick, personal and bereavement leave", "Paid parental leave",
+  "Fair evaluations", "Tuition reimbursement and professional growth", "Class coverage and substitutes", "Job security, layoff and recall",
+  "Respect and a voice in decisions", "Building conditions (heat, air, cleanliness)", "Technology and AI in the workplace", "Work hours and schedule"];
+const AGREE = ["Strongly agree", "Agree", "Neutral", "Disagree", "Strongly disagree"];
+function bsvQuestions(extra) {
+  const issues = [...BSV_ISSUES, ...(extra || []).filter(x => !BSV_ISSUES.includes(x))];
+  return [
+    {sec: "About you", d: "These questions help the bargaining team see how priorities differ across the unit. Your name is not asked for."},
+    {q: "Which group are you in?", t: "choice", c: ["Teacher / licensed staff", "Paraprofessional / PSRP", "Secretary / clerical", "Custodial / maintenance", "Food service", "Transportation", "Nurse / health staff", "Other"], r: 1},
+    {q: "Which building or department do you work in?", t: "text"},
+    {q: "How many years have you worked in the district?", t: "choice", c: ["Less than 2", "2–5", "6–10", "11–20", "More than 20"], r: 1},
+    {q: "Do you work full-time or part-time?", t: "choice", c: ["Full-time", "Part-time"]},
+    {q: "How many years until you plan to retire?", t: "choice", c: ["Less than 5", "5–10", "More than 10", "Not sure"]},
+    {sec: "Your priorities"},
+    {q: "Pick up to THREE issues that matter most to you in the next contract.", t: "check", c: [...issues, "Other"], max: 3, r: 1},
+    {q: "How important is each issue to you?", t: "grid", rows: issues, c: ["Very important", "Important", "Somewhat", "Not important"]},
+    {sec: "Pay and benefits"},
+    {q: "My pay is fair for the work I do.", t: "choice", c: AGREE},
+    {q: "If there is a limited amount of money, I would rather see it go to:", t: "choice", c: ["Raises for everyone (same percent)", "Fixing the salary schedule (steps, lanes, top steps)", "Lowering health insurance costs", "Better retirement benefits", "A mix"]},
+    {q: "What I pay each month for health insurance is a hardship for me or my family.", t: "choice", c: AGREE},
+    {q: "Which health insurance coverage do you have through the district?", t: "choice", c: ["Employee only", "Employee + spouse", "Employee + children", "Family", "I don't take district insurance"]},
+    {sec: "Working conditions"},
+    {q: "My workload is manageable during my contracted hours.", t: "choice", c: AGREE},
+    {q: "I have enough time to plan and prepare.", t: "choice", c: AGREE},
+    {q: "I feel safe at work.", t: "choice", c: AGREE},
+    {q: "Class sizes or caseloads where I work are reasonable.", t: "choice", c: AGREE},
+    {q: "I have enough sick and personal days.", t: "choice", c: AGREE},
+    {q: "Administration treats employees with respect and follows the contract.", t: "choice", c: AGREE},
+    {sec: "Standing together", d: "Contracts are won when members act together. Your answers help plan the campaign; individual answers are kept confidential by the union."},
+    {q: "Which of these would you do to support the bargaining team? (Check all that apply)", t: "check", c: ["Wear union colors on set days", "Sign a petition", "Attend a board meeting", "Speak at a board meeting", "Talk with co-workers about bargaining", "Join a rally or informational picket", "Join the bargaining, communications or organizing team"]},
+    {sec: "In your own words"},
+    {q: "What one change would make the biggest difference in your work life?", t: "para"},
+    {q: "Is there a contract problem you have run into that the bargaining team should know about?", t: "para"},
+    {q: "Anything else you want the bargaining team to know?", t: "para"},
+    {q: "Optional: if you want to help or be contacted, leave your name and a personal (non-district) email or phone.", t: "text"},
+  ];
+}
+const BSV_TITLE = n => `${n ? n + " — " : ""}Member bargaining survey`;
+const BSV_DESC = "Your answers help the bargaining team decide what to fight for in the next contract. The survey takes about 10 minutes. Please use a personal device and personal email, not district accounts. Individual answers are kept confidential by the union.";
+function bsvExtra(g) { const rows = IDEA.d?.[g] || [], r = rows.find(x => x[0] === "Teachers") || rows[0], BY = Object.fromEntries((IDEA.ideas || []).map(i => [i.id, i]));
+  return g ? (r?.[4] || []).slice(0, 4).map(id => BY[id]?.t).filter(Boolean) : []; }
+function bsvText(g) {
+  const Q = bsvQuestions(bsvExtra(g)); let n = 0;
+  return `${BSV_TITLE(g ? D[g].n : "")}\n\n${BSV_DESC}\n` + Q.map(x => {
+    if (x.sec) return `\n${x.sec.toUpperCase()}${x.d ? "\n" + x.d : ""}`;
+    n++; let o = `\n${n}. ${x.q}${x.r ? " *" : ""}`;
+    if (x.t === "choice") o += "\n" + x.c.map(c => `   ( ) ${c}`).join("\n");
+    if (x.t === "check") o += (x.max ? ` (choose up to ${x.max})` : "") + "\n" + x.c.map(c => `   [ ] ${c}`).join("\n");
+    if (x.t === "grid") o += `\n   Answer for each: ${x.c.join(" / ")}\n` + x.rows.map(r => `   - ${r}`).join("\n");
+    if (x.t === "text") o += "\n   ____________________________";
+    if (x.t === "para") o += "\n   ____________________________\n   ____________________________";
+    return o; }).join("\n") + "\n\n* Required\n";
+}
+function bsvCsv(g) {
+  const Q = bsvQuestions(bsvExtra(g)), T = {choice: "Multiple choice (one answer)", check: "Checkboxes (several answers)", grid: "Grid / matrix", text: "Short answer", para: "Long answer"};
+  const q = v => `"${String(v ?? "").replace(/"/g, '""')}"`; let sec = "", n = 0;
+  return "Number,Section,Question,Type,Choices (separated by |),Rows for a grid (separated by |),Required\n" + Q.map(x => { if (x.sec) { sec = x.sec; return null; }
+    n++; return [n, sec, x.q + (x.max ? ` (choose up to ${x.max})` : ""), T[x.t], (x.c || []).join(" | "), (x.rows || []).join(" | "), x.r ? "Yes" : "No"].map(q).join(","); }).filter(Boolean).join("\n");
+}
+function bsvScript(g) {
+  const Q = bsvQuestions(bsvExtra(g)), J = v => JSON.stringify(v);
+  const lines = Q.map((x, i) => {
+    if (x.sec && i === 0) return `  form.addSectionHeaderItem().setTitle(${J(x.sec)})${x.d ? `.setHelpText(${J(x.d)})` : ""};`;
+    if (x.sec) return `  form.addPageBreakItem().setTitle(${J(x.sec)})${x.d ? `.setHelpText(${J(x.d)})` : ""};`;
+    if (x.t === "choice") return `  form.addMultipleChoiceItem().setTitle(${J(x.q)}).setChoiceValues(${J(x.c)}).setRequired(${!!x.r});`;
+    if (x.t === "check") return `  (function(){ var it = form.addCheckboxItem().setTitle(${J(x.q)}).setChoiceValues(${J(x.c)}).setRequired(${!!x.r});${x.max ? ` it.setValidation(FormApp.createCheckboxValidation().requireSelectAtMost(${x.max}).build());` : ""} })();`;
+    if (x.t === "grid") return `  form.addGridItem().setTitle(${J(x.q)}).setRows(${J(x.rows)}).setColumns(${J(x.c)});`;
+    if (x.t === "text") return `  form.addTextItem().setTitle(${J(x.q)}).setRequired(${!!x.r});`;
+    if (x.t === "para") return `  form.addParagraphTextItem().setTitle(${J(x.q)});`;
+  });
+  return `// Builds the member bargaining survey as a Google Form in your own Google Drive.
+// 1. Go to script.google.com and choose "New project".  2. Delete what is there and paste all of this.
+// 3. Click Run (the play button) and allow access when Google asks.  4. Open the link printed in the log.
+function createBargainingSurvey() {
+  var form = FormApp.create(${J(BSV_TITLE(g ? D[g].n : ""))});
+  form.setDescription(${J(BSV_DESC)});
+  form.setCollectEmail(false);
+  form.setLimitOneResponsePerUser(false);
+  form.setShowLinkToRespondAgain(false);
+${lines.join("\n")}
+  Logger.log("Share this link with members: " + form.getPublishedUrl());
+  Logger.log("Edit the form here: " + form.getEditUrl());
+}
+`;
+}
+function bsvDownload(name, text, type) { const u = URL.createObjectURL(new Blob(["\ufeff", text], {type})), a = document.createElement("a"); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); }
+function bsvCopy(text, b) { (navigator.clipboard?.writeText(text) || Promise.reject()).then(() => { const o = b.textContent; b.textContent = "Copied ✓"; setTimeout(() => b.textContent = o, 1800); }, () => prompt("Copy:", text)); }
+function bsvPrint(g) { const w = window.open("", "_blank"); if (!w) return alert("Allow pop-ups for this site, then try again.");
+  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${esc(BSV_TITLE(g ? D[g].n : ""))}</title><style>body{font:14px/1.55 system-ui,sans-serif;max-width:740px;margin:24px auto;white-space:pre-wrap}</style></head><body>${esc(bsvText(g))}</body></html>`);
+  w.document.close(); addSaveBar(w, BSV_TITLE(g ? D[g].n : "")); }
+function bsvTools(g) { const a = g ? `'${g}'` : "null";
+  return `<div style="margin:8px 0;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--soft)">
+    <p style="margin:0 0 6px"><b>Model member bargaining survey</b> — about 25 questions: who members are, their top three priorities, pay and benefits, working conditions, what they would do to support the bargaining team, and their own words.${g ? " This version adds the protections this district’s contract is missing." : ""}</p>
+    <div class="acts" style="margin:0 0 6px;flex-wrap:wrap">
+      <button class="btn" type="button" onclick="bsvCopy(bsvScript(${a}),this)">Google Forms: copy the builder script</button>
+      <button class="btn" type="button" onclick="bsvPrint(${a})">Microsoft Forms or paper: print / save as PDF</button>
+      <button class="btn" type="button" onclick="bsvCopy(bsvText(${a}),this)">SurveyMonkey or other sites: copy the questions</button>
+      <button class="btn" type="button" onclick="bsvDownload('bargaining-survey-questions.csv', bsvCsv(${a}), 'text/csv')">Download the questions (spreadsheet)</button>
+    </div>
+    <ul style="margin:4px 0 0 18px;padding:0;font-size:.92em">
+      <li><b>Google Forms:</b> copy the script, go to script.google.com → New project, paste, and click Run. It builds the whole form in your Drive and gives you the link to share.</li>
+      <li><b>Microsoft Forms:</b> save the survey as a PDF (or Word file) from the print window, then in Forms choose <i>Quick import</i> and upload it. Forms turns it into questions you can edit.</li>
+      <li><b>SurveyMonkey, Qualtrics, Zoho and others:</b> paste the copied questions into the site’s import or “paste questions” option, or build from the spreadsheet.</li>
+      <li>Send the link to personal emails or by text, not district email; members answer more freely, and union business stays off district systems.</li>
+    </ul></div>`; }
 function surveyItems(g) {
   const rows = IDEA.d?.[g]||[], r = rows.find(x => x[0]==="Teachers") || rows[0], BY = Object.fromEntries((IDEA.ideas||[]).map(i=>[i.id,i]));
   const extra = (r?.[4]||[]).slice(0,6).map(id => BY[id]).filter(Boolean).map(it => [`i_${it.id}`, it.t, "ideas", it.id]);
@@ -2975,7 +3095,8 @@ function surveyHtml(g) {
   const it = surveyItems(g), saved = (() => { try { return JSON.parse(localStorage.getItem("surv_"+g)||"{}"); } catch(e) { return {}; } })();
   return `<div class="sec"><h3>Member survey and priorities <small>ask members, then rank what to bargain for</small></h3>
     <p style="margin:0 0 8px"><b>1. Survey members.</b> Copy the survey into Google Forms or Microsoft Forms, or print it. It includes the protections this district’s contract is missing.</p>
-    <div class="acts" style="margin:0 0 12px"><button class="btn" type="button" onclick="survCopy('${g}',this)">Copy the survey</button><button class="btn" type="button" onclick="survPrint('${g}')">Print the survey</button></div>
+    ${bsvTools(g)}
+    <p class="note" style="margin:4px 0 10px">Short version: <a href="#" onclick="survCopy('${g}',this);return false">copy a 7-question survey</a> · <a href="#" onclick="survPrint('${g}');return false">print it</a></p>
     <p style="margin:0 0 6px"><b>2. Enter the results</b> — the percent of members who picked each issue in their top three:</p>
     <div class="tblwrap" style="border:0"><table class="trend"><tbody>${it.map(([k,l]) => `<tr><td>${esc(l)}</td><td class="num"><input id="sv-${g}-${k}" inputmode="decimal" value="${saved[k]??""}" placeholder="%" aria-label="${esc(l)}, percent" style="width:64px" oninput="survRun('${g}')"></td></tr>`).join("")}</tbody></table></div>
     <div id="svo-${g}" style="margin-top:10px"></div>
