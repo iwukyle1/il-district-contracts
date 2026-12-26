@@ -2088,10 +2088,7 @@ function factSheet(g) {
     ${(()=>{ try { return answersHtml(g); } catch(e) { return ""; } })()}
     ${costParts(g).pay?`<div class="sec"><h3>What a raise costs <small>estimate, 3% shown</small></h3>${costOut(g,3)}</div>`:""}
     ${evidHtml(g)}
-    ${(()=>{ const rows = IDEA.d?.[g]||[], BY = Object.fromEntries((IDEA.ideas||[]).map(i=>[i.id,i]));
-      const li = rows.map(([u,a,b,url,m]) => m.length ? `<li><b>${esc(u)} contract${a&&b?` ${a}–${b}`:""}:</b> ${m.slice(0,5).map(id => { const it = BY[id]; if (!it) return ""; const x = (it.m||[]).find(y=>y[0]!==g);
-        return `${esc(it.t)}${scopeTag(id)}${x?` (model: ${esc(D[x[0]]?.n||x[0])}, <a href="${esc(x[6])}#page=${x[4]}">p. ${x[4]}</a>)`:""}`; }).filter(Boolean).join("; ")}</li>` : "").join("");
-      return li ? `<div class="sec"><h3>Ideas to bargain for <small>protections other Illinois unions have won</small></h3><ul class="plain">${li}</ul></div>` : ""; })()}
+    ${(()=>{ try { return packetIdeas(g); } catch(e) { return ""; } })()}
     ${nl(good, "In the news: staff recognized")}${nl(news, "In the news: spending problems")}
     <p class="note">Sources: ISBE Illinois Report Card ${RC.y||""}, Evidence-Based Funding FY ${EBF.fy||""}, School District Financial Profile ${FIN.y||""}, the district’s audited Annual Financial Reports and posted contracts, U.S. Bureau of Labor Statistics CPI-U. Figures read automatically — check the source documents before quoting. Illinois School District Contract Finder · ${esc(location.origin+location.pathname)}#d=${g}</p>`;
   w.document.write(`<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Bargaining packet — ${esc(v.n)}</title>${css}
@@ -3203,6 +3200,25 @@ function scopeTag(id, long) { const s = IDEA_SCOPE[id]; if (!s) return ""; const
   return long ? `<p style="margin:6px 0;font-size:.88rem"><span style="display:inline-block;padding:1px 8px;border-radius:10px;border:1px solid ${col};color:${col};font-weight:600">${lab} subject of bargaining</span> ${esc(s[1])}</p>`
     : ` <small style="color:${col};font-weight:600">· ${lab.toLowerCase()}</small>`; }
 const SCOPE_KEY = `<p class="note" style="margin:6px 0">Each idea is marked by scope of bargaining under the Illinois Educational Labor Relations Act: <b style="color:#1f6f3f">mandatory</b> (the board must bargain and the union can press it to impasse), <b style="color:#8a5a00">permissive</b> (the union can propose it and the board can agree, but neither side can insist on it to impasse or a strike), or <b style="color:#2b5a8a">mixed</b> (the decision is management's, but its effect on wages, hours and working conditions must be bargained on request). Courts use the Illinois Supreme Court's <i>Central City</i> balancing test, and the answer can turn on how a proposal is written. General guidance only, not legal advice; check with your IFT field service director (IEA: UniServ director).</p>`;
+// Bargaining packet: every idea missing from this district's contracts, with model language members can bring to the table.
+function packetIdeas(g) {
+  const rows = IDEA.d?.[g]||[], BY = Object.fromEntries((IDEA.ideas||[]).map(i=>[i.id,i]));
+  const miss = {}; rows.forEach(([u,a,b,url,m]) => m.forEach(id => { if (BY[id]) (miss[id] = miss[id] || []).push(`${u}${a&&b?` ${a}–${String(b).slice(-2)}`:""}`); }));
+  const ids = (IDEA.ideas||[]).map(i=>i.id).filter(id => miss[id]); if (!ids.length) return "";
+  const yrs = (a,b) => a&&b ? `${a}–${String(b).slice(-2)}` : a||b||"";
+  const one = id => { const it = BY[id], ms = (it.m||[]).filter(x => x[0] !== g).slice(0,2), rec = IDEA_REC[id];
+    return `<div style="break-inside:avoid;margin:12px 0;padding:8px 10px;border:1px solid #ccc;border-radius:6px">
+      <p style="margin:0 0 4px"><b>${esc(it.t)}</b>${scopeTag(id)} <small class="note">· missing from: ${esc(miss[id].join(", "))}</small></p>
+      <p style="margin:0 0 6px;font-size:.92em">${esc(it.why)}</p>
+      ${scopeTag(id, true)}
+      ${ms.map(([d,u,a,b,pg,txt,url,aff]) => `<div style="margin:6px 0;padding:6px 8px;border-left:3px solid #888;background:#f6f6f6">
+        <div style="font-size:.85em;margin-bottom:3px"><b>Model language: ${esc(D[d]?.n||d)}</b>, ${esc(u)} contract ${yrs(a,b)}${aff?` (${esc(aff)})`:""}, p. ${pg} — <a href="${esc(url)}${/#/.test(url)?"":`#page=${pg}`}">read the full clause</a></div>
+        <div style="font-size:.88em;line-height:1.4;white-space:pre-wrap">${esc(txt)}</div></div>`).join("")}
+      ${rec ? `<div style="margin:6px 0;padding:6px 8px;border-left:3px solid #9a5b13"><div style="font-size:.85em;margin-bottom:3px"><b>Sample contract language</b> (drafted from Illinois law; fill in the bracketed numbers)</div><div style="font-size:.88em;line-height:1.4;white-space:pre-wrap">${esc(rec.s)}</div></div>` : ""}</div>`; };
+  return `<div class="sec" style="break-before:page"><h3>Ideas to bargain for, with model language <small>${ids.length} protection${ids.length===1?"":"s"} other Illinois unions have won</small></h3>
+    <p class="note">Each idea below is missing from at least one of this district’s posted contracts. The model language is an excerpt from another Illinois district’s contract (picked automatically as a strong current example); open the link to read the whole clause before you adapt it. Mandatory, permissive and mixed are general guidance under the Illinois Educational Labor Relations Act, not legal advice. Work out your proposal with your IFT field service director (IEA: UniServ director).</p>
+    ${ids.map(one).join("")}</div>`;
+}
 function ideaRec(id) { const r = IDEA_REC[id]; if (!r) return "";
   return `<div style="margin:8px 0;padding:10px 12px;border:2px solid #9a5b13;border-radius:10px;background:var(--soft)"><b>⭐ ${esc(r.t)}</b><p style="margin:6px 0">${esc(r.d)}</p>
     <details><summary style="cursor:pointer"><b>Sample contract language</b> (drafted from the law — fill in the bracketed numbers and adapt it with your field service director)</summary><pre id="rec-${id}" style="white-space:pre-wrap;font:inherit;font-size:.9rem;margin:6px 0">${esc(r.s)}</pre>
