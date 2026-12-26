@@ -2352,7 +2352,9 @@ const TIERS = ["Employee", "Employee & Spouse", "Employee & Children", "Family"]
 function ratesFor(g, unit, kind="medical") {
   const rs = RATES.filter(r => r.district===g && (!unit || r.unit===unit) && (!kind || r.kind===kind));
   if (!rs.length) return [];
-  const y = Math.max(...rs.map(r => r.year)); return rs.filter(r => r.year===y);
+  const now = new Date(), sy = now.getMonth() >= 6 ? now.getFullYear() : now.getFullYear() - 1, ys = [...new Set(rs.map(r => r.year))];
+  const y = ys.includes(sy) ? sy : ys.filter(v => v <= sy).length ? Math.max(...ys.filter(v => v <= sy)) : Math.min(...ys);   // this school year's rates, not next year's
+  return rs.filter(r => r.year===y);
 }
 const rateUnits = g => [...new Set(RATES.filter(r=>r.district===g).map(r=>r.unit))];
 function cheapest(g, unit, tier) {   // the medical plan that costs the employee least for this tier
@@ -4510,8 +4512,11 @@ function flyerOpts(g) {
   const k = KNOW[g]?.c || [], docs = (CON.d?.[g]?.docs || []).filter(d => d.k === "cba" && !d.gone);
   const isSide = u => docs.some(d => d.u === u && /MOU|memorand|extension|side\s*letter/i.test(d.t || ""));   // an amendment, not the contract
   const opts = k.filter(c => !isSide(c[3])).map(c => ({unit: c[0], a: c[1], b: c[2], url: c[3], c}));
-  docs.filter(d => !/MOU|memorand|extension|side\s*letter|salary\s*schedule|calendar/i.test(d.t || "") && !opts.some(o => o.url === d.u)).forEach(d => {
-    const y = d.y || [], u = /teach/i.test(d.t) ? "Teachers" : /support/i.test(d.t) ? "Support staff" : (d.t || "Contract").replace(/\s*(contract|agreement).*$/i, "").trim() || "Contract";
+  docs.filter(d => !/MOU|memorand|extension|side\s*letter|salary\s*schedule|calendar|renewal|premium|insurance|forecast|budget/i.test(d.t || "") && !opts.some(o => o.url === d.u)).forEach(d => {
+    const y = d.y || [], t = d.t || "";
+    const u = /non-?certified|educational support|support|\bESP\b|classified/i.test(t) ? "Support staff" : /teach|certified|licensed/i.test(t) ? "Teachers"
+      : /custod|mainten/i.test(t) ? "Custodial & maintenance" : /para/i.test(t) ? "Paraprofessionals" : t.replace(/\s*(contract|agreement).*$/i, "").trim() || "Contract";
+    if (opts.length && /^(contract|collective bargaining|agreement|cba|master)$/i.test(u)) return;   // a generic title when the groups are already known
     if (opts.some(o => unitKey(o.unit) === unitKey(u) && unitKey(u) !== "o" && (o.b || 0) >= (y[1] || 0))) return;   // already have this group's newest contract
     opts.push({unit: u, a: y[0], b: y[1], url: d.u, c: null}); });
   // one choice per group: keep the contract the site could read (has rules); otherwise the newest
@@ -4549,7 +4554,21 @@ function flyerRows(g, o, es) {
   const tch = unitKey(o.unit) === "t", sv = tch ? sal(g) : null;
   if (tch) rows.push([L.pay, sv?.ba1 ? `${es ? "inicial (licenciatura)" : "starting (bachelor’s)"} ${money(sv.ba1)}${sv.top ? `; ${es ? "máximo" : "top of schedule"} ${money(sv.top)}` : ""} (${sv.yr}–${String(sv.yr + 1).slice(-2)})` : NF]);
   const iu = INS.d?.[g]?.[o.unit] ? o.unit : null, fam = iu ? ins(g, iu, "family") : null, sin = iu ? ins(g, iu, "single") : null, cf = iu ? cheapest(g, iu, "Family") : null;
-  rows.push([L.ins, fam != null || sin != null ? [sin != null ? `${es ? "la junta paga" : "board pays"} ${fmt(sin, 0)}% ${es ? "individual" : "single"}` : "", fam != null ? `${fmt(fam, 0)}% ${es ? "familiar" : "family"}` : "", cf ? `${es ? "familia desde" : "family from"} ${m$(cf.employee)}/${es ? "mes" : "mo"}` : ""].filter(Boolean).join(", ") : (f.insurance || NF)]);
+  const insPlansList = (() => {   // every medical plan offered: what the employee pays a month and the board's share
+    const ru = ratesFor(g, o.unit).length ? o.unit : null; const rs = ru ? ratesFor(g, ru) : [];
+    const T = es ? {s: "individual", f: "familiar", m: "mes", y: "usted paga", b: "la junta paga"} : {s: "single", f: "family", m: "mo", y: "you pay", b: "board pays"};
+    if (rs.length) {
+      const plans = [...new Set(rs.map(r => r.plan))];
+      return plans.map(pl => { const S = rs.find(r => r.plan === pl && r.tier === "Employee"), F = rs.find(r => r.plan === pl && r.tier === "Family");
+        const share = [S && bshare(S) != null ? `${fmt(bshare(S), 0)}% ${T.s}` : "", F && bshare(F) != null ? `${fmt(bshare(F), 0)}% ${T.f}` : ""].filter(Boolean).join(", ");
+        const pay = [S ? `${m$(S.employee)}/${T.m} ${T.s}` : "", F ? `${m$(F.employee)}/${T.m} ${T.f}` : ""].filter(Boolean).join(", ");
+        return `${pl}: ${pay ? `${T.y} ${pay}` : ""}${share ? ` (${T.b} ${share})` : ""}`; }).sort((a, b) => PLANRANK(a) - PLANRANK(b));
+    }
+    const iu = INS.d?.[g]?.[o.unit] ? o.unit : null, bp = iu ? insByPlan(g, iu) : null;
+    if (bp && bp.length > 1) return bp.map(([n, v]) => `${n}: ${T.b} ${fmt(v, 0)}%`);
+    return null; })();
+  if (insPlansList) rows.push([L.ins, insPlansList]); else
+rows.push([L.ins, fam != null || sin != null ? [sin != null ? `${es ? "la junta paga" : "board pays"} ${fmt(sin, 0)}% ${es ? "individual" : "single"}` : "", fam != null ? `${fmt(fam, 0)}% ${es ? "familiar" : "family"}` : "", cf ? `${es ? "familia desde" : "family from"} ${m$(cf.employee)}/${es ? "mes" : "mo"}` : ""].filter(Boolean).join(", ") : (f.insurance || NF)]);
   [["sick", L.sick], ["personal", L.personal], ["bereave", L.bereave], ["day", L.day]].forEach(([k2, l]) => rows.push([l, f[k2] || NF, det[k2]]));
   if (tch) rows.push([L.prep, f.prep || NF]);
   let gv = f.grievance;
@@ -4561,13 +4580,24 @@ function flyerRows(g, o, es) {
 }
 async function flyer(g, lang, idx) {
   const es = lang === "es", url = `${location.origin}${location.pathname}#d=${g}`;
+  if (!IDEA.d || !Object.keys(IDEA.d).length) { try { IDEA = await fetch("data/ideas.json").then(r => r.json()); } catch (e) {} }
   if (!(g in KNOW)) KNOW[g] = await j(`data/know/${g}.json`, null);
   if (!GRA[g]) GRA[g] = fetch(`data/grievance/${g}.json`).then(r => r.ok ? r.json() : {d:[]}).catch(() => ({d:[]}));
   GRA[g] = await GRA[g];
   const opts = FLYOPTS[g] || (FLYOPTS[g] = flyerOpts(g)), o = opts[idx || 0] || {unit: "Teachers"}, k = KNOW[g], c = o.c ? [o.unit, o.a, o.b2 || o.b] : (o.a ? [o.unit, o.a, o.b2 || o.b] : null);
   const ES = {sick: "Días de enfermedad", personal: "Días personales", bereave: "Licencia por duelo", parental: "Licencia parental", bank: "Banco de días de enfermedad", prep: "Tiempo de planificación", day: "Jornada de trabajo", class: "Tamaño de las clases", grievance: "Plazo para una queja formal", coverage: "Pago por cubrir clases"};
   // when leave depends on days saved, years of service, tenure or job, print the contract's own words (or table) under the line
-  const facts = flyerRows(g, o, es).map(([l, v, dt]) => `<li><b>${esc(l)}:</b> ${esc(v)}${dt ? `<div style="font-size:12px;line-height:1.35;margin:3px 0 4px;padding:4px 7px;border-left:3px solid #999;background:#f4f4f4">${es ? "Lo que dice el contrato" : "What the contract says"}${dt[0] ? ` (p. ${esc(String(dt[0]))})` : ""}: “${esc(dt[1])}”</div>` : ""}</li>`).join("");
+  const facts = flyerRows(g, o, es).map(([l, v, dt]) => `<li><b>${esc(l)}:</b> ${Array.isArray(v) ? `<ul style="margin:2px 0 2px 16px;padding:0">${v.map(x => `<li style="margin:0">${esc(x)}</li>`).join("")}</ul>` : esc(v)}${dt ? `<div style="font-size:12px;line-height:1.35;margin:3px 0 4px;padding:4px 7px;border-left:3px solid #999;background:#f4f4f4">${es ? "Lo que dice el contrato" : "What the contract says"}${dt[0] ? ` (p. ${esc(String(dt[0]))})` : ""}: “${esc(dt[1])}”</div>` : ""}</li>`).join("");
+  // What the union has won: protections found in this contract, and pay or insurance that beats the state
+  const wins = (() => { const BY = Object.fromEntries((IDEA.ideas || []).map(x => [x.id, x])), rows = IDEA.d?.[g] || [];
+    const r = rows.find(x => x[3] === o.url) || rows.find(x => x[0] === o.unit); const out = [];
+    if (o.unit === "Teachers" || /teach/i.test(o.unit)) { const t = TSS.d?.[g], M = TSS.med || {};
+      [["ba1", es ? "Salario inicial con licenciatura" : "Bachelor’s starting salary"], ["mam", es ? "Salario máximo con maestría" : "Master’s top salary"]].forEach(([k2, l]) => {
+        if (t?.[k2] && M[k2] && t[k2] >= M[k2]) out.push(`${l}: ${money(t[k2])} (${es ? "más que la mediana de Illinois" : "above the Illinois median"} ${es ? "de" : "of"} ${money(M[k2])}, ISBE ${TSS.y || ""} ${es ? "estudio de salarios" : "salary study"})`); }); }
+    const rs = ratesFor(g, o.unit), best = rs.filter(x => x.tier === "Family").map(bshare).filter(v => v != null);
+    if (best.length && Math.max(...best) >= 85) out.push(es ? `La junta paga hasta ${fmt(Math.max(...best), 0)}% del seguro familiar` : `The board pays up to ${fmt(Math.max(...best), 0)}% of family health coverage`);
+    (r?.[5] || []).forEach(([id, pg]) => { const x = BY[id]; if (x) out.push(`${x.t}${pg ? ` (p. ${pg})` : ""}${x.n && x.n < 100 ? ` — ${es ? `solo ${x.n} distritos de Illinois lo tienen` : `only ${x.n} Illinois districts have this`}` : ""}`); });
+    return out.slice(0, 8); })();
   const council = WSTU[g] ? `<p style="margin:0;color:#7a1f1f;font-weight:700">${esc(WSTU[g][0].join(" · "))} — WSTU Local 571, IFT-AFT</p>` : "";
   const T = es ? {h: "Tu sindicato. Tu contrato. Tus derechos.", k: "Lo que dice tu contrato", w: "Si te llaman a una reunión que podría llevar a disciplina", wt: "Tienes derecho a un representante sindical. Di: <i>“Quiero un representante sindical antes de contestar preguntas.”</i> Luego espera.", j: "¿Por qué pertenecer al sindicato?", jt: "Tu salario, tu seguro médico, tus días de enfermedad y tu derecho a un trato justo existen porque los empleados se unieron y negociaron. Mientras más miembros, más fuerza en la mesa de negociación. Solo los miembros votan el contrato y eligen a sus líderes.", q: "Escanea para ver tu contrato, comparar tu salario y saber qué hacer en el trabajo:", n: "Habla con tu representante sindical del edificio o con el presidente de tu consejo."}
     : {h: "Your union. Your contract. Your rights.", k: "What your contract says", w: "Called to a meeting that could lead to discipline?", wt: "You have the right to a union representative. Say: <i>“I’d like a union representative before I answer any questions.”</i> Then wait.", j: "Why belong?", jt: "Your pay, your health insurance, your sick days and your right to fair treatment exist because employees stood together and bargained for them. More members means more strength at the table — and only members vote on the contract and elect their leaders.", q: "Scan to see your contract, compare your pay and find out what to do at work:", n: "Talk to your building representative or council president."};
@@ -4576,6 +4606,7 @@ async function flyer(g, lang, idx) {
    <style>body{font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:7.5in;margin:.3in auto;color:#111}h1{font-size:30px;margin:0 0 4px}h2{font-size:19px;margin:16px 0 4px;border-bottom:2px solid #111}ul{margin:4px 0;padding-left:1.2em}li{margin:3px 0}.box{border:3px solid #7a1f1f;border-radius:10px;padding:10px 14px;margin:12px 0}.q{display:flex;gap:16px;align-items:center;margin-top:14px}#qr img,#qr canvas{width:150px;height:150px}.u{font-size:12px;word-break:break-all;color:#444}@page{margin:.4in}@media print{.np{display:none}}</style></head><body>
    <h1>${T.h}</h1><p style="margin:0;font-size:18px"><b>${esc(D[g].n)}</b></p>${council}
    ${facts ? `<h2>${T.k}${c ? ` <small>(${esc(unitLab(c[0], es))}${c[1] && c[2] ? ` ${c[1]}–${c[2]}` : ""})</small>` : ""}</h2><ul>${facts}</ul><p style="font-size:12px;color:#555;margin:2px 0">${es ? "Leído automáticamente del contrato publicado; confirma en el contrato o con tu representante." : "Read automatically from the posted contract; confirm in the contract or with your building rep."}</p>` : ""}
+   ${wins.length ? `<h2>${es ? "Lo que ganó tu sindicato" : "What your union won"}</h2><ul class="wins">${wins.map(x => `<li>✅ ${esc(x)}</li>`).join("")}</ul><p style="font-size:12px;color:#555;margin:2px 0">${es ? "Estos derechos existen porque los miembros negociaron juntos. Protégelos: únete." : "These protections exist because members bargained for them together. Keep them strong: join."}</p>` : ""}
    <div class="box"><b>${T.w}</b><br>${T.wt}</div>
    <h2>${T.j}</h2><p>${T.jt}</p><p><b>${T.n}</b></p>
    <div class="q"><div id="qr"></div><div><b>${T.q}</b><div class="u">${esc(url)}</div></div></div>
