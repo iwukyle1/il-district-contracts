@@ -21,7 +21,7 @@ RULES = {
           (r"accumulat\w*\s*(?:up\s*)?to\s*[a-z\- ]{3,40}\((\d{2,3})\)\s*(?:sick\s*)?days", lambda m: f"sick leave builds up to {m.group(1)} days"),
           (r"accumulat\w*\s*(?:up\s*)?to\s*" + NUM + r"\s*days", lambda m: f"sick leave builds up to {n(m.group(1))} days"),
           (r"unlimited accumulation", lambda m: "sick leave builds up without limit")]),
- "personal": (r"personal", [(NUM + r"\s*(?:\w+\s){0,2}personal\s*(?:business\s*|leave\s*)?days?", lambda m: f"{n(m.group(1))} personal days a year"),
+ "personal": (r"personal", [(NUM + r"\s*(?:\w+\s){0,2}days?\s*of\s*(?:paid\s*)?personal", lambda m: f"{n(m.group(1))} personal days a year"),(NUM + r"\s*(?:\w+\s){0,2}personal\s*(?:business\s*|leave\s*)?days?", lambda m: f"{n(m.group(1))} personal days a year"),
           (r"personal\s*(?:business\s*|leave\s*)?days?.{0,40}?" + NUM + r"\s*days", lambda m: f"{n(m.group(1))} personal days a year")]),
  "bereave": (r"bereave|death|funeral", [(NUM + r"\s*(?:\w+\s){0,3}days?.{0,60}(?:bereave|death|funeral)", lambda m: f"up to {n(m.group(1))} days of bereavement leave"),
           (r"(?:bereave\w*|funeral)\s*leave.{0,80}?" + NUM + r"\s*(?:\w+\s){0,2}days", lambda m: f"up to {n(m.group(1))} days of bereavement leave")]),
@@ -61,6 +61,17 @@ def fact(topic, text):
                 if topic == "sick" and out.endswith("sick days a year"):   # a yearly allowance is 5-30 days, not a cap or a count of days used
                     v = int(re.match(r"\d+", out).group()); pre = t[max(0, m.start()-70):m.start()]
                     if not 5 <= v <= 30 or re.search(r"\d\.\s*$", pre) or re.search(r"limited\s*to|accumulat|maximum|up\s*to|exceed|beyond|more\s*than|after|first|consecutive|absen|used?\b|excess|over\b|in\s*lieu|convert|retire", pre, re.I): continue
+                if topic in ("personal", "sick") and re.search(r"\d\s*\.\s*$", t[max(0, m.start()-6):m.start()]): continue   # "6.5 Personal Days" is a section number
+                if topic == "personal" and out.endswith("personal days a year"):   # a yearly allowance, not a carry-over, cap on use or notice rule
+                    v = int(re.match(r"\d+", out).group())
+                    st = max(t.rfind(". ", 0, m.start()), t.rfind("; ", 0, m.start())); pre = t[st+1 if st >= 0 else 0:m.start()] + " " + m.group(0)
+                    post = t[m.end():m.end()+40]
+                    if not 1 <= v <= 6 or re.search(r"unused|carr(?:y|ied)|accumulat|exceed|beyond|convert|credited\s*to|in\s*excess|more\s*than|consecutive|roll", pre, re.I): continue
+                    if re.search(r"notice|consecutive|or\s*more|advance|prior", m.group(0) + post, re.I): continue
+                    sent = pre + post
+                    if re.search(r"\bonly\b|restrict|conjunction|additional|discretionary|both|exhaust|newly|less\s*than", sent, re.I): continue
+                    if v == 1 and re.search(r"part[- ]time|probation|non-?tenured|first|carry|over\b", sent, re.I): continue
+                    if re.search(r"maximum|up\s*to", pre, re.I) and not re.search(r"per\s*(?:school\s*|fiscal\s*|work\s*)?(?:year|term)|annual|each\s*(?:school\s*)?year", post, re.I): continue
                 big = topic == "sick" and "builds up" in out and max([int(x) for x in re.findall(r"\d+", out)] or [0]) >= 30   # personal-leave caps are never this large
                 if need and not big and not re.search(need, sent, re.I): continue
                 if avoid and not big and re.search(avoid, sent, re.I) and not re.search(r"sick\s*(leave|days?)", sent, re.I): continue
