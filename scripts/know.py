@@ -286,8 +286,15 @@ def build():
         for r in csv.reader(l for l in mp.read_text().splitlines() if l.strip() and not l.startswith("#")):
             if len(r) < 6: continue
             g, url, t, f, pg, q = r[:6]
+            hit = False
             for key, rec in per.get(g, {}).items():
-                if key[3] == url: rec[t] = [f, int(pg) if pg.isdigit() else pg, q[:240], q]
+                if key[3] == url: rec[t] = [f, int(pg) if pg.isdigit() else pg, q[:240], q]; hit = True
+            if not hit:   # a contract the site can't read as text (a refused download): lines checked by hand only
+                try: doc = next(d for d in con.get(g, {}).get("docs", []) if d.get("u") == url)
+                except (StopIteration, NameError): doc = None
+                if doc:
+                    y = doc.get("y") or [None, None]
+                    per.setdefault(g, {}).setdefault((doc.get("unit") or "Teachers", y[0], y[1], url), {})[t] = [f, int(pg) if pg.isdigit() else pg, q[:240], q]
     out_dir = DATA / "know"; out_dir.mkdir(exist_ok=True)
     for p in out_dir.glob("*.json"): p.unlink()
     for g, cons in per.items():
