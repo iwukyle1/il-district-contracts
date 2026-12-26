@@ -108,7 +108,7 @@ def fact(topic, text):
                 if topic == "bank" and not 1 <= int(re.search(r"\d+", out).group()) <= 5: continue
                 if topic == "day" and re.search(r"professional|institute|in-?service|early\s*(?:dismissal|release)|half|improvement|collaborat|summer|student\s*day|bell", sent, re.I): continue
                 if topic == "insurance" and re.search(r"dental|vision|life\s*insurance|disability", sent, re.I): continue
-                if topic == "longevity" and (int(re.sub(r"\D", "", out) or 0) > 10000 or not re.search(r"longevity", sent, re.I)): continue
+                if topic == "longevity" and (int(re.sub(r"\D", "", out) or 0) > 5000 or not re.search(r"longevity", sent, re.I)): continue
                 big = topic == "sick" and "builds up" in out and max([int(x) for x in re.findall(r"\d+", out)] or [0]) >= 30   # personal-leave caps are never this large
                 if need and not big and not re.search(need, sent, re.I): continue
                 if avoid and not big and re.search(avoid, sent, re.I) and not re.search(r"sick\s*(leave|days?)", sent, re.I): continue
