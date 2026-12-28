@@ -2,6 +2,17 @@
  "afr_found": 92,
  "board": "2026-12-28",
  "changes": [
+  "2026-12-28 Candidates: 284 districts (Cook: 587 rows; DuPage: 162 rows; Lake: 138; Kane: 56; St Clair: 114; LaSalle: 94)",
+  "2026-12-28 District news: searched 16 districts, 158 new headlines; 240 districts have recent bargaining-related news",
+  "2026-12-28 Board watch: 163 of 851 districts with recent agendas, 725 flagged items (295s)",
+  "2026-12-28 sped.json: no change in the official rules",
+  "2026-12-28 Support staff pay: hourly rates for 95 districts",
+  "2026-12-28 Know your contract: summaries for 306 districts",
+  "2026-12-28 Ideas to bargain for: 308 districts, 12908 gaps found, 28 ideas",
+  "2026-12-28 Grievance articles: found in 467 of 567 contracts (277 districts)",
+  "2026-12-28 Contract language library: 567 contracts, 26 topics",
+  "2026-12-28 Annual Financial Reports: 92 districts post one; figures read from 54",
+  "2026-12-28 Full OCR: read 0 contract(s), text added or fixed for 0; 0 still to do",
   "2026-12-28 Support staff pay (ISBE study): 355 districts, years 2027, 2026, 2025",
   "2026-12-28 Athletic conferences: 58 conferences, 440 districts (120 member schools not tied to a public district)",
   "2026-12-28 District news: searched 16 districts, 154 new headlines; 240 districts have recent bargaining-related news",
@@ -70,18 +81,7 @@
   "2026-12-26 Know your contract: summaries for 306 districts",
   "2026-12-26 Ideas to bargain for: 307 districts, 12828 gaps found, 28 ideas",
   "2026-12-26 Grievance articles: found in 469 of 568 contracts (275 districts)",
-  "2026-12-26 Contract language library: 568 contracts, 26 topics",
-  "2026-12-26 Full OCR: read 104 contract(s), text added or fixed for 95; 0 still to do",
-  "2026-12-26 Support staff pay: hourly rates for 86 districts",
-  "2026-12-26 Know your contract: summaries for 306 districts",
-  "2026-12-26 Ideas to bargain for: 307 districts, 12847 gaps found, 28 ideas",
-  "2026-12-26 Grievance articles: found in 466 of 568 contracts (274 districts)",
-  "2026-12-26 Contract language library: 568 contracts, 26 topics",
-  "2026-12-26 Full OCR: read 101 contract(s), text added or fixed for 97; 104 still to do",
-  "2026-12-26 Support staff pay: hourly rates for 74 districts",
-  "2026-12-26 Know your contract: summaries for 278 districts",
-  "2026-12-26 Ideas to bargain for: 280 districts, 10899 gaps found, 28 ideas",
-  "2026-12-26 Grievance articles: found in 392 of 477 contracts (243 districts)"
+  "2026-12-26 Contract language library: 568 contracts, 26 topics"
  ],
  "clauses": "2026-12-28",
  "contracts_checked": "2026-12-28",
@@ -162,6 +162,6 @@
   "sheet": "PositionCode-EmployerWorkingLoc",
   "wide": {}
  },
- "updated": "2026-12-28T07:43:03Z",
+ "updated": "2026-12-28T10:30:10Z",
  "websites": 794
 }
