@@ -3912,3 +3912,52 @@ district,year,unit,lane,step,count,salary,next,source,note
 1734110,2026,Teachers,MS+30,21,1,,,https://iwukyle1.github.io/il-district-contracts/data/foia/salary/1734110-teacher-salary-schedule-2026-27.pdf,FOIA response 12/2026; fractional steps rounded down; salaries are on the scanned schedule
 1734110,2026,Teachers,MS+30,32,1,,,https://iwukyle1.github.io/il-district-contracts/data/foia/salary/1734110-teacher-salary-schedule-2026-27.pdf,FOIA response 12/2026; fractional steps rounded down; salaries are on the scanned schedule
 1734110,2026,Teachers,MS+8,18,1,,,https://iwukyle1.github.io/il-district-contracts/data/foia/salary/1734110-teacher-salary-schedule-2026-27.pdf,FOIA response 12/2026; fractional steps rounded down; salaries are on the scanned schedule
+1740890,2026,Teachers,BA,2,1,,,district records,FOIA response 12/2026; counted from the district staff list (names not kept); 9 teachers off schedule or without a step not counted
+1740890,2026,Teachers,BA,3,1,,,district records,FOIA response 12/2026; counted from the district staff list (names not kept); 9 teachers off schedule or without a step not counted
+1740890,2026,Teachers,BA,4,3,,,district records,FOIA response 12/2026; counted from the district staff list (names not kept); 9 teachers off schedule or without a step not counted
+1740890,2026,Teachers,BA,6,1,,,district records,FOIA response 12/2026; counted from the district staff list (names not kept); 9 teachers off schedule or without a step not counted
+1740890,2026,Teachers,BA,8,1,,,district records,FOIA response 12/2026; counted from the district staff list (names not kept); 9 teachers off schedule or without a step not counted
+1740890,2026,Teachers,BA,11,1,,,district records,FOIA response 12/2026; counted from the district staff list (names not kept); 9 teachers off schedule or without a step not counted
+1740890,2026,Teachers,BA,13,1,,,district records,FOIA response 12/2026; counted from the district staff list (names not kept); 9 teachers off schedule or without a step not counted
+1740890,2026,Teachers,BA,14,1,,,district records,FOIA response 12/2026; counted from the district staff list (names not kept); 9 teachers off schedule or without a step not counted
+1740890,2026,Teachers,BA,29,1,,,district records,FOIA response 12/2026; counted from the district staff list (names not kept); 9 teachers off schedule or without a step not counted
+1740890,2026,Teachers,BA+24,7,1,,,district records,FOIA response 12/2026; counted from the district staff list (names not kept); 9 teachers off schedule or without a step not counted
+1740890,2026,Teachers,BA+24,18,1,,,district records,FOIA response 12/2026; counted from the district staff list (names not kept); 9 teachers off schedule or without a step not counted
+1740890,2026,Teachers,BA+6,10,1,,,district records,FOIA response 12/2026; counted from the district staff list (names not kept); 9 teachers off schedule or without a step not counted
+1740890,2026,Teachers,BS,5,1,,,district records,FOIA response 12/2026; counted from the district staff list (names not kept); 9 teachers off schedule or without a step not counted
+1740890,2026,Teachers,BS,14,1,,,district records,FOIA response 12/2026; counted from the district staff list (names not kept); 9 teachers off schedule or without a step not counted
+1740890,2026,Teachers,BS,21,1,,,district records,FOIA response 12/2026; counted from the district staff list (names not kept); 9 teachers off schedule or without a step not counted
+1740890,2026,Teachers,MA,5,2,,,district records,FOIA response 12/2026; counted from the district staff list (names not kept); 9 teachers off schedule or without a step not counted
+1740890,2026,Teachers,MA,7,1,,,district records,FOIA response 12/2026; counted from the district staff list (names not kept); 9 teachers off schedule or without a step not counted
+1740890,2026,Teachers,MA,9,1,,,district records,FOIA response 12/2026; counted from the district staff list (names not kept); 9 teachers off schedule or without a step not counted
+1740890,2026,Teachers,MA,11,1,,,district records,FOIA response 12/2026; counted from the district staff list (names not kept); 9 teachers off schedule or without a step not counted
+1740890,2026,Teachers,MA,13,1,,,district records,FOIA response 12/2026; counted from the district staff list (names not kept); 9 teachers off schedule or without a step not counted
+1740890,2026,Teachers,MA,21,1,,,district records,FOIA response 12/2026; counted from the district staff list (names not kept); 9 teachers off schedule or without a step not counted
+1740890,2026,Teachers,MA,32,1,,,district records,FOIA response 12/2026; counted from the district staff list (names not kept); 9 teachers off schedule or without a step not counted
+1740890,2026,Teachers,MA+++,33,1,,,district records,FOIA response 12/2026; counted from the district staff list (names not kept); 9 teachers off schedule or without a step not counted
+1740890,2026,Teachers,MA+16,19,1,,,district records,FOIA response 12/2026; counted from the district staff list (names not kept); 9 teachers off schedule or without a step not counted
+1740890,2026,Teachers,MA+32,22,1,,,district records,FOIA response 12/2026; counted from the district staff list (names not kept); 9 teachers off schedule or without a step not counted
+1740890,2026,Teachers,MA+32,36,1,,,district records,FOIA response 12/2026; counted from the district staff list (names not kept); 9 teachers off schedule or without a step not counted
+1707860,2026,Teachers,MA,9,1,,,district records,FOIA response 12/2026; 4 teachers off schedule not counted; includes a social worker on the teacher schedule
+1707860,2026,Teachers,BA+24,8,1,,,district records,FOIA response 12/2026; 4 teachers off schedule not counted; includes a social worker on the teacher schedule
+1707860,2026,Teachers,BA,4,1,,,district records,FOIA response 12/2026; 4 teachers off schedule not counted; includes a social worker on the teacher schedule
+1707860,2026,Teachers,MA,8,1,,,district records,FOIA response 12/2026; 4 teachers off schedule not counted; includes a social worker on the teacher schedule
+1707860,2026,Teachers,MA+12,18,1,,,district records,FOIA response 12/2026; 4 teachers off schedule not counted; includes a social worker on the teacher schedule
+1707860,2026,Teachers,BA+24,10,1,,,district records,FOIA response 12/2026; 4 teachers off schedule not counted; includes a social worker on the teacher schedule
+1707860,2026,Teachers,MA+12,25,1,,,district records,FOIA response 12/2026; 4 teachers off schedule not counted; includes a social worker on the teacher schedule
+1707860,2026,Teachers,BA,3,1,,,district records,FOIA response 12/2026; 4 teachers off schedule not counted; includes a social worker on the teacher schedule
+1707860,2026,Teachers,BA+24,11,1,,,district records,FOIA response 12/2026; 4 teachers off schedule not counted; includes a social worker on the teacher schedule
+1707860,2026,Teachers,BA+24,17,1,,,district records,FOIA response 12/2026; 4 teachers off schedule not counted; includes a social worker on the teacher schedule
+1734170,2026,Teachers,MS,15,2,,,district records,FOIA response 12/2026; from the district budget sheet (no names); includes speech and social worker; 2 teachers with unclear placement not counted
+1734170,2026,Teachers,BS+16,9,1,,,district records,FOIA response 12/2026; from the district budget sheet (no names); includes speech and social worker; 2 teachers with unclear placement not counted
+1734170,2026,Teachers,MS,11,1,,,district records,FOIA response 12/2026; from the district budget sheet (no names); includes speech and social worker; 2 teachers with unclear placement not counted
+1734170,2026,Teachers,MS,17,1,,,district records,FOIA response 12/2026; from the district budget sheet (no names); includes speech and social worker; 2 teachers with unclear placement not counted
+1734170,2026,Teachers,MS+32,24,1,,,district records,FOIA response 12/2026; from the district budget sheet (no names); includes speech and social worker; 2 teachers with unclear placement not counted
+1734170,2026,Teachers,BS,7,1,,,district records,FOIA response 12/2026; from the district budget sheet (no names); includes speech and social worker; 2 teachers with unclear placement not counted
+1734170,2026,Teachers,BS,15,1,,,district records,FOIA response 12/2026; from the district budget sheet (no names); includes speech and social worker; 2 teachers with unclear placement not counted
+1734170,2026,Teachers,MS+32,16,1,,,district records,FOIA response 12/2026; from the district budget sheet (no names); includes speech and social worker; 2 teachers with unclear placement not counted
+1734170,2026,Teachers,MS+32,21,1,,,district records,FOIA response 12/2026; from the district budget sheet (no names); includes speech and social worker; 2 teachers with unclear placement not counted
+1734170,2026,Teachers,BS,18,1,,,district records,FOIA response 12/2026; from the district budget sheet (no names); includes speech and social worker; 2 teachers with unclear placement not counted
+1734170,2026,Teachers,BS+16,16,1,,,district records,FOIA response 12/2026; from the district budget sheet (no names); includes speech and social worker; 2 teachers with unclear placement not counted
+1734170,2026,Teachers,MS+32,28,1,,,district records,FOIA response 12/2026; from the district budget sheet (no names); includes speech and social worker; 2 teachers with unclear placement not counted
+1734170,2026,Teachers,MS+32,23,1,,,district records,FOIA response 12/2026; from the district budget sheet (no names); includes speech and social worker; 2 teachers with unclear placement not counted
