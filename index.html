@@ -3972,8 +3972,8 @@ let CONF = {c:{}, d:{}}, REFD = {d:{}}, NCSS = {d:{}}, GEO = {d:{}};
 let IMRT = {d:{}};   // active IMRF members by tier, from IMRF (data/imrf_tiers.json)
 function imrfHtml(g) {
   const r = IMRT.d?.[g]; if (!r || !(r[0]+r[1])) return "";
-  const t = r[0]+r[1], p = Math.round(100*r[1]/t);
-  return `<p style="margin:0 0 8px"><b>IMRF members:</b> ${fmt(t)} active (${fmt(r[0])} in Tier 1, <b>${fmt(r[1])} in Tier 2</b>, ${p}%). Tier 2 covers anyone who joined IMRF on or after Jan. 1, 2011: full pension at 67, a cap on pensionable pay and a smaller cost-of-living raise. Fixing Tier 2 is a statewide fight, and these are the members it affects. <small class="note">Source: Illinois Municipal Retirement Fund, active members by employer, ${esc(IMRT.asof||"")}. Most support staff who work 600 or 1,000+ hours a year are in IMRF; teachers are in TRS.</small></p>`;
+  const t = r[0]+r[1], p = Math.round(100*r[1]/t), st = IMRT.st, sp = st ? Math.round(100*st[1]/(st[0]+st[1])) : null;
+  return `<p style="margin:0 0 8px"><b>IMRF members:</b> ${fmt(t)} active (${fmt(r[0])} in Tier 1, <b>${fmt(r[1])} in Tier 2</b>, ${p}%).${sp!=null?` Statewide, ${sp}% of active IMRF members at school employers are in Tier 2${p>sp?", so this district is above the state":p<sp?", so this district is below the state":", the same as here"}.`:""} Tier 2 covers anyone who joined IMRF on or after Jan. 1, 2011: full pension at 67, a cap on pensionable pay and a smaller cost-of-living raise. Fixing Tier 2 is a statewide fight, and these are the members it affects. <small class="note">Source: Illinois Municipal Retirement Fund, active members by employer, ${esc(IMRT.asof||"")}. Most support staff who work 600 or 1,000+ hours a year are in IMRF; teachers are in TRS.</small></p>`;
 }
 var SPEDLAW = null, FINH = {d:{}};
 function finHist(g) { const h = FINH.d?.[g]; if (!h) return ""; const ys = Object.keys(h).sort(); if (ys.length < 2) return "";
