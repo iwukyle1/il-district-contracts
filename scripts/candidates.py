@@ -199,17 +199,19 @@ def generic(by, dist, county, text, out, miss, show):
     for raw in text.splitlines():
         line = raw.strip()
         if not line: continue
-        rt = re.match(r"^(Full|Unexpired)(?:\s+\d\s*Y(?:ea)?r)?\s+Term\s+(.+)$", line, re.I)   # Peoria: 'Full Term  Name  address  time  date'
-        if rt and g is not None and _name_from(rt.group(2)):
-            line = rt.group(2)
+        rt = re.match(r"^(Full|Unexpired)(?:\s+\d\s*Y(?:ea)?r)?\s+Term\s+(.+)$", line, re.I)   # Peoria: 'Full Term  Name (Jubilee Township)  address  time  date'
+        rest = re.sub(r"\s*\((?:[A-Za-z .'-]+ Township|(?:un)?incorporated)\)", "", rt.group(2), flags=re.I) if rt else ""
+        cand = bool(rt and g is not None and _name_from(rest))
+        if cand:
+            line = rest
             term = 2 if rt.group(1).lower() == "unexpired" else 4
-        if re.search(r"regional (?:school )?(?:board|superintendent|office)|board of (?:school )?trustees", line, re.I):
+        if not cand and re.search(r"regional (?:school )?(?:board|superintendent|office)|board of (?:school )?trustees", line, re.I):
             g = None; continue
         if re.search(r"unexpired", line, re.I) and not _name_from(line):
             term = 2 if re.search(r"\b2\b|two", line, re.I) else term
-        if OTHER_OFFICE.search(line) and not re.search(r"board of education|school", line, re.I):
+        if not cand and OTHER_OFFICE.search(line) and not re.search(r"board of education|school", line, re.I):
             g = None; continue
-        if SCHOOLISH.search(line) and _dnum(line) is not None:
+        if not cand and SCHOOLISH.search(line) and _dnum(line) is not None:
             m = _match(by, dist, county, line)
             if m:
                 if m != g: term = 2 if re.search(r"unexpired|2[- ]year", line, re.I) else 4
@@ -225,6 +227,7 @@ def generic(by, dist, county, text, out, miss, show):
             continue
         name = _name_from(line)
         if not name or re.match(r"^(objection|petition|withdrawn|removed)\b", name, re.I): continue
+        name = re.sub(r"\s*\((?:un)?incorporated\)$", "", name, flags=re.I)   # Peoria marks residence area
         tm = re.search(r"\s*\(([A-Z][A-Za-z.]+(?:\s[A-Z][A-Za-z.]+)?)\)$", name)   # Kane adds the township: "Danielle Ward (Plato)"
         if tm and len(name.split()) > 2: name = name[:tm.start()].strip()
         if name.isupper(): name = _title(name)
@@ -328,9 +331,13 @@ def sections(by, dist, county, text, out, miss, show):
             if not g and len(heads) < 15: heads.append(line[:90])
             continue
         if g is None: continue
-        if re.search(r"unexpired", line, re.I): term = 2; continue
-        if re.search(r"full term", line, re.I): term = 4; continue
-        if re.search(r"vote for|sub[- ]?dist|congressional|township", line, re.I): continue
+        while True:   # 'FULL TERM -' / 'UNEXPIRED 2 YEAR TERM' / 'VOTE FOR 3' can share a line with the first name
+            pm = re.match(r"^(?:(full\s+term)|(unexpired)\b.*?\bterm|vote\s+for\s+\d+|sub[- ]?dist\.?\s+[A-Z]\b)\s*-?\s*", line, re.I)
+            if not pm or not pm.group(0): break
+            if pm.group(1): term = 4
+            if pm.group(2): term = 2
+            line = line[pm.end():]
+        if not line or re.search(r"sub[- ]?dist|congressional|township|\btwps?\b\.?|remaining|incorporated", line, re.I): continue
         name = _name_from(line)
         if not name or re.search(r",|\bIL$", name): continue
         if re.sub(r"\bMc", "MC", name).isupper(): name = _title(name)
