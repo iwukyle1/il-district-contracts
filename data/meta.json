@@ -2,6 +2,7 @@
  "afr_found": 92,
  "board": "2026-12-29",
  "changes": [
+  "2026-12-29 Candidates: 311 districts (Cook: 587 rows; DuPage: 162 rows; Lake: 138; Kane: 56; St Clair: 114; LaSalle: 94; Winnebago: 28; Peoria: 49)",
   "2026-12-29 Support staff pay: hourly rates for 95 districts",
   "2026-12-29 Know your contract: summaries for 308 districts",
   "2026-12-29 Ideas to bargain for: 312 districts, 13053 gaps found, 28 ideas",
@@ -80,8 +81,7 @@
   "2026-12-28 Full OCR: read 2 contract(s), text added or fixed for 2; 0 still to do",
   "2026-12-28 OCR: read 22 contract(s); pay tables found in 11",
   "2026-12-28 FOIA contacts: looked at 641 districts; found 1 email addresses and 29 online request forms",
-  "2026-12-28 Contracts: 43 new, 12 updated, 14 no longer posted",
-  "2026-12-28 Contracts: checked 866 districts; 326 have a contract on file (2468 documents)"
+  "2026-12-28 Contracts: 43 new, 12 updated, 14 no longer posted"
  ],
  "clauses": "2026-12-29",
  "contracts_checked": "2026-12-29",
@@ -162,6 +162,6 @@
   "sheet": "PositionCode-EmployerWorkingLoc",
   "wide": {}
  },
- "updated": "2026-12-29T20:25:21Z",
+ "updated": "2026-12-29T20:27:13Z",
  "websites": 794
 }
