@@ -199,6 +199,12 @@ def generic(by, dist, county, text, out, miss, show):
     for raw in text.splitlines():
         line = raw.strip()
         if not line: continue
+        rt = re.match(r"^(Full|Unexpired)(?:\s+\d\s*Y(?:ea)?r)?\s+Term\s+(.+)$", line, re.I)   # Peoria: 'Full Term  Name  address  time  date'
+        if rt and g is not None and _name_from(rt.group(2)):
+            line = rt.group(2)
+            term = 2 if rt.group(1).lower() == "unexpired" else 4
+        if re.search(r"regional (?:school )?(?:board|superintendent|office)|board of (?:school )?trustees", line, re.I):
+            g = None; continue
         if re.search(r"unexpired", line, re.I) and not _name_from(line):
             term = 2 if re.search(r"\b2\b|two", line, re.I) else term
         if OTHER_OFFICE.search(line) and not re.search(r"board of education|school", line, re.I):
@@ -298,6 +304,44 @@ def coded(by, dist, county, text, out, miss, show):
     return n
 
 
+SECTION = re.compile(r"^(SCHOOL DISTRICTS?|SCHOOL BOARDS?|CITY|CITIES|VILLAGES?|TOWNSHIPS?|PARK DISTRICTS?|LIBRARY DISTRICTS?|FIRE(?: PROTECTION)? DISTRICTS?|"
+                     r"COMMUNITY COLLEGES?|REGIONAL BOARD OF (?:SCHOOL )?TRUSTEES|SANITARY DISTRICTS?|FOREST PRESERVE|AIRPORT AUTHORITY|MUNICIPAL|"
+                     r"MULTI-TOWNSHIP|ROAD DISTRICTS?|CEMETERY|WATER RECLAMATION|MOSQUITO ABATEMENT)\b(?:\s*\(CONT[A-Z.]*\))?$")
+
+
+def sections(by, dist, county, text, out, miss, show):
+    """Lists grouped by office type ('SCHOOL DISTRICT', 'PARK DISTRICT', ...) with each school district headed by its
+    name and number ('DURAND #322', 'ROCKFORD #205'), then 'FULL TERM -' / 'VOTE FOR 3', then one candidate per line
+    with the home address after the name (Winnebago). Only names are kept."""
+    g, term, n, heads, school = None, 4, 0, [], False
+    for raw in text.splitlines():
+        line = re.sub(r"\s+", " ", raw).strip()
+        if not line: continue
+        sm = SECTION.match(line.upper()) if line.isupper() else None
+        if sm:
+            school = line.upper().startswith("SCHOOL"); g = None; continue
+        if not school: continue
+        dm = re.match(r"^([A-Z][A-Za-z .'\-]+?)\s*#\s*(\d+)\b\s*(.*)$", line)
+        if dm and not re.search(r"\bSUB\b", line, re.I):
+            g = _match(by, dist, county, f"{dm.group(1)} School District {dm.group(2)}")
+            term = 4
+            if not g and len(heads) < 15: heads.append(line[:90])
+            continue
+        if g is None: continue
+        if re.search(r"unexpired", line, re.I): term = 2; continue
+        if re.search(r"full term", line, re.I): term = 4; continue
+        if re.search(r"vote for|sub[- ]?dist|congressional|township", line, re.I): continue
+        name = _name_from(line)
+        if not name or re.search(r",|\bIL$", name): continue
+        if re.sub(r"\bMc", "MC", name).isupper(): name = _title(name)
+        st = "withdrew" if re.search(r"withdr", line, re.I) else ""
+        out.setdefault(g, []).append([name, "", term, st]); n += 1
+    if show:
+        log(f"  {county}: {n} candidates (sectioned list); sample " + "; ".join(f"{dist[k]['n']}: {[r[0] for r in v][:4]}" for k, v in list(out.items())[-4:]))
+        if heads: log(f"  {county}: district lines not matched: {heads}")
+    return n
+
+
 def _source_text(url, kind):
     r = get(url, timeout=120)
     ct = r.headers.get("content-type", "").lower()
@@ -320,7 +364,7 @@ def other_counties(by, dist, out, miss, msgs):
         try:
             kind = (row.get("kind") or "").strip()
             txt = _source_text(url, kind)
-            k = (coded if kind == "coded" else blocks if kind == "blocks" or re.search(r"\nFiled:", txt) else generic)(by, dist, county, txt, out, miss, True)
+            k = (coded if kind == "coded" else sections if kind == "sections" else blocks if kind == "blocks" or re.search(r"\nFiled:", txt) else generic)(by, dist, county, txt, out, miss, True)
             msgs.append(f"{county}: {k}")
             SRC[county] = row.get("page", "").strip() or url
         except Exception as e:
