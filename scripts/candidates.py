@@ -329,7 +329,8 @@ def sections(by, dist, county, text, out, miss, show):
             g = _match(by, dist, county, f"{dm.group(1)} School District {dm.group(2)}")
             term = 4
             if not g and len(heads) < 15: heads.append(line[:90])
-            continue
+            line = dm.group(3).strip()   # the first candidate can share the heading's line
+            if not line: continue
         if g is None: continue
         while True:   # 'FULL TERM -' / 'UNEXPIRED 2 YEAR TERM' / 'VOTE FOR 3' can share a line with the first name
             pm = re.match(r"^(?:(full\s+term)|(unexpired)\b.*?\bterm|vote\s+for\s+\d+|sub[- ]?dist\.?\s+[A-Z]\b)\s*-?\s*", line, re.I)
