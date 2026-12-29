@@ -1,7 +1,18 @@
 {
  "afr_found": 92,
- "board": "2026-12-28",
+ "board": "2026-12-29",
  "changes": [
+  "2026-12-29 Candidates: 284 districts (Cook: 587 rows; DuPage: 162 rows; Lake: 138; Kane: 56; St Clair: 114; LaSalle: 94)",
+  "2026-12-29 District news: searched 16 districts, 154 new headlines; 240 districts have recent bargaining-related news",
+  "2026-12-29 Board watch: 163 of 851 districts with recent agendas, 725 flagged items (275s)",
+  "2026-12-29 sped.json: no change in the official rules",
+  "2026-12-29 Support staff pay: hourly rates for 95 districts",
+  "2026-12-29 Know your contract: summaries for 308 districts",
+  "2026-12-29 Ideas to bargain for: 311 districts, 13030 gaps found, 28 ideas",
+  "2026-12-29 Grievance articles: found in 468 of 572 contracts (278 districts)",
+  "2026-12-29 Contract language library: 572 contracts, 26 topics",
+  "2026-12-29 Annual Financial Reports: 92 districts post one; figures read from 54",
+  "2026-12-29 Full OCR: read 3 contract(s), text added or fixed for 2; 0 still to do",
   "2026-12-29 Contracts: 2 new, 0 updated, 0 no longer posted",
   "2026-12-29 Contracts: checked 4 districts; 329 have a contract on file (2475 documents)",
   "2026-12-28 Support staff pay: hourly rates for 95 districts",
@@ -70,29 +81,18 @@
   "2026-12-27 Health insurance terms: found in 256 districts' contracts",
   "2026-12-27 Salary schedules: read 1 new district(s); 170 in all",
   "2026-12-27 Full OCR: read 0 contract(s), text added or fixed for 0; 0 still to do",
-  "2026-12-26 sped.json: no change in the official rules",
-  "2026-12-26 Support staff pay: hourly rates for 88 districts",
-  "2026-12-26 Know your contract: summaries for 308 districts",
-  "2026-12-26 Ideas to bargain for: 309 districts, 12924 gaps found, 28 ideas",
-  "2026-12-26 Grievance articles: found in 473 of 572 contracts (277 districts)",
-  "2026-12-26 Contract language library: 572 contracts, 26 topics",
-  "2026-12-26 Contracts: 7 new, 0 updated, 1 no longer posted",
-  "2026-12-26 Contracts: checked 3 districts; 327 have a contract on file (2461 documents)",
-  "2026-12-26 Ideas to bargain for: 308 districts, 12899 gaps found, 28 ideas",
-  "2026-12-26 Support staff pay: hourly rates for 88 districts",
-  "2026-12-26 Know your contract: summaries for 307 districts",
-  "2026-12-26 Ideas to bargain for: 308 districts, 12899 gaps found, 28 ideas"
+  "2026-12-26 sped.json: no change in the official rules"
  ],
- "clauses": "2026-12-28",
+ "clauses": "2026-12-29",
  "contracts_checked": "2026-12-29",
  "contracts_found": 2475,
  "districts_with_contracts": 329,
- "dnews": "2026-12-28",
+ "dnews": "2026-12-29",
  "ebf_fy": 2027,
  "errors": [],
  "finance_year": 2026,
  "foiadue": "2026-12-19",
- "grievance": "2026-12-28",
+ "grievance": "2026-12-29",
  "history_years": [
   "2021",
   "2022",
@@ -101,7 +101,7 @@
   "2025",
   "2026"
  ],
- "ideas": "2026-12-28",
+ "ideas": "2026-12-29",
  "news_checked": 0,
  "rc_columns": {
   "adminp": "% General Admin (sheet: Finance)",
@@ -162,6 +162,6 @@
   "sheet": "PositionCode-EmployerWorkingLoc",
   "wide": {}
  },
- "updated": "2026-12-29T02:26:36Z",
+ "updated": "2026-12-29T10:15:29Z",
  "websites": 794
 }
