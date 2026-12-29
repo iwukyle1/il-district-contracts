@@ -788,8 +788,8 @@ async function lateLoad() {
   [HIST, ADM, LEG, EBH, IEL, NEWS, BUD, AFR, TSS] = await Promise.all([j("data/rc_history.json",{k:[],y:{}}), j("data/admin.json",{d:{}}), j("data/legal.json",{d:{}}),
     j("data/ebf_hist.json",{y:{}}), j("data/ielrb.json",{d:{}}), j("data/news.json",{d:{}}),
     j("data/budget.json",{b:{},a:{}}), j("data/afr.json",{d:{}}), j("data/tss.json",{d:{},med:{}})]);
-  [CONF, GEO, REFD, NCSS, GRV, GRI, SPEDLAW] = await Promise.all([j("data/conferences.json", {c:{}, d:{}}), j("data/geo.json", {d:{}}),
-    j("data/referenda.json", {d:{}}), j("data/ncss.json", {d:{}}), j("data/clauses/grievance.json", {d:{}}), j("data/grievance/index.json", {d:{}}), j("data/law/sped.json", null), bwLoad(), dnLoad()]);
+  [CONF, GEO, REFD, NCSS, GRV, GRI, SPEDLAW, FINH] = await Promise.all([j("data/conferences.json", {c:{}, d:{}}), j("data/geo.json", {d:{}}),
+    j("data/referenda.json", {d:{}}), j("data/ncss.json", {d:{}}), j("data/clauses/grievance.json", {d:{}}), j("data/grievance/index.json", {d:{}}), j("data/law/sped.json", null), j("data/finance_hist.json", {d:{}}), bwLoad(), dnLoad()]);
   weekRun(); spedFill();
   LATE = true;
   if (sel.length) { const y = scrollY; render(); scrollTo(0, y); }
@@ -1648,7 +1648,7 @@ function payHtml(g) {
   if (pt) st.push(stat(`Tax cap (PTELL), levy year ${pt.levy}`, fmt(pt.cap,1)+"%", `U.S. CPI-U, Dec. ${pt.y-1}–Dec. ${pt.y}${pt.v>5?" (capped at 5%)":""}${sub===true?" · this district is under the tax cap":sub===false?" · district not under the tax cap":""}`));
   if (st.length) h += `<div class="stats" style="margin-top:12px">${st.join("")}</div>`;
   return `<div class="sec"><h3>Ability to pay <small>${FIN.y?`ISBE Financial Profile ${FIN.y} (FY ${FIN.fy} audit)`:""}</small></h3>${affordHtml(g)}${h}
-    ${f?`<p class="note">A district rated “Recognition” has healthy reserves and balanced books. <a href="https://www.isbe.net/pages/school-district-financial-profile.aspx" target="_blank" rel="noopener">How ISBE scores districts ↗</a></p>`:""}
+    ${finHist(g)}${f?`<p class="note">A district rated “Recognition” has healthy reserves and balanced books. <a href="https://www.isbe.net/pages/school-district-financial-profile.aspx" target="_blank" rel="noopener">How ISBE scores districts ↗</a></p>`:""}
     <p class="note">${emmaLink(g)} — search for the district’s name. When a district borrows, it tells bond investors about its finances, reserves and credit rating; compare that with what it says at the table.</p></div>`;
 }
 // ---------------------------------------------------------------- trends
@@ -3969,7 +3969,9 @@ function notesHtml(g) {
 // ---------------------------------------------------------------- bargaining tools: proposals, ability to pay, own comparables, real wages, talking points
 // Your own comparable districts, saved in this browser only.
 let CONF = {c:{}, d:{}}, REFD = {d:{}}, NCSS = {d:{}}, GEO = {d:{}};
-var SPEDLAW = null;
+var SPEDLAW = null, FINH = {d:{}};
+function finHist(g) { const h = FINH.d?.[g]; if (!h) return ""; const ys = Object.keys(h).sort(); if (ys.length < 2) return "";
+  return `<p class="note">Past Financial Profile scores: ${ys.map(y => `${y} <b>${h[y].toFixed(2)}</b> (${DESIG(h[y])[0]})`).join(" · ")}</p>`; }
 // ---------------------------------------------------------------- support staff pay and benefits (ISBE Noncertified Staff Salary Study)
 function ncssRate(v, basis) { return v==null ? "" : basis==="hourly" ? "$"+v.toFixed(2)+"/hr" : basis==="yearly" ? money(v)+"/yr" : "$"+fmt(v,2)+" "+esc(basis||""); }
 function ncssHtml(g) {

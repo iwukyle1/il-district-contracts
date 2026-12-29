@@ -83,6 +83,13 @@ def match(rows, dist):
         else: miss.append(name)
     return res, miss
 
+def keep_history(year, d):
+    """ISBE posts only the newest Financial Profile, so keep each year's total score as it comes out:
+    data/finance_hist.json {"d": {district id: {year: total score}}}. Builds a multi-year trend over time."""
+    h = load("finance_hist.json", {"d": {}})
+    for g, r in d.items(): h["d"].setdefault(g, {})[str(year)] = r[5]
+    save("finance_hist.json", h)
+
 def update_finance(meta, dry=False, pdf_bytes=None):
     from pypdf import PdfReader
     old = load("finance.json", {})
@@ -90,7 +97,9 @@ def update_finance(meta, dry=False, pdf_bytes=None):
         html = get(PAGE).text
         m = re.search(r"Profile\s+(20\d\d)", re.sub(r"<[^>]+>", " ", html))
         year = int(m.group(1)) if m else None
-        if year and old.get("y") == year and old.get("d"): return []
+        if year and old.get("y") == year and old.get("d"):
+            if not load("finance_hist.json", {}).get("d"): keep_history(year, old["d"])
+            return []
         pdf_bytes = get(PDF, timeout=180).content
     else:
         year = None
@@ -110,6 +119,7 @@ def update_finance(meta, dry=False, pdf_bytes=None):
         d[g] = ind + [r[8]]
     if not dry:
         save("finance.json", {"y": year, "fy": fy, "src": PDF, "d": d, "checked": today()})
+        keep_history(year, d)
     meta["finance_year"] = year
     out = [f"Financial Profile {year} (FY{str(fy)[2:]} audits): {len(d)} districts"]
     if miss: out.append(f"Financial Profile: {len(miss)} names not matched to a district, e.g. " + "; ".join(miss[:6]))
