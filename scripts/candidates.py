@@ -317,11 +317,8 @@ def sections(by, dist, county, text, out, miss, show):
     name and number ('DURAND #322', 'ROCKFORD #205'), then 'FULL TERM -' / 'VOTE FOR 3', then one candidate per line
     with the home address after the name (Winnebago). Only names are kept."""
     g, term, n, heads, school = None, 4, 0, [], False
-    _L = [re.sub(r"\s\d{2,}.*", " [..]", re.sub(r"\s+", " ", l).strip()) for l in text.splitlines() if l.strip()]
-    _i = next((i for i, l in enumerate(_L) if "DURAND #" in l.upper()), None)
-    if _i is not None: log(f"  {county} DEBUG: {[repr(x) for x in _L[_i:_i + 4]]}")
     for raw in text.splitlines():
-        line = re.sub(r"\s+", " ", raw).strip()
+        line = re.sub(r"(?<=[A-Za-z.])(?=\d)", " ", re.sub(r"\s+", " ", raw)).strip()   # 'JR.1634 ...' -> 'JR. 1634 ...'
         if not line: continue
         sm = SECTION.match(line.upper()) if line.isupper() else None
         if sm:
