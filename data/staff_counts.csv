@@ -4253,3 +4253,205 @@ district,year,unit,lane,step,count,salary,next,source,note
 1722860,2026,Teachers,BA,17,1,,,district records,FOIA response 12/2026; step = total years of service; half years rounded down
 1722860,2026,Teachers,MA,2,2,,,district records,FOIA response 12/2026; step = total years of service; half years rounded down
 1722860,2026,Teachers,MA,4,1,,,district records,FOIA response 12/2026; step = total years of service; half years rounded down
+1733030,2026,Teachers,BA,0,2,43578,44741,district records,FOIA response 12/2026; steps above 24 are off the printed schedule; 3 teachers in retirement phases not shown
+1733030,2026,Teachers,MA,8,1,56313,57476,district records,FOIA response 12/2026; steps above 24 are off the printed schedule; 3 teachers in retirement phases not shown
+1733030,2026,Teachers,BA+24,11,1,58945,60108,district records,FOIA response 12/2026; steps above 24 are off the printed schedule; 3 teachers in retirement phases not shown
+1733030,2026,Teachers,BA+24,19,1,68248,69412,district records,FOIA response 12/2026; steps above 24 are off the printed schedule; 3 teachers in retirement phases not shown
+1733030,2026,Teachers,MA+8,19,1,69965,71127,district records,FOIA response 12/2026; steps above 24 are off the printed schedule; 3 teachers in retirement phases not shown
+1733030,2026,Teachers,MA+24,19,1,71680,72842,district records,FOIA response 12/2026; steps above 24 are off the printed schedule; 3 teachers in retirement phases not shown
+1733030,2026,Teachers,MA,20,1,70270,71433,district records,FOIA response 12/2026; steps above 24 are off the printed schedule; 3 teachers in retirement phases not shown
+1733030,2026,Teachers,MA,24,1,74922,,district records,FOIA response 12/2026; steps above 24 are off the printed schedule; 3 teachers in retirement phases not shown
+1733030,2026,Teachers,MA+24,24,1,77495,,district records,FOIA response 12/2026; steps above 24 are off the printed schedule; 3 teachers in retirement phases not shown
+1733030,2026,Teachers,BA+8,25,1,,,district records,FOIA response 12/2026; steps above 24 are off the printed schedule; 3 teachers in retirement phases not shown
+1733030,2026,Teachers,MA+8,25,1,,,district records,FOIA response 12/2026; steps above 24 are off the printed schedule; 3 teachers in retirement phases not shown
+1733030,2026,Teachers,MA+16,25,1,,,district records,FOIA response 12/2026; steps above 24 are off the printed schedule; 3 teachers in retirement phases not shown
+1733030,2026,Teachers,MA+16,26,1,,,district records,FOIA response 12/2026; steps above 24 are off the printed schedule; 3 teachers in retirement phases not shown
+1716560,2026,Teachers,BA,1,4,,,district records,FOIA response 12/2026 (2026-27 scattergram)
+1716560,2026,Teachers,MA,1,1,,,district records,FOIA response 12/2026 (2026-27 scattergram)
+1716560,2026,Teachers,BA,2,2,,,district records,FOIA response 12/2026 (2026-27 scattergram)
+1716560,2026,Teachers,BA,3,3,,,district records,FOIA response 12/2026 (2026-27 scattergram)
+1716560,2026,Teachers,BA,4,1,,,district records,FOIA response 12/2026 (2026-27 scattergram)
+1716560,2026,Teachers,MA+8,4,1,,,district records,FOIA response 12/2026 (2026-27 scattergram)
+1716560,2026,Teachers,BA,5,1,,,district records,FOIA response 12/2026 (2026-27 scattergram)
+1716560,2026,Teachers,BA+24,5,1,,,district records,FOIA response 12/2026 (2026-27 scattergram)
+1716560,2026,Teachers,MA,6,2,,,district records,FOIA response 12/2026 (2026-27 scattergram)
+1716560,2026,Teachers,BA,7,2,,,district records,FOIA response 12/2026 (2026-27 scattergram)
+1716560,2026,Teachers,MA,7,1,,,district records,FOIA response 12/2026 (2026-27 scattergram)
+1716560,2026,Teachers,BA+24,8,1,,,district records,FOIA response 12/2026 (2026-27 scattergram)
+1716560,2026,Teachers,MA,9,2,,,district records,FOIA response 12/2026 (2026-27 scattergram)
+1716560,2026,Teachers,MA,11,1,,,district records,FOIA response 12/2026 (2026-27 scattergram)
+1716560,2026,Teachers,BA+8,12,1,,,district records,FOIA response 12/2026 (2026-27 scattergram)
+1716560,2026,Teachers,MA,13,1,,,district records,FOIA response 12/2026 (2026-27 scattergram)
+1716560,2026,Teachers,BA+8,14,1,,,district records,FOIA response 12/2026 (2026-27 scattergram)
+1716560,2026,Teachers,BA+24,14,1,,,district records,FOIA response 12/2026 (2026-27 scattergram)
+1716560,2026,Teachers,MA,14,2,,,district records,FOIA response 12/2026 (2026-27 scattergram)
+1716560,2026,Teachers,MA+32,14,1,,,district records,FOIA response 12/2026 (2026-27 scattergram)
+1716560,2026,Teachers,MA+48,14,2,,,district records,FOIA response 12/2026 (2026-27 scattergram)
+1716560,2026,Teachers,MA,15,1,,,district records,FOIA response 12/2026 (2026-27 scattergram)
+1716560,2026,Teachers,MA,17,2,,,district records,FOIA response 12/2026 (2026-27 scattergram)
+1716560,2026,Teachers,MA+8,18,2,,,district records,FOIA response 12/2026 (2026-27 scattergram)
+1716560,2026,Teachers,MA+16,18,1,,,district records,FOIA response 12/2026 (2026-27 scattergram)
+1716560,2026,Teachers,BA+24,19,2,,,district records,FOIA response 12/2026 (2026-27 scattergram)
+1716560,2026,Teachers,MA,19,4,,,district records,FOIA response 12/2026 (2026-27 scattergram)
+1716560,2026,Teachers,MA+48,19,1,,,district records,FOIA response 12/2026 (2026-27 scattergram)
+1716560,2026,Teachers,MA+48,21,1,,,district records,FOIA response 12/2026 (2026-27 scattergram)
+1716560,2026,Teachers,BA+24,22,1,,,district records,FOIA response 12/2026 (2026-27 scattergram)
+1716560,2026,Teachers,MA,22,1,,,district records,FOIA response 12/2026 (2026-27 scattergram)
+1716560,2026,Teachers,MA+24,22,2,,,district records,FOIA response 12/2026 (2026-27 scattergram)
+1716560,2026,Teachers,MA+8,23,1,,,district records,FOIA response 12/2026 (2026-27 scattergram)
+1716560,2026,Teachers,MA+24,23,1,,,district records,FOIA response 12/2026 (2026-27 scattergram)
+1716560,2026,Teachers,MA+48,23,1,,,district records,FOIA response 12/2026 (2026-27 scattergram)
+1716560,2026,Teachers,BA+16,24,1,,,district records,FOIA response 12/2026 (2026-27 scattergram)
+1716560,2026,Teachers,MA+8,26,1,,,district records,FOIA response 12/2026 (2026-27 scattergram)
+1716560,2026,Teachers,MA+40,26,1,,,district records,FOIA response 12/2026 (2026-27 scattergram)
+1716560,2026,Teachers,MA+16,27,1,,,district records,FOIA response 12/2026 (2026-27 scattergram)
+1716560,2026,Teachers,MA+48,27,1,,,district records,FOIA response 12/2026 (2026-27 scattergram)
+1716560,2026,Teachers,MA+48,28,1,,,district records,FOIA response 12/2026 (2026-27 scattergram)
+1716560,2026,Teachers,MA+24,29,1,,,district records,FOIA response 12/2026 (2026-27 scattergram)
+1716560,2026,Teachers,MA+48,29,2,,,district records,FOIA response 12/2026 (2026-27 scattergram)
+1716560,2026,Teachers,MA+48,31,1,,,district records,FOIA response 12/2026 (2026-27 scattergram)
+1720640,2026,Teachers,BA,1,2,39582,,district records,FOIA response 12/2026 (de-identified list); one part-time teacher paid hourly not shown
+1720640,2026,Teachers,BA,2,1,40176,,district records,FOIA response 12/2026 (de-identified list); one part-time teacher paid hourly not shown
+1720640,2026,Teachers,BA,4,2,41990,,district records,FOIA response 12/2026 (de-identified list); one part-time teacher paid hourly not shown
+1720640,2026,Teachers,BA,5,1,43250,,district records,FOIA response 12/2026 (de-identified list); one part-time teacher paid hourly not shown
+1720640,2026,Teachers,BA,6,1,44543,,district records,FOIA response 12/2026 (de-identified list); one part-time teacher paid hourly not shown
+1720640,2026,Teachers,BA,7,1,45587,,district records,FOIA response 12/2026 (de-identified list); one part-time teacher paid hourly not shown
+1720640,2026,Teachers,BA,8,1,46632,,district records,FOIA response 12/2026 (de-identified list); one part-time teacher paid hourly not shown
+1720640,2026,Teachers,BA,10,1,48723,,district records,FOIA response 12/2026 (de-identified list); one part-time teacher paid hourly not shown
+1720640,2026,Teachers,BA,12,1,50874,,district records,FOIA response 12/2026 (de-identified list); one part-time teacher paid hourly not shown
+1720640,2026,Teachers,BA,13,2,,,district records,FOIA response 12/2026 (de-identified list); one part-time teacher paid hourly not shown
+1720640,2026,Teachers,BA,17,1,56308,,district records,FOIA response 12/2026 (de-identified list); one part-time teacher paid hourly not shown
+1720640,2026,Teachers,BA,21,1,60756,,district records,FOIA response 12/2026 (de-identified list); one part-time teacher paid hourly not shown
+1720640,2026,Teachers,BA,22,1,61889,,district records,FOIA response 12/2026 (de-identified list); one part-time teacher paid hourly not shown
+1720640,2026,Teachers,BA,25,1,65286,,district records,FOIA response 12/2026 (de-identified list); one part-time teacher paid hourly not shown
+1720640,2026,Teachers,BA,28,1,68683,,district records,FOIA response 12/2026 (de-identified list); one part-time teacher paid hourly not shown
+1720640,2026,Teachers,BA+24,13,1,53836,,district records,FOIA response 12/2026 (de-identified list); one part-time teacher paid hourly not shown
+1720640,2026,Teachers,MA,3,1,42540,,district records,FOIA response 12/2026 (de-identified list); one part-time teacher paid hourly not shown
+1720640,2026,Teachers,MA,9,1,49960,,district records,FOIA response 12/2026 (de-identified list); one part-time teacher paid hourly not shown
+1720640,2026,Teachers,MA,11,1,52318,,district records,FOIA response 12/2026 (de-identified list); one part-time teacher paid hourly not shown
+1720640,2026,Teachers,MA,29,1,74020,,district records,FOIA response 12/2026 (de-identified list); one part-time teacher paid hourly not shown
+1720640,2026,Teachers,MA+16,25,1,70685,,district records,FOIA response 12/2026 (de-identified list); one part-time teacher paid hourly not shown
+1720640,2026,Teachers,MA+24,1,1,45777,,district records,FOIA response 12/2026 (de-identified list); one part-time teacher paid hourly not shown
+1720640,2026,Teachers,MA+24,22,1,67830,,district records,FOIA response 12/2026 (de-identified list); one part-time teacher paid hourly not shown
+1720640,2026,Teachers,MA+24,28,1,75121,,district records,FOIA response 12/2026 (de-identified list); one part-time teacher paid hourly not shown
+1720640,2026,Teachers,MA+24,31,1,78787,,district records,FOIA response 12/2026 (de-identified list); one part-time teacher paid hourly not shown
+1720640,2026,Teachers,MA+24,32,1,80007,,district records,FOIA response 12/2026 (de-identified list); one part-time teacher paid hourly not shown
+1720640,2026,Teachers,MA+8,29,1,74797,,district records,FOIA response 12/2026 (de-identified list); one part-time teacher paid hourly not shown
+1719290,2026,Teachers,BA,1,2,,,district records,FOIA response 12/2026; full-time-equivalent counts by year on the HCHTA schedule
+1719290,2026,Teachers,MA,1,3,,,district records,FOIA response 12/2026; full-time-equivalent counts by year on the HCHTA schedule
+1719290,2026,Teachers,BA,2,6.75,,,district records,FOIA response 12/2026; full-time-equivalent counts by year on the HCHTA schedule
+1719290,2026,Teachers,MA,2,4,,,district records,FOIA response 12/2026; full-time-equivalent counts by year on the HCHTA schedule
+1719290,2026,Teachers,MA,3,2,,,district records,FOIA response 12/2026; full-time-equivalent counts by year on the HCHTA schedule
+1719290,2026,Teachers,BA,4,3,,,district records,FOIA response 12/2026; full-time-equivalent counts by year on the HCHTA schedule
+1719290,2026,Teachers,BA+15,5,1,,,district records,FOIA response 12/2026; full-time-equivalent counts by year on the HCHTA schedule
+1719290,2026,Teachers,MA,5,6,,,district records,FOIA response 12/2026; full-time-equivalent counts by year on the HCHTA schedule
+1719290,2026,Teachers,BA,6,2,,,district records,FOIA response 12/2026; full-time-equivalent counts by year on the HCHTA schedule
+1719290,2026,Teachers,BA+15,6,1,,,district records,FOIA response 12/2026; full-time-equivalent counts by year on the HCHTA schedule
+1719290,2026,Teachers,MA,6,3.5,,,district records,FOIA response 12/2026; full-time-equivalent counts by year on the HCHTA schedule
+1719290,2026,Teachers,MA+30,6,1.5,,,district records,FOIA response 12/2026; full-time-equivalent counts by year on the HCHTA schedule
+1719290,2026,Teachers,BA,7,1,,,district records,FOIA response 12/2026; full-time-equivalent counts by year on the HCHTA schedule
+1719290,2026,Teachers,BA+15,7,0.5,,,district records,FOIA response 12/2026; full-time-equivalent counts by year on the HCHTA schedule
+1719290,2026,Teachers,MA,7,9,,,district records,FOIA response 12/2026; full-time-equivalent counts by year on the HCHTA schedule
+1719290,2026,Teachers,MA+30,7,1,,,district records,FOIA response 12/2026; full-time-equivalent counts by year on the HCHTA schedule
+1719290,2026,Teachers,BA,8,1,,,district records,FOIA response 12/2026; full-time-equivalent counts by year on the HCHTA schedule
+1719290,2026,Teachers,BA+15,8,3.77,,,district records,FOIA response 12/2026; full-time-equivalent counts by year on the HCHTA schedule
+1719290,2026,Teachers,MA,8,5,,,district records,FOIA response 12/2026; full-time-equivalent counts by year on the HCHTA schedule
+1719290,2026,Teachers,MA+30,8,2,,,district records,FOIA response 12/2026; full-time-equivalent counts by year on the HCHTA schedule
+1719290,2026,Teachers,BA,9,1,,,district records,FOIA response 12/2026; full-time-equivalent counts by year on the HCHTA schedule
+1719290,2026,Teachers,BA+15,9,1,,,district records,FOIA response 12/2026; full-time-equivalent counts by year on the HCHTA schedule
+1719290,2026,Teachers,MA,9,5.6,,,district records,FOIA response 12/2026; full-time-equivalent counts by year on the HCHTA schedule
+1719290,2026,Teachers,MA+30,9,4,,,district records,FOIA response 12/2026; full-time-equivalent counts by year on the HCHTA schedule
+1719290,2026,Teachers,BA,10,1,,,district records,FOIA response 12/2026; full-time-equivalent counts by year on the HCHTA schedule
+1719290,2026,Teachers,MA,10,11,,,district records,FOIA response 12/2026; full-time-equivalent counts by year on the HCHTA schedule
+1719290,2026,Teachers,MA+30,10,9,,,district records,FOIA response 12/2026; full-time-equivalent counts by year on the HCHTA schedule
+1719290,2026,Teachers,BA,11,1,,,district records,FOIA response 12/2026; full-time-equivalent counts by year on the HCHTA schedule
+1719290,2026,Teachers,MA,11,8,,,district records,FOIA response 12/2026; full-time-equivalent counts by year on the HCHTA schedule
+1719290,2026,Teachers,MA+30,11,7,,,district records,FOIA response 12/2026; full-time-equivalent counts by year on the HCHTA schedule
+1719290,2026,Teachers,MA,12,4.5,,,district records,FOIA response 12/2026; full-time-equivalent counts by year on the HCHTA schedule
+1719290,2026,Teachers,MA+30,12,2,,,district records,FOIA response 12/2026; full-time-equivalent counts by year on the HCHTA schedule
+1719290,2026,Teachers,MA+45,12,1,,,district records,FOIA response 12/2026; full-time-equivalent counts by year on the HCHTA schedule
+1719290,2026,Teachers,BA,13,3,,,district records,FOIA response 12/2026; full-time-equivalent counts by year on the HCHTA schedule
+1719290,2026,Teachers,MA,13,6,,,district records,FOIA response 12/2026; full-time-equivalent counts by year on the HCHTA schedule
+1719290,2026,Teachers,MA+30,13,9.5,,,district records,FOIA response 12/2026; full-time-equivalent counts by year on the HCHTA schedule
+1719290,2026,Teachers,MA+45,13,1,,,district records,FOIA response 12/2026; full-time-equivalent counts by year on the HCHTA schedule
+1719290,2026,Teachers,BA+15,14,2,,,district records,FOIA response 12/2026; full-time-equivalent counts by year on the HCHTA schedule
+1719290,2026,Teachers,MA,14,6,,,district records,FOIA response 12/2026; full-time-equivalent counts by year on the HCHTA schedule
+1719290,2026,Teachers,MA+24,14,0.9,,,district records,FOIA response 12/2026; full-time-equivalent counts by year on the HCHTA schedule
+1719290,2026,Teachers,MA+30,14,6,,,district records,FOIA response 12/2026; full-time-equivalent counts by year on the HCHTA schedule
+1719290,2026,Teachers,MA+45,14,2,,,district records,FOIA response 12/2026; full-time-equivalent counts by year on the HCHTA schedule
+1719290,2026,Teachers,MA,15,3.67,,,district records,FOIA response 12/2026; full-time-equivalent counts by year on the HCHTA schedule
+1719290,2026,Teachers,MA+30,15,6.5,,,district records,FOIA response 12/2026; full-time-equivalent counts by year on the HCHTA schedule
+1719290,2026,Teachers,MA+45,15,2,,,district records,FOIA response 12/2026; full-time-equivalent counts by year on the HCHTA schedule
+1719290,2026,Teachers,BA+15,16,1,,,district records,FOIA response 12/2026; full-time-equivalent counts by year on the HCHTA schedule
+1719290,2026,Teachers,MA,16,7,,,district records,FOIA response 12/2026; full-time-equivalent counts by year on the HCHTA schedule
+1719290,2026,Teachers,MA+24,16,1,,,district records,FOIA response 12/2026; full-time-equivalent counts by year on the HCHTA schedule
+1719290,2026,Teachers,MA+30,16,5,,,district records,FOIA response 12/2026; full-time-equivalent counts by year on the HCHTA schedule
+1719290,2026,Teachers,MA+45,16,7,,,district records,FOIA response 12/2026; full-time-equivalent counts by year on the HCHTA schedule
+1719290,2026,Teachers,BA+15,17,1,,,district records,FOIA response 12/2026; full-time-equivalent counts by year on the HCHTA schedule
+1719290,2026,Teachers,MA,17,4,,,district records,FOIA response 12/2026; full-time-equivalent counts by year on the HCHTA schedule
+1719290,2026,Teachers,MA+24,17,1,,,district records,FOIA response 12/2026; full-time-equivalent counts by year on the HCHTA schedule
+1719290,2026,Teachers,MA+30,17,7,,,district records,FOIA response 12/2026; full-time-equivalent counts by year on the HCHTA schedule
+1719290,2026,Teachers,MA+45,17,1,,,district records,FOIA response 12/2026; full-time-equivalent counts by year on the HCHTA schedule
+1719290,2026,Teachers,EdD/PhD,17,1,,,district records,FOIA response 12/2026; full-time-equivalent counts by year on the HCHTA schedule
+1719290,2026,Teachers,MA,18,1,,,district records,FOIA response 12/2026; full-time-equivalent counts by year on the HCHTA schedule
+1719290,2026,Teachers,MA+15,18,1,,,district records,FOIA response 12/2026; full-time-equivalent counts by year on the HCHTA schedule
+1719290,2026,Teachers,MA+30,18,2,,,district records,FOIA response 12/2026; full-time-equivalent counts by year on the HCHTA schedule
+1719290,2026,Teachers,MA+45,18,5,,,district records,FOIA response 12/2026; full-time-equivalent counts by year on the HCHTA schedule
+1719290,2026,Teachers,MA,19,7,,,district records,FOIA response 12/2026; full-time-equivalent counts by year on the HCHTA schedule
+1719290,2026,Teachers,MA+30,19,2,,,district records,FOIA response 12/2026; full-time-equivalent counts by year on the HCHTA schedule
+1719290,2026,Teachers,MA+45,19,2,,,district records,FOIA response 12/2026; full-time-equivalent counts by year on the HCHTA schedule
+1719290,2026,Teachers,MA,20,4,,,district records,FOIA response 12/2026; full-time-equivalent counts by year on the HCHTA schedule
+1719290,2026,Teachers,MA+15,20,2,,,district records,FOIA response 12/2026; full-time-equivalent counts by year on the HCHTA schedule
+1719290,2026,Teachers,MA+24,20,1,,,district records,FOIA response 12/2026; full-time-equivalent counts by year on the HCHTA schedule
+1719290,2026,Teachers,MA+30,20,4,,,district records,FOIA response 12/2026; full-time-equivalent counts by year on the HCHTA schedule
+1719290,2026,Teachers,MA+45,20,5,,,district records,FOIA response 12/2026; full-time-equivalent counts by year on the HCHTA schedule
+1719290,2026,Teachers,MA,21,7,,,district records,FOIA response 12/2026; full-time-equivalent counts by year on the HCHTA schedule
+1719290,2026,Teachers,MA+15,21,2,,,district records,FOIA response 12/2026; full-time-equivalent counts by year on the HCHTA schedule
+1719290,2026,Teachers,MA+30,21,4,,,district records,FOIA response 12/2026; full-time-equivalent counts by year on the HCHTA schedule
+1719290,2026,Teachers,MA+45,21,3,,,district records,FOIA response 12/2026; full-time-equivalent counts by year on the HCHTA schedule
+1719290,2026,Teachers,MA,22,4,,,district records,FOIA response 12/2026; full-time-equivalent counts by year on the HCHTA schedule
+1719290,2026,Teachers,MA+15,22,2,,,district records,FOIA response 12/2026; full-time-equivalent counts by year on the HCHTA schedule
+1719290,2026,Teachers,MA+30,22,3,,,district records,FOIA response 12/2026; full-time-equivalent counts by year on the HCHTA schedule
+1719290,2026,Teachers,MA+45,22,9,,,district records,FOIA response 12/2026; full-time-equivalent counts by year on the HCHTA schedule
+1719290,2026,Teachers,EdD/PhD,22,1,,,district records,FOIA response 12/2026; full-time-equivalent counts by year on the HCHTA schedule
+1719290,2026,Teachers,MA,23,4,,,district records,FOIA response 12/2026; full-time-equivalent counts by year on the HCHTA schedule
+1719290,2026,Teachers,MA+15,23,2,,,district records,FOIA response 12/2026; full-time-equivalent counts by year on the HCHTA schedule
+1719290,2026,Teachers,MA+30,23,6,,,district records,FOIA response 12/2026; full-time-equivalent counts by year on the HCHTA schedule
+1719290,2026,Teachers,MA+45,23,3,,,district records,FOIA response 12/2026; full-time-equivalent counts by year on the HCHTA schedule
+1719290,2026,Teachers,MA,24,2,,,district records,FOIA response 12/2026; full-time-equivalent counts by year on the HCHTA schedule
+1719290,2026,Teachers,MA+15,24,3,,,district records,FOIA response 12/2026; full-time-equivalent counts by year on the HCHTA schedule
+1719290,2026,Teachers,MA+45,24,7,,,district records,FOIA response 12/2026; full-time-equivalent counts by year on the HCHTA schedule
+1719290,2026,Teachers,EdD/PhD,24,1,,,district records,FOIA response 12/2026; full-time-equivalent counts by year on the HCHTA schedule
+1719290,2026,Teachers,MA,25,3,,,district records,FOIA response 12/2026; full-time-equivalent counts by year on the HCHTA schedule
+1719290,2026,Teachers,MA+24,25,1,,,district records,FOIA response 12/2026; full-time-equivalent counts by year on the HCHTA schedule
+1719290,2026,Teachers,MA+30,25,0.75,,,district records,FOIA response 12/2026; full-time-equivalent counts by year on the HCHTA schedule
+1719290,2026,Teachers,MA+45,25,2,,,district records,FOIA response 12/2026; full-time-equivalent counts by year on the HCHTA schedule
+1719290,2026,Teachers,MA+30,26,2,,,district records,FOIA response 12/2026; full-time-equivalent counts by year on the HCHTA schedule
+1719290,2026,Teachers,MA+45,26,4,,,district records,FOIA response 12/2026; full-time-equivalent counts by year on the HCHTA schedule
+1719290,2026,Teachers,MA,27,2,,,district records,FOIA response 12/2026; full-time-equivalent counts by year on the HCHTA schedule
+1719290,2026,Teachers,MA+15,27,1,,,district records,FOIA response 12/2026; full-time-equivalent counts by year on the HCHTA schedule
+1719290,2026,Teachers,MA+30,27,1,,,district records,FOIA response 12/2026; full-time-equivalent counts by year on the HCHTA schedule
+1719290,2026,Teachers,MA+45,27,4,,,district records,FOIA response 12/2026; full-time-equivalent counts by year on the HCHTA schedule
+1719290,2026,Teachers,MA+45,30,1,,,district records,FOIA response 12/2026; full-time-equivalent counts by year on the HCHTA schedule
+1701417,2026,Teachers,BA,2,4,48375,,district records,FOIA response 12/2026; built from a staff list (names not kept); step = years on the schedule
+1701417,2026,Teachers,BA,3,1,49150,,district records,FOIA response 12/2026; built from a staff list (names not kept); step = years on the schedule
+1701417,2026,Teachers,BA,4,1,49925,,district records,FOIA response 12/2026; built from a staff list (names not kept); step = years on the schedule
+1701417,2026,Teachers,BA,5,4,50700,,district records,FOIA response 12/2026; built from a staff list (names not kept); step = years on the schedule
+1701417,2026,Teachers,BA,7,1,52250,,district records,FOIA response 12/2026; built from a staff list (names not kept); step = years on the schedule
+1701417,2026,Teachers,BA,8,2,53025,,district records,FOIA response 12/2026; built from a staff list (names not kept); step = years on the schedule
+1701417,2026,Teachers,BA,13,1,56900,,district records,FOIA response 12/2026; built from a staff list (names not kept); step = years on the schedule
+1701417,2026,Teachers,BA,27,1,67750,,district records,FOIA response 12/2026; built from a staff list (names not kept); step = years on the schedule
+1701417,2026,Teachers,BA+26,29,1,72075,,district records,FOIA response 12/2026; built from a staff list (names not kept); step = years on the schedule
+1701417,2026,Teachers,BA+3,8,1,53025,,district records,FOIA response 12/2026; built from a staff list (names not kept); step = years on the schedule
+1701417,2026,Teachers,BA+8,1,1,48525,,district records,FOIA response 12/2026; built from a staff list (names not kept); step = years on the schedule
+1701417,2026,Teachers,BA+8,3,1,50075,,district records,FOIA response 12/2026; built from a staff list (names not kept); step = years on the schedule
+1701417,2026,Teachers,BA+8,9,1,54725,,district records,FOIA response 12/2026; built from a staff list (names not kept); step = years on the schedule
+1701417,2026,Teachers,MA,2,3,52075,,district records,FOIA response 12/2026; built from a staff list (names not kept); step = years on the schedule
+1701417,2026,Teachers,MA,5,1,54400,,district records,FOIA response 12/2026; built from a staff list (names not kept); step = years on the schedule
+1701417,2026,Teachers,MA,21,2,,,district records,FOIA response 12/2026; built from a staff list (names not kept); step = years on the schedule
+1701417,2026,Teachers,MA,34,1,,,district records,FOIA response 12/2026; built from a staff list (names not kept); step = years on the schedule
+1701417,2026,Teachers,MA+16,21,1,68650,,district records,FOIA response 12/2026; built from a staff list (names not kept); step = years on the schedule
+1701417,2026,Teachers,MA+16,28,1,,,district records,FOIA response 12/2026; built from a staff list (names not kept); step = years on the schedule
+1701417,2026,Teachers,MA+32,24,1,71900,,district records,FOIA response 12/2026; built from a staff list (names not kept); step = years on the schedule
+1701417,2026,Teachers,MA+33,17,1,66475,,district records,FOIA response 12/2026; built from a staff list (names not kept); step = years on the schedule
+1701417,2026,Teachers,MA+8,12,1,60750,,district records,FOIA response 12/2026; built from a staff list (names not kept); step = years on the schedule
