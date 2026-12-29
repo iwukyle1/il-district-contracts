@@ -1816,3 +1816,67 @@ district,year,unit,plan,kind,tier,premium,employee,source,note
 1701417,2026,Teachers,Plan M3,medical,Employee & Spouse,1968,,district records,FOIA response 12/2026; renewal rates effective 9/1/2026; the Board allotment is set in the insurance MOU on the district website
 1701417,2026,Teachers,Plan M3,medical,Employee & Children,1900,,district records,FOIA response 12/2026; renewal rates effective 9/1/2026; the Board allotment is set in the insurance MOU on the district website
 1701417,2026,Teachers,Plan M3,medical,Family,2116,,district records,FOIA response 12/2026; renewal rates effective 9/1/2026; the Board allotment is set in the insurance MOU on the district website
+1741520,2026,Teachers,BlueAdvantage HMO,medical,Employee,1098.53,,district records,"FOIA response 12/2026; current fully insured monthly rates (broker renewal); employee share is set in the teacher CBA, page 29"
+1741520,2026,Teachers,BlueAdvantage HMO,medical,Employee & Spouse,2302.4,,district records,"FOIA response 12/2026; current fully insured monthly rates (broker renewal); employee share is set in the teacher CBA, page 29"
+1741520,2026,Teachers,BlueAdvantage HMO,medical,Employee & Children,1985.09,,district records,"FOIA response 12/2026; current fully insured monthly rates (broker renewal); employee share is set in the teacher CBA, page 29"
+1741520,2026,Teachers,BlueAdvantage HMO,medical,Family,3188.95,,district records,"FOIA response 12/2026; current fully insured monthly rates (broker renewal); employee share is set in the teacher CBA, page 29"
+1741520,2026,Teachers,Blue Choice PPO,medical,Employee,1153.19,,district records,"FOIA response 12/2026; current fully insured monthly rates (broker renewal); employee share is set in the teacher CBA, page 29"
+1741520,2026,Teachers,Blue Choice PPO,medical,Employee & Spouse,2416.93,,district records,"FOIA response 12/2026; current fully insured monthly rates (broker renewal); employee share is set in the teacher CBA, page 29"
+1741520,2026,Teachers,Blue Choice PPO,medical,Employee & Children,2083.83,,district records,"FOIA response 12/2026; current fully insured monthly rates (broker renewal); employee share is set in the teacher CBA, page 29"
+1741520,2026,Teachers,Blue Choice PPO,medical,Family,3347.58,,district records,"FOIA response 12/2026; current fully insured monthly rates (broker renewal); employee share is set in the teacher CBA, page 29"
+1741520,2026,Teachers,PPO,medical,Employee,1457.03,,district records,"FOIA response 12/2026; current fully insured monthly rates (broker renewal); employee share is set in the teacher CBA, page 29"
+1741520,2026,Teachers,PPO,medical,Employee & Spouse,3053.76,,district records,"FOIA response 12/2026; current fully insured monthly rates (broker renewal); employee share is set in the teacher CBA, page 29"
+1741520,2026,Teachers,PPO,medical,Employee & Children,2632.86,,district records,"FOIA response 12/2026; current fully insured monthly rates (broker renewal); employee share is set in the teacher CBA, page 29"
+1741520,2026,Teachers,PPO,medical,Family,4229.59,,district records,"FOIA response 12/2026; current fully insured monthly rates (broker renewal); employee share is set in the teacher CBA, page 29"
+1704800,2026,Teachers,HMO,medical,Employee,986.94,117.17,district records,FOIA response 12/2026; FY27 monthly rates
+1704800,2026,Teachers,HMO,medical,Employee & Spouse,1818.27,389.18,district records,FOIA response 12/2026; FY27 monthly rates
+1704800,2026,Teachers,HMO,medical,Employee & Children,1926.25,412.29,district records,FOIA response 12/2026; FY27 monthly rates
+1704800,2026,Teachers,HMO,medical,Family,2757.56,590.22,district records,FOIA response 12/2026; FY27 monthly rates
+1704800,2026,Teachers,BAHMO,medical,Employee,957.32,113.65,district records,FOIA response 12/2026; FY27 monthly rates
+1704800,2026,Teachers,BAHMO,medical,Employee & Spouse,1763.72,377.50,district records,FOIA response 12/2026; FY27 monthly rates
+1704800,2026,Teachers,BAHMO,medical,Employee & Children,1868.45,399.92,district records,FOIA response 12/2026; FY27 monthly rates
+1704800,2026,Teachers,BAHMO,medical,Family,2674.83,572.52,district records,FOIA response 12/2026; FY27 monthly rates
+1704800,2026,Teachers,PPO 300,medical,Employee,1564.88,410.94,district records,FOIA response 12/2026; FY27 monthly rates
+1704800,2026,Teachers,PPO 300,medical,Employee & Spouse,3129.73,1117.32,district records,FOIA response 12/2026; FY27 monthly rates
+1704800,2026,Teachers,PPO 300,medical,Employee & Children,2973.26,1061.46,district records,FOIA response 12/2026; FY27 monthly rates
+1704800,2026,Teachers,PPO 300,medical,Family,4303.41,1536.33,district records,FOIA response 12/2026; FY27 monthly rates
+1704800,2026,Teachers,PPO 750,medical,Employee,1452.22,362.04,district records,FOIA response 12/2026; FY27 monthly rates
+1704800,2026,Teachers,PPO 750,medical,Employee & Spouse,2904.37,1013.68,district records,FOIA response 12/2026; FY27 monthly rates
+1704800,2026,Teachers,PPO 750,medical,Employee & Children,2759.18,963.01,district records,FOIA response 12/2026; FY27 monthly rates
+1704800,2026,Teachers,PPO 750,medical,Family,3993.53,1393.82,district records,FOIA response 12/2026; FY27 monthly rates
+1704800,2026,Teachers,PPO 1500,medical,Employee,1378.28,166.78,district records,FOIA response 12/2026; FY27 monthly rates
+1704800,2026,Teachers,PPO 1500,medical,Employee & Spouse,2756.52,593.76,district records,FOIA response 12/2026; FY27 monthly rates
+1704800,2026,Teachers,PPO 1500,medical,Employee & Children,2618.72,564.08,district records,FOIA response 12/2026; FY27 monthly rates
+1704800,2026,Teachers,PPO 1500,medical,Family,3790.19,816.42,district records,FOIA response 12/2026; FY27 monthly rates
+1704800,2026,Support staff,HMO,medical,Employee,986.94,0.00,district records,FOIA response 12/2026; FY27 monthly rates; Board pays a flat amount equal to single coverage
+1704800,2026,Support staff,HMO,medical,Employee & Spouse,1818.27,831.33,district records,FOIA response 12/2026; FY27 monthly rates; Board pays a flat amount equal to single coverage
+1704800,2026,Support staff,HMO,medical,Employee & Children,1926.25,939.31,district records,FOIA response 12/2026; FY27 monthly rates; Board pays a flat amount equal to single coverage
+1704800,2026,Support staff,HMO,medical,Family,2757.56,1770.62,district records,FOIA response 12/2026; FY27 monthly rates; Board pays a flat amount equal to single coverage
+1704800,2026,Support staff,BAHMO,medical,Employee,957.32,0.00,district records,FOIA response 12/2026; FY27 monthly rates; Board pays a flat amount equal to single coverage
+1704800,2026,Support staff,BAHMO,medical,Employee & Spouse,1763.72,806.40,district records,FOIA response 12/2026; FY27 monthly rates; Board pays a flat amount equal to single coverage
+1704800,2026,Support staff,BAHMO,medical,Employee & Children,1868.45,911.13,district records,FOIA response 12/2026; FY27 monthly rates; Board pays a flat amount equal to single coverage
+1704800,2026,Support staff,BAHMO,medical,Family,2674.83,1717.51,district records,FOIA response 12/2026; FY27 monthly rates; Board pays a flat amount equal to single coverage
+1704800,2026,Support staff,PPO 300,medical,Employee,1564.88,0.00,district records,FOIA response 12/2026; FY27 monthly rates; Board pays a flat amount equal to single coverage
+1704800,2026,Support staff,PPO 300,medical,Employee & Spouse,3129.73,1564.85,district records,FOIA response 12/2026; FY27 monthly rates; Board pays a flat amount equal to single coverage
+1704800,2026,Support staff,PPO 300,medical,Employee & Children,2973.26,1408.38,district records,FOIA response 12/2026; FY27 monthly rates; Board pays a flat amount equal to single coverage
+1704800,2026,Support staff,PPO 300,medical,Family,4303.41,2738.53,district records,FOIA response 12/2026; FY27 monthly rates; Board pays a flat amount equal to single coverage
+1704800,2026,Support staff,PPO 750,medical,Employee,1452.22,0.00,district records,FOIA response 12/2026; FY27 monthly rates; Board pays a flat amount equal to single coverage
+1704800,2026,Support staff,PPO 750,medical,Employee & Spouse,2904.37,1452.15,district records,FOIA response 12/2026; FY27 monthly rates; Board pays a flat amount equal to single coverage
+1704800,2026,Support staff,PPO 750,medical,Employee & Children,2759.18,1306.96,district records,FOIA response 12/2026; FY27 monthly rates; Board pays a flat amount equal to single coverage
+1704800,2026,Support staff,PPO 750,medical,Family,3993.53,2541.31,district records,FOIA response 12/2026; FY27 monthly rates; Board pays a flat amount equal to single coverage
+1704800,2026,Support staff,PPO 1500,medical,Employee,1378.28,0.00,district records,FOIA response 12/2026; FY27 monthly rates; Board pays a flat amount equal to single coverage
+1704800,2026,Support staff,PPO 1500,medical,Employee & Spouse,2756.52,1378.24,district records,FOIA response 12/2026; FY27 monthly rates; Board pays a flat amount equal to single coverage
+1704800,2026,Support staff,PPO 1500,medical,Employee & Children,2618.72,1240.44,district records,FOIA response 12/2026; FY27 monthly rates; Board pays a flat amount equal to single coverage
+1704800,2026,Support staff,PPO 1500,medical,Family,3790.19,2411.91,district records,FOIA response 12/2026; FY27 monthly rates; Board pays a flat amount equal to single coverage
+1704800,2026,Teachers,MetLife Dental,dental,Employee,48.00,0,district records,FOIA response 12/2026; FY27 monthly rates
+1704800,2026,Teachers,MetLife Dental,dental,Family,119.42,47.77,district records,FOIA response 12/2026; FY27 monthly rates
+1704800,2026,Teachers,EyeMed Vision,vision,Employee,8.05,8.05,district records,"FOIA response 12/2026; FY27 monthly rates; voluntary, employee-paid; HMO members already have vision"
+1704800,2026,Teachers,EyeMed Vision,vision,Employee & Spouse,15.3,15.3,district records,"FOIA response 12/2026; FY27 monthly rates; voluntary, employee-paid; HMO members already have vision"
+1704800,2026,Teachers,EyeMed Vision,vision,Employee & Children,16.1,16.1,district records,"FOIA response 12/2026; FY27 monthly rates; voluntary, employee-paid; HMO members already have vision"
+1704800,2026,Teachers,EyeMed Vision,vision,Family,23.67,23.67,district records,"FOIA response 12/2026; FY27 monthly rates; voluntary, employee-paid; HMO members already have vision"
+1704800,2026,Support staff,MetLife Dental,dental,Employee,48.00,0,district records,FOIA response 12/2026; FY27 monthly rates
+1704800,2026,Support staff,MetLife Dental,dental,Family,119.42,71.42,district records,FOIA response 12/2026; FY27 monthly rates
+1704800,2026,Support staff,EyeMed Vision,vision,Employee,8.05,8.05,district records,"FOIA response 12/2026; FY27 monthly rates; voluntary, employee-paid; HMO members already have vision"
+1704800,2026,Support staff,EyeMed Vision,vision,Employee & Spouse,15.3,15.3,district records,"FOIA response 12/2026; FY27 monthly rates; voluntary, employee-paid; HMO members already have vision"
+1704800,2026,Support staff,EyeMed Vision,vision,Employee & Children,16.1,16.1,district records,"FOIA response 12/2026; FY27 monthly rates; voluntary, employee-paid; HMO members already have vision"
+1704800,2026,Support staff,EyeMed Vision,vision,Family,23.67,23.67,district records,"FOIA response 12/2026; FY27 monthly rates; voluntary, employee-paid; HMO members already have vision"
