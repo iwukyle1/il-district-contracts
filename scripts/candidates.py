@@ -318,7 +318,7 @@ def sections(by, dist, county, text, out, miss, show):
     with the home address after the name (Winnebago). Only names are kept."""
     g, term, n, heads, school = None, 4, 0, [], False
     _L = [re.sub(r"\s\d.*", " [..]", re.sub(r"\s+", " ", l).strip()) for l in text.splitlines() if l.strip()]
-    _i = next((i for i, l in enumerate(_L) if "DURAND" in l.upper()), None)
+    _i = next((i for i, l in enumerate(_L) if "DURAND #" in l.upper()), None)
     if _i is not None: log(f"  {county} DEBUG: {_L[max(0, _i - 4):_i + 6]}")
     for raw in text.splitlines():
         line = re.sub(r"\s+", " ", raw).strip()
