@@ -788,8 +788,8 @@ async function lateLoad() {
   [HIST, ADM, LEG, EBH, IEL, NEWS, BUD, AFR, TSS] = await Promise.all([j("data/rc_history.json",{k:[],y:{}}), j("data/admin.json",{d:{}}), j("data/legal.json",{d:{}}),
     j("data/ebf_hist.json",{y:{}}), j("data/ielrb.json",{d:{}}), j("data/news.json",{d:{}}),
     j("data/budget.json",{b:{},a:{}}), j("data/afr.json",{d:{}}), j("data/tss.json",{d:{},med:{}})]);
-  [CONF, GEO, REFD, NCSS, GRV, GRI, SPEDLAW, FINH, IMRT] = await Promise.all([j("data/conferences.json", {c:{}, d:{}}), j("data/geo.json", {d:{}}),
-    j("data/referenda.json", {d:{}}), j("data/ncss.json", {d:{}}), j("data/clauses/grievance.json", {d:{}}), j("data/grievance/index.json", {d:{}}), j("data/law/sped.json", null), j("data/finance_hist.json", {d:{}}), j("data/imrf_tiers.json", {d:{}}), bwLoad(), dnLoad()]);
+  [CONF, GEO, REFD, NCSS, GRV, GRI, SPEDLAW, FINH, IMRT, TRST] = await Promise.all([j("data/conferences.json", {c:{}, d:{}}), j("data/geo.json", {d:{}}),
+    j("data/referenda.json", {d:{}}), j("data/ncss.json", {d:{}}), j("data/clauses/grievance.json", {d:{}}), j("data/grievance/index.json", {d:{}}), j("data/law/sped.json", null), j("data/finance_hist.json", {d:{}}), j("data/imrf_tiers.json", {d:{}}), j("data/trs_tiers.json", {d:{}}), bwLoad(), dnLoad()]);
   weekRun(); spedFill();
   LATE = true;
   if (sel.length) { const y = scrollY; render(); scrollTo(0, y); }
@@ -1084,6 +1084,7 @@ function card(g) {
       <p class="note">Shorter bars are better. Black tick = professional recommendation; grey tick = the median Illinois district. Shaded rows are short of the guideline or of the typical Illinois district of the same kind; administrators are flagged when there are fewer students per administrator than in the typical district (enrollment-weighted median of elementary, high school or unit districts).</p></div>
     <div class="sec"><h3>Money and staff <small>${yr}${EBF.fy?` · EBF FY ${EBF.fy}`:""}</small></h3><div class="stats">${sp.join("")}</div></div>
     ${salaryHtml(g)}
+    ${trsHtml(g)}
     ${tssHtml(g)}
     ${peerHtml(g)}
     ${insHtml(g)}
@@ -3969,6 +3970,13 @@ function notesHtml(g) {
 // ---------------------------------------------------------------- bargaining tools: proposals, ability to pay, own comparables, real wages, talking points
 // Your own comparable districts, saved in this browser only.
 let CONF = {c:{}, d:{}}, REFD = {d:{}}, NCSS = {d:{}}, GEO = {d:{}};
+let TRST = {d:{}};   // active TRS members by tier, from TRS (data/trs_tiers.json)
+function trsHtml(g) {
+  const r = TRST.d?.[g]; if (!r || !(r[0]+r[1])) return "";
+  const t = r[0]+r[1], p = Math.round(100*r[1]/t), st = TRST.st, sp = st ? Math.round(100*st[1]/(st[0]+st[1])) : null;
+  return `<div class="sec"><h3>Teachers by pension tier <small>TRS, ${esc(TRST.asof||"")}</small></h3><div class="stats">${stat("Active TRS members", fmt(t), "")}${stat("Tier 1", fmt(r[0]), "joined TRS before 2011")}${stat("Tier 2", fmt(r[1])+` (${p}%)`, sp!=null?`statewide ${sp}%`:"")}</div>
+    <p class="note">${sp!=null?`${p>sp?"This district has a larger share of Tier 2 members than the state as a whole":p<sp?"This district has a smaller share of Tier 2 members than the state as a whole":"This district matches the statewide Tier 2 share"} (${p}% here, ${sp}% statewide). `:""}Tier 2 covers teachers who first joined TRS on or after Jan. 1, 2011: full pension at 67, a cap on pensionable pay and a smaller cost-of-living raise. Fixing Tier 2 is a statewide fight, and these are the members it affects. Counts are active TRS members whose most recent employer is this district, so a teacher working for two districts is counted once. Source: Teachers' Retirement System of the State of Illinois, active members by employer and tier, ${esc(TRST.asof||"")}.</p></div>`;
+}
 let IMRT = {d:{}};   // active IMRF members by tier, from IMRF (data/imrf_tiers.json)
 function imrfHtml(g) {
   const r = IMRT.d?.[g]; if (!r || !(r[0]+r[1])) return "";
