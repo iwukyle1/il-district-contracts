@@ -2,6 +2,7 @@
  "afr_found": 92,
  "board": "2026-12-30",
  "changes": [
+  "2026-12-30 Contracts: checked 1 districts; 336 have a contract on file (2498 documents)",
   "2026-12-30 Candidates: 313 districts (Cook: 587 rows; DuPage: 162 rows; Lake: 138; Kane: 56; St Clair: 114; LaSalle: 94; Winnebago: 35; Peoria: 57)",
   "2026-12-30 District news: searched 17 districts, 152 new headlines; 240 districts have recent bargaining-related news",
   "2026-12-30 Board watch: 163 of 851 districts with recent agendas, 725 flagged items (279s)",
@@ -80,8 +81,7 @@
   "2026-12-28 Contract language library: 567 contracts, 26 topics",
   "2026-12-28 OCR: read 0 contract(s); pay tables found in 0",
   "2026-12-28 Candidates: 284 districts (Cook: 587 rows; DuPage: 162 rows; Lake: 138; Kane: 56; St Clair: 114; LaSalle: 94)",
-  "2026-12-28 District news: searched 16 districts, 158 new headlines; 240 districts have recent bargaining-related news",
-  "2026-12-28 Board watch: 163 of 851 districts with recent agendas, 725 flagged items (295s)"
+  "2026-12-28 District news: searched 16 districts, 158 new headlines; 240 districts have recent bargaining-related news"
  ],
  "clauses": "2026-12-30",
  "contracts_checked": "2026-12-30",
@@ -162,6 +162,6 @@
   "sheet": "PositionCode-EmployerWorkingLoc",
   "wide": {}
  },
- "updated": "2026-12-30T10:15:27Z",
+ "updated": "2026-12-30T13:35:08Z",
  "websites": 794
 }
