@@ -3,6 +3,7 @@
  "board": "2026-12-29",
  "changes": [
   "2026-12-30 Contracts: checked 1 districts; 336 have a contract on file (2498 documents)",
+  "2026-12-30 Contracts: checked 1 districts; 336 have a contract on file (2498 documents)",
   "2026-12-29 Contracts: 25 new, 0 updated, 0 no longer posted",
   "2026-12-29 Contracts: checked 1 districts; 336 have a contract on file (2498 documents)",
   "2026-12-29 Candidates: 313 districts (Cook: 587 rows; DuPage: 162 rows; Lake: 138; Kane: 56; St Clair: 114; LaSalle: 94; Winnebago: 35; Peoria: 57)",
@@ -80,8 +81,7 @@
   "2026-12-28 Athletic conferences: 58 conferences, 440 districts (120 member schools not tied to a public district)",
   "2026-12-28 District news: searched 16 districts, 154 new headlines; 240 districts have recent bargaining-related news",
   "2026-12-28 Board watch: 163 of 851 districts with recent agendas, 725 flagged items (265s)",
-  "2026-12-28 Support staff pay: hourly rates for 95 districts",
-  "2026-12-28 Know your contract: summaries for 306 districts"
+  "2026-12-28 Support staff pay: hourly rates for 95 districts"
  ],
  "clauses": "2026-12-29",
  "contracts_checked": "2026-12-30",
@@ -162,6 +162,6 @@
   "sheet": "PositionCode-EmployerWorkingLoc",
   "wide": {}
  },
- "updated": "2026-12-30T01:16:25Z",
+ "updated": "2026-12-30T01:18:48Z",
  "websites": 794
 }
