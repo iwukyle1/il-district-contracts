@@ -2,6 +2,14 @@
  "afr_found": 92,
  "board": "2026-12-31",
  "changes": [
+  "2026-12-31 Support staff pay: hourly rates for 97 districts",
+  "2026-12-31 Know your contract: summaries for 315 districts",
+  "2026-12-31 Ideas to bargain for: 318 districts, 13389 gaps found, 28 ideas",
+  "2026-12-31 Grievance articles: found in 477 of 586 contracts (284 districts)",
+  "2026-12-31 Contract language library: 586 contracts, 26 topics",
+  "2026-12-31 OCR: read 5 contract(s); pay tables found in 1",
+  "2026-12-31 Contracts: 9 new, 0 updated, 0 no longer posted",
+  "2026-12-31 Contracts: checked 5 districts; 342 have a contract on file (2510 documents)",
   "2026-12-31 Candidates: 313 districts (Cook: 587 rows; DuPage: 162 rows; Lake: 138; Kane: 56; St Clair: 114; LaSalle: 94; Winnebago: 35; Peoria: 57)",
   "2026-12-31 District news: searched 16 districts, 154 new headlines; 240 districts have recent bargaining-related news",
   "2026-12-31 Board watch: 163 of 851 districts with recent agendas, 725 flagged items (294s)",
@@ -73,20 +81,12 @@
   "2026-12-30 Contracts: checked 1 districts; 336 have a contract on file (2498 documents)",
   "2026-12-30 Contracts: checked 1 districts; 336 have a contract on file (2498 documents)",
   "2026-12-29 Contracts: 25 new, 0 updated, 0 no longer posted",
-  "2026-12-29 Contracts: checked 1 districts; 336 have a contract on file (2498 documents)",
-  "2026-12-29 Candidates: 313 districts (Cook: 587 rows; DuPage: 162 rows; Lake: 138; Kane: 56; St Clair: 114; LaSalle: 94; Winnebago: 35; Peoria: 57)",
-  "2026-12-29 Candidates: 313 districts (Cook: 587 rows; DuPage: 162 rows; Lake: 138; Kane: 56; St Clair: 114; LaSalle: 94; Winnebago: 34; Peoria: 57)",
-  "2026-12-29 Candidates: 313 districts (Cook: 587 rows; DuPage: 162 rows; Lake: 138; Kane: 56; St Clair: 114; LaSalle: 94; Winnebago: 34; Peoria: 57)",
-  "2026-12-29 Candidates: 313 districts (Cook: 587 rows; DuPage: 162 rows; Lake: 138; Kane: 56; St Clair: 114; LaSalle: 94; Winnebago: 34; Peoria: 57)",
-  "2026-12-29 Candidates: 313 districts (Cook: 587 rows; DuPage: 162 rows; Lake: 138; Kane: 56; St Clair: 114; LaSalle: 94; Winnebago: 34; Peoria: 57)",
-  "2026-12-29 Candidates: 313 districts (Cook: 587 rows; DuPage: 162 rows; Lake: 138; Kane: 56; St Clair: 114; LaSalle: 94; Winnebago: 34; Peoria: 57)",
-  "2026-12-29 Candidates: 313 districts (Cook: 587 rows; DuPage: 162 rows; Lake: 138; Kane: 56; St Clair: 114; LaSalle: 94; Winnebago: 34; Peoria: 57)",
-  "2026-12-29 Candidates: 313 districts (Cook: 587 rows; DuPage: 162 rows; Lake: 138; Kane: 56; St Clair: 114; LaSalle: 94; Winnebago: 34; Peoria: 57)"
+  "2026-12-29 Contracts: checked 1 districts; 336 have a contract on file (2498 documents)"
  ],
  "clauses": "2026-12-31",
  "contracts_checked": "2026-12-31",
- "contracts_found": 2503,
- "districts_with_contracts": 338,
+ "contracts_found": 2510,
+ "districts_with_contracts": 342,
  "dnews": "2026-12-31",
  "ebf_fy": 2027,
  "errors": [],
@@ -162,6 +162,6 @@
   "sheet": "PositionCode-EmployerWorkingLoc",
   "wide": {}
  },
- "updated": "2026-12-31T17:29:55Z",
+ "updated": "2026-12-31T20:58:25Z",
  "websites": 794
 }
