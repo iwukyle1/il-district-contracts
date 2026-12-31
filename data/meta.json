@@ -2,6 +2,12 @@
  "afr_found": 92,
  "board": "2026-12-30",
  "changes": [
+  "2026-12-31 Support staff pay: hourly rates for 96 districts",
+  "2026-12-31 Know your contract: summaries for 310 districts",
+  "2026-12-31 Ideas to bargain for: 313 districts, 13189 gaps found, 28 ideas",
+  "2026-12-31 Grievance articles: found in 472 of 579 contracts (280 districts)",
+  "2026-12-31 Contract language library: 579 contracts, 26 topics",
+  "2026-12-31 OCR: read 0 contract(s); pay tables found in 0",
   "2026-12-31 Contracts: 2 new, 0 updated, 0 no longer posted",
   "2026-12-31 Contracts: checked 1 districts; 338 have a contract on file (2503 documents)",
   "2026-12-31 Health insurance terms: found in 259 districts' contracts",
@@ -75,13 +81,7 @@
   "2026-12-29 Contracts: checked 4 districts; 336 have a contract on file (2498 documents)",
   "2026-12-29 Support staff pay: hourly rates for 95 districts",
   "2026-12-29 Know your contract: summaries for 308 districts",
-  "2026-12-29 Ideas to bargain for: 312 districts, 13053 gaps found, 28 ideas",
-  "2026-12-29 Grievance articles: found in 468 of 573 contracts (278 districts)",
-  "2026-12-29 Contract language library: 573 contracts, 26 topics",
-  "2026-12-29 OCR: read 1 contract(s); pay tables found in 1",
-  "2026-12-29 Contracts: 18 new, 0 updated, 0 no longer posted",
-  "2026-12-29 Contracts: checked 6 districts; 334 have a contract on file (2491 documents)",
-  "2026-12-29 Candidates: 284 districts (Cook: 587 rows; DuPage: 162 rows; Lake: 138; Kane: 56; St Clair: 114; LaSalle: 94)"
+  "2026-12-29 Ideas to bargain for: 312 districts, 13053 gaps found, 28 ideas"
  ],
  "clauses": "2026-12-31",
  "contracts_checked": "2026-12-31",
@@ -162,6 +162,6 @@
   "sheet": "PositionCode-EmployerWorkingLoc",
   "wide": {}
  },
- "updated": "2026-12-31T06:50:17Z",
+ "updated": "2026-12-31T06:57:18Z",
  "websites": 794
 }
