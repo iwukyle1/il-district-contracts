@@ -2148,8 +2148,10 @@ function typStep() {   // typical step cost (% of payroll): median of districts 
   const ps = [...new Set(STAFF.map(r=>r.district))].map(staffPay).filter(x=>x && x.pay && x.step>0).map(x=>x.step/x.pay*100).filter(v=>v>=0.5&&v<=6).sort((a,b)=>a-b);
   return typStep.v = ps.length >= 10 ? {pct: ps[Math.floor(ps.length/2)], n: ps.length} : null;
 }
-function hasSched(g) {   // a teacher salary schedule is on file (and the district hasn't told us it has none)
-  return !NOSCHED[g] && (!!SAL.d?.[g] || SMAN.some(r => r.district===g) || STAFF.some(r => r.district===g && r.unit==="Teachers"));
+function hasSched(g) {   // a teacher salary schedule is on file: read from a schedule, step counts, or a teachers' contract (which carries one), unless the district told us it has none
+  if (NOSCHED[g]) return false;
+  return !!SAL.d?.[g] || SMAN.some(r => r.district===g) || STAFF.some(r => r.district===g && r.unit==="Teachers")
+    || (CON.d?.[g]?.docs||[]).some(d => d.k==="cba" && !d.gone && d.unit==="Teachers");
 }
 function stepPart(g) {  // {pct, exact, n}: this district's step movement as % of payroll, or the typical one as an estimate; null with no salary schedule
   if (!hasSched(g)) return null;
@@ -2179,7 +2181,7 @@ function costOut(g, r, sp) {
   const spct = sp ?? s0?.pct, own = sp != null && s0 && Math.abs(sp - s0.pct) > 0.001;
   out.push(`<p style="margin:0 0 8px">Each <b>1%</b> raise for the district’s ${fmt(c.tf,0)} ${c.sp?"teachers and other licensed staff on the salary schedule":"teachers"} costs about <b>${$M(one)}</b> a year. A <b>${fmt(r,1)}%</b> raise costs about <b>${$M(cost)}</b>.</p>`);
   const li = [];
-  if (spct == null) out.push(`<p class="note" style="margin:0 0 10px">${NOSCHED[g] ? `This district doesn’t use a teacher salary schedule${NOSCHED[g].source?` (<a href="${esc(NOSCHED[g].source)}" target="_blank" rel="noopener">district records ↗</a>)`:""}` : "We don’t have a teacher salary schedule on file for this district"}, so there are no steps to figure. The costs here are flat raises only.</p>`);
+  if (spct == null) out.push(`<p class="note" style="margin:0 0 10px">${NOSCHED[g] ? `This district doesn’t use a teacher salary schedule${NOSCHED[g].source?` (<a href="${esc(NOSCHED[g].source)}" target="_blank" rel="noopener">district records ↗</a>)`:""}` : "We don’t have this district’s teacher contract or salary schedule on file"}, so there are no steps to figure. The costs here are flat raises only.</p>`);
   {
     const rs = [...new Set([1,2,3,4,5,r].filter(x=>x>0))].sort((a,b)=>a-b), st = spct != null;
     const row = x => { const f = one*x, sp2 = st ? stepPlus(g, x, spct) : null, b = x===r ? ' style="font-weight:700"' : "", basis = st ? sp2 : f;
@@ -2202,7 +2204,7 @@ function costAssume(g, spct, own) {   // every assumption behind the numbers abo
             : `Payroll is estimated: the average teacher salary times the number of full-time teachers on the ${RC.y||""} state Report Card (${$M(c.pay)}). Actual pay by step and lane isn’t on file for this district.`);
   a.push(`The district’s cost on top of salary is about ${fmt(ONCOST*100,1)}%: Medicare (1.45%), its TRS contribution (0.58%) and TRS retiree health (0.67%). Health insurance, IMRF and other benefits don’t change with the raise and aren’t counted.`);
   a.push(spct != null ? `The raise goes on every cell of the salary schedule by the same percent. Stipends, extra-duty pay and coaching aren’t included.` : `The raise is the same percent for every teacher. Stipends, extra-duty pay and coaching aren’t included.`);
-  if (spct == null) a.push(NOSCHED[g] ? `This district doesn’t use a salary schedule, so only flat raises are shown.${NOSCHED[g].note?" "+esc(NOSCHED[g].note):""}` : `No teacher salary schedule is on file for this district, so step costs aren’t figured and only flat raises are shown.`);
+  if (spct == null) a.push(NOSCHED[g] ? `This district doesn’t use a salary schedule, so only flat raises are shown.${NOSCHED[g].note?" "+esc(NOSCHED[g].note):""}` : `This district’s teacher contract and salary schedule aren’t on file, so step costs aren’t figured and only flat raises are shown.`);
   if (spct != null) a.push(own ? `Step movement uses the step cost you entered: ${fmt(spct,2)}% of payroll.`
     : s0.exact ? `Step movement is everyone moving one step on this year’s schedule (${fmt(spct,1)}% of payroll); the ${fmt(sp.top,0)} people at the top of their lane get no step. Lane changes for new degrees or hours aren’t counted.`
     : `Step movement is an estimate: ${fmt(spct,1)}% of payroll, the typical (median) step cost in the ${s0.n} districts whose step placements are on file. This district’s own steps may cost more or less; type its number in the step cost box if you know it.`);
