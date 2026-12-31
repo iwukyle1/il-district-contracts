@@ -2,6 +2,12 @@
  "afr_found": 92,
  "board": "2026-12-30",
  "changes": [
+  "2026-12-31 Support staff pay: hourly rates for 96 districts",
+  "2026-12-31 Know your contract: summaries for 310 districts",
+  "2026-12-31 Ideas to bargain for: 313 districts, 13189 gaps found, 28 ideas",
+  "2026-12-31 Grievance articles: found in 472 of 579 contracts (280 districts)",
+  "2026-12-31 Contract language library: 579 contracts, 26 topics",
+  "2026-12-31 OCR: read 0 contract(s); pay tables found in 0",
   "2026-12-30 Salary schedules: read 4 new district(s); 167 in all",
   "2026-12-30 Contracts: 3 new, 0 updated, 0 no longer posted",
   "2026-12-30 Contracts: checked 1 districts; 337 have a contract on file (2501 documents)",
@@ -75,15 +81,9 @@
   "2026-12-29 Board watch: 163 of 851 districts with recent agendas, 725 flagged items (275s)",
   "2026-12-29 sped.json: no change in the official rules",
   "2026-12-29 Support staff pay: hourly rates for 95 districts",
-  "2026-12-29 Know your contract: summaries for 308 districts",
-  "2026-12-29 Ideas to bargain for: 311 districts, 13030 gaps found, 28 ideas",
-  "2026-12-29 Grievance articles: found in 468 of 572 contracts (278 districts)",
-  "2026-12-29 Contract language library: 572 contracts, 26 topics",
-  "2026-12-29 Annual Financial Reports: 92 districts post one; figures read from 54",
-  "2026-12-29 Full OCR: read 3 contract(s), text added or fixed for 2; 0 still to do",
-  "2026-12-29 Contracts: 2 new, 0 updated, 0 no longer posted"
+  "2026-12-29 Know your contract: summaries for 308 districts"
  ],
- "clauses": "2026-12-30",
+ "clauses": "2026-12-31",
  "contracts_checked": "2026-12-30",
  "contracts_found": 2501,
  "districts_with_contracts": 337,
@@ -92,7 +92,7 @@
  "errors": [],
  "finance_year": 2026,
  "foiadue": "2026-12-19",
- "grievance": "2026-12-30",
+ "grievance": "2026-12-31",
  "history_years": [
   "2021",
   "2022",
@@ -101,7 +101,7 @@
   "2025",
   "2026"
  ],
- "ideas": "2026-12-30",
+ "ideas": "2026-12-31",
  "news_checked": 0,
  "rc_columns": {
   "adminp": "% General Admin (sheet: Finance)",
@@ -162,6 +162,6 @@
   "sheet": "PositionCode-EmployerWorkingLoc",
   "wide": {}
  },
- "updated": "2026-12-30T19:43:56Z",
+ "updated": "2026-12-31T03:04:59Z",
  "websites": 794
 }
