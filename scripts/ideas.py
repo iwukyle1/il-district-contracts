@@ -42,7 +42,7 @@ IDEAS = [
     ("paidpar", "Paid parental leave",
      "Federal leave is unpaid. Paid weeks for birth, adoption and foster placement keep new parents from "
      "draining sick days or taking unpaid time.",
-     "a", r"paid (parental|maternity|paternity|family) leave|(parental|maternity|paternity|adoption|child ?rearing|"
+     "a", r"(?<!un)paid (parental|maternity|paternity|family) leave|(parental|maternity|paternity|adoption|child ?rearing|"
           r"family) leave[^.]{0,220}(with (full )?pay|full (pay|salary)|without loss of (pay|salary)|paid for)",
      r"weeks?|days?|full (pay|salary)|adopt|foster"),
     ("loss", "Pregnancy loss and fertility leave",
@@ -172,11 +172,12 @@ def _toc(ctx):
     return bool(re.search(r"\.{4,}|(\s\d+\s+){4,}|_{6,}", ctx)) or len(re.findall(r"\b\d+\.\d+\s+[A-Z]", ctx)) >= 3 \
         or len(re.findall(r"\b(SECTION|ARTICLE|Section|Article)\s+[\dIVX]+[-.\d]*\.?\s", ctx)) >= 3
 
-ZONED = {"subs"}                      # ideas judged only inside the contract's recognition (who is covered) article
+ZONED = {"subs"}
+BAD = {"library": re.compile(r"recogni|exclusive (and sole )?(bargaining|negotiating)|bargaining (unit|agent|representative)|negotiating agent|unit shall (include|consist)", re.I)}   # a librarian named in the recognition clause is not library staffing                      # ideas judged only inside the contract's recognition (who is covered) article
 def _zones(t):
     return [(max(0, m.start() - 600), m.start() + 2500) for m in re.finditer(r"recognition\b", t, re.I)]
 
-def _find(t, rx, pref, neg=None, zones=None):
+def _find(t, rx, pref, neg=None, zones=None, bad=None):
     """Best real (not table-of-contents) mention: (score, page, passage) or None."""
     best = None
     for n, m in enumerate(rx.finditer(t)):
@@ -187,6 +188,7 @@ def _find(t, rx, pref, neg=None, zones=None):
         ctx = t[a:b]
         if _toc(ctx): continue
         if zones is not None and not any(z0 <= i < z1 for z0, z1 in zones): continue
+        if bad is not None and bad.search(t[max(0, i - 400):i + 100]): continue
         if neg is not None:                         # "excluded from the unit: ... substitutes" doesn't count; "includes ... substitutes" does
             s0 = max(0, i - 80)
             sw = re.search(r"substitut", t[i:m.end()], re.I); sp = i + (sw.start() if sw else 0)
@@ -224,7 +226,7 @@ def update_ideas(meta, dry=False):
             miss, found = [], []
             for iid, rx, pref, neg in rxs:
                 if who[iid] == "t" and not teach: continue
-                hit = _find(t, rx, pref, neg, _zones(t) if iid in ZONED else None)
+                hit = _find(t, rx, pref, neg, _zones(t) if iid in ZONED else None, BAD.get(iid))
                 if hit:
                     found.append([iid, hit[1]])
                     end = y[1] or 0
@@ -232,7 +234,7 @@ def update_ideas(meta, dry=False):
                     if iid == "bank":   # model language for a members-only bank: union members give and draw, the union runs it
                         score += 8 if re.search(r"union\s*members?|members?\s*of\s*the\s*(?:union|association|federation)|association\s*members?|council\s*members?|dues[- ]paying", hit[2], re.I) else -4
                     if hit[0] >= MIN or iid in ZONED: cand[iid].append((score, end, g, u, y[0], y[1], hit[1], hit[2][:700], d["u"], d.get("aff") or ""))
-                elif not any(_find(o, rx, pref, neg, _zones(o) if iid in ZONED else None) for o in others):   # covered in an MOU or older agreement still counts
+                elif not any(_find(o, rx, pref, neg, _zones(o) if iid in ZONED else None, BAD.get(iid)) for o in others):   # covered in an MOU or older agreement still counts
                     miss.append(iid)
             rows.append([u, y[0], y[1], d["u"], miss, found])
         if rows: out[g] = rows
