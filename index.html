@@ -2189,7 +2189,22 @@ function costOut(g, r, sp) {
   if (c.fb) li.push(`Operating reserves (fund balance): <b>${$M(c.fb)}</b> — ${fmt(c.fb/cost,1)} times the yearly cost of this raise.`);
   if (c.ebf && c.ebf/one >= 0.1) li.push(`New state Evidence-Based Funding this year: <b>${$M(c.ebf)}</b> — enough for a raise of about ${fmt(c.ebf/one,1)}%.`);
   if (c.levy) li.push(`The tax cap lets the operating levy grow about <b>${$M(c.levy)}</b> for levy year ${c.pt.levy} (${fmt(c.pt.cap,1)}%, plus new property) — enough for a raise of about ${fmt(c.levy/one,1)}%.`);
-  return out.join("") + (li.length ? `<ul class="plain">${li.map(x=>`<li>${x}</li>`).join("")}</ul>` : "");
+  return out.join("") + (li.length ? `<ul class="plain">${li.map(x=>`<li>${x}</li>`).join("")}</ul>` : "") + costAssume(g, spct, own);
+}
+function costAssume(g, spct, own) {   // every assumption behind the numbers above, spelled out for the bargaining team
+  const c = costParts(g), sp = staffPay(g), s0 = stepPart(g), a = [];
+  a.push(sp ? `Payroll is exact: each person’s step and lane on the ${syLab(sp.y)} schedule (${fmt(sp.n,0)} people, ${$M(sp.pay)}), from district records.`
+            : `Payroll is estimated: the average teacher salary times the number of full-time teachers on the ${RC.y||""} state Report Card (${$M(c.pay)}). Actual pay by step and lane isn’t on file for this district.`);
+  a.push(`The district’s cost on top of salary is about ${fmt(ONCOST*100,1)}%: Medicare (1.45%), its TRS contribution (0.58%) and TRS retiree health (0.67%). Health insurance, IMRF and other benefits don’t change with the raise and aren’t counted.`);
+  a.push(`The raise goes on every cell of the salary schedule by the same percent. Stipends, extra-duty pay and coaching aren’t included.`);
+  if (spct != null) a.push(own ? `Step movement uses the step cost you entered: ${fmt(spct,2)}% of payroll.`
+    : s0.exact ? `Step movement is everyone moving one step on this year’s schedule (${fmt(spct,1)}% of payroll); the ${fmt(sp.top,0)} people at the top of their lane get no step. Lane changes for new degrees or hours aren’t counted.`
+    : `Step movement is an estimate: ${fmt(spct,1)}% of payroll, the typical (median) step cost in the ${s0.n} districts whose step placements are on file. This district’s own steps may cost more or less; type its number in the step cost box if you know it.`);
+  if (spct != null) a.push(`“Step plus raise” is figured as moving a step on the new, raised schedule, so the two build on each other (a little more than adding the two percents).`);
+  a.push(`Staffing stays the same: no retirements, resignations, new hires or added positions. Retiring staff at the top replaced by new teachers at the bottom would make the real cost lower.`);
+  a.push(`Costs are for one year. Because a raise stays in the schedule, it costs at least this much every year after.`);
+  if (c.sur != null) a.push(`The surplus is the average yearly operating result${c.surN>1?` over ${c.surN} years`:""} from ${c.surSrc}. Past surpluses don’t guarantee future ones, and districts often budget for deficits they don’t end up running.`);
+  return `<details class="why" open style="margin-top:8px"><summary><b>What these numbers assume</b></summary><ul class="plain">${a.map(x=>`<li>${x}</li>`).join("")}</ul></details>`;
 }
 function costRun(g, from) {
   const inp = $("#cr-"+g), sl = $("#crs-"+g), st = $("#cst-"+g);
@@ -2204,7 +2219,7 @@ function costHtml(g) {
       <label>Slide to try raises<input id="crs-${g}" type="range" min="0" max="10" step="0.25" value="3" oninput="costRun('${g}','slider')" aria-label="Raise percent"></label>
       ${stepPart(g)?`<label>Step cost, % of payroll<input id="cst-${g}" inputmode="decimal" value="${fmt(stepPart(g).pct,2)}" oninput="costRun('${g}')"></label>`:""}</div>
     <div id="co-${g}">${costOut(g, 3)}</div>${insCostHtml(g)}
-    <p class="note">${staffPay(g) ? `Payroll = each staff member’s step and lane on the ${syLab(staffPay(g).y)} salary schedule, from <a href="${esc(staffPay(g).src)}" target="_blank" rel="noopener">district records ↗</a> (${esc(staffPay(g).note)})` : `Teacher payroll = average teacher salary × full-time teachers (${RC.y||""} Report Card)`}, plus about ${fmt(ONCOST*100,1)}% for Medicare and the district’s TRS contributions.${staffPay(g) ? "" : " Step movement and changes in staff aren’t included."} A raise is built into the base, so it costs this much every year after; surpluses, reserves and new state money are what the district has to pay for it.</p></div>`;
+    <p class="note">${staffPay(g) ? `Payroll = each staff member’s step and lane on the ${syLab(staffPay(g).y)} salary schedule, from <a href="${esc(staffPay(g).src)}" target="_blank" rel="noopener">district records ↗</a> (${esc(staffPay(g).note)})` : `Teacher payroll = average teacher salary × full-time teachers (${RC.y||""} Report Card)`}, plus about ${fmt(ONCOST*100,1)}% for Medicare and the district’s TRS contributions. A raise is built into the base, so it costs this much every year after; surpluses, reserves and new state money are what the district has to pay for it.</p></div>`;
 }
 
 // ---------------------------------------------------------------- levy check
