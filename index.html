@@ -2148,7 +2148,11 @@ function typStep() {   // typical step cost (% of payroll): median of districts 
   const ps = [...new Set(STAFF.map(r=>r.district))].map(staffPay).filter(x=>x && x.pay && x.step>0).map(x=>x.step/x.pay*100).filter(v=>v>=0.5&&v<=6).sort((a,b)=>a-b);
   return typStep.v = ps.length >= 10 ? {pct: ps[Math.floor(ps.length/2)], n: ps.length} : null;
 }
-function stepPart(g) {  // {pct, exact, n}: this district's step movement as % of payroll, or the typical one as an estimate
+function hasSched(g) {   // a teacher salary schedule is on file (and the district hasn't told us it has none)
+  return !NOSCHED[g] && (!!SAL.d?.[g] || SMAN.some(r => r.district===g) || STAFF.some(r => r.district===g && r.unit==="Teachers"));
+}
+function stepPart(g) {  // {pct, exact, n}: this district's step movement as % of payroll, or the typical one as an estimate; null with no salary schedule
+  if (!hasSched(g)) return null;
   const sp = staffPay(g);
   if (sp && sp.pay && sp.step > 0) return {pct: sp.step/sp.pay*100, exact: true};
   const t = typStep(); return t ? {pct: t.pct, exact: false, n: t.n} : null;
@@ -2175,12 +2179,13 @@ function costOut(g, r, sp) {
   const spct = sp ?? s0?.pct, own = sp != null && s0 && Math.abs(sp - s0.pct) > 0.001;
   out.push(`<p style="margin:0 0 8px">Each <b>1%</b> raise for the district’s ${fmt(c.tf,0)} ${c.sp?"teachers and other licensed staff on the salary schedule":"teachers"} costs about <b>${$M(one)}</b> a year. A <b>${fmt(r,1)}%</b> raise costs about <b>${$M(cost)}</b>.</p>`);
   const li = [];
-  if (spct != null) {
-    const rs = [...new Set([1,2,3,4,5,r].filter(x=>x>0))].sort((a,b)=>a-b);
-    const row = x => { const f = one*x, sp2 = stepPlus(g, x, spct), b = x===r ? ' style="font-weight:700"' : "";
-      return `<tr${b}><td>${fmt(x,x%1?1:0)}%</td><td>${$M(f)}</td><td>${$M(sp2)}</td>${c.sur>0?`<td>${fmt(sp2/c.sur*100,0)}%</td>`:""}</tr>`; };
-    out.push(`<div class="tblwrap"><table class="trend"><thead><tr><th>Raise</th><th>Flat raise</th><th>Step plus raise</th>${c.sur>0?"<th>Step plus raise, share of yearly surplus</th>":""}</tr></thead><tbody>${rs.map(row).join("")}</tbody></table></div>
-      <p class="note" style="margin:4px 0 10px">Yearly cost, with Medicare and TRS. “Step plus raise” = everyone moves one step (${fmt(spct,1)}% of payroll${own?", the step cost you entered":s0.exact?", from this district’s step placements":`, the typical step cost in the ${s0.n} districts whose placements are on file; enter your district’s if you know it`}) and the schedule goes up by the raise.</p>`);
+  if (spct == null) out.push(`<p class="note" style="margin:0 0 10px">${NOSCHED[g] ? `This district doesn’t use a teacher salary schedule${NOSCHED[g].source?` (<a href="${esc(NOSCHED[g].source)}" target="_blank" rel="noopener">district records ↗</a>)`:""}` : "We don’t have a teacher salary schedule on file for this district"}, so there are no steps to figure. The costs here are flat raises only.</p>`);
+  {
+    const rs = [...new Set([1,2,3,4,5,r].filter(x=>x>0))].sort((a,b)=>a-b), st = spct != null;
+    const row = x => { const f = one*x, sp2 = st ? stepPlus(g, x, spct) : null, b = x===r ? ' style="font-weight:700"' : "", basis = st ? sp2 : f;
+      return `<tr${b}><td>${fmt(x,x%1?1:0)}%</td><td>${$M(f)}</td>${st?`<td>${$M(sp2)}</td>`:""}${c.sur>0?`<td>${fmt(basis/c.sur*100,0)}%</td>`:""}</tr>`; };
+    out.push(`<div class="tblwrap"><table class="trend"><thead><tr><th>Raise</th><th>Flat raise</th>${st?"<th>Step plus raise</th>":""}${c.sur>0?`<th>${st?"Step plus raise":"Flat raise"}, share of yearly surplus</th>`:""}</tr></thead><tbody>${rs.map(row).join("")}</tbody></table></div>
+      <p class="note" style="margin:4px 0 10px">Yearly cost, with Medicare and TRS.${st?` “Step plus raise” = everyone moves one step (${fmt(spct,1)}% of payroll${own?", the step cost you entered":s0.exact?", from this district’s step placements":`, the typical step cost in the ${s0.n} districts whose placements are on file; enter your district’s if you know it`}) and the schedule goes up by the raise.`:""}</p>`);
   }
   if (c.sp) li.push(`Step movement alone (everyone moving one step on this year’s schedule) costs about <b>${$M(c.sp.step*(1+ONCOST))}</b> — ${fmt(c.sp.step/c.sp.pay*100,1)}% of payroll. ${fmt(c.sp.top,0)} of ${fmt(c.sp.n,0)} staff (${fmt(c.sp.top/c.sp.n*100,0)}%) are at the top of their lane and get no step, so for them the raise on the schedule is the whole raise.`);
   if (c.all) li.push(`Every employee paid from the Education Fund (${$M(c.all)} in salaries): ${fmt(r,1)}% ≈ <b>${$M(c.all*(1+ONCOST)*r/100)}</b>.`);
@@ -2196,7 +2201,8 @@ function costAssume(g, spct, own) {   // every assumption behind the numbers abo
   a.push(sp ? `Payroll is exact: each person’s step and lane on the ${syLab(sp.y)} schedule (${fmt(sp.n,0)} people, ${$M(sp.pay)}), from district records.`
             : `Payroll is estimated: the average teacher salary times the number of full-time teachers on the ${RC.y||""} state Report Card (${$M(c.pay)}). Actual pay by step and lane isn’t on file for this district.`);
   a.push(`The district’s cost on top of salary is about ${fmt(ONCOST*100,1)}%: Medicare (1.45%), its TRS contribution (0.58%) and TRS retiree health (0.67%). Health insurance, IMRF and other benefits don’t change with the raise and aren’t counted.`);
-  a.push(`The raise goes on every cell of the salary schedule by the same percent. Stipends, extra-duty pay and coaching aren’t included.`);
+  a.push(spct != null ? `The raise goes on every cell of the salary schedule by the same percent. Stipends, extra-duty pay and coaching aren’t included.` : `The raise is the same percent for every teacher. Stipends, extra-duty pay and coaching aren’t included.`);
+  if (spct == null) a.push(NOSCHED[g] ? `This district doesn’t use a salary schedule, so only flat raises are shown.${NOSCHED[g].note?" "+esc(NOSCHED[g].note):""}` : `No teacher salary schedule is on file for this district, so step costs aren’t figured and only flat raises are shown.`);
   if (spct != null) a.push(own ? `Step movement uses the step cost you entered: ${fmt(spct,2)}% of payroll.`
     : s0.exact ? `Step movement is everyone moving one step on this year’s schedule (${fmt(spct,1)}% of payroll); the ${fmt(sp.top,0)} people at the top of their lane get no step. Lane changes for new degrees or hours aren’t counted.`
     : `Step movement is an estimate: ${fmt(spct,1)}% of payroll, the typical (median) step cost in the ${s0.n} districts whose step placements are on file. This district’s own steps may cost more or less; type its number in the step cost box if you know it.`);
@@ -2401,10 +2407,11 @@ async function loadRates() {
   const rows = async f => { try { const t = await fetch(f, {cache:"no-cache"}).then(r => r.ok ? r.text() : ""); const rs = parseCSV(t), h = (rs.shift()||[]).map(k=>k.trim());
     return rs.map(r => Object.fromEntries(h.map((k,i) => [k, (r[i]||"").trim()]))); } catch (e) { return []; } };
   CMAN = await rows("data/contracts_manual.csv"); SMAN = await rows("data/salary_manual.csv");
+  NOSCHED = {}; (await rows("data/no_schedule.csv")).forEach(r => { if (r.district) NOSCHED[r.district] = r; });   // districts whose records show no salary schedule
   CNOTE = {}; CMAN.forEach(r => { if (r.note && r.url) CNOTE[r.url] = r.note; });
   try { IDEA = await fetch("data/ideas.json", {cache:"no-cache"}).then(r => r.ok ? r.json() : IDEA); } catch (e) {}
 }
-let CMAN = [], SMAN = [], CNOTE = {}, IDEA = {ideas:[], d:{}};   // contracts and salary figures entered by hand, with their notes
+let CMAN = [], SMAN = [], NOSCHED = {}, CNOTE = {}, IDEA = {ideas:[], d:{}};   // contracts and salary figures entered by hand, with their notes
 // The superintendent's contract: key terms and the document, from a FOIA response or the district's website
 function supHtml(g) {
   const s = SUPT[g], docs = (CON.d?.[g]?.docs||[]).filter(d => d.k==="admin" && !d.gone);
