@@ -2143,6 +2143,20 @@ function staffPay(g) {    // exact payroll from step-and-lane placements, newest
   const step = cur.reduce((s,r)=>s+r.count*(r.next-r.salary),0), top = cur.filter(r=>r.next===r.salary).reduce((s,r)=>s+r.count,0);
   return {y, n, pay, step, top, src: cur[0].source, note: cur[0].note};
 }
+function typStep() {   // typical step cost (% of payroll): median of districts whose step-and-lane placements are on file
+  if (typStep.v !== undefined) return typStep.v;
+  const ps = [...new Set(STAFF.map(r=>r.district))].map(staffPay).filter(x=>x && x.pay && x.step>0).map(x=>x.step/x.pay*100).filter(v=>v>=0.5&&v<=6).sort((a,b)=>a-b);
+  return typStep.v = ps.length >= 10 ? {pct: ps[Math.floor(ps.length/2)], n: ps.length} : null;
+}
+function stepPart(g) {  // {pct, exact, n}: this district's step movement as % of payroll, or the typical one as an estimate
+  const sp = staffPay(g);
+  if (sp && sp.pay && sp.step > 0) return {pct: sp.step/sp.pay*100, exact: true};
+  const t = typStep(); return t ? {pct: t.pct, exact: false, n: t.n} : null;
+}
+function stepPlus(g, r, pct) {  // yearly cost of everyone moving a step plus an r% raise on the schedule, with Medicare and TRS; pct overrides the step cost
+  const c = costParts(g), s = stepPart(g), p = pct ?? s?.pct; if (!c.pay || p == null) return null;
+  return c.pay * (1+ONCOST) * ((1+p/100)*(1+r/100) - 1);
+}
 function costParts(g) {
   const st = rc(g,"salt"), tf0 = rc(g,"tfte"), a = AFR.d?.[g], sp = staffPay(g);
   const pay = sp ? sp.pay : st && tf0 ? st * tf0 : null, tf = sp ? sp.n : tf0;
@@ -2155,11 +2169,19 @@ function costParts(g) {
   const levy = a?.ptell && pt && lv ? lv.ext * pt.cap/100 : null;
   return {pay, tf, st, sp, all: a?.sal || null, sur, surN, surSrc, fb: a?.fb ?? null, ebf: EBF.d?.[g]?.[6] || null, levy, pt};
 }
-function costOut(g, r) {
+function costOut(g, r, sp) {
   const c = costParts(g); if (!c.pay) return "";
-  const one = c.pay * (1+ONCOST) / 100, cost = one * r, out = [];
+  const one = c.pay * (1+ONCOST) / 100, cost = one * r, out = [], s0 = stepPart(g);
+  const spct = sp ?? s0?.pct, own = sp != null && s0 && Math.abs(sp - s0.pct) > 0.001;
   out.push(`<p style="margin:0 0 8px">Each <b>1%</b> raise for the district’s ${fmt(c.tf,0)} ${c.sp?"teachers and other licensed staff on the salary schedule":"teachers"} costs about <b>${$M(one)}</b> a year. A <b>${fmt(r,1)}%</b> raise costs about <b>${$M(cost)}</b>.</p>`);
   const li = [];
+  if (spct != null) {
+    const rs = [...new Set([1,2,3,4,5,r].filter(x=>x>0))].sort((a,b)=>a-b);
+    const row = x => { const f = one*x, sp2 = stepPlus(g, x, spct), b = x===r ? ' style="font-weight:700"' : "";
+      return `<tr${b}><td>${fmt(x,x%1?1:0)}%</td><td>${$M(f)}</td><td>${$M(sp2)}</td>${c.sur>0?`<td>${fmt(sp2/c.sur*100,0)}%</td>`:""}</tr>`; };
+    out.push(`<div class="tblwrap"><table class="trend"><thead><tr><th>Raise</th><th>Flat raise</th><th>Step plus raise</th>${c.sur>0?"<th>Step plus raise, share of yearly surplus</th>":""}</tr></thead><tbody>${rs.map(row).join("")}</tbody></table></div>
+      <p class="note" style="margin:4px 0 10px">Yearly cost, with Medicare and TRS. “Step plus raise” = everyone moves one step (${fmt(spct,1)}% of payroll${own?", the step cost you entered":s0.exact?", from this district’s step placements":`, the typical step cost in the ${s0.n} districts whose placements are on file; enter your district’s if you know it`}) and the schedule goes up by the raise.</p>`);
+  }
   if (c.sp) li.push(`Step movement alone (everyone moving one step on this year’s schedule) costs about <b>${$M(c.sp.step*(1+ONCOST))}</b> — ${fmt(c.sp.step/c.sp.pay*100,1)}% of payroll. ${fmt(c.sp.top,0)} of ${fmt(c.sp.n,0)} staff (${fmt(c.sp.top/c.sp.n*100,0)}%) are at the top of their lane and get no step, so for them the raise on the schedule is the whole raise.`);
   if (c.all) li.push(`Every employee paid from the Education Fund (${$M(c.all)} in salaries): ${fmt(r,1)}% ≈ <b>${$M(c.all*(1+ONCOST)*r/100)}</b>.`);
   if (c.sur!=null) li.push(c.sur > 0 ? `Average yearly operating surplus${c.surN>1?` over ${c.surN} years`:""}: <b>${$M(c.sur)}</b> — enough for a raise of about <b>${fmt(c.sur/one,1)}%</b>${cost?`; this raise would use ${fmt(cost/c.sur*100,0)}% of it`:""}.`
@@ -2169,11 +2191,18 @@ function costOut(g, r) {
   if (c.levy) li.push(`The tax cap lets the operating levy grow about <b>${$M(c.levy)}</b> for levy year ${c.pt.levy} (${fmt(c.pt.cap,1)}%, plus new property) — enough for a raise of about ${fmt(c.levy/one,1)}%.`);
   return out.join("") + (li.length ? `<ul class="plain">${li.map(x=>`<li>${x}</li>`).join("")}</ul>` : "");
 }
-function costRun(g) { const v = parseFloat($("#cr-"+g).value); $("#co-"+g).innerHTML = isNaN(v) ? "" : costOut(g, v); }
+function costRun(g, from) {
+  const inp = $("#cr-"+g), sl = $("#crs-"+g), st = $("#cst-"+g);
+  if (from === "slider" && sl) inp.value = sl.value; else if (sl && !isNaN(parseFloat(inp.value))) sl.value = Math.min(10, Math.max(0, parseFloat(inp.value)));
+  const v = parseFloat(inp.value), sp = st ? parseFloat(st.value) : NaN;
+  $("#co-"+g).innerHTML = isNaN(v) ? "" : costOut(g, v, isNaN(sp) ? undefined : sp);
+}
 function costHtml(g) {
   if (!costParts(g).pay) return "";
   return `<div class="sec"><h3>What a raise costs <small>estimate</small></h3>${propHtml(g)}
-    <div class="calc"><label>Raise, %<input id="cr-${g}" inputmode="decimal" value="3" oninput="costRun('${g}')"></label></div>
+    <div class="calc"><label>Raise, %<input id="cr-${g}" inputmode="decimal" value="3" oninput="costRun('${g}')"></label>
+      <label>Slide to try raises<input id="crs-${g}" type="range" min="0" max="10" step="0.25" value="3" oninput="costRun('${g}','slider')" aria-label="Raise percent"></label>
+      ${stepPart(g)?`<label>Step cost, % of payroll<input id="cst-${g}" inputmode="decimal" value="${fmt(stepPart(g).pct,2)}" oninput="costRun('${g}')"></label>`:""}</div>
     <div id="co-${g}">${costOut(g, 3)}</div>${insCostHtml(g)}
     <p class="note">${staffPay(g) ? `Payroll = each staff member’s step and lane on the ${syLab(staffPay(g).y)} salary schedule, from <a href="${esc(staffPay(g).src)}" target="_blank" rel="noopener">district records ↗</a> (${esc(staffPay(g).note)})` : `Teacher payroll = average teacher salary × full-time teachers (${RC.y||""} Report Card)`}, plus about ${fmt(ONCOST*100,1)}% for Medicare and the district’s TRS contributions.${staffPay(g) ? "" : " Step movement and changes in staff aren’t included."} A raise is built into the base, so it costs this much every year after; surpluses, reserves and new state money are what the district has to pay for it.</p></div>`;
 }
@@ -2706,6 +2735,7 @@ function keyNumbers(g) {
   const eb = EBF.d?.[g];
   if (eb && eb[3] != null) t.push(stat("State funding level", Math.round(eb[3]*100)+"%", `of its state adequacy target · Tier ${eb[5]}${eb[4]>0?` · ${bigMoney(eb[4])} short`:" · fully funded"}`));
   if (c.pay) t.push(stat("Cost of a 1% teacher raise", $M(c.pay*(1+ONCOST)/100), c.sur > 0 ? `the yearly surplus would pay for a ${fmt(c.sur/(c.pay*(1+ONCOST)/100),1)}% raise` : "per year, with benefits"));
+  if (c.pay && stepPart(g)) { const sp1 = stepPart(g); t.push(stat("Cost of a step plus a 1% raise", $M(stepPlus(g,1)), sp1.exact ? `per year; steps alone are ${fmt(sp1.pct,1)}% of payroll` : `per year, estimated with a typical ${fmt(sp1.pct,1)}% step`)); }
   return t.length > 1 ? `<div class="stats keyn">${t.join("")}</div>` : "";
 }
 function glanceHtml(g) {
@@ -2741,7 +2771,7 @@ function glanceHtml(g) {
   const c = costParts(g), f = FIN.d?.[g];
   if (c.sur != null) out.push(link("pay", c.sur > 0 ? `The district ran an average operating <b>surplus of ${$M(c.sur)}</b> a year${c.surN>1?` over ${c.surN} years`:""}${f?`; the state rates its finances “${DESIG(f[5])[0]}”`:""}.` : `The district averaged an operating deficit of ${$M(-c.sur)} a year.`) + " " + defLink(g, "Why?"));
   else if (f) out.push(link("pay", `The state rates the district’s finances “<b>${DESIG(f[5])[0]}</b>” (${f[5].toFixed(2)} of 4).`));
-  if (c.pay && !keyNumbers(g)) out.push(link("cost", `Each 1% raise for teachers costs about <b>${$M(c.pay*(1+ONCOST)/100)}</b> a year${c.sur>0?` — the average yearly surplus alone would pay for about a <b>${fmt(c.sur/(c.pay*(1+ONCOST)/100),1)}%</b> raise`:""}.`));
+  if (c.pay && !keyNumbers(g)) out.push(link("cost", `Each 1% raise for teachers costs about <b>${$M(c.pay*(1+ONCOST)/100)}</b> a year${c.sur>0?` — the average yearly surplus alone would pay for about a <b>${fmt(c.sur/(c.pay*(1+ONCOST)/100),1)}%</b> raise`:""}.${stepPart(g)?` A step plus a 1% raise costs about <b>${$M(stepPlus(g,1))}</b>${stepPart(g).exact?"":" (estimated)"}.`:""}`));
   // insurance
   const fam = ins(g, "Teachers", "family"), cf = cheapest(g, "Teachers", "Family");
   if (cf) out.push(link("insurance", `Family health coverage costs a teacher at least <b>${m$(cf.employee)} a month</b> (board pays ${fmt(bshare(cf),0)}%).`));
