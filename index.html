@@ -4195,10 +4195,10 @@ function propHtml(g) {
 }
 // Insurance share calculator: what a bigger board share of premiums costs the district and saves each employee
 const ITIERS = ["Employee","Employee & Spouse","Employee & Children","Employee + 1","Family"];
-function insPlans(g) { const rs = ratesFor(g, "Teachers").filter(r => r.premium && r.employee != null);
+function insCalcPlans(g) { const rs = ratesFor(g, "Teachers").filter(r => r.premium && r.employee != null);
   return [...new Set(rs.map(r=>r.plan||""))].sort((x,y)=>PLANRANK(x)-PLANRANK(y)).map(p => ({p, rs: rs.filter(r=>(r.plan||"")===p).sort((a,b)=>(ITIERS.indexOf(a.tier)+1||9)-(ITIERS.indexOf(b.tier)+1||9))})); }
 function insCalcHtml(g) {
-  const ps = insPlans(g); if (!ps.length) return "";
+  const ps = insCalcPlans(g); if (!ps.length) return "";
   const fam = ps[0].rs.find(r=>r.tier==="Family") || ps[0].rs[ps[0].rs.length-1], cur = Math.round(bshare(fam));
   return `<h4 style="margin:14px 0 6px">Insurance share calculator</h4>
     <p class="note" style="margin:0 0 6px">Pick a plan and the share of the premium the board would pay. Type how many teachers are on each coverage level to see the cost to the district; leave them blank to see what each person saves.</p>
@@ -4207,7 +4207,7 @@ function insCalcHtml(g) {
     <div id="io-${g}">${insOut(g)}</div>`;
 }
 function insOut(g) {
-  const ps = insPlans(g), i = +($("#ip-"+g)?.value || 0), pl = ps[i] || ps[0]; if (!pl) return "";
+  const ps = insCalcPlans(g), i = +($("#ip-"+g)?.value || 0), pl = ps[i] || ps[0]; if (!pl) return "";
   const tgtEl = $("#ib-"+g), fam = pl.rs.find(r=>r.tier==="Family") || pl.rs[pl.rs.length-1];
   const tgt = tgtEl ? parseFloat(tgtEl.value) : Math.min(100, Math.round(bshare(fam))+5);
   if (isNaN(tgt) || tgt < 0 || tgt > 100) return `<p class="note">Enter a board share from 0 to 100%.</p>`;
