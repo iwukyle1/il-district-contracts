@@ -3,6 +3,7 @@
  "board": "2027-01-01",
  "changes": [
   "2027-01-01 Candidates: 313 districts (Cook: 587 rows; DuPage: 162 rows; Lake: 138; Kane: 56; St Clair: 114; LaSalle: 94; Winnebago: 35; Peoria: 57)",
+  "2027-01-01 Candidates: 313 districts (Cook: 587 rows; DuPage: 162 rows; Lake: 138; Kane: 56; St Clair: 114; LaSalle: 94; Winnebago: 35; Peoria: 57)",
   "2027-01-01 District news: searched 356 districts, 275 new headlines; 240 districts have recent bargaining-related news",
   "2027-01-01 Board watch: 163 of 851 districts with recent agendas, 726 flagged items (261s)",
   "2027-01-01 sped.json: no change in the official rules",
@@ -80,8 +81,7 @@
   "2026-12-30 Ideas to bargain for: 312 districts, 13168 gaps found, 28 ideas",
   "2026-12-30 Grievance articles: found in 471 of 578 contracts (279 districts)",
   "2026-12-30 Contract language library: 578 contracts, 26 topics",
-  "2026-12-30 OCR: read 0 contract(s); pay tables found in 0",
-  "2026-12-30 Support staff pay: hourly rates for 96 districts"
+  "2026-12-30 OCR: read 0 contract(s); pay tables found in 0"
  ],
  "clauses": "2027-01-01",
  "contracts_checked": "2027-01-01",
@@ -162,6 +162,6 @@
   "sheet": "PositionCode-EmployerWorkingLoc",
   "wide": {}
  },
- "updated": "2027-01-01T18:00:31Z",
+ "updated": "2027-01-01T20:24:55Z",
  "websites": 794
 }
