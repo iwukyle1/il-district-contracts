@@ -4899,3 +4899,12 @@ district,year,unit,lane,step,count,salary,next,source,note
 1740530,2026,Teachers,MA+15,21,1,86618,88839,district records,"2026-27 listing from the district (step = years of experience; salary = base $44,419.37 x the schedule index)"
 1740530,2026,Teachers,MA+15,22,1,86618,88839,district records,"2026-27 listing from the district (step = years of experience; salary = base $44,419.37 x the schedule index)"
 1740530,2026,Teachers,MA+15,28,1,88839,88839,district records,"2026-27 listing from the district (step = years of experience; salary = base $44,419.37 x the schedule index)"
+1724120,2026,Teachers,BS,1,1,41809,42269,district records,2026-27 counts from the district; salary from the 2026-27 schedule (not including board-paid TRS)
+1724120,2026,Teachers,BS,3,1,42729,43189,district records,2026-27 counts from the district; salary from the 2026-27 schedule (not including board-paid TRS)
+1724120,2026,Teachers,BS,5,1,43649,44109,district records,2026-27 counts from the district; salary from the 2026-27 schedule (not including board-paid TRS)
+1724120,2026,Teachers,BS,7,1,44569,45029,district records,2026-27 counts from the district; salary from the 2026-27 schedule (not including board-paid TRS)
+1724120,2026,Teachers,MS,15,1,51999,52459,district records,2026-27 counts from the district; salary from the 2026-27 schedule (not including board-paid TRS)
+1724120,2026,Teachers,MS,17,1,52919,53379,district records,2026-27 counts from the district; salary from the 2026-27 schedule (not including board-paid TRS)
+1724120,2026,Teachers,BS,21,1,49169,49169,district records,"2026-27 counts from the district; salary from the 2026-27 schedule (not including board-paid TRS); the BS lane ends at step 17, so this is the BS maximum (longevity pay not included)"
+1724120,2026,Teachers,MS,27,1,57519,57979,district records,2026-27 counts from the district; salary from the 2026-27 schedule (not including board-paid TRS)
+1724120,2026,Teachers,MS+24,28,1,59854,59854,district records,2026-27 counts from the district; salary from the 2026-27 schedule (not including board-paid TRS)
