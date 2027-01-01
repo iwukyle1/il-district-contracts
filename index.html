@@ -2214,6 +2214,23 @@ function costAssume(g, spct, own) {   // every assumption behind the numbers abo
   if (c.sur != null) a.push(`The surplus is the average yearly operating result${c.surN>1?` over ${c.surN} years`:""} from ${c.surSrc}. Past surpluses don’t guarantee future ones, and districts often budget for deficits they don’t end up running.`);
   return `<details class="why" open style="margin-top:8px"><summary><b>What these numbers assume</b></summary><ul class="plain">${a.map(x=>`<li>${x}</li>`).join("")}</ul></details>`;
 }
+function glCalc(g) {   // pick-a-raise tile in "At a glance": flat raise and step plus raise, updated as the member types or slides
+  return `<div class="stat glc" style="grid-column:1/-1"><div class="k">What a raise costs the district</div>
+    <div class="calc" style="margin:6px 0"><label>Raise, %<input id="gr-${g}" inputmode="decimal" value="3" style="width:6em" oninput="glRun('${g}')"></label>
+      <label style="flex:1;min-width:160px">Slide to pick a raise<input id="grs-${g}" type="range" min="0" max="10" step="0.25" value="3" oninput="glRun('${g}','slider')" aria-label="Raise percent" style="width:100%"></label></div>
+    <div id="go-${g}">${glOut(g, 3)}</div></div>`;
+}
+function glOut(g, r) {
+  const c = costParts(g), s0 = stepPart(g), flat = c.pay*(1+ONCOST)*r/100, sp = s0 ? stepPlus(g, r) : null, cov = v => c.sur > 0 ? ` <span class="note">(${fmt(v/c.sur*100,0)}% of the yearly surplus)</span>` : "";
+  return `<div>Flat ${fmt(r,r%1?2:0)}% raise: <b class="num">${$M(flat)}</b> a year${cov(flat)}</div>`
+    + (sp != null ? `<div>Step plus ${fmt(r,r%1?2:0)}% raise: <b class="num">${$M(sp)}</b> a year${cov(sp)}</div>` : "")
+    + `<div class="c">${s0 ? (s0.exact ? `Steps alone are ${fmt(s0.pct,1)}% of payroll, from this district’s step placements.` : `Step cost estimated at a typical ${fmt(s0.pct,1)}% of payroll.`) : (NOSCHED[g] ? "No salary schedule, so flat raises only." : "No teachers’ contract on file, so flat raises only.")} Includes Medicare and TRS. <a href="#cr-${g}" onclick="const e=document.getElementById('cr-${g}');if(e){e.scrollIntoView({block:'center'});e.focus();}return false">Full table and assumptions ›</a></div>`;
+}
+function glRun(g, from) {
+  const inp = $("#gr-"+g), sl = $("#grs-"+g);
+  if (from === "slider") inp.value = sl.value; else if (!isNaN(parseFloat(inp.value))) sl.value = Math.min(10, Math.max(0, parseFloat(inp.value)));
+  const v = parseFloat(inp.value); $("#go-"+g).innerHTML = isNaN(v) || v < 0 ? "" : glOut(g, v);
+}
 function costRun(g, from) {
   const inp = $("#cr-"+g), sl = $("#crs-"+g), st = $("#cst-"+g);
   if (from === "slider" && sl) inp.value = sl.value; else if (sl && !isNaN(parseFloat(inp.value))) sl.value = Math.min(10, Math.max(0, parseFloat(inp.value)));
@@ -2758,8 +2775,7 @@ function keyNumbers(g) {
   else if (f) t.push(stat("State finance score", `${f[5].toFixed(2)} of 4`, DESIG(f[5])[0]));
   const eb = EBF.d?.[g];
   if (eb && eb[3] != null) t.push(stat("State funding level", Math.round(eb[3]*100)+"%", `of its state adequacy target · Tier ${eb[5]}${eb[4]>0?` · ${bigMoney(eb[4])} short`:" · fully funded"}`));
-  if (c.pay) t.push(stat("Cost of a 1% teacher raise", $M(c.pay*(1+ONCOST)/100), c.sur > 0 ? `the yearly surplus would pay for a ${fmt(c.sur/(c.pay*(1+ONCOST)/100),1)}% raise` : "per year, with benefits"));
-  if (c.pay && stepPart(g)) { const sp1 = stepPart(g); t.push(stat("Cost of a step plus a 1% raise", $M(stepPlus(g,1)), sp1.exact ? `per year; steps alone are ${fmt(sp1.pct,1)}% of payroll` : `per year, estimated with a typical ${fmt(sp1.pct,1)}% step`)); }
+  if (c.pay) t.push(glCalc(g));
   return t.length > 1 ? `<div class="stats keyn">${t.join("")}</div>` : "";
 }
 function glanceHtml(g) {
