@@ -2193,7 +2193,8 @@ function costOut(g, r, sp) {
   if (c.all) li.push(`Every employee paid from the Education Fund (${$M(c.all)} in salaries): ${fmt(r,1)}% ≈ <b>${$M(c.all*(1+ONCOST)*r/100)}</b>.`);
   if (c.sur!=null) li.push(c.sur > 0 ? `Average yearly operating surplus${c.surN>1?` over ${c.surN} years`:""}: <b>${$M(c.sur)}</b> — enough for a raise of about <b>${fmt(c.sur/one,1)}%</b>${cost?`; this raise would use ${fmt(cost/c.sur*100,0)}% of it`:""}.`
     : `Average yearly operating result: a deficit of ${$M(-c.sur)}.`);
-  if (c.fb) li.push(`Operating reserves (fund balance): <b>${$M(c.fb)}</b> — ${fmt(c.fb/cost,1)} times the yearly cost of this raise.`);
+  if (c.fb) { const ex = AFR.d?.[g]?.exp; li.push(`Operating reserves (fund balance): <b>${$M(c.fb)}</b>${ex?`, about ${fmt(c.fb/ex*12,1)} months of spending (the Government Finance Officers Association advises at least 2)`:""} — ${fmt(c.fb/cost,1)} times the yearly cost of this raise.`); }
+  else if (FIN.d?.[g]) li.push(`Operating reserves: fund balance equal to <b>${IND[0][1][FIN.d[g][0]-1]}</b> of a year’s revenue, and ${IND[2][1][FIN.d[g][2]-1]} of cash on hand (ISBE Financial Profile).`);
   if (c.ebf && c.ebf/one >= 0.1) li.push(`New state Evidence-Based Funding this year: <b>${$M(c.ebf)}</b> — enough for a raise of about ${fmt(c.ebf/one,1)}%.`);
   if (c.levy) li.push(`The tax cap lets the operating levy grow about <b>${$M(c.levy)}</b> for levy year ${c.pt.levy} (${fmt(c.pt.cap,1)}%, plus new property) — enough for a raise of about ${fmt(c.levy/one,1)}%.`);
   return out.join("") + (li.length ? `<ul class="plain">${li.map(x=>`<li>${x}</li>`).join("")}</ul>` : "") + costAssume(g, spct, own);
@@ -2243,7 +2244,7 @@ function costHtml(g) {
     <div class="calc"><label>Raise, %<input id="cr-${g}" inputmode="decimal" value="3" oninput="costRun('${g}')"></label>
       <label>Slide to try raises<input id="crs-${g}" type="range" min="0" max="10" step="0.25" value="3" oninput="costRun('${g}','slider')" aria-label="Raise percent"></label>
       ${stepPart(g)?`<label>Step cost, % of payroll<input id="cst-${g}" inputmode="decimal" value="${fmt(stepPart(g).pct,2)}" oninput="costRun('${g}')"></label>`:""}</div>
-    <div id="co-${g}">${costOut(g, 3)}</div>${insCostHtml(g)}
+    <div id="co-${g}">${costOut(g, 3)}</div>${insCostHtml(g)}${insCalcHtml(g)}${nearDealsHtml(g)}
     <p class="note">${staffPay(g) ? `Payroll = each staff member’s step and lane on the ${syLab(staffPay(g).y)} salary schedule, from <a href="${esc(staffPay(g).src)}" target="_blank" rel="noopener">district records ↗</a> (${esc(staffPay(g).note)})` : `Teacher payroll = average teacher salary × full-time teachers (${RC.y||""} Report Card)`}, plus about ${fmt(ONCOST*100,1)}% for Medicare and the district’s TRS contributions. A raise is built into the base, so it costs this much every year after; surpluses, reserves and new state money are what the district has to pay for it.</p></div>`;
 }
 
@@ -2771,6 +2772,9 @@ function keyNumbers(g) {
   if (cf) t.push(stat("Family health coverage", `${m$(cf.employee)}/mo`, `teacher’s cost; the board pays ${fmt(bshare(cf),0)}%`));
   else if (typeof fam === "number") t.push(stat("Board’s share of family premium", `${fmt(fam,0)}%`, "for teachers"));
   const c = costParts(g), f = FIN.d?.[g];
+  { const a2 = AFR.d?.[g], f2 = FIN.d?.[g];   // reserves check: months of spending (audit) or ISBE's reserve range
+    if (a2?.fb != null && a2?.exp) { const mo = a2.fb/a2.exp*12; t.push(stat("Reserves", `${fmt(mo,1)} months`, `${$M(a2.fb)} of operating spending; the GFOA advises at least 2 months${mo >= 4 ? ` (${fmt(mo/2,1)} times that)` : ""}`)); }
+    else if (f2) t.push(stat("Reserves", IND[0][1][f2[0]-1], `fund balance as a share of a year’s revenue (ISBE Financial Profile); ${f2[2]>=4?"180+ days of cash on hand":IND[2][1][f2[2]-1]+" of cash on hand"}`)); }
   if (c.sur != null) t.push(stat(c.sur >= 0 ? "Average yearly surplus" : "Average yearly deficit", c.sur >= 0 ? $M(c.sur) : defLink(g, $M(-c.sur)), f ? `state finance score ${f[5].toFixed(2)} of 4` : (c.surN > 1 ? `over ${c.surN} years` : "")));
   else if (f) t.push(stat("State finance score", `${f[5].toFixed(2)} of 4`, DESIG(f[5])[0]));
   const eb = EBF.d?.[g];
@@ -4154,11 +4158,13 @@ function propOut(g) {
   const c = costParts(g); if (!c.pay) return "";
   const U = propRead(g,"u"), B = propRead(g,"b"), hasB = B.some(v=>v!=null);
   const n = Math.max(...U.map((v,i) => v!=null || B[i]!=null ? i+1 : 0)); if (!n) return `<p class="note">Enter a raise for at least one year.</p>`;
-  const el = document.getElementById("cp-st-"+g), stp = c.sp && (el ? el.checked : true) ? c.sp.step/c.sp.pay : 0;
+  const s0 = stepPart(g), el = document.getElementById("cp-st-"+g), sv = parseFloat(document.getElementById("cp-sp-"+g)?.value);
+  const stp = s0 && (el ? el.checked : true) ? (isNaN(sv) ? s0.pct : sv)/100 : 0;
+  const nm = (c.levy||0) + (c.ebf||0);   // this year's new operating money: levy growth allowed by the tax cap plus new state EBF
   const run = R => { let m = 1, sm = 1; return R.slice(0,n).map(r => { m *= (1+(r||0)/100)*(1+stp); sm *= 1+(r||0)/100; return {cost: c.pay*(m-1)*(1+ONCOST), sm}; }); };
   const u = run(U), b = run(B), tu = u.reduce((s,x)=>s+x.cost,0), tb = b.reduce((s,x)=>s+x.cost,0), gap = tu - tb;
-  const rows = u.map((x,i) => `<tr><td>Yr ${i+1}</td><td class="num">${U[i]!=null?fmt(U[i],1)+"%":"0%"}</td><td class="num">${$M(x.cost)}</td>${hasB?`<td class="num">${B[i]!=null?fmt(B[i],1)+"%":"0%"}</td><td class="num">${$M(b[i].cost)}</td><td class="num">${$M(x.cost-b[i].cost)}</td>`:""}</tr>`).join("");
-  const tot = `<tr><td><b>Total</b></td><td></td><td class="num"><b>${$M(tu)}</b></td>${hasB?`<td></td><td class="num"><b>${$M(tb)}</b></td><td class="num"><b>${$M(gap)}</b></td>`:""}</tr>`;
+  const rows = u.map((x,i) => `<tr><td>Yr ${i+1}</td><td class="num">${U[i]!=null?fmt(U[i],1)+"%":"0%"}</td><td class="num">${$M(x.cost)}</td>${hasB?`<td class="num">${B[i]!=null?fmt(B[i],1)+"%":"0%"}</td><td class="num">${$M(b[i].cost)}</td><td class="num">${$M(x.cost-b[i].cost)}</td>`:""}${nm>0?`<td class="num">${$M(nm*(i+1))}</td>`:""}</tr>`).join("");
+  const tot = `<tr><td><b>Total</b></td><td></td><td class="num"><b>${$M(tu)}</b></td>${hasB?`<td></td><td class="num"><b>${$M(tb)}</b></td><td class="num"><b>${$M(gap)}</b></td>`:""}${nm>0?`<td class="num"><b>${$M(nm*n*(n+1)/2)}</b></td>`:""}</tr>`;
   const s = sal(g), li = [];
   if (s?.ba1) { const fu = u[n-1].sm, fb = b[n-1].sm;
     li.push(`On the schedule, BA start goes from ${money(s.ba1)} to <b>${money(s.ba1*fu)}</b> by year ${n} under the union proposal${hasB?` and <b>${money(s.ba1*fb)}</b> under the board’s offer`:""}${s.mamax?`; MA maximum from ${money(s.mamax)} to <b>${money(s.mamax*fu)}</b>${hasB?` vs. <b>${money(s.mamax*fb)}</b>`:""}`:""}.`); }
@@ -4168,7 +4174,9 @@ function propOut(g) {
   const wh = hasB ? "the difference" : "the proposal’s total cost";
   if (c.sur != null && c.sur > 0) li.push(`At the district’s average yearly surplus (${$M(c.sur)}), ${n} year${n>1?"s":""} of surpluses come to <b>${$M(c.sur*n)}</b>${cover(c.sur*n, wh)}.`);
   if (c.fb) li.push(`Operating reserves (fund balance): <b>${$M(c.fb)}</b>${cover(c.fb, wh)}.`);
-  return `<div class="tblwrap"><table class="trend prop"><thead><tr><th></th><th>Union</th><th>Cost</th>${hasB?`<th>Board</th><th>Cost</th><th>Gap</th>`:""}</tr></thead><tbody>${rows}${tot}</tbody></table></div>
+  if (nm > 0) { const tn = nm*n*(n+1)/2;
+    li.push(`New money: this year the tax cap lets the operating levy grow about ${c.levy?$M(c.levy):"$0"}${c.ebf?` and new state funding (EBF) adds ${$M(c.ebf)}`:""}, about <b>${$M(nm)}</b> a year. Each year’s increase stays in the budget, so if new money keeps coming at that pace, ${n} year${n>1?"s":""} bring about <b>${$M(tn)}</b>${tu>0?` — ${tn >= tu ? `enough for the union proposal${tn/tu>=1.2?`, with ${$M(tn-tu)} left over`:""}` : `${fmt(tn/tu*100,0)}% of the union proposal’s cost`}`:""}.`); }
+  return `<div class="tblwrap"><table class="trend prop"><thead><tr><th></th><th>Union</th><th>Cost</th>${hasB?`<th>Board</th><th>Cost</th><th>Gap</th>`:""}${nm>0?`<th>New money (est.)</th>`:""}</tr></thead><tbody>${rows}${tot}</tbody></table></div>
     ${li.length?`<ul class="plain">${li.map(x=>`<li>${x}</li>`).join("")}</ul>`:""}`;
 }
 function propRun(g) { const o = document.getElementById("cp-o-"+g); if (o) o.innerHTML = propOut(g); }
@@ -4179,10 +4187,46 @@ function propHtml(g) {
     <div class="tblwrap"><table class="trend prop"><thead><tr><th>Raise, %</th><th>Yr 1</th><th>Yr 2</th><th>Yr 3</th><th>Yr 4</th></tr></thead><tbody>
       <tr><td>Union proposal</td>${[0,1,2,3].map(i=>`<td>${inp("u",i)}</td>`).join("")}</tr>
       <tr><td>Board offer</td>${[0,1,2,3].map(i=>`<td>${inp("b",i)}</td>`).join("")}</tr></tbody></table></div>
-    ${c.sp?`<label style="display:block;margin:6px 0"><input type="checkbox" id="cp-st-${g}" checked onchange="propRun('${g}')"> Include step movement each year (about ${fmt(c.sp.step/c.sp.pay*100,1)}% of payroll)</label>`:""}
+    ${stepPart(g)?`<div class="calc" style="margin:6px 0"><label style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" id="cp-st-${g}" checked onchange="propRun('${g}')" style="width:auto"> Include step movement each year</label>
+      <label>Step cost, % of payroll${stepPart(g).exact?"":" (estimate)"}<input id="cp-sp-${g}" inputmode="decimal" value="${fmt(stepPart(g).pct,2)}" oninput="propRun('${g}')" style="width:6em"></label></div>`:""}
     <div id="cp-o-${g}">${propOut(g)}</div>
-    <p class="note">Added cost = each year’s payroll above today’s, compounding year to year, plus about ${fmt(ONCOST*100,1)}% for Medicare and TRS. ${c.sp?"Step movement uses this year’s step-and-lane placements and doesn’t count retirements, so the true cost is usually lower (retirees are replaced by staff lower on the schedule).":"Without step-and-lane placements on file, step movement isn’t included."} Leave a year blank for no raise.</p>
+    <p class="note">Added cost = each year’s payroll above today’s, compounding year to year, plus about ${fmt(ONCOST*100,1)}% for Medicare and TRS. ${stepPart(g)?(stepPart(g).exact?"Step movement uses this year’s step-and-lane placements":"Step movement uses the typical step cost in districts whose placements are on file (change it if you know yours)")+" and doesn’t count retirements, so the true cost is usually lower (retirees are replaced by staff lower on the schedule).":"No teachers’ contract or salary schedule is on file, so step movement isn’t included."} New money assumes this year’s levy growth under the tax cap and new state funding repeat each year; it isn’t a forecast. Leave a year blank for no raise.</p>
     <h4 style="margin:14px 0 6px">One raise, in detail</h4>`;
+}
+// Insurance share calculator: what a bigger board share of premiums costs the district and saves each employee
+const ITIERS = ["Employee","Employee & Spouse","Employee & Children","Employee + 1","Family"];
+function insPlans(g) { const rs = ratesFor(g, "Teachers").filter(r => r.premium && r.employee != null);
+  return [...new Set(rs.map(r=>r.plan||""))].sort((x,y)=>PLANRANK(x)-PLANRANK(y)).map(p => ({p, rs: rs.filter(r=>(r.plan||"")===p).sort((a,b)=>(ITIERS.indexOf(a.tier)+1||9)-(ITIERS.indexOf(b.tier)+1||9))})); }
+function insCalcHtml(g) {
+  const ps = insPlans(g); if (!ps.length) return "";
+  const fam = ps[0].rs.find(r=>r.tier==="Family") || ps[0].rs[ps[0].rs.length-1], cur = Math.round(bshare(fam));
+  return `<h4 style="margin:14px 0 6px">Insurance share calculator</h4>
+    <p class="note" style="margin:0 0 6px">Pick a plan and the share of the premium the board would pay. Type how many teachers are on each coverage level to see the cost to the district; leave them blank to see what each person saves.</p>
+    <div class="calc"><label>Plan<select id="ip-${g}" onchange="insRun('${g}')">${ps.map((x,i)=>`<option value="${i}">${esc(x.p||"Medical plan")}</option>`).join("")}</select></label>
+      <label>Board pays, % of premium<input id="ib-${g}" inputmode="decimal" value="${Math.min(100,cur+5)}" oninput="insRun('${g}')" style="width:6em"></label></div>
+    <div id="io-${g}">${insOut(g)}</div>`;
+}
+function insOut(g) {
+  const ps = insPlans(g), i = +($("#ip-"+g)?.value || 0), pl = ps[i] || ps[0]; if (!pl) return "";
+  const tgtEl = $("#ib-"+g), fam = pl.rs.find(r=>r.tier==="Family") || pl.rs[pl.rs.length-1];
+  const tgt = tgtEl ? parseFloat(tgtEl.value) : Math.min(100, Math.round(bshare(fam))+5);
+  if (isNaN(tgt) || tgt < 0 || tgt > 100) return `<p class="note">Enter a board share from 0 to 100%.</p>`;
+  let tot = 0, any = false;
+  const rows = pl.rs.map((r, k) => { const now = r.employee, next = Math.min(now, r.premium*(1-tgt/100)), save = (now-next)*12;
+    const hcEl = $(`#ih${k}-${g}`), hc = hcEl ? parseFloat(hcEl.value) : NaN, cost = isNaN(hc) ? null : save*hc*(1+0);
+    if (cost != null) { tot += cost; any = true; }
+    return `<tr><td>${esc(r.tier)}</td><td class="num">${m$(r.premium)}</td><td class="num">${fmt(bshare(r),0)}%</td><td class="num">${m$(now)}</td><td class="num">${m$(next)}</td><td class="num"><b>${m$(save)}</b></td>
+      <td><input id="ih${k}-${g}" inputmode="numeric" value="${isNaN(hc)?"":hc}" placeholder="#" aria-label="Teachers on ${esc(r.tier)} coverage" oninput="insRun('${g}',true)" style="width:4.5em"></td><td class="num">${cost!=null?$M(cost):""}</td></tr>`; }).join("");
+  const up = pl.rs.some(r => r.premium*(1-tgt/100) > r.employee);
+  return `<div class="tblwrap"><table class="trend"><thead><tr><th>Coverage</th><th>Premium / mo</th><th>Board pays now</th><th>Employee pays now / mo</th><th>At ${fmt(tgt,0)}% / mo</th><th>Saves each person / yr</th><th>Teachers</th><th>Cost to district / yr</th></tr></thead><tbody>${rows}
+    ${any?`<tr><td colspan="7"><b>Total cost to the district</b></td><td class="num"><b>${$M(tot)}</b></td></tr>`:""}</tbody></table></div>
+    <p class="note">Monthly rates for ${syLab(pl.rs[0].year)} from district records${pl.rs[0].source?` (<a href="${esc(pl.rs[0].source)}" target="_blank" rel="noopener">source ↗</a>)`:""}. Assumes the premium stays the same and the same people stay on each coverage level; premiums usually rise each year, which raises the cost of a fixed board percentage too.${up?" Where the board already pays more than this share, the employee cost is left as it is.":""} Dental and vision aren’t included.</p>`;
+}
+function insRun(g, keepFocus) {
+  const o = $("#io-"+g); if (!o) return;
+  const act = document.activeElement, id = act?.id, pos = act?.selectionStart;
+  o.innerHTML = insOut(g);
+  if (keepFocus && id) { const e = document.getElementById(id); if (e) { e.focus(); try { e.setSelectionRange(pos, pos); } catch (x) {} } }
 }
 function insCostHtml(g) {
   const fr = ratesFor(g, "Teachers").filter(r => r.tier==="Family" && r.premium).sort((x,y) => PLANRANK(x.plan||"")-PLANRANK(y.plan||"") || x.premium-y.premium), cf = fr[0];   // PPO first, then high-deductible, then HMO
@@ -4190,6 +4234,19 @@ function insCostHtml(g) {
   const own = ins(g, "Teachers", "family"), sh = own ?? bshare(cf), pt = cf.premium*12/100;
   const ps = peers(g), ms = ps.map(x => ins(x, "Teachers", "family")).filter(v => v!=null).sort((a,b)=>a-b), med = ms.length >= 3 ? ms[Math.floor(ms.length/2)] : null;
   return `<h4 style="margin:14px 0 6px">Health insurance</h4><p style="margin:0">The family premium on the ${esc(cf.plan||"lowest-cost")} plan is ${m$(cf.premium)} a month. Each percentage point of it the board picks up is worth <b>${m$(pt)} a year</b> to every teacher on family coverage.${med!=null && sh!=null && med > sh ? ` Matching the comparables’ median board share (${fmt(med,0)}% vs. ${fmt(sh,0)}% here) would save each of those teachers about <b>${m$(pt*(med-sh))} a year</b>.` : ""}</p>`;
+}
+// Recent teachers' settlements near this district (within about 25 miles)
+function nearDealsHtml(g) {
+  if (!GEO.d?.[g]) return "";
+  const ds = settlements().filter(x => x.g !== g && x.d.unit === "Teachers").map(x => ({...x, km: peerKm(g, x.g)})).filter(x => x.km != null && x.km <= 40)
+    .sort((a,b) => (b.avg!=null)-(a.avg!=null) || a.km-b.km).slice(0, 10).sort((a,b) => a.km-b.km);
+  if (!ds.length) return "";
+  const av = ds.map(x=>x.avg).filter(v=>v!=null).sort((a,b)=>a-b), med = av.length ? av[Math.floor(av.length/2)] : null;
+  return `<h4 style="margin:14px 0 6px">Recent settlements nearby</h4>
+    <p style="margin:0 0 6px">Teachers’ contracts within about 25 miles that started last year, this year or next year${med!=null?`. Median average yearly schedule raise: <b>${pct(med)}</b> (${av.length} contract${av.length>1?"s":""} with a readable schedule)`:""}.</p>
+    <div class="tblwrap"><table class="trend"><thead><tr><th>District</th><th>Miles</th><th>Years</th><th>First-year raise</th><th>Average yearly raise</th></tr></thead><tbody>${ds.map(x =>
+      `<tr><td><a href="#d=${x.g}">${esc(x.v.n)}</a> <a href="${esc(x.d.u)}" target="_blank" rel="noopener" title="Open the contract">↗</a></td><td class="num">${fmt(x.km/1.609,0)}</td><td>${x.d.y[0]}–${x.d.y[1]}</td><td class="num">${pct(x.first)}</td><td class="num">${pct(x.avg)}</td></tr>`).join("")}</tbody></table></div>
+    <p class="note">Raises are the change in the BA starting salary on each schedule; step movement is on top. “—” means the schedule couldn’t be read, so open the contract for the full settlement.</p>`;
 }
 // Ability to pay: a plain verdict
 function affordHtml(g) {
