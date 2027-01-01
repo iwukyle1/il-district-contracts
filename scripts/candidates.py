@@ -242,6 +242,17 @@ def generic(by, dist, county, text, out, miss, show):
     return n
 
 
+def _prefix_match(dist, county, line):
+    """A district label whose number is cut short ('SHILOH SCHOOL DISTRICT #8' for Shiloh Village SD 85): the one district in the
+    county whose name starts with the label's first word and whose number starts with the label's number."""
+    w, n = re.match(r"^\s*([A-Za-z']+)", line), _dnum(line)
+    if not w or n is None: return None
+    hits = [k for k, v in dist.items() if (v.get("c") or "").lower() == county.lower()
+            and (v.get("n") or "").lower().startswith(w.group(1).lower() + " ")
+            and _dnum(v.get("n") or "") is not None and str(int(_dnum(v.get("n")))).startswith(str(int(n)))]
+    return hits[0] if len(hits) == 1 else None
+
+
 def blocks(by, dist, county, text, out, miss, show):
     """Lists that give each candidate as a block, name first and office after (St. Clair's filing site):
     NAME / Filed: date / office / district / party, status / VIEW PETITION."""
@@ -256,7 +267,7 @@ def blocks(by, dist, county, text, out, miss, show):
             if re.match(r"^VIEW PETITION", x, re.I): break
             if re.search(r"regional|rgb|trustee", x, re.I): g = None; break
             if g is None and SCHOOLISH.search(x) and _dnum(x) is not None:
-                g = _match(by, dist, county, x)
+                g = _match(by, dist, county, x) or _prefix_match(dist, county, x)
                 if not g and len(heads) < 10: heads.append(x)
             if re.search(r"objection sustained", x, re.I): st = "removed from ballot"
             elif re.search(r"withdr", x, re.I): st = "withdrew"
