@@ -201,9 +201,11 @@ def generic(by, dist, county, text, out, miss, show):
         if not line: continue
         rt = re.match(r"^(Full|Unexpired)(?:\s+\d\s*Y(?:ea)?r)?\s+Term\s+(.+)$", line, re.I)   # Peoria: 'Full Term  Name (Jubilee Township)  address  time  date'
         rest = re.sub(r"\s*\((?:[A-Za-z .'-]+ Township|(?:un)?incorporated)\)", "", rt.group(2), flags=re.I) if rt else ""
+        wd = bool(rt and re.search(r"\s+-\s*WITHDRAWN\b", rest, re.I))   # Peoria: 'Name - WITHDRAWN  address'
+        if wd: rest = re.sub(r"\s+-\s*WITHDRAWN\b", "", rest, flags=re.I)
         cand = bool(rt and g is not None and _name_from(rest))
         if cand:
-            line = rest
+            line = rest + (" (withdrawn)" if wd else "")
             term = 2 if rt.group(1).lower() == "unexpired" else 4
         if not cand and re.search(r"regional (?:school )?(?:board|superintendent|office)|board of (?:school )?trustees", line, re.I):
             g = None; continue
