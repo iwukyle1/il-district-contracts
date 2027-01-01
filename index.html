@@ -2222,8 +2222,8 @@ function glCalc(g) {   // pick-a-raise tile in "At a glance": flat raise and ste
 }
 function glOut(g, r) {
   const c = costParts(g), s0 = stepPart(g), flat = c.pay*(1+ONCOST)*r/100, sp = s0 ? stepPlus(g, r) : null, cov = v => c.sur > 0 ? ` <span class="note">(${fmt(v/c.sur*100,0)}% of the yearly surplus)</span>` : "";
-  return `<div>Flat ${fmt(r,r%1?2:0)}% raise: <b class="num">${$M(flat)}</b> a year${cov(flat)}</div>`
-    + (sp != null ? `<div>Step plus ${fmt(r,r%1?2:0)}% raise: <b class="num">${$M(sp)}</b> a year${cov(sp)}</div>` : "")
+  return `<div>Flat ${fmt(r,r%1?((r*10)%1?2:1):0)}% raise: <b class="num">${$M(flat)}</b> a year${cov(flat)}</div>`
+    + (sp != null ? `<div>Step plus ${fmt(r,r%1?((r*10)%1?2:1):0)}% raise: <b class="num">${$M(sp)}</b> a year${cov(sp)}</div>` : "")
     + `<div class="c">${s0 ? (s0.exact ? `Steps alone are ${fmt(s0.pct,1)}% of payroll, from this district’s step placements.` : `Step cost estimated at a typical ${fmt(s0.pct,1)}% of payroll.`) : (NOSCHED[g] ? "No salary schedule, so flat raises only." : "No teachers’ contract on file, so flat raises only.")} Includes Medicare and TRS. <a href="#cr-${g}" onclick="const e=document.getElementById('cr-${g}');if(e){e.scrollIntoView({block:'center'});e.focus();}return false">Full table and assumptions ›</a></div>`;
 }
 function glRun(g, from) {
