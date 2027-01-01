@@ -57,6 +57,7 @@ def update_foia_due(meta, dry=False, everyone=None):
     last = {}
     for r in _csv("foia_log.csv"):
         for it in (r.get("items") or "").split(";"):
+            it = "cba" if it.strip() == "mou" else it   # a request for MOUs/side letters (contract found online) counts as a contracts request
             k = (r["district"], it.strip())
             last[k] = max(last.get(k, ""), r.get("date", ""))
 
