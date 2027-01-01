@@ -4175,7 +4175,8 @@ function propOut(g) {
   if (c.sur != null && c.sur > 0) li.push(`At the district’s average yearly surplus (${$M(c.sur)}), ${n} year${n>1?"s":""} of surpluses come to <b>${$M(c.sur*n)}</b>${cover(c.sur*n, wh)}.`);
   if (c.fb) li.push(`Operating reserves (fund balance): <b>${$M(c.fb)}</b>${cover(c.fb, wh)}.`);
   if (nm > 0) { const tn = nm*n*(n+1)/2;
-    li.push(`New money: this year the tax cap lets the operating levy grow about ${c.levy?$M(c.levy):"$0"}${c.ebf?` and new state funding (EBF) adds ${$M(c.ebf)}`:""}, about <b>${$M(nm)}</b> a year. Each year’s increase stays in the budget, so if new money keeps coming at that pace, ${n} year${n>1?"s":""} bring about <b>${$M(tn)}</b>${tu>0?` — ${tn >= tu ? `enough for the union proposal${tn/tu>=1.2?`, with ${$M(tn-tu)} left over`:""}` : `${fmt(tn/tu*100,0)}% of the union proposal’s cost`}`:""}.`); }
+    const src = [c.levy ? `the tax cap lets the operating levy grow about ${$M(c.levy)}` : "", c.ebf ? `new state funding (EBF) adds ${$M(c.ebf)}` : ""].filter(Boolean).join(" and ");
+    li.push(`New money: this year ${src}${c.levy && c.ebf ? `, about <b>${$M(nm)}</b> in all` : ""}. Each year’s increase stays in the budget, so if new money keeps coming at that pace, ${n} year${n>1?"s":""} bring about <b>${$M(tn)}</b>${tu>0 && tn >= tu ? ` — enough for the union proposal${tn/tu>=1.2?`, with ${$M(tn-tu)} left over`:""}` : ""}, before counting surpluses and reserves.`); }
   return `<div class="tblwrap"><table class="trend prop"><thead><tr><th></th><th>Union</th><th>Cost</th>${hasB?`<th>Board</th><th>Cost</th><th>Gap</th>`:""}${nm>0?`<th>New money (est.)</th>`:""}</tr></thead><tbody>${rows}${tot}</tbody></table></div>
     ${li.length?`<ul class="plain">${li.map(x=>`<li>${x}</li>`).join("")}</ul>`:""}`;
 }
@@ -4241,11 +4242,11 @@ function nearDealsHtml(g) {
   const ds = settlements().filter(x => x.g !== g && x.d.unit === "Teachers").map(x => ({...x, km: peerKm(g, x.g)})).filter(x => x.km != null && x.km <= 40)
     .sort((a,b) => (b.avg!=null)-(a.avg!=null) || a.km-b.km).slice(0, 10).sort((a,b) => a.km-b.km);
   if (!ds.length) return "";
-  const av = ds.map(x=>x.avg).filter(v=>v!=null).sort((a,b)=>a-b), med = av.length ? av[Math.floor(av.length/2)] : null;
+  const av = ds.map(x=>x.avg).filter(v=>v!=null).sort((a,b)=>a-b), med = av.length ? av[Math.floor(av.length/2)] : null, f1 = ds.some(x=>x.first!=null);
   return `<h4 style="margin:14px 0 6px">Recent settlements nearby</h4>
     <p style="margin:0 0 6px">Teachers’ contracts within about 25 miles that started last year, this year or next year${med!=null?`. Median average yearly schedule raise: <b>${pct(med)}</b> (${av.length} contract${av.length>1?"s":""} with a readable schedule)`:""}.</p>
-    <div class="tblwrap"><table class="trend"><thead><tr><th>District</th><th>Miles</th><th>Years</th><th>First-year raise</th><th>Average yearly raise</th></tr></thead><tbody>${ds.map(x =>
-      `<tr><td><a href="#d=${x.g}">${esc(x.v.n)}</a> <a href="${esc(x.d.u)}" target="_blank" rel="noopener" title="Open the contract">↗</a></td><td class="num">${fmt(x.km/1.609,0)}</td><td>${x.d.y[0]}–${x.d.y[1]}</td><td class="num">${pct(x.first)}</td><td class="num">${pct(x.avg)}</td></tr>`).join("")}</tbody></table></div>
+    <div class="tblwrap"><table class="trend"><thead><tr><th>District</th><th>Miles</th><th>Years</th>${f1?"<th>First-year raise</th>":""}<th>Average yearly raise</th></tr></thead><tbody>${ds.map(x =>
+      `<tr><td><a href="#d=${x.g}">${esc(x.v.n)}</a> <a href="${esc(x.d.u)}" target="_blank" rel="noopener" title="Open the contract">↗</a></td><td class="num">${fmt(x.km/1.609,0)}</td><td>${x.d.y[0]}–${x.d.y[1]}</td>${f1?`<td class="num">${pct(x.first)}</td>`:""}<td class="num">${pct(x.avg)}</td></tr>`).join("")}</tbody></table></div>
     <p class="note">Raises are the change in the BA starting salary on each schedule; step movement is on top. “—” means the schedule couldn’t be read, so open the contract for the full settlement.</p>`;
 }
 // Ability to pay: a plain verdict
