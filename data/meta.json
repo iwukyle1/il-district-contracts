@@ -2,6 +2,8 @@
  "afr_found": 92,
  "board": "2027-01-01",
  "changes": [
+  "2027-01-02 Contracts: 7 new, 0 updated, 0 no longer posted",
+  "2027-01-02 Contracts: checked 5 districts; 352 have a contract on file (2525 documents)",
   "2027-01-01 Support staff pay: hourly rates for 98 districts",
   "2027-01-01 Know your contract: summaries for 318 districts",
   "2027-01-01 Ideas to bargain for: 321 districts, 13536 gaps found, 28 ideas",
@@ -79,14 +81,12 @@
   "2026-12-30 Contracts: checked 1 districts; 337 have a contract on file (2501 documents)",
   "2026-12-30 Support staff pay: hourly rates for 96 districts",
   "2026-12-30 Know your contract: summaries for 309 districts",
-  "2026-12-30 Ideas to bargain for: 312 districts, 13168 gaps found, 28 ideas",
-  "2026-12-30 Grievance articles: found in 471 of 578 contracts (279 districts)",
-  "2026-12-30 Contract language library: 578 contracts, 26 topics"
+  "2026-12-30 Ideas to bargain for: 312 districts, 13168 gaps found, 28 ideas"
  ],
  "clauses": "2027-01-01",
- "contracts_checked": "2027-01-01",
- "contracts_found": 2518,
- "districts_with_contracts": 348,
+ "contracts_checked": "2027-01-02",
+ "contracts_found": 2525,
+ "districts_with_contracts": 352,
  "dnews": "2027-01-01",
  "ebf_fy": 2027,
  "errors": [],
@@ -162,6 +162,6 @@
   "sheet": "PositionCode-EmployerWorkingLoc",
   "wide": {}
  },
- "updated": "2027-01-01T23:19:15Z",
+ "updated": "2027-01-02T13:04:44Z",
  "websites": 794
 }
