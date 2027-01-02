@@ -2,6 +2,12 @@
  "afr_found": 92,
  "board": "2027-01-01",
  "changes": [
+  "2027-01-02 Support staff pay: hourly rates for 98 districts",
+  "2027-01-02 Know your contract: summaries for 321 districts",
+  "2027-01-02 Ideas to bargain for: 324 districts, 13611 gaps found, 28 ideas",
+  "2027-01-02 Grievance articles: found in 485 of 595 contracts (290 districts)",
+  "2027-01-02 Contract language library: 595 contracts, 26 topics",
+  "2027-01-02 OCR: read 3 contract(s); pay tables found in 0",
   "2027-01-02 Contracts: 7 new, 0 updated, 0 no longer posted",
   "2027-01-02 Contracts: checked 5 districts; 352 have a contract on file (2525 documents)",
   "2027-01-01 Support staff pay: hourly rates for 98 districts",
@@ -75,15 +81,9 @@
   "2026-12-31 Contract language library: 579 contracts, 26 topics",
   "2026-12-31 OCR: read 0 contract(s); pay tables found in 0",
   "2026-12-30 Salary schedules: read 4 new district(s); 167 in all",
-  "2026-12-30 Contracts: 3 new, 0 updated, 0 no longer posted",
-  "2026-12-30 Contracts: checked 1 districts; 337 have a contract on file (2501 documents)",
-  "2026-12-30 Contracts: 3 new, 0 updated, 0 no longer posted",
-  "2026-12-30 Contracts: checked 1 districts; 337 have a contract on file (2501 documents)",
-  "2026-12-30 Support staff pay: hourly rates for 96 districts",
-  "2026-12-30 Know your contract: summaries for 309 districts",
-  "2026-12-30 Ideas to bargain for: 312 districts, 13168 gaps found, 28 ideas"
+  "2026-12-30 Contracts: 3 new, 0 updated, 0 no longer posted"
  ],
- "clauses": "2027-01-01",
+ "clauses": "2027-01-02",
  "contracts_checked": "2027-01-02",
  "contracts_found": 2525,
  "districts_with_contracts": 352,
@@ -92,7 +92,7 @@
  "errors": [],
  "finance_year": 2026,
  "foiadue": "2026-12-19",
- "grievance": "2027-01-01",
+ "grievance": "2027-01-02",
  "history_years": [
   "2021",
   "2022",
@@ -101,7 +101,7 @@
   "2025",
   "2026"
  ],
- "ideas": "2027-01-01",
+ "ideas": "2027-01-02",
  "news_checked": 0,
  "rc_columns": {
   "adminp": "% General Admin (sheet: Finance)",
@@ -162,6 +162,6 @@
   "sheet": "PositionCode-EmployerWorkingLoc",
   "wide": {}
  },
- "updated": "2027-01-02T13:04:44Z",
+ "updated": "2027-01-02T13:12:01Z",
  "websites": 794
 }
