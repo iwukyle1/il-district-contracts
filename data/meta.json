@@ -2,6 +2,14 @@
  "afr_found": 92,
  "board": "2027-01-01",
  "changes": [
+  "2027-01-02 Support staff pay: hourly rates for 99 districts",
+  "2027-01-02 Know your contract: summaries for 326 districts",
+  "2027-01-02 Ideas to bargain for: 329 districts, 13831 gaps found, 28 ideas",
+  "2027-01-02 Grievance articles: found in 492 of 604 contracts (295 districts)",
+  "2027-01-02 Contract language library: 604 contracts, 26 topics",
+  "2027-01-02 OCR: read 10 contract(s); pay tables found in 5",
+  "2027-01-02 Contracts: 24 new, 0 updated, 0 no longer posted",
+  "2027-01-02 Contracts: checked 10 districts; 360 have a contract on file (2542 documents)",
   "2027-01-02 Support staff pay: hourly rates for 98 districts",
   "2027-01-02 Know your contract: summaries for 321 districts",
   "2027-01-02 Ideas to bargain for: 324 districts, 13611 gaps found, 28 ideas",
@@ -73,20 +81,12 @@
   "2026-12-31 Contracts: checked 1 districts; 338 have a contract on file (2503 documents)",
   "2026-12-31 Health insurance terms: found in 259 districts' contracts",
   "2026-12-31 Contracts: 1 new, 0 updated, 0 no longer posted",
-  "2026-12-31 Contracts: checked 1 districts; 337 have a contract on file (2502 documents)",
-  "2026-12-31 Support staff pay: hourly rates for 96 districts",
-  "2026-12-31 Know your contract: summaries for 310 districts",
-  "2026-12-31 Ideas to bargain for: 313 districts, 13189 gaps found, 28 ideas",
-  "2026-12-31 Grievance articles: found in 472 of 579 contracts (280 districts)",
-  "2026-12-31 Contract language library: 579 contracts, 26 topics",
-  "2026-12-31 OCR: read 0 contract(s); pay tables found in 0",
-  "2026-12-30 Salary schedules: read 4 new district(s); 167 in all",
-  "2026-12-30 Contracts: 3 new, 0 updated, 0 no longer posted"
+  "2026-12-31 Contracts: checked 1 districts; 337 have a contract on file (2502 documents)"
  ],
  "clauses": "2027-01-02",
  "contracts_checked": "2027-01-02",
- "contracts_found": 2525,
- "districts_with_contracts": 352,
+ "contracts_found": 2542,
+ "districts_with_contracts": 360,
  "dnews": "2027-01-01",
  "ebf_fy": 2027,
  "errors": [],
@@ -162,6 +162,6 @@
   "sheet": "PositionCode-EmployerWorkingLoc",
   "wide": {}
  },
- "updated": "2027-01-02T13:12:01Z",
+ "updated": "2027-01-02T15:59:14Z",
  "websites": 794
 }
